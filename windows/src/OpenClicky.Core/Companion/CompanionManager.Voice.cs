@@ -28,6 +28,8 @@ public sealed partial class CompanionManager
     /// words the session hands over after all are dropped.</summary>
     private bool askPressWasStopped;
     private bool askLiveWordsShownSincePress;
+    /// <summary>The fast voice's talk key is down (between its press and its release).</summary>
+    private bool realtimePressHeld;
     private CancellationTokenSource? pendingKeyboardShortcutStart;
 
     /// <summary>The talk shortcut said as Windows keys, in the captions.</summary>
@@ -265,8 +267,7 @@ public sealed partial class CompanionManager
         askOutcome = AskOutcome.Listening;
         askPressWasStopped = false;
         askLiveWordsShownSincePress = false;
-        Island.LiveAskTranscript = null;
-        SetAskIslandStatus(null);
+        BeginTalkPress();
         // The drawing stage's browser takes a few seconds to start: it starts while they speak.
         if (DrawStageLesson.IsEnabled(preferences, TeacherPlugin.IsEnabled)) DrawStageController.Shared.Prepare();
         Overlay.CancelTransientHide();
@@ -345,26 +346,55 @@ public sealed partial class CompanionManager
         if (askOutcome == AskOutcome.Resolved) return;
         askOutcome = AskOutcome.Resolved;
         AppLog.Write($"ask: dictation failed: {errorMessage}");
+        ShowMicrophoneFailure(errorMessage);
+    }
+
+    /// <summary>The meter and the starting state stop, and the reason stays on the island with what to do about it.</summary>
+    private void ShowMicrophoneFailure(string errorMessage)
+    {
         Island.LiveAskTranscript = null;
         Island.IsMicrophoneStarting = false;
+        microphoneFailedThisPress = true;
+        var press = ++talkPressGeneration;
+        var shown = MicrophoneFailureText(errorMessage);
+        // Processing keeps the island up with the meter off. Idle returns when the notice expires.
+        VoiceState = CompanionVoiceState.Processing;
+        ShowAskIslandStatus(shown, MicrophoneFailureHoldSeconds);
+        ShowAskCaption(shown, MicrophoneFailureHoldSeconds);
+        _ = ReturnToIdleAfterCaptureFailureAsync(press);
+    }
+
+    private const double MicrophoneFailureHoldSeconds = 6;
+
+    /// <summary>A failure the microphone settings can fix gets that one action named.</summary>
+    public static string MicrophoneFailureText(string errorMessage)
+    {
         var needsMicrophone = errorMessage.Contains("microphone", StringComparison.OrdinalIgnoreCase)
             || errorMessage.Contains("permission", StringComparison.OrdinalIgnoreCase)
             || errorMessage.Contains("denied", StringComparison.OrdinalIgnoreCase);
-        var shown = needsMicrophone ? errorMessage.TrimEnd('.', ' ') + ". open microphone settings." : errorMessage;
-        // Processing keeps the island up with the meter off. Idle returns when the notice expires.
-        VoiceState = CompanionVoiceState.Processing;
-        ShowAskIslandStatus(shown, 6);
-        ShowAskCaption(shown, 6);
-        _ = ReturnToIdleAfterCaptureFailureAsync(shown);
+        return needsMicrophone ? errorMessage.TrimEnd('.', ' ') + ". open microphone settings." : errorMessage;
     }
 
-    private async Task ReturnToIdleAfterCaptureFailureAsync(string shown)
+    /// <summary>Counts talk presses, so a failure's timer only ends the press it was shown for.</summary>
+    private int talkPressGeneration;
+    /// <summary>This press already ended in a microphone failure: its release has nothing to send.</summary>
+    private bool microphoneFailedThisPress;
+
+    private void BeginTalkPress()
     {
-        try { await Task.Delay(TimeSpan.FromSeconds(6)); }
+        talkPressGeneration++;
+        microphoneFailedThisPress = false;
+        SetAskIslandStatus(null);
+        Island.LiveAskTranscript = null;
+    }
+
+    private async Task ReturnToIdleAfterCaptureFailureAsync(int press)
+    {
+        try { await Task.Delay(TimeSpan.FromSeconds(MicrophoneFailureHoldSeconds)); }
         catch (OperationCanceledException) { return; }
         services.MainThread.Post(() =>
         {
-            if (Island.AskIslandStatus != shown || BuddyDictationManager.IsDictationInProgress) return;
+            if (press != talkPressGeneration || BuddyDictationManager.IsDictationInProgress) return;
             if (VoiceState == CompanionVoiceState.Processing) VoiceState = CompanionVoiceState.Idle;
         });
     }

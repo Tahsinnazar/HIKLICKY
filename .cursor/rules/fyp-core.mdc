@@ -1,0 +1,5 @@
+---
+description: Permanent product requirements and current integration priorities
+alwaysApply: true
+---
+Read and follow `AGENTS.md`. Read `PROJECT_MASTER_SPECIFICATION.md` and `docs/engineering/PROJECT_PROGRESS.md` before implementation. Preserve every feature and original screen; all ordinary internal screens must operate through one persistent expanding Dynamic Island. Prioritize the working integrated prototype, real AI inference and unified startup. Do not redesign or build commercial infrastructure prematurely. Use the relevant project skill and record actual test evidence.

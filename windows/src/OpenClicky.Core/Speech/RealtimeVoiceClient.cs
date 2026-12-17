@@ -252,6 +252,8 @@ public sealed partial class RealtimeVoiceClient : ObservableObject, IDisposable
     public Action<string>? OnConnectionLost { get; set; }
     /// <summary>A push-to-talk turn ended with (almost) no audio, and was not sent.</summary>
     public Action? OnTurnHeardNothing { get; set; }
+    /// <summary>A press could not open the microphone (denied, unplugged): the reason, on the main thread.</summary>
+    public Action<string>? OnMicrophoneUnavailable { get; set; }
     /// <summary>Hands-free only: the person signed off by voice ("that's all, thanks"). Called once the
     /// goodbye that answers the sign-off has finished playing; the companion turns hands-free off.</summary>
     public Action? OnStopListeningRequested { get; set; }
@@ -1042,6 +1044,9 @@ public sealed partial class RealtimeVoiceClient : ObservableObject, IDisposable
         catch (Exception error)
         {
             Log($"microphone unavailable: {error.Message}");
+            pushToTalkArmed = false;
+            var reason = error.Message;
+            mainThread.Post(() => OnMicrophoneUnavailable?.Invoke(reason));
             return;
         }
         if (!pushToTalkArmed) return;

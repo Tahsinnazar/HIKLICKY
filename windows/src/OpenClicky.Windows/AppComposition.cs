@@ -7,6 +7,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Win32;
+using OpenClicky.Core.Agents;
 using OpenClicky.Core.Companion;
 using OpenClicky.Core.Configuration;
 using OpenClicky.Core.Dictation;
@@ -223,6 +224,7 @@ public sealed class AppComposition : ICompanionHost, IDisposable
         // Launching at sign-in is opt-in (`registerAsLoginItem` in shell.json), as on the Mac.
         if (OpenClickyConfiguration.Settings.RegisterAsLoginItem == true && !platform.LoginItem.IsEnabled) platform.LoginItem.SetEnabled(true);
         AppLog.Write("launch: ready");
+        NoteAgentRuntime();
         if (restartedAfterUpdate && updater.CurrentVersion is { } updatedTo)
         {
             // The update window carried through Open: the new version is up.
@@ -233,6 +235,31 @@ public sealed class AppComposition : ICompanionHost, IDisposable
                 updateWindows.CloseProgress();
             });
         }
+    }
+
+    /// <summary>Looks for the integrated agent runtime on loopback and records whether it answered. A missing runtime
+    /// does not block the island: supervision starts only after the runtime lives in this repository.</summary>
+    private static void NoteAgentRuntime()
+    {
+        var root = AgentRuntimeEndpoints.FindRoot(Environment.GetEnvironmentVariable(AgentRuntimeEndpoints.RootEnvironmentVariable));
+        AppLog.Write(root is null
+            ? "agent runtime: no root configured"
+            : $"agent runtime: root {root}");
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+                var health = await AgentRuntimeProbe.CheckAsync(HttpClients.Shared, AgentRuntimeEndpoints.DefaultBase, timeout.Token);
+                AppLog.Write(health.IsOpenMausBot
+                    ? $"agent runtime: openmausbot {health.Version ?? "unversioned"} pid {health.ProcessId}"
+                    : $"agent runtime: not reachable ({health.Failure})");
+            }
+            catch (Exception error)
+            {
+                AppLog.Write($"agent runtime: probe failed ({error.Message})");
+            }
+        });
     }
 
     /// <summary>The first start of a new version says so once: the update window's Open step when Restart now restarted into

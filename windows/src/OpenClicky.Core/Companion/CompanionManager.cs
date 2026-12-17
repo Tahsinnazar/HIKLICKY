@@ -77,6 +77,8 @@ public sealed partial class CompanionManager : ObservableObject, ICompanionSetti
         {
             if (voiceState == value) return;
             voiceState = value;
+            // Starting the microphone is a kind of processing; any other state has settled it.
+            if (value != CompanionVoiceState.Processing) Island.IsMicrophoneStarting = false;
             Overlay.VoiceState = value;
             Island.VoiceState = value;
             AgentCard.IsWorking = value == CompanionVoiceState.Processing;

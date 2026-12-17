@@ -72,6 +72,7 @@ public sealed partial class CompanionManager
             if (role == RealtimeTranscriptRole.User)
             {
                 LastTranscript = text;
+                Island.LiveAskTranscript = text;
                 AppLog.Write($"talk: you said ({text.Length} chars)");
                 // A new question: the last answer's next questions go.
                 WithdrawNextQuestions();
@@ -119,12 +120,18 @@ public sealed partial class CompanionManager
             Overlay.ScheduleTransientHideIfNeeded();
         };
         client.OnEvent = line => AppLog.Write($"realtime: {line}");
+        client.OnMicrophoneUnavailable = reason =>
+        {
+            if (!UsesRealtimeVoice || !realtimePressHeld) return;
+            ShowMicrophoneFailure(reason);
+        };
         client.OnStopListeningRequested = EndHandsFreeBySignOff;
         // A socket that died under a turn used to leave the state on processing for good, which also
         // refused dictation. Unstick it and say why; the next press reconnects.
         client.OnTurnHeardNothing = () =>
         {
-            if (!UsesRealtimeVoice || VoiceState != CompanionVoiceState.Processing) return;
+            // A newer press already holds the key: the tap before it has nothing to say.
+            if (!UsesRealtimeVoice || realtimePressHeld || VoiceState != CompanionVoiceState.Processing) return;
             VoiceState = CompanionVoiceState.Idle;
             Overlay.StreamCursorCaption($"Didn't catch that. Hold {TalkKeysCaption} while you talk.", holdSeconds: 5);
             Overlay.ScheduleTransientHideIfNeeded();
@@ -201,6 +208,13 @@ public sealed partial class CompanionManager
         {
             // The last of the audio has played: the caption can go.
             if (eventArgs.PropertyName == nameof(RealtimeVoiceClient.IsSpeaking) && !client.IsSpeaking) FadeFastVoiceCaptionOnceSaid();
+            // The press's audio is now being forwarded: only from here is it Listening, with the meter.
+            if (eventArgs.PropertyName == nameof(RealtimeVoiceClient.IsCapturing) && client.IsCapturing
+                && UsesRealtimeVoice && realtimePressHeld && Island.IsMicrophoneStarting)
+            {
+                VoiceState = CompanionVoiceState.Listening;
+                return;
+            }
             if (eventArgs.PropertyName != nameof(RealtimeVoiceClient.InputLevel)) return;
             if (!UsesRealtimeVoice || VoiceState != CompanionVoiceState.Listening) return;
             CurrentAudioPowerLevel = client.InputLevel;
@@ -319,11 +333,18 @@ public sealed partial class CompanionManager
                 Overlay.ClearDetectedElementLocation();
                 StopSavingTheDrawing();
                 TeacherPlugin.ClearBoardForNewQuestion();
-                VoiceState = CompanionVoiceState.Listening;
+                BeginTalkPress();
+                realtimePressHeld = true;
+                // Acknowledged now; Listening waits for the client's IsCapturing (the connect and the microphone come first).
+                VoiceState = CompanionVoiceState.Processing;
+                Island.IsMicrophoneStarting = true;
                 _ = BeginRealtimePushToTalkAsync();
                 break;
             case BuddyPushToTalkShortcut.ShortcutTransition.Released:
-                if (VoiceState != CompanionVoiceState.Listening) return;
+                if (!realtimePressHeld) return;
+                realtimePressHeld = false;
+                // Esc, a lost connection or a microphone failure already settled the press.
+                if (VoiceState is not (CompanionVoiceState.Listening or CompanionVoiceState.Processing) || microphoneFailedThisPress) return;
                 VoiceState = CompanionVoiceState.Processing;
                 RealtimeVoiceClient.EndPushToTalk();
                 break;
@@ -336,12 +357,13 @@ public sealed partial class CompanionManager
         {
             ConfigureRealtimeCallbacksIfNeeded();
             await RealtimeVoiceClient.ConnectIfNeededAsync(IsAlwaysListening ? RealtimeTurnMode.AlwaysOn : RealtimeTurnMode.PushToTalk);
-            if (VoiceState != CompanionVoiceState.Listening) return;
+            if (!realtimePressHeld) return;
             RealtimeVoiceClient.BeginPushToTalk();
         }
         catch (Exception error)
         {
             AppLog.Write($"realtime unavailable: {error.Message}");
+            realtimePressHeld = false;
             VoiceState = CompanionVoiceState.Idle;
             LastQuestionFailed = true;
             SpeakWithSystemVoice("Realtime voice is unavailable right now.");
