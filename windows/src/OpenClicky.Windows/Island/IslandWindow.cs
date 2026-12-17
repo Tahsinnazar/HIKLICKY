@@ -24,6 +24,7 @@ using OpenClicky.Core.Platform;
 using OpenClicky.Core.Plugins;
 using OpenClicky.Core.Plugins.Shelf;
 using OpenClicky.Core.Pointing;
+using OpenClicky.Windows.Agents;
 using OpenClicky.Windows.Overlay;
 using OpenClicky.Windows.Plugins.Shelf;
 using OpenClicky.Windows.Theme;
@@ -62,6 +63,8 @@ public sealed class IslandWindow : Window
     private ScreenRect appliedWindowFrame = ScreenRect.Empty;
     private int pendingShrinkGeneration;
     private string contentKey = "";
+    private AgentWorkspaceWindow? teamWorkspace;
+    private bool teamWorkspaceReady;
     private nint windowBeforeKeyboard;
     private bool isClosed;
     private double lastFrameTime;
@@ -98,7 +101,11 @@ public sealed class IslandWindow : Window
         Width = Math.Max(1, layout.WindowFrame.Width);
         Height = Math.Max(1, layout.WindowFrame.Height);
 
-        SourceInitialized += (_, _) => ApplyWindowFrame(model.Layout.WindowFrame);
+        SourceInitialized += (_, _) =>
+        {
+            teamWorkspaceReady = true;
+            ApplyWindowFrame(model.Layout.WindowFrame);
+        };
         DpiChanged += (_, _) => ApplyWindowFrame(appliedWindowFrame.IsEmpty ? model.Layout.WindowFrame : appliedWindowFrame);
         model.LayoutChanged += OnLayoutChanged;
         model.PropertyChanged += OnModelPropertyChanged;
@@ -116,6 +123,7 @@ public sealed class IslandWindow : Window
         if (isClosed) return;
         RebuildContentIfNeeded();
         ResizeWindow();
+        SyncTeamWorkspace();
     }
 
     private void OnModelPropertyChanged(object? sender, PropertyChangedEventArgs eventArgs)
@@ -246,6 +254,7 @@ public sealed class IslandWindow : Window
     {
         appliedWindowFrame = frameInDips;
         FloatingWindowSupport.PlaceInPixels(this, screen.DipsToPixels(frameInDips));
+        SyncTeamWorkspace();
         var handle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
         // Hidden and idle, the island is nothing at all: no hover zone, no click target.
         FloatingWindowSupport.SetExtendedStyles(handle, clickThrough: model.IsInvisible, noActivate: windowBeforeKeyboard == 0);
@@ -527,9 +536,25 @@ public sealed class IslandWindow : Window
 
     public bool HasKeyboard => windowBeforeKeyboard != 0;
 
+    private void SyncTeamWorkspace()
+    {
+        if (!teamWorkspaceReady || isClosed) return;
+        var show = model.Expansion == IslandExpansion.Full && model.ActiveComponent.Id == IslandComponentRegistry.WorkspaceId;
+        if (!show)
+        {
+            if (teamWorkspace is { IsVisible: true }) teamWorkspace.Hide();
+            return;
+        }
+        teamWorkspace ??= new AgentWorkspaceWindow();
+        teamWorkspace.Place(model, screen);
+        teamWorkspace.EnsureRuntime();
+    }
+
     private void TearDown()
     {
         isClosed = true;
+        teamWorkspace?.Close();
+        teamWorkspace = null;
         CompositionTarget.Rendering -= OnRendering;
         model.LayoutChanged -= OnLayoutChanged;
         model.PropertyChanged -= OnModelPropertyChanged;

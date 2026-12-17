@@ -359,3 +359,17 @@ public static class IslandExpansionRules
         (inputs.IsSetupInProgress || (inputs.IsSpeaking && !inputs.IsPinnedOpen) || (!inputs.IsHovering && !inputs.IsPinnedOpen))
         && !inputs.IsComposerOpen && (!inputs.HoldsOpenForShelf || inputs.IsSetupInProgress);
 }
+
+/// <summary>The team workspace inside the open island: the design size, shrunk so it stays on the work area.</summary>
+public static class IslandWorkspaceLayout
+{
+    public const double DesignWidth = 1100;
+    public const double DesignHeight = 680;
+
+    public static (double Width, double Height) For(ScreenRect visible)
+    {
+        var width = Math.Min(DesignWidth, Math.Max(512, visible.Width - 48));
+        var height = Math.Min(DesignHeight, Math.Max(240, visible.Height - 80));
+        return (width, height);
+    }
+}

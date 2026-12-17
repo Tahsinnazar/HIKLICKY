@@ -839,6 +839,10 @@ internal sealed class FullPanelView : Grid, IIslandContent
         // One round button per tool that is on (shelf, clipboard, notes, timer).
         controls.Children.Add(IslandComponentViews.ToolButtons(model));
         // Settings and quit are round buttons that light up under the pointer, like the tools (IslandIconButtonStyle).
+        var team = new IslandIconButton(IslandComponentRegistry.Workspace.Glyph, 12, L.T("Open the team workspace"), () =>
+            model.SelectComponent(IslandComponentRegistry.WorkspaceId));
+        team.Margin = new Thickness(6, 0, 0, 0);
+        controls.Children.Add(team);
         var gear = new IslandIconButton(Icons.Settings, 12, IslandTexts.SettingsToolTip, () =>
         {
             model.Dismiss();

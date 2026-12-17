@@ -53,6 +53,18 @@ public static class AgentRuntimeEndpoints
     }
 
     /// <summary>A directory that contains <see cref="EntryScript"/>, or null. An external checkout is accepted only when named.</summary>
+    /// <summary>The configured root, then a one-line path file under the app's data folder. A path that has no
+    /// <see cref="EntryScript"/> is ignored.</summary>
+    public static string? ResolveRoot()
+    {
+        var configured = FindRoot(Environment.GetEnvironmentVariable(RootEnvironmentVariable));
+        if (configured is not null) return configured;
+        var pointer = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpenClicky", "agent-runtime-root.txt");
+        if (!File.Exists(pointer)) return null;
+        var line = File.ReadLines(pointer).FirstOrDefault()?.Trim();
+        return FindRoot(line);
+    }
+
     public static string? FindRoot(string? configuredPath)
     {
         if (string.IsNullOrWhiteSpace(configuredPath)) return null;

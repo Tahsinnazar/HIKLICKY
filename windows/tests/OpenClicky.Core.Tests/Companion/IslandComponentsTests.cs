@@ -68,7 +68,7 @@ public class IslandComponentsTests
         settings.SetPluginEnabled(IslandPluginRegistry.SystemId, true);
         Assert.True(settings.IsEnabled(IslandPluginRegistry.SystemId, registry));
         Assert.Equal(IslandPluginRegistry.SystemId, settings.ResolvedDefaultId(registry));
-        Assert.Equal(new HashSet<string> { "home", "shortcuts", "transcript", "agent", "teacher", "system" }, settings.EnabledIds(registry));
+        Assert.Equal(new HashSet<string> { "home", "shortcuts", "transcript", "agent", "teacher", "workspace", "system" }, settings.EnabledIds(registry));
         settings.SetPluginEnabled(IslandPluginRegistry.SystemId, false);
         Assert.Empty(settings.EnabledPlugins);
     }
@@ -87,20 +87,20 @@ public class IslandComponentsTests
     public void TheOrderDropsUnknownIdsAndAppendsMissingOnes()
     {
         var settings = new IslandComponentSettings(Preferences.InMemory()) { Order = ["system", "gone"] };
-        Assert.Equal(["system", "home", "shortcuts", "transcript", "agent", "teacher", "shelf", "agents", "media", "timer", "notes", "clipboard"],
+        Assert.Equal(["system", "home", "shortcuts", "transcript", "agent", "teacher", "workspace", "shelf", "agents", "media", "timer", "notes", "clipboard"],
             settings.ResolvedOrder(IslandComponentRegistry.All));
     }
 
     [Fact]
     public void TheRealRegistryListsTheBuiltInsThenThePlugins()
     {
-        Assert.Equal(["home", "shortcuts", "transcript", "agent", "teacher", "system", "shelf", "agents", "media", "timer", "notes", "clipboard"],
+        Assert.Equal(["home", "shortcuts", "transcript", "agent", "teacher", "workspace", "system", "shelf", "agents", "media", "timer", "notes", "clipboard"],
             IslandComponentRegistry.All.Select(component => component.Id));
-        // Home's height follows what is on (IslandHomeLayoutTests).
-        Assert.Equal([45, 52, 52, 64, 84, 84, 76, 84, 110, 120, 130], IslandComponentRegistry.All.Skip(1).Select(component => component.PreferredHeight));
-        Assert.Equal([false, false, false, false, false, true, true, true, true, true, true, true], IslandComponentRegistry.All.Select(component => component.IsPlugin));
+        // Home's height follows what is on (IslandHomeLayoutTests). The team workspace records its design height.
+        Assert.Equal([45, 52, 52, 64, 680, 84, 84, 76, 84, 110, 120, 130], IslandComponentRegistry.All.Skip(1).Select(component => component.PreferredHeight));
+        Assert.Equal([false, false, false, false, false, false, true, true, true, true, true, true, true], IslandComponentRegistry.All.Select(component => component.IsPlugin));
         Assert.Equal(["system", "shelf", "agents", "media", "timer", "notes", "clipboard"], IslandPluginRegistry.All.Select(plugin => plugin.Id));
-        Assert.Equal([false, false, false, false, true, true, true, true, true, true, true, true],
+        Assert.Equal([false, false, false, false, true, false, true, true, true, true, true, true, true],
             IslandComponentRegistry.All.Select(component => component.SettingsDetail is not null));
         Assert.All(IslandComponentRegistry.All, component => Assert.NotEqual("", component.Glyph));
         Assert.Equal(["shelf", "clipboard", "notes", "timer"], IslandPluginRegistry.ToolIds);
@@ -135,11 +135,11 @@ public class IslandComponentsTests
         var geometry = IslandGeometry.VirtualNotch(new ScreenRect(0, 0, 1920, 1080), new ScreenRect(0, 0, 1920, 1040));
         var model = new IslandModel(geometry);
         model.SetContext(IslandContext.Idle with { Now = Now, IsTakeLive = true, LiveTranscript = "hello" });
-        Assert.Equal(new IslandComponentSelection("transcript", ["home", "shortcuts", "transcript", "teacher"]), model.Selection);
+        Assert.Equal(new IslandComponentSelection("transcript", ["home", "shortcuts", "transcript", "teacher", "workspace"]), model.Selection);
         model.SetContext(IslandContext.Idle with { Now = Now, AgentActivityText = "ran: dir" });
-        Assert.Equal(new IslandComponentSelection("agent", ["home", "shortcuts", "agent", "teacher"]), model.Selection);
+        Assert.Equal(new IslandComponentSelection("agent", ["home", "shortcuts", "agent", "teacher", "workspace"]), model.Selection);
         model.SetContext(IslandContext.Idle with { Now = Now });
-        Assert.Equal(new IslandComponentSelection("home", ["home", "shortcuts", "teacher"]), model.Selection);
+        Assert.Equal(new IslandComponentSelection("home", ["home", "shortcuts", "teacher", "workspace"]), model.Selection);
     }
 
     /// <summary>The tools get buttons of their own in the band, and Now playing and System are on home, so the capsule
@@ -154,7 +154,7 @@ public class IslandComponentsTests
         };
         var geometry = IslandGeometry.VirtualNotch(new ScreenRect(0, 0, 1920, 1080), new ScreenRect(0, 0, 1920, 1040));
         var model = new IslandModel(geometry, componentSettings: settings);
-        Assert.Equal(["home", "shortcuts", "teacher"], model.CapsuleIds);
+        Assert.Equal(["home", "shortcuts", "teacher", "workspace"], model.CapsuleIds);
         Assert.Equal(["shelf", "clipboard", "notes", "timer"], model.ToolIds);
         Assert.True(model.ShowsCapsule);
         // A tool's button shows it; a second click goes back to where the island was.
@@ -234,5 +234,20 @@ public class IslandComponentsTests
         model.Placement = HUDPlacement.Right;
         Assert.Equal(360, model.Layout.FullWidth);
         Assert.Equal(model.Layout.BandRowHeight + 92, model.Layout.FullHeight);
+    }
+
+    [Fact]
+    public void TheTeamWorkspaceFillsTheWorkAreaAndStaysPinned()
+    {
+        var geometry = IslandGeometry.VirtualNotch(new ScreenRect(0, 0, 1920, 1080), new ScreenRect(0, 0, 1920, 1040));
+        var model = new IslandModel(geometry);
+        model.SelectComponent(IslandComponentRegistry.WorkspaceId);
+        Assert.Equal(IslandComponentRegistry.WorkspaceId, model.Selection.Active);
+        Assert.True(model.IsPinnedOpen);
+        Assert.Equal(1100, model.Layout.FullWidth);
+        Assert.Equal(model.Layout.BandRowHeight + 680, model.Layout.FullHeight);
+
+        var narrow = IslandGeometry.VirtualNotch(new ScreenRect(0, 0, 800, 600), new ScreenRect(0, 0, 800, 560));
+        Assert.Equal((752, 480), IslandWorkspaceLayout.For(narrow.VisibleFrame));
     }
 }

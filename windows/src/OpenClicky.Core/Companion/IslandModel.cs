@@ -133,6 +133,8 @@ public sealed partial class IslandModel : ObservableObject
     {
         componentOverride = id;
         RecomputeSelection();
+        // The team page sits in its own window over the slot. Leaving the pointer collapses the island, so keep it pinned.
+        if (id == IslandComponentRegistry.WorkspaceId) OpenPinned();
     }
 
     /// <summary>A plugin, the default, the order or one of home's switches changed in Settings: pick again. Home's
@@ -184,19 +186,24 @@ public sealed partial class IslandModel : ObservableObject
     private bool ShowsHomeDashboard => Selection.Active == IslandComponentRegistry.HomeId && !Placement.IsSideDrawer() && !HomeLayout.IsEmpty;
 
     /// <summary>The shortcuts (and home showing them) keep the panel's own body height (45, or 92 in a side drawer);
-    /// home's dashboard its row; anything else what it asks for.</summary>
+    /// home's dashboard its row; the team workspace the work area; anything else what it asks for.</summary>
     private double? SlotHeight
     {
         get
         {
             if (Selection.Active == IslandComponentRegistry.ShortcutsId) return null;
             if (Selection.Active == IslandComponentRegistry.HomeId) return ShowsHomeDashboard ? HomeLayout.Height : null;
+            if (Selection.Active == IslandComponentRegistry.WorkspaceId) return IslandWorkspaceLayout.For(Geometry.VisibleFrame).Height;
             return ActiveComponent.PreferredHeight;
         }
     }
 
-    /// <summary>Home's dashboard sets the open island's width; everything else keeps the standard one.</summary>
-    private double? SlotWidth => ShowsHomeDashboard ? HomeLayout.Width : null;
+    /// <summary>Home's dashboard sets the open island's width; the team workspace takes the work area, up to its design
+    /// width; everything else keeps the standard one.</summary>
+    private double? SlotWidth => ShowsHomeDashboard ? HomeLayout.Width
+        : Selection.Active == IslandComponentRegistry.WorkspaceId && !Placement.IsSideDrawer()
+            ? IslandWorkspaceLayout.For(Geometry.VisibleFrame).Width
+            : null;
 
     /// <summary>Sizes and frames for the current state.</summary>
     public IslandLayout Layout => new(Geometry, Placement, ContentState);

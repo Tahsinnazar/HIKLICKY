@@ -12,6 +12,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using OpenClicky.Core.Companion;
+using OpenClicky.Core.Localization;
 using OpenClicky.Core.Plugins;
 using OpenClicky.Core.Pointing;
 using OpenClicky.Windows.Plugins.ClipboardList;
@@ -36,6 +37,7 @@ internal static class IslandComponentViews
         IslandComponentRegistry.HomeId => model.HomeLayout.IsEmpty || model.Placement.IsSideDrawer() ? null : new IslandHomeView(model.HomeLayout),
         IslandComponentRegistry.TranscriptId => new TranscriptIslandView(hub),
         IslandComponentRegistry.AgentId => new AgentIslandView(hub, model),
+        IslandComponentRegistry.WorkspaceId => new TeamWorkspaceSlot(),
         IslandPluginRegistry.SystemId => new SystemIslandView(),
         IslandPluginRegistry.ShelfId => new ShelfIslandView(model),
         IslandPluginRegistry.AgentsId => new AgentsIslandView(),
@@ -211,4 +213,24 @@ internal sealed class AgentIslandView : Grid, IIslandContent
         barHighlight.Width = bar.ActualWidth * 0.3;
         Canvas.SetLeft(barHighlight, phase * bar.ActualWidth * 0.7);
     }
+}
+
+/// <summary>The island slot under the team page. The page itself is the owned workspace window, because the layered
+/// island cannot show a WebView2 child. This row is what remains visible if that window cannot open.</summary>
+internal sealed class TeamWorkspaceSlot : Grid, IIslandContent
+{
+    public TeamWorkspaceSlot()
+    {
+        Children.Add(new TextBlock
+        {
+            Text = L.T("Starting the team workspace."),
+            Foreground = DS.HUD.Text2Brush,
+            FontSize = 13,
+            Margin = new Thickness(4, 8, 4, 0),
+        });
+    }
+
+    public void Refresh() { }
+
+    public void Tick() { }
 }

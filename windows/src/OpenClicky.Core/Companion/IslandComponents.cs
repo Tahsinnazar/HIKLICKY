@@ -15,6 +15,7 @@
 
 using OpenClicky.Core.Configuration;
 using OpenClicky.Core.Plugins;
+using OpenClicky.Core.Pointing;
 using OpenClicky.Core.Plugins.Teacher;
 
 namespace OpenClicky.Core.Companion;
@@ -184,6 +185,8 @@ public static class IslandComponentRegistry
     public const string ShortcutsId = "shortcuts";
     public const string TranscriptId = "transcript";
     public const string AgentId = "agent";
+    /// <summary>The integrated multi-agent workspace (the OpenMausBot page), hosted in the open island.</summary>
+    public const string WorkspaceId = "workspace";
 
     /// <summary>The dashboard (IslandHome.cs): its height and width follow the columns that are on, so the island
     /// model asks <see cref="IslandHomeLayout"/> rather than this record's fixed height.</summary>
@@ -205,8 +208,12 @@ public static class IslandComponentRegistry
         IsAvailable = context => context.AgentActivityText is not null || context.IsResultCardUp,
     };
 
+    /// <summary>The integrated team workspace. Its real size follows the work area (<see cref="IslandWorkspaceLayout"/>);
+    /// this height is the design size the registry records.</summary>
+    public static IslandComponent Workspace { get; } = new(WorkspaceId, "Team", "", IslandWorkspaceLayout.DesignHeight);
+
     /// <summary>The Teacher is always here, with the switch that turns lessons on and off.</summary>
-    public static IReadOnlyList<IslandComponent> BuiltIns { get; } = [Home, Shortcuts, Transcript, Agent, TeacherPlugin.Component];
+    public static IReadOnlyList<IslandComponent> BuiltIns { get; } = [Home, Shortcuts, Transcript, Agent, TeacherPlugin.Component, Workspace];
 
     /// <summary>The built-ins first, then the plugins (off until turned on in Settings).</summary>
     public static IReadOnlyList<IslandComponent> All { get; } = [.. BuiltIns, .. IslandPluginRegistry.All];

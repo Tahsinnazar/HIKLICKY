@@ -443,6 +443,14 @@ public sealed class AppComposition : ICompanionHost, IDisposable
         screenMarker.Dispose();
         try
         {
+            Agents.AgentRuntimeSupervisor.Shared.Dispose();
+        }
+        catch (Exception error)
+        {
+            AppLog.Write($"quit: agent runtime stop failed ({error.Message})");
+        }
+        try
+        {
             Companion.Dispose();
         }
         catch (Exception error)
