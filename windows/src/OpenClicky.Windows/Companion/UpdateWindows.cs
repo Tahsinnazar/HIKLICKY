@@ -87,7 +87,7 @@ public sealed class UpdateWindows(Dispatcher dispatcher)
     {
         var window = new Window
         {
-            Title = "OpenClicky update",
+            Title = $"{OpenClicky.Core.Configuration.ProductIdentity.Name} update",
             Content = new Border { Padding = new Thickness(UpdateCards.ShadowMargin), Child = content },
             SizeToContent = SizeToContent.Height,
             Width = width + UpdateCards.ShadowMargin * 2,

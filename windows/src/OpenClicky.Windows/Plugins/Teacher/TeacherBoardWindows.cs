@@ -58,7 +58,7 @@ internal sealed class TeacherBoardWindows(IScreens screens) : ITeacherBoardSurfa
 
     private static Window MakeBoardWindow()
     {
-        var window = new Window { Title = "OpenClicky lesson", Width = 1, Height = 1 };
+        var window = new Window { Title = $"{OpenClicky.Core.Configuration.ProductIdentity.Name} lesson", Width = 1, Height = 1 };
         FloatingWindowSupport.Configure(window, clickThrough: true);
         // The lesson's text is drawn by hand in a layered window: grayscale, as the other floating windows.
         AutomationProperties.SetName(window, "Lesson on the board");
@@ -67,7 +67,7 @@ internal sealed class TeacherBoardWindows(IScreens screens) : ITeacherBoardSurfa
 
     private static Window MakeCloseButtonWindow()
     {
-        var window = new Window { Title = "OpenClicky clear the board", Width = CloseButtonSize, Height = CloseButtonSize };
+        var window = new Window { Title = $"{OpenClicky.Core.Configuration.ProductIdentity.Name} clear the board", Width = CloseButtonSize, Height = CloseButtonSize };
         FloatingWindowSupport.Configure(window, clickThrough: false);
         var glyph = IslandUi.Glyph(Icons.Close, 9, Brushes.White);
         glyph.HorizontalAlignment = HorizontalAlignment.Center;

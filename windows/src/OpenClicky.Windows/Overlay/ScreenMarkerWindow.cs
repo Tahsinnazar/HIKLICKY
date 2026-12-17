@@ -84,7 +84,7 @@ public sealed class ScreenMarkerWindow : IScreenMarkerSurface, IDisposable
             },
         };
         canvas.Children.Add(hint);
-        window = new Window { Content = canvas, Title = "OpenClicky marker" };
+        window = new Window { Content = canvas, Title = $"{OpenClicky.Core.Configuration.ProductIdentity.Name} marker" };
         FloatingWindowSupport.Configure(window, clickThrough: false, noActivate: false);
         window.Left = screen.BoundsInDips.X;
         window.Top = screen.BoundsInDips.Y;

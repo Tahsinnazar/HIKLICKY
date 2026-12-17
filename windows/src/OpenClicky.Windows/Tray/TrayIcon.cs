@@ -47,7 +47,7 @@ public sealed class TrayIcon : IDisposable
     {
         this.readState = readState;
         icon = LoadIcon();
-        notifyIcon = new NotifyIcon { Icon = icon, Text = "OpenClicky", Visible = false };
+        notifyIcon = new NotifyIcon { Icon = icon, Text = ProductIdentity.Name, Visible = false };
         notifyIcon.ContextMenuStrip = new ContextMenuStrip { ShowCheckMargin = true, ShowImageMargin = false, RightToLeft = L.IsRightToLeft ? RightToLeft.Yes : RightToLeft.No };
         notifyIcon.ContextMenuStrip.Opening += (_, _) => BuildMenu(notifyIcon.ContextMenuStrip);
         // Either click opens the menu, as on the Mac.

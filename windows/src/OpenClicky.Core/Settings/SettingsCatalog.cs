@@ -644,7 +644,7 @@ public sealed class SettingsCatalog
         };
         return
         [
-            Item("about.app", "", "OpenClicky", VersionLine(AppVersion.ShortVersion, AppVersion.BuildNumber),
+            Item("about.app", "", ProductIdentity.Name, VersionLine(AppVersion.ShortVersion, AppVersion.BuildNumber),
                 ["version", "about", "build", "mit", "license", "update", "updates", "velopack", "check now"]),
             Item("about.source", L.T("Help"), L.T("Source code"), L.T("Issues and pull requests welcome."), ["github", "source", "license", "mit", "code"]),
             Item("about.reportBug", L.T("Help"), L.T("Report a bug"), L.T("Attach the log. It lists what each take did, not what you said."),

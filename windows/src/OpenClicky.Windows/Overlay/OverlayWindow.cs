@@ -139,7 +139,7 @@ public sealed class OverlayWindow : Window
         screenFrame = screen.FrameInPixels();
         screenWidth = screen.BoundsInDips.Width;
         screenHeight = screen.BoundsInDips.Height;
-        Title = "OpenClicky pointer";
+        Title = $"{OpenClicky.Core.Configuration.ProductIdentity.Name} pointer";
         FloatingWindowSupport.Configure(this, clickThrough: true);
         viewportWidth = Math.Min(ViewportLeftReach + ViewportRightReach, screenWidth);
         viewportHeight = Math.Min(ViewportTopReach + ViewportBottomReach, screenHeight);

@@ -237,11 +237,11 @@ public sealed class AppComposition : ICompanionHost, IDisposable
         }
     }
 
-    /// <summary>Looks for the integrated agent runtime on loopback and records whether it answered. A missing runtime
-    /// does not block the island: supervision starts only after the runtime lives in this repository.</summary>
+    /// <summary>One launch brings up the island and, when a runtime root is configured, the team server on loopback.
+    /// A missing runtime does not block the island.</summary>
     private static void NoteAgentRuntime()
     {
-        var root = AgentRuntimeEndpoints.FindRoot(Environment.GetEnvironmentVariable(AgentRuntimeEndpoints.RootEnvironmentVariable));
+        var root = AgentRuntimeEndpoints.ResolveRoot();
         AppLog.Write(root is null
             ? "agent runtime: no root configured"
             : $"agent runtime: root {root}");
@@ -249,8 +249,7 @@ public sealed class AppComposition : ICompanionHost, IDisposable
         {
             try
             {
-                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
-                var health = await AgentRuntimeProbe.CheckAsync(HttpClients.Shared, AgentRuntimeEndpoints.DefaultBase, timeout.Token);
+                var health = await Agents.AgentRuntimeSupervisor.Shared.EnsureAsync(CancellationToken.None);
                 AppLog.Write(health.IsOpenMausBot
                     ? $"agent runtime: openmausbot {health.Version ?? "unversioned"} pid {health.ProcessId}"
                     : $"agent runtime: not reachable ({health.Failure})");

@@ -19,6 +19,7 @@ using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Shapes;
 using OpenClicky.Core.Companion;
+using OpenClicky.Core.Configuration;
 using OpenClicky.Core.Pointing;
 using OpenClicky.Windows.Overlay;
 using OpenClicky.Windows.Theme;
@@ -207,7 +208,7 @@ internal sealed class BuddyBadgeView : Grid
         var name = hub.IsMicrophoneStarting ? "Starting microphone"
             : listening ? "Listening"
             : hub.VoiceState == CompanionVoiceState.Processing ? "Working"
-            : "OpenClicky";
+            : ProductIdentity.Name;
         System.Windows.Automation.AutomationProperties.SetName(this, name);
     }
 

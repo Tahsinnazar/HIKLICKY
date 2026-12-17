@@ -53,7 +53,7 @@ public sealed class AgentResultCardWindow : Window
     {
         this.model = model;
         this.screens = screens;
-        Title = "OpenClicky agent";
+        Title = $"{OpenClicky.Core.Configuration.ProductIdentity.Name} agent";
         FloatingWindowSupport.Configure(this, clickThrough: false);
         SizeToContent = SizeToContent.Height;
         Width = CardWidth + ShadowMargin * 2;

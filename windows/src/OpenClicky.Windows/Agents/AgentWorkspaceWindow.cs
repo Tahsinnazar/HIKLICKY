@@ -27,7 +27,7 @@ internal sealed class AgentWorkspaceWindow : Window
 
     public AgentWorkspaceWindow()
     {
-        Title = "OpenClicky team";
+        Title = $"{ProductIdentity.Name} team";
         WindowStyle = WindowStyle.None;
         ResizeMode = ResizeMode.NoResize;
         ShowInTaskbar = false;

@@ -7,6 +7,9 @@
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>OpenClicky</AssemblyName>
+    <Product>Hiklicky</Product>
+    <AssemblyTitle>Hiklicky</AssemblyTitle>
+    <Description>Hiklicky combines the OpenClicky desktop companion with the OpenMausBot team runtime.</Description>
     <RootNamespace>OpenClicky.Windows</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>

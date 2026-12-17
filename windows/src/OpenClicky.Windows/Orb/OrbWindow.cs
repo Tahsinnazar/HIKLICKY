@@ -62,7 +62,7 @@ public sealed class OrbWindow : Window
         this.settings = settings;
         this.screens = screens;
         dispatcher = Dispatcher.CurrentDispatcher;
-        Title = "OpenClicky orb";
+        Title = $"{OpenClicky.Core.Configuration.ProductIdentity.Name} orb";
         FloatingWindowSupport.Configure(this, clickThrough: false);
         hintText = Text("", 10, Brushes.Gray, FontWeights.Medium);
         hintText.HorizontalAlignment = HorizontalAlignment.Center;

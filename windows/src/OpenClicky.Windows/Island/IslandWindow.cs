@@ -77,7 +77,7 @@ public sealed class IslandWindow : Window
         this.model = model;
         this.hub = hub;
         this.screen = screen;
-        Title = "OpenClicky island";
+        Title = $"{OpenClicky.Core.Configuration.ProductIdentity.Name} island";
         FloatingWindowSupport.Configure(this, clickThrough: false);
         Content = root;
         root.Children.Add(dropCatcher);

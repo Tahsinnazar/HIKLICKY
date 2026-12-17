@@ -35,7 +35,7 @@ public sealed class NextQuestionsWindow(Dispatcher dispatcher)
         Close();
         var shown = new Window
         {
-            Title = "OpenClicky next questions",
+            Title = $"{OpenClicky.Core.Configuration.ProductIdentity.Name} next questions",
             SizeToContent = SizeToContent.Height,
             Width = CardWidth + ShadowMargin * 2,
         };

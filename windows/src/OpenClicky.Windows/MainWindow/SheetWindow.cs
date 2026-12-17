@@ -95,7 +95,7 @@ internal class SheetWindow : WpfUi.FluentWindow
     public static bool Confirm(Window? owner, DictationSettings settings, string title, string message, string actionTitle)
     {
         var confirmed = false;
-        var sheet = new SheetWindow(owner, settings, "OpenClicky", 420);
+        var sheet = new SheetWindow(owner, settings, OpenClicky.Core.Configuration.ProductIdentity.Name, 420);
         var body = Ui.VStack(8,
             Ui.Text(title, 16, SettingsLook.TextPrimary, FontWeights.SemiBold),
             Ui.Text(message, 13, SettingsLook.TextSecondary));
