@@ -5,13 +5,13 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{DC9AED6C-8F49-4244-80B6-422B76D0ACE7}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OpenClicky.Core", "src\OpenClicky.Core\OpenClicky.Core.csproj", "{B667EDB8-8FBF-40EE-9570-002D763F1132}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HiKlickey.Core", "src\OpenClicky.Core\OpenClicky.Core.csproj", "{B667EDB8-8FBF-40EE-9570-002D763F1132}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OpenClicky.Windows", "src\OpenClicky.Windows\OpenClicky.Windows.csproj", "{80501F89-C5FF-4053-A325-542A3DD0A4D5}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HiKlickey.Windows", "src\OpenClicky.Windows\OpenClicky.Windows.csproj", "{80501F89-C5FF-4053-A325-542A3DD0A4D5}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{975E767A-01F2-4278-9720-85EA896C2344}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OpenClicky.Core.Tests", "tests\OpenClicky.Core.Tests\OpenClicky.Core.Tests.csproj", "{554AD3B3-DA8C-4017-9154-70E0CD0A88CA}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HiKlickey.Core.Tests", "tests\OpenClicky.Core.Tests\OpenClicky.Core.Tests.csproj", "{554AD3B3-DA8C-4017-9154-70E0CD0A88CA}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

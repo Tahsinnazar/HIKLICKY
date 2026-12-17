@@ -6,15 +6,15 @@
     <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
-    <AssemblyName>OpenClicky</AssemblyName>
+    <AssemblyName>HiKlickey</AssemblyName>
     <Product>Klicky Bot</Product>
     <AssemblyTitle>Klicky Bot</AssemblyTitle>
-    <Description>Klicky Bot combines the OpenClicky desktop companion with the OpenMausBot team runtime.</Description>
-    <RootNamespace>OpenClicky.Windows</RootNamespace>
+    <Description>Klicky Bot combines the HiKlickey desktop companion with the OpenMausBot team runtime.</Description>
+    <RootNamespace>HiKlickey.Windows</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
-    <StartupObject>OpenClicky.Windows.Program</StartupObject>
+    <StartupObject>HiKlickey.Windows.Program</StartupObject>
     <ApplicationIcon>Assets/OpenClicky.ico</ApplicationIcon>
   </PropertyGroup>
 
