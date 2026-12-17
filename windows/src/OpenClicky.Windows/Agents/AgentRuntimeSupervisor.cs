@@ -45,6 +45,11 @@ public sealed class AgentRuntimeSupervisor : IDisposable
             };
             foreach (var argument in AgentRuntimeEndpoints.ServeArguments(AgentRuntimeEndpoints.DefaultPort, data))
                 start.ArgumentList.Add(argument);
+            // Environment is a copy of this process's variables. The key is added there and is not logged.
+            var openAIKeyReady = AgentRuntimeCredentials.HandOpenAIKey(start.Environment, ProviderRouter.CurrentCredentials().OpenAIKey);
+            AppLog.Write(openAIKeyReady
+                ? "agent runtime: an OpenAI key is available to the process"
+                : "agent runtime: no OpenAI key in settings; the runtime will start without one");
             child = Process.Start(start);
             if (child is null) return Publish(AgentRuntimeHealth.Unreachable("the runtime process did not start"));
             AppLog.Write($"agent runtime: started pid {child.Id} from {root}");
@@ -53,7 +58,11 @@ public sealed class AgentRuntimeSupervisor : IDisposable
             {
                 if (child.HasExited) return Publish(AgentRuntimeHealth.Unreachable($"runtime exited ({child.ExitCode})"));
                 health = await ProbeAsync(cancellationToken).ConfigureAwait(false);
-                if (health.IsOpenMausBot) return Publish(health);
+                if (health.IsOpenMausBot)
+                {
+                    if (!openAIKeyReady) await NoteLocalModelAsync(cancellationToken).ConfigureAwait(false);
+                    return Publish(health);
+                }
                 await Task.Delay(TimeSpan.FromMilliseconds(500), cancellationToken).ConfigureAwait(false);
             }
             return Publish(health);
@@ -69,6 +78,23 @@ public sealed class AgentRuntimeSupervisor : IDisposable
         finally
         {
             gate.Release();
+        }
+    }
+
+    private static async Task NoteLocalModelAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            var note = await AgentRuntimeLocalModel.PrepareAsync(HttpClients.Shared, AgentRuntimeEndpoints.DefaultBase, cancellationToken).ConfigureAwait(false);
+            AppLog.Write($"agent runtime: {note}");
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception error)
+        {
+            AppLog.Write($"agent runtime: local model was not selected ({error.GetType().Name})");
         }
     }
 
