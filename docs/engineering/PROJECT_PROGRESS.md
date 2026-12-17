@@ -209,3 +209,25 @@ Blockers:
 - No OpenAI key is configured. OpenAI remains the preferred provider once a key is saved in desktop settings.
 - The local Ollama model cannot load until the GPU has memory for it.
 - `LICENSE` at the repo root is still empty and must be reviewed before a commit.
+
+## Checkpoint 2026-12-17 — the Island page is the local owner
+
+Objective: the Team window should open the workspace instead of the "Connect" pairing page. The pairing page stays in the app for phones and other computers.
+
+Cause: the Island page is a browser, so the source server answers `GET /api/auth/session` with 401 `serverError.auth.browserNotSignedIn`, and the existing page renders that as pairing. The server already has a development switch for this: `OMB_DEV_TRUST_LOCAL_BROWSER=1` is honored only for a server run from TypeScript source with owner trust. A packaged server ignores it.
+
+Changed:
+- `windows/src/OpenClicky.Core/Agents/AgentRuntimeCredentials.cs` — `HandLocalBrowserTrust` sets that switch unless the operator already set it.
+- `windows/src/OpenClicky.Windows/Agents/AgentRuntimeSupervisor.cs` — the process this app starts receives it. A runtime already listening is left alone.
+- The solution and project references pointed at `HiKlickey.Core` and `HiKlickey.Windows` folders that are not on disk, and the window project asked for `Assets/HiKlickey.ico`, which is not there. Those paths now point at the existing `OpenClicky.*` projects and `Assets/OpenClicky.ico`, so the host builds.
+
+Commands and results:
+- Isolated runtime from `apps/agent-runtime/openmausbot`, port 49831, temp data dir, `OMB_DEV_TRUST_LOCAL_BROWSER=1`: health answered, then a request with `Sec-Fetch-Site`, `Sec-Fetch-Dest`, `Sec-Fetch-Mode`, and a loopback `Origin` got `GET /api/auth/session` status 200, kind `loopback`. That process and the temp dir were removed. Port 8799 was not used.
+- `dotnet build src\OpenClicky.Windows\OpenClicky.Windows.csproj` — succeeded, 0 errors, the pre-existing WFAC010 warning.
+- `dotnet test` for `AgentRuntimeHealthTests` did not run to completion. The test project fails to compile on unrelated missing members (`AssistantName.Pinned`, `AnswerStyle.Pinned`, `ModelDownload.UnpackAsync`, and others).
+
+Working: a development server this app starts treats this computer's browser as the owner, so the pairing page is not the session result.
+
+Not done, and not claimed:
+- The open Team window was not reloaded. Port 8799 is already taken by the HiKlickey process launched from `D:\FYP copy 1`. That process does not have the switch. Quit it and start this checkout, then open Team again.
+- Pairing for another browser, a phone, or a packaged server was not removed.
