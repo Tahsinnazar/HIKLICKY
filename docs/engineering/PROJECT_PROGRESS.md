@@ -68,5 +68,107 @@ Not verified in a live click: WebView2 focus, typing, DPI, a second monitor, and
 Blockers:
 - OpenMausBot source is still outside this repository. One install cannot yet carry the runtime without that checkout or the path file.
 - The server log says the open-source edition has no `license.key`. That is recorded, not bypassed.
-- No model call was made. Real inference is the next milestone after the page is on screen.
+- No model call was made in that checkpoint. The following checkpoint adds the send path. A live model call is still not verified.
 - `LICENSE` in the working tree is still modified and must be reviewed before a commit.
+
+## Checkpoint 2026-12-17 — typed Team request reaches the runtime
+
+Objective: a line typed in the island composer while Team is the open component is handed to the OpenMausBot runtime and, when a bot text reply follows that send, shown and spoken. The ask lane and the OpenClicky CLI stay in place for every other component.
+
+Decisions:
+- The handoff is `POST /api/bots/:id/messages` with `{ text }`, then `GET /api/threads/:id/messages`. The host picks the bot marked `defaultBot`, otherwise the chief, otherwise the first. It does not create a bot and it does not attach a screenshot.
+- The composer notes the open component at the moment of Enter. That note is cleared even when the line is empty, so a later question is not sent to the team by accident. An explicit agent-thread follow-up still goes to that thread.
+- Waiting stops after 90 seconds. An accepted turn that has not replied yet is reported as still working. Cancelling the wait does not cancel the runtime's turn.
+
+Changed:
+- `windows/src/OpenClicky.Core/Agents/AgentRuntimeConversation.cs`
+- `windows/src/OpenClicky.Core/Companion/CompanionManager.TeamRuntime.cs`
+- Composer routing in `IslandModel.cs` (`IslandCompanionModel.NoteComposerComponent`), `IslandViews.cs`, `IslandWindow.cs`.
+- `InterruptCurrentAnswer` also cancels the team wait.
+
+Commands and results:
+- `dotnet test tests\OpenClicky.Core.Tests --filter FullyQualifiedName~AgentRuntimeConversationTests|FullyQualifiedName~IslandComponentsTests` — Passed, 23/23.
+- `dotnet build src\OpenClicky.Windows\OpenClicky.Windows.csproj` — succeeded, 0 errors, the pre-existing WFAC010 warning.
+
+Working: the client accepts a 202, ignores an older bot reply, and the composer event fires `TeamComposerSubmitted` only for the send that was noted as Team.
+
+Not verified:
+- No live model call. `GET http://127.0.0.1:8799/api/health` on this PC returned `app=openmausbot`, version `0.1.204`. That process was left alone. The integrated data directory `%LOCALAPPDATA%\OpenClicky\agent-runtime` has no `config.json`. `~\.openmausbot\config.json` has one instance and no api key field. A message was not posted into the running server.
+- The composer was not exercised in a live island session. Voice requests still use the original ask lane.
+
+Blockers:
+- OpenMausBot source is still outside this repository.
+- Real inference still needs a configured provider on the runtime this host starts, then one accepted send whose bot reply is read back.
+- `LICENSE` remains modified and must be reviewed before a commit.
+
+## Checkpoint 2026-12-17 — desktop OpenAI key handed to the runtime process
+
+Objective: when this app starts the team runtime, give that process the OpenAI key already stored for the desktop app. The runtime reads `OMB_OPENAI_API_KEY` (`server/config.ts`). The model stays the runtime's own choice.
+
+Decisions:
+- The key is copied onto the child process environment only. It is not written into the repository, not logged, and not sent to the embedded page.
+- A value already set on that process is left as it is.
+- A runtime that is already listening is still left alone, so this does not inject a key into a server this app did not start.
+
+Changed:
+- `windows/src/OpenClicky.Core/Agents/AgentRuntimeCredentials.cs`
+- `windows/src/OpenClicky.Windows/Agents/AgentRuntimeSupervisor.cs`
+
+Commands and results:
+- `dotnet test tests\OpenClicky.Core.Tests --filter FullyQualifiedName~AgentRuntimeHealthTests` — Passed, 8/8.
+- `dotnet build src\OpenClicky.Windows\OpenClicky.Windows.csproj` — succeeded, 0 errors, the pre-existing WFAC010 warning.
+
+On this PC, `%USERPROFILE%\.openclicky\shell.json` has no OpenAI key, and `OPENCLICKY_OPENAI_KEY` / `OMB_OPENAI_API_KEY` are unset. No model call was made.
+
+Blockers:
+- Add an OpenAI key in the desktop settings (`shell.json` `openaiApiKey`). The next launch of the team runtime can then use it. A live reply is still unverified.
+- OpenMausBot source is still outside this repository.
+- `LICENSE` remains modified and must be reviewed before a commit.
+
+## Checkpoint 2026-12-17 — team runtime copied into the repository
+
+Objective: one checkout contains the Apache-2.0 team runtime, and the host finds that copy before the external path file.
+
+Changed:
+- `apps/agent-runtime/openmausbot/` — 11,651 files from `D:\Source-References\OpenMausBot`, without `node_modules`, build output, `.git`, secret files, or `enterprise/` (that directory's license forbids redistribution).
+- `windows/src/OpenClicky.Core/Agents/AgentRuntimeHealth.cs` — `SelectRoot` order is environment, then the in-repo tree, then the path file.
+- `SOURCE_MIGRATION_MANIFEST.md`.
+
+Commands and results:
+- `dotnet test tests\OpenClicky.Core.Tests --filter FullyQualifiedName~AgentRuntimeHealthTests` — Passed, 10/10.
+- `dotnet build src\OpenClicky.Windows\OpenClicky.Windows.csproj` — succeeded, 0 errors, the pre-existing WFAC010 warning.
+- `pnpm install --ignore-scripts` in the imported tree — completed, about 43 s. `node_modules` stays untracked.
+- `node --experimental-strip-types server/openmausbot.ts serve` from `apps/agent-runtime/openmausbot` on port 49823 answered `app=openmausbot`, version `0.1.204`. That process was then stopped. Port 8799 was not used.
+
+The root `LICENSE` file is still empty. The imported Apache-2.0 notice and the MIT notice in `macos/OpenClicky/LICENSE` are the notices of record. No commit was made.
+
+## Checkpoint 2026-12-17 — cursor screen rides with a Team send
+
+Objective: a typed Team instruction takes one screenshot of the cursor's screen and hands that image to the runtime with the words. Capture stays on demand. A capture or upload that fails still sends the words.
+
+Decisions:
+- Reuse `POST /api/attachments` (raw bytes, 201 `{ path, mime, bytes }`) and the workspace image tag. The host does not write into the runtime's attachments directory itself.
+- Only a path whose file name is a UUID image is placed in the tag. The caption is one line: pixel size, pointer, and the front window title and app when those are readable.
+- The island detail line says "looking at your screen…" for that capture, then "sending to the team…". No separate screen toggle yet: sending from Team is the request to look.
+
+Changed:
+- `windows/src/OpenClicky.Core/Agents/AgentRuntimeConversation.cs`
+- `windows/src/OpenClicky.Core/Companion/CompanionManager.TeamRuntime.cs`
+- `windows/tests/OpenClicky.Core.Tests/Agents/AgentRuntimeConversationTests.cs`
+
+Commands and results:
+- `dotnet test tests\OpenClicky.Core.Tests --filter FullyQualifiedName~AgentRuntimeConversationTests` — Passed, 12/12, test duration 166 ms. The command including compile was about 19 s. Pre-existing CS8604 and xUnit1031 warnings only.
+- `dotnet build src\OpenClicky.Windows\OpenClicky.Windows.csproj` — succeeded, 0 errors, the pre-existing WFAC010 warning, about 9 s.
+- Isolated `node --experimental-strip-types server/openmausbot.ts serve` from `apps/agent-runtime/openmausbot`, free loopback port, temp data dir: `GET /api/health` returned `app=openmausbot`, version `0.1.204`. `POST /api/attachments` with `image/jpeg` returned `201`, name `6c950114-0933-42af-83dd-65ca4ef167a5.jpg`, 4 bytes. That process was stopped and the temp dir removed. Port 8799 was not used. No message was posted and no model was called.
+
+Working: the host can build the screen note and the image tag, and the vendored runtime accepts an image upload on loopback.
+
+Not done, and not claimed:
+- The composed message was not posted into a team turn, and no live model reply was read back.
+- The Island was not clicked. Voice still uses the original ask lane.
+- This PC still has no OpenAI key in `shell.json` or the environment, so a live reply cannot be verified until one is configured.
+- Collapse-while-running and reopening preserved workspace state are still unverified.
+
+Blockers:
+- Real inference needs an OpenAI key in the desktop settings before the next launch of the team runtime.
+- `LICENSE` at the repo root is still empty and must be reviewed before a commit.
