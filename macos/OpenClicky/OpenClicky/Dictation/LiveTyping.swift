@@ -1,6 +1,6 @@
 //
 //  LiveTyping.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Live typing: when a take will not be polished by a model, its words are typed into the app in
 //  front while the person is still speaking, instead of being pasted after the key comes up. The
@@ -289,13 +289,13 @@ enum LiveTypingExclusions {
     /// Why the focused field must not be typed into live (for the log), or nil when it may be.
     /// The target's own bundle id (from its pid) is the one that counts right after ⌘-Tab;
     /// `fieldBundleID` (NSWorkspace's front app at press) covers a pid that could not be named.
-    /// OpenClicky's own windows — the record page's "try it here" box — take the paste path,
+    /// HiKlickey's own windows — the record page's "try it here" box — take the paste path,
     /// whose landing the page already understands; typed live, the box got the words twice.
     static func reasonNotToType(into target: FocusedTextTarget, fieldBundleID: String?,
                                 ownProcessID: pid_t = getpid(), ownBundleID: String? = Bundle.main.bundleIdentifier) -> String? {
         let bundleIDs = [target.bundleID, fieldBundleID].compactMap { $0 }
         if target.processID == ownProcessID || (ownBundleID.map { bundleIDs.contains($0) } ?? false) {
-            return "openclicky's own window"
+            return "HiKlickey's own window"
         }
         if bundleIDs.contains(where: { terminalBundleIDs.contains($0) }) { return "a terminal" }
         return nil

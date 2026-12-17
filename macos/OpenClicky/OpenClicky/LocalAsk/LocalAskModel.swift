@@ -1,6 +1,6 @@
 //
 //  LocalAskModel.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The small model the local ask rung talks to, behind a protocol so the rung's decisions are
 //  unit-tested with a fake (CI has no model) and so another on-device model could take the

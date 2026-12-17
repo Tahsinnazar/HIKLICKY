@@ -3,7 +3,7 @@
 
 using System.Threading.Channels;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 public sealed class OrderedSocketSender
 {

@@ -5,18 +5,18 @@
 using System.Net;
 using System.Text;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Tests.Providers;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Tests.Providers;
 
-namespace OpenClicky.Core.Tests.Dictation;
+namespace HiKlickey.Core.Tests.Dictation;
 
 public sealed class AccountTakePolisherTests
 {
     private static HttpResponseMessage Response(int status, string body) => new((HttpStatusCode)status) { Content = new StringContent(body) };
 
     private static readonly BackendSignIn.SignInRejectionHandling NoSession = new(
-        _ => Task.FromResult(OpenClickyAuthSession.RejectionOutcome.SignedOut), () => Task.FromResult<string?>(null), () => Task.CompletedTask);
+        _ => Task.FromResult(HiKlickeyAuthSession.RejectionOutcome.SignedOut), () => Task.FromResult<string?>(null), () => Task.CompletedTask);
 
     private static AccountTakePolisher Polisher(Func<HttpRequestMessage, Task<HttpResponseMessage>> send) => new()
     {
@@ -60,10 +60,10 @@ public sealed class AccountTakePolisherTests
     public void PolishErrorsReadAsPlainSentences()
     {
         Assert.Equal(AccountLimitError.DailyLimit.Message(), AccountPolishException.ForLimit(AccountLimitError.DailyLimit).Message);
-        Assert.Equal("couldn't reach openclicky right now.", AccountPolishException.Unavailable(0).Message);
+        Assert.Equal("couldn't reach HiKlickey right now.", AccountPolishException.Unavailable(0).Message);
         Assert.Equal(AccountLimitErrors.ServiceTroubleMessage, AccountPolishException.Unavailable(503).Message);
-        Assert.Equal("couldn't reach openclicky right now.", AccountPolishException.Unavailable(500).Message);
-        Assert.Equal("couldn't reach openclicky right now.", AccountPolishException.ForLimit(AccountLimitError.TtsBudget).Message);
+        Assert.Equal("couldn't reach HiKlickey right now.", AccountPolishException.Unavailable(500).Message);
+        Assert.Equal("couldn't reach HiKlickey right now.", AccountPolishException.ForLimit(AccountLimitError.TtsBudget).Message);
     }
 
     [Fact]
@@ -177,7 +177,7 @@ public sealed class AnswerKeyTakePolisherTests
 public sealed class PolishErrorTests
 {
     [Fact]
-    public async Task AnOwnAnthropicKeyRefusalIsAnthropicsNotOpenClickys()
+    public async Task AnOwnAnthropicKeyRefusalIsAnthropicsNotHiKlickeys()
     {
         var polisher = new AnthropicTakePolisher("ak-user")
         {
@@ -240,6 +240,6 @@ public sealed class PolishErrorTests
         Assert.Equal("anthropic refused the request (401): bad", TakePolishException.Refused("anthropic", 401, " bad ").Message);
         Assert.Equal("openai refused the request.", TakePolishException.Refused("openai", 0, "").Message);
         Assert.Equal("openai sent back no text.", TakePolishException.EmptyAnswer("openai").Message);
-        Assert.Equal("openclicky refused the clean-up (500): boom", BackendPolishException.Refused(500, "boom").Message);
+        Assert.Equal("HiKlickey refused the clean-up (500): boom", BackendPolishException.Refused(500, "boom").Message);
     }
 }

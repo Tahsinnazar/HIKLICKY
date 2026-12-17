@@ -1,8 +1,8 @@
 //
 //  AnswerProvider.swift
-//  OpenClicky
+//  HiKlickey
 //
-//  Who can answer a question besides Anthropic and the OpenClicky backend. The ask lane, screen
+//  Who can answer a question besides Anthropic and the HiKlickey backend. The ask lane, screen
 //  grounding and the tour's demo all go through `ClaudeAPI.analyzeImageStreaming`; when
 //  ProviderRouter picks one of these sources, ClaudeAPI hands the same request to an
 //  `AnswerProvider`:
@@ -11,14 +11,14 @@
 //    - Google Gemini (GeminiAnswerProvider)
 //    - the Claude Code CLI on the person's Claude plan (ClaudeCodeAnswerProvider)
 //    - Codex on the person's ChatGPT plan (CodexAnswerProvider)
-//  Keys go straight to their vendor; nothing here talks to the OpenClicky backend.
+//  Keys go straight to their vendor; nothing here talks to the HiKlickey backend.
 //
 
 import Foundation
 
 /// The services that can answer, as the router and Settings name them.
 nonisolated enum AnswerSource: String, CaseIterable, Identifiable, Sendable {
-    case anthropic, openAI, openRouter, gemini, groq, mistral, xai, deepseek, openCode, claudeCodePlan, codexPlan, openClickyAccount
+    case anthropic, openAI, openRouter, gemini, groq, mistral, xai, deepseek, openCode, claudeCodePlan, codexPlan, HiKlickeyAccount
 
     var id: String { rawValue }
 
@@ -36,7 +36,7 @@ nonisolated enum AnswerSource: String, CaseIterable, Identifiable, Sendable {
         case .openCode: return "OpenCode"
         case .claudeCodePlan: return "Claude Code"
         case .codexPlan: return "Codex"
-        case .openClickyAccount: return "free credits"
+        case .HiKlickeyAccount: return "free credits"
         }
     }
 
@@ -53,7 +53,7 @@ nonisolated enum AnswerSource: String, CaseIterable, Identifiable, Sendable {
         case .openCode: return "OpenCode Zen"
         case .claudeCodePlan: return "Claude Code (your Claude plan)"
         case .codexPlan: return "Codex (your ChatGPT plan)"
-        case .openClickyAccount: return "OpenClicky free credits"
+        case .HiKlickeyAccount: return "HiKlickey free credits"
         }
     }
 
@@ -72,7 +72,7 @@ nonisolated enum AnswerSource: String, CaseIterable, Identifiable, Sendable {
         // Kimi K3 reads screenshots on Zen's chat completions endpoint (opencode.ai/inference/v1/models);
         // K2.5 and K2.6 answered "Model access is disabled" on 2026-11-05.
         case .openCode: return "kimi-k3"
-        case .claudeCodePlan, .codexPlan, .openClickyAccount: return nil // the CLI's or backend's own
+        case .claudeCodePlan, .codexPlan, .HiKlickeyAccount: return nil // the CLI's or backend's own
         }
     }
 

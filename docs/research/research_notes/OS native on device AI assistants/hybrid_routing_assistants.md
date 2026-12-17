@@ -100,7 +100,7 @@ Home Assistant's rule (shipped 2024.12, Dec 2024) is the strongest prior art for
 ### Inferences
 - The HA design works because the local tier is a closed grammar: "match" is binary and cheap, so there is no calibration problem. The cost is that a *mis*-match (grammar matched, but intent cannot execute) is indistinguishable from a success until execution, which is exactly the class of bug fixed in PR #186708 and the weather thread.
 - The explicit intent filter (withhold `HassGetState`/`HassMediaSearchAndPlay` when the LLM has control) is a hand-tuned "do not let the small tier answer questions it would answer badly" list — the same pitfall class as a small rewrite model answering instead of rewriting.
-- Keeping follow-ups with whichever tier answered last is a deliberate consistency choice; it trades a re-check for conversational continuity. For OpenClicky-style assistants, the analogous question is whether a correction after a local answer should re-run the local route.
+- Keeping follow-ups with whichever tier answered last is a deliberate consistency choice; it trades a re-check for conversational continuity. For HiKlickey-style assistants, the analogous question is whether a correction after a local answer should re-run the local route.
 - Warm-up during STT (PR #186711) is the HA answer to cold-start latency: prepare the local tier while audio is still arriving.
 
 ### Gaps
@@ -249,7 +249,7 @@ The recurring, sourced pitfalls are: the small model answering the dictation ins
 
 ### Inferences
 - The cheapest, most robust guards used in shipped products are deterministic: output-only prompt plus temperature 0, a length-ratio sanity check with pass-through, a timeout with pass-through, a reachability pre-flight before cloud calls, and idle unload of the local model. None requires a calibrated confidence score.
-- For a product like OpenClicky the pitfalls cluster into two design rules: (1) give the local tier only transformations with a checkable output shape (rewrite, cleanup, classify, extract), never open Q&A about the screen; (2) make every escalation visible (badge or spoken cue) so inconsistent voice is attributable rather than confusing.
+- For a product like HiKlickey the pitfalls cluster into two design rules: (1) give the local tier only transformations with a checkable output shape (rewrite, cleanup, classify, extract), never open Q&A about the screen; (2) make every escalation visible (badge or spoken cue) so inconsistent voice is attributable rather than confusing.
 
 ### Gaps
 - No Reddit/HN threads specifically about 8 GB Macs or first-load latency for dictation apps were found; only adjacent anecdotes.

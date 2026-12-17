@@ -1,6 +1,6 @@
 //
 //  AppUpdater.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Sparkle, started: daily checks against the feed in Info.plist (`SUFeedURL`, an appcast on the
 //  GitHub release), updates verified with the EdDSA key beside it (`SUPublicEDKey`), and a

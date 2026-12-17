@@ -1,6 +1,6 @@
 //
 //  ClipboardHistory.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The Clipboard plugin's list, kept in memory only: what was copied, newest first, at most 30,
 //  each copy once. Pure; reading and writing the pasteboard lives in `ClipboardPasteboard`.

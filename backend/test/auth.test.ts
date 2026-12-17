@@ -100,9 +100,9 @@ describe("session tokens", () => {
   });
   it("rejects a session token signed with the Supabase secret", async () => {
     const forged = await new SignJWT({})
-      .setProtectedHeader({ alg: "HS256", typ: "openclicky-session" })
+      .setProtectedHeader({ alg: "HS256", typ: "HiKlickey-session" })
       .setSubject("u")
-      .setIssuer("openclicky-backend")
+      .setIssuer("HiKlickey-backend")
       .setExpirationTime("5m")
       .sign(key(env.SUPABASE_JWT_SECRET!));
     await expect(verifySessionToken(forged, env)).rejects.toBeInstanceOf(AuthError);

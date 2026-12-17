@@ -52,7 +52,7 @@ export function ffmpegRecordArgs(opts: { seconds: number; outPath: string; devic
 }
 
 export function defaultRecordingPath(): string {
-  const dir = path.join(os.tmpdir(), "openclicky-audio");
+  const dir = path.join(os.tmpdir(), "HiKlickey-audio");
   fs.mkdirSync(dir, { recursive: true });
   return path.join(dir, `rec-${new Date().toISOString().replace(/[:.]/g, "-")}.wav`);
 }

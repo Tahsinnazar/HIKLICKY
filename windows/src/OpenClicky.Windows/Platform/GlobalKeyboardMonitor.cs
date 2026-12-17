@@ -1,10 +1,10 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Threading.Channels;
-using OpenClicky.Core.Platform;
-using static OpenClicky.Windows.Platform.NativeMethods;
+using HiKlickey.Core.Platform;
+using static HiKlickey.Windows.Platform.NativeMethods;
 
-namespace OpenClicky.Windows.Platform;
+namespace HiKlickey.Windows.Platform;
 
 /// <summary>
 /// WH_KEYBOARD_LL hook on its own thread with its own message loop (the Mac's listen-only CGEvent
@@ -37,10 +37,10 @@ public sealed class GlobalKeyboardMonitor : IGlobalKeyboardMonitor
 
             pendingEvents = Channel.CreateUnbounded<RawKeyEvent>(new UnboundedChannelOptions { SingleReader = true, SingleWriter = true });
             var reader = pendingEvents.Reader;
-            dispatchThread = new Thread(() => DispatchEvents(reader)) { IsBackground = true, Name = "OpenClicky keyboard events" };
+            dispatchThread = new Thread(() => DispatchEvents(reader)) { IsBackground = true, Name = "HiKlickey keyboard events" };
             dispatchThread.Start();
 
-            hookThread = new MessageLoopThread("OpenClicky keyboard hook", priority: ThreadPriority.Highest);
+            hookThread = new MessageLoopThread("HiKlickey keyboard hook", priority: ThreadPriority.Highest);
             hookProcedure = HookCallback;
             hookHandle = hookThread.Invoke(() => SetWindowsHookEx(WH_KEYBOARD_LL, hookProcedure!, GetModuleHandle(null), 0));
             if (hookHandle == 0)
@@ -97,7 +97,7 @@ public sealed class GlobalKeyboardMonitor : IGlobalKeyboardMonitor
         if (code != HC_ACTION) return CallNextHookEx(hookHandle, code, wParam, lParam);
 
         var data = Marshal.PtrToStructure<KBDLLHOOKSTRUCT>(lParam);
-        // Keystrokes OpenClicky typed itself (live typing, the synthetic paste) are not the person pressing keys.
+        // Keystrokes HiKlickey typed itself (live typing, the synthetic paste) are not the person pressing keys.
         if ((long)data.dwExtraInfo == LiveTypingMarker.Value) return CallNextHookEx(hookHandle, code, wParam, lParam);
 
         var virtualKey = (int)data.vkCode;

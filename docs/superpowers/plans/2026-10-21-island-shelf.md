@@ -14,10 +14,10 @@
 
 - Deployment target macOS 14.2; Swift Testing; no new dependencies.
 - Copy lower-case and short: "drop to keep", "copied", "drop files, text or links on the island to keep them handy".
-- Files are referenced, never copied or moved; only images dropped as data and the Finder icons are written under `~/Library/Application Support/OpenClicky/Shelf/`. Nothing is stat-ed at launch.
-- Test command: `cd macos/OpenClicky && xcodebuild test -project OpenClicky.xcodeproj -scheme OpenClicky -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO -only-testing:OpenClickyTests/<Suite>` (the scratch runner `t.sh Suite[,Suite]` wraps it).
+- Files are referenced, never copied or moved; only images dropped as data and the Finder icons are written under `~/Library/Application Support/HiKlickey/Shelf/`. Nothing is stat-ed at launch.
+- Test command: `cd macos/HiKlickey && xcodebuild test -project HiKlickey.xcodeproj -scheme HiKlickey -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO -only-testing:HiKlickeyTests/<Suite>` (the scratch runner `t.sh Suite[,Suite]` wraps it).
 - Swift Testing quirk: single literals in `#expect`.
-- Commit messages describe OpenClicky's own features; end with `Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>`.
+- Commit messages describe HiKlickey's own features; end with `Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>`.
 
 ## Review Focus
 
@@ -32,8 +32,8 @@
 ### Task 1: Shelf items and the store
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/ShelfStore.swift`
-- Test: `macos/OpenClicky/OpenClickyTests/ShelfStoreTests.swift`
+- Create: `macos/HiKlickey/HiKlickey/ShelfStore.swift`
+- Test: `macos/HiKlickey/HiKlickeyTests/ShelfStoreTests.swift`
 
 **Interfaces:**
 - Produces: `enum ShelfDrop: Equatable { case file(URL), text(String), link(URL), image(Data) }`; `struct ShelfItem: Codable, Identifiable, Equatable { let id: UUID; let kind: Kind; let title: String; let addedAt: Date; let iconPath: String?; enum Kind: Codable, Equatable { case file(path: String), text(String), link(URL), image(path: String) } ; static func title(for drop: ShelfDrop, now: Date) -> String }`; `@MainActor final class ShelfStore: ObservableObject { static let maximumItems = 40; @Published private(set) var items: [ShelfItem]; init(directory: URL, iconRenderer: ((URL) -> Data?)? = nil, now: @escaping () -> Date = Date.init); @discardableResult func add(_ drops: [ShelfDrop]) -> [ShelfItem]; func remove(id: UUID); func removeAll(); static var defaultDirectory: URL }` — newest first; `index.json` rewritten after each change; images → `<uuid>.png`, icons → `<uuid>-icon.png` (the renderer's data); removing an item deletes its files.
@@ -94,15 +94,15 @@
 ```
 
 - [ ] **Step 2: Run** `ShelfStoreTests`. Expected: build FAILS (types missing).
-- [ ] **Step 3: Implement** `ShelfStore.swift`. `add` prepends in the order given (so the first drop ends up newest? No: keep the order given, all of them ahead of the existing items: `new + items`), trims to 40 deleting the files of what falls off, saves. `title(for:)` text: trim whitespace, first line, prefix 40. Link: `host ?? absoluteString`. Image: `"image " + HH:mm` (`DateFormatter` with `dateFormat = "HH:mm"`). `defaultDirectory` = `~/Library/Application Support/OpenClicky/Shelf`.
+- [ ] **Step 3: Implement** `ShelfStore.swift`. `add` prepends in the order given (so the first drop ends up newest? No: keep the order given, all of them ahead of the existing items: `new + items`), trims to 40 deleting the files of what falls off, saves. `title(for:)` text: trim whitespace, first line, prefix 40. Link: `host ?? absoluteString`. Image: `"image " + HH:mm` (`DateFormatter` with `dateFormat = "HH:mm"`). `defaultDirectory` = `~/Library/Application Support/HiKlickey/Shelf`.
 - [ ] **Step 4: Run.** Expected: PASS.
 - [ ] **Step 5: Commit** `Shelf: items and a store that keeps them across launches`.
 
 ### Task 2: Reading a drop from the pasteboard
 
 **Files:**
-- Modify: `macos/OpenClicky/OpenClicky/ShelfStore.swift`
-- Test: `macos/OpenClicky/OpenClickyTests/ShelfStoreTests.swift`
+- Modify: `macos/HiKlickey/HiKlickey/ShelfStore.swift`
+- Test: `macos/HiKlickey/HiKlickeyTests/ShelfStoreTests.swift`
 
 **Interfaces:**
 - Produces: `enum ShelfDropReader { static let acceptedTypes: [NSPasteboard.PasteboardType] = [.fileURL, .URL, .string, .tiff, .png]; static func drops(from pasteboard: NSPasteboard) -> [ShelfDrop] }`; `extension ShelfItem { func write(to pasteboard: NSPasteboard); var pasteboardWriter: NSPasteboardWriting }`.
@@ -149,9 +149,9 @@
 ### Task 3: The island model knows about drags
 
 **Files:**
-- Modify: `macos/OpenClicky/OpenClicky/IslandComponents.swift` (`IslandContext.isDragHovering`, `contextualKey`, `IslandComponentRegistry.shelfID`)
-- Modify: `macos/OpenClicky/OpenClicky/NotchHUD.swift` (`NotchHUDModel`)
-- Test: `macos/OpenClicky/OpenClickyTests/NotchHUDModelTests.swift`, `IslandComponentSelectorTests.swift`
+- Modify: `macos/HiKlickey/HiKlickey/IslandComponents.swift` (`IslandContext.isDragHovering`, `contextualKey`, `IslandComponentRegistry.shelfID`)
+- Modify: `macos/HiKlickey/HiKlickey/NotchHUD.swift` (`NotchHUDModel`)
+- Test: `macos/HiKlickey/HiKlickeyTests/NotchHUDModelTests.swift`, `IslandComponentSelectorTests.swift`
 
 **Interfaces:**
 - Produces: `IslandContext.isDragHovering: Bool` (default false; `contextualKey` returns `IslandComponentRegistry.shelfID` ("shelf") first when true); `NotchHUDModel.setDragHovering(_:)` (ignored unless `enabledComponentIDs` contains `shelf`; keeps `context.isDragHovering` in step and `setContext` preserves it), `setDragOut(_:)`, `holdOpenAfterDrop()` (1.5 s), `isDragHovering`, `isDraggingOut`; `reconcile` targets `.full` while any of the three is set and no card/composer/setup outranks it.
@@ -205,9 +205,9 @@
 ### Task 4: The island is a drop target
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/IslandDrop.swift`
-- Modify: `macos/OpenClicky/OpenClicky/NotchHUD.swift` (the manager owns `shelf: ShelfStore`; `NotchHUDView` adds `.onDrop(of:delegate:)`)
-- Test: `macos/OpenClicky/OpenClickyTests/ShelfStoreTests.swift`
+- Create: `macos/HiKlickey/HiKlickey/IslandDrop.swift`
+- Modify: `macos/HiKlickey/HiKlickey/NotchHUD.swift` (the manager owns `shelf: ShelfStore`; `NotchHUDView` adds `.onDrop(of:delegate:)`)
+- Test: `macos/HiKlickey/HiKlickeyTests/ShelfStoreTests.swift`
 
 **Interfaces:**
 - Consumes: Tasks 1–3.
@@ -230,9 +230,9 @@
 ### Task 5: The shelf view and its tiles
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/ShelfIslandView.swift`
-- Modify: `macos/OpenClicky/OpenClicky/IslandComponents.swift` (registry adds `ShelfIslandComponent`), `UITour.swift` (shot `04d-panel-shelf`), `AGENTS.md`
-- Test: `macos/OpenClicky/OpenClickyTests/ShelfStoreTests.swift`, `IslandComponentSelectorTests.swift`
+- Create: `macos/HiKlickey/HiKlickey/ShelfIslandView.swift`
+- Modify: `macos/HiKlickey/HiKlickey/IslandComponents.swift` (registry adds `ShelfIslandComponent`), `UITour.swift` (shot `04d-panel-shelf`), `AGENTS.md`
+- Test: `macos/HiKlickey/HiKlickeyTests/ShelfStoreTests.swift`, `IslandComponentSelectorTests.swift`
 
 **Interfaces:**
 - Produces: `struct ShelfIslandComponent: IslandComponent` (id `shelf`, "Shelf", `tray`, 84, optional, always available); `struct ShelfIslandView: View` (`@ObservedObject shelf`, `@ObservedObject model`); `struct ShelfTileDragView: NSViewRepresentable` wrapping `ShelfTileDragSourceView: NSView, NSDraggingSource` (mouse-down + 4 pt → session with the item's writer and a snapshot drag image; `draggingSession(_:endedAt:operation:)` → `onDragEnded(operation)`; a plain mouse-up → `onClick`); `enum ShelfDragPolicy { static func removesAfterDrag(operation: NSDragOperation) -> Bool }` (true unless `[]`); `static func sourceOperationMask(for kind: ShelfItem.Kind) -> NSDragOperation` (`[.copy, .move]` for a file, `.copy` otherwise).

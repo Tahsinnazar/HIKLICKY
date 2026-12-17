@@ -1,22 +1,22 @@
 //
 //  CompanionManager.Skills.cs
-//  OpenClicky (Windows port of CompanionManager.swift: skills in the talk lanes, the connect card)
+//  HiKlickey (Windows port of CompanionManager.swift: skills in the talk lanes, the connect card)
 //
 
 using System.Net.Http;
 using System.Text;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Agent;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Skills;
+using HiKlickey.Core.Agent;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Skills;
 
-namespace OpenClicky.Core.Companion;
+namespace HiKlickey.Core.Companion;
 
 public sealed partial class CompanionManager
 {
-    /// <summary>The connect card is switched off in this build, as on the Mac (OpenClickyConfiguration.ConnectorsEnabled).</summary>
-    private static bool ConnectorsAreEnabled => OpenClickyConfiguration.ConnectorsEnabled;
+    /// <summary>The connect card is switched off in this build, as on the Mac (HiKlickeyConfiguration.ConnectorsEnabled).</summary>
+    private static bool ConnectorsAreEnabled => HiKlickeyConfiguration.ConnectorsEnabled;
 
     /// <summary>
     /// The prompt block for the skills that apply to this turn: the activated talk skills plus the
@@ -46,7 +46,7 @@ public sealed partial class CompanionManager
 
     /// <summary>The card's "Yes": make sure Codex is logged into Composio, then hand the agent the connection task.</summary>
     private Task ConnectIntegrationThenRunAsync(string task) =>
-        AppConnectFlow.ConnectIntegrationThenRunAsync(openClickyAgentClient, task,
+        AppConnectFlow.ConnectIntegrationThenRunAsync(HiKlickeyAgentClient, task,
             submitTextToAgent: text => services.MainThread.Post(() => SubmitTextToAgent(text)),
             setActivityText: text => services.MainThread.Post(() => AgentActivityText = text));
 

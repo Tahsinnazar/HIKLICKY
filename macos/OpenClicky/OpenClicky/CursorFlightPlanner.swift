@@ -1,6 +1,6 @@
 //
 //  CursorFlightPlanner.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Plans the cursor buddy's flights between displays. Each display has its own overlay window,
 //  so a flight whose destination is on another display (flying back to a mouse that moved to

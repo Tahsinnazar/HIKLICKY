@@ -1,12 +1,12 @@
 // Ports IslandComponentSelectorTests.swift (the selector, the moment, the plugins' switches) and the
 // slot half of NotchHUDModelTests.swift: a plugin turned on and made the default grows the open panel.
 
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Plugins;
-using OpenClicky.Core.Pointing;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Plugins;
+using HiKlickey.Core.Pointing;
 
-namespace OpenClicky.Core.Tests.Companion;
+namespace HiKlickey.Core.Tests.Companion;
 
 public class IslandComponentsTests
 {
@@ -179,6 +179,23 @@ public class IslandComponentsTests
         hub.SubmitComposerCommand.Execute("what's this?");
         Assert.Equal(["what's this?"], newRequests);
         Assert.Single(followUps);
+    }
+
+    [Fact]
+    public void TheComposerOnTheTeamIslandSendsToTheTeamOnce()
+    {
+        var hub = new IslandCompanionModel();
+        var ask = new List<string>();
+        var team = new List<string>();
+        hub.ComposerSubmitted += ask.Add;
+        hub.TeamComposerSubmitted += team.Add;
+        hub.NoteComposerComponent(IslandComponentRegistry.WorkspaceId);
+        hub.SubmitComposerCommand.Execute(" ask the team ");
+        Assert.Equal(["ask the team"], team);
+        Assert.Empty(ask);
+        hub.SubmitComposerCommand.Execute("a normal question");
+        Assert.Equal(["a normal question"], ask);
+        Assert.Single(team);
     }
 
     /// <summary>With home's columns all off, home is the shortcuts row (45); the System plugin on and the default makes

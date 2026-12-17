@@ -1,6 +1,6 @@
 //
 //  IslandComponentSelectorTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  Which component fills the island's slot: the moment first, then the user's choice.
 //
@@ -8,7 +8,7 @@
 import Foundation
 import SwiftUI
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct IslandComponentSelectorTests {
     struct Stub: IslandComponent {

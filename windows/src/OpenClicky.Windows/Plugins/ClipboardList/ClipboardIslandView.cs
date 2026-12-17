@@ -1,6 +1,6 @@
 //
 //  ClipboardIslandView.cs
-//  OpenClicky (Windows port of Plugins/Clipboard/ClipboardIslandView.swift)
+//  HiKlickey (Windows port of Plugins/Clipboard/ClipboardIslandView.swift)
 //
 //  The Clipboard plugin's view: the last things copied, newest first. A click puts one back on the
 //  clipboard ("Copied" for a moment); Clear forgets them all. The app's one store polls only while
@@ -12,12 +12,12 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
-using OpenClicky.Core.Plugins.ClipboardList;
-using OpenClicky.Windows.Island;
-using OpenClicky.Windows.Theme;
-using static OpenClicky.Windows.Island.IslandUi;
+using HiKlickey.Core.Plugins.ClipboardList;
+using HiKlickey.Windows.Island;
+using HiKlickey.Windows.Theme;
+using static HiKlickey.Windows.Island.IslandUi;
 
-namespace OpenClicky.Windows.Plugins.ClipboardList;
+namespace HiKlickey.Windows.Plugins.ClipboardList;
 
 internal sealed class ClipboardIslandView : Grid, IIslandContent
 {

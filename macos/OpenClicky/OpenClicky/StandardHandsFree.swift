@@ -1,6 +1,6 @@
 //
 //  StandardHandsFree.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Hands-free without a realtime key: the microphone stays open, a spoken turn is cut out of it
 //  on this Mac (loudness against the room's own noise, half a second kept from before the speech
@@ -174,7 +174,7 @@ nonisolated enum HandsFreeSignOff {
 /// hops to the main queue, so it never runs on the main actor). No voice processing: it would
 /// duck other apps' audio and make another engine read silence (see RealtimeAudioEngine).
 nonisolated final class StandardHandsFreeListener: @unchecked Sendable {
-    private let queue = DispatchQueue(label: "org.openclicky.handsfree.audio")
+    private let queue = DispatchQueue(label: "org.HiKlickey.handsfree.audio")
     private var engine = AVAudioEngine()
     private var detector = UtteranceDetector()
     private var pending: [Float] = []
@@ -265,7 +265,7 @@ nonisolated final class StandardHandsFreeListener: @unchecked Sendable {
     /// A heard turn through the ask lane's own engine (Apple's on a free account, else the one set
     /// up), as the ⌃⌥ lane would hear it; "" when nothing was heard or the engine failed (logged).
     @MainActor static func transcribe(_ samples: [Float]) async -> String {
-        let fileURL = FileManager.default.temporaryDirectory.appendingPathComponent("openclicky-handsfree-\(UUID().uuidString).wav")
+        let fileURL = FileManager.default.temporaryDirectory.appendingPathComponent("HiKlickey-handsfree-\(UUID().uuidString).wav")
         defer { try? FileManager.default.removeItem(at: fileURL) }
         do {
             try UtteranceDetector.wavData(samples).write(to: fileURL)

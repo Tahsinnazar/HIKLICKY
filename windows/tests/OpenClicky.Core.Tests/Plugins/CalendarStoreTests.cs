@@ -4,10 +4,10 @@
 // Calendar have no Windows counterpart, so their tests are not ported.
 
 using System.Globalization;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Plugins.Calendar;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Plugins.Calendar;
 
-namespace OpenClicky.Core.Tests.Plugins;
+namespace HiKlickey.Core.Tests.Plugins;
 
 public class CalendarStoreTests
 {
@@ -160,12 +160,12 @@ public class CalendarStoreTests
         Assert.Empty(settings.HiddenCalendarIds);
         settings.SetCalendarVisible("b", false);
         settings.SetCalendarVisible("a", false);
-        Assert.Equal(["a", "b"], preferences.GetStringArray("openclicky.calendar.hidden"));
+        Assert.Equal(["a", "b"], preferences.GetStringArray("HiKlickey.calendar.hidden"));
         Assert.False(settings.IsCalendarVisible("a"));
         settings.SetCalendarVisible("a", true);
-        Assert.Equal(["b"], preferences.GetStringArray("openclicky.calendar.hidden"));
+        Assert.Equal(["b"], preferences.GetStringArray("HiKlickey.calendar.hidden"));
         settings.IsEnabled = false;
-        Assert.False(preferences.GetBool("openclicky.calendar.enabled", true));
+        Assert.False(preferences.GetBool("HiKlickey.calendar.enabled", true));
     }
 
     [Fact]

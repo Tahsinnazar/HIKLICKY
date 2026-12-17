@@ -1,20 +1,20 @@
 //
 //  TeacherBoard.cs
-//  OpenClicky (Windows port of Plugins/Teacher/TeacherBoard.swift's TeacherBoard)
+//  HiKlickey (Windows port of Plugins/Teacher/TeacherBoard.swift's TeacherBoard)
 //
 //  The board's state, one per app: what is on it, where it went, and the token that lets a
 //  drawing or picture written in the background know whether the board moved on meanwhile. The
-//  windows are the WPF side's (ITeacherBoardSurface: OpenClicky.Windows/Plugins/Teacher); this
+//  windows are the WPF side's (ITeacherBoardSurface: HiKlickey.Windows/Plugins/Teacher); this
 //  class decides what they show and where. As each label is written the pointer flies beside it.
 //
 //  Threading: called on the UI thread; background work comes back through Post.
 //
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Pointing;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Pointing;
 
-namespace OpenClicky.Core.Plugins.Teacher;
+namespace HiKlickey.Core.Plugins.Teacher;
 
 /// <summary>One lesson on the board: a sketch or a picture, its title, its look and when it started (the drawing's clock).</summary>
 public sealed record TeacherLesson(string Title, TeacherSketch? Sketch, TeacherPicture? Picture, TeacherBoardStyle Style, DateTimeOffset StartedAt);

@@ -8,13 +8,13 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Localization;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Settings;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Localization;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Settings;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Windows.AppWindow;
+namespace HiKlickey.Windows.AppWindow;
 
 internal static class AccountVoiceTiles
 {
@@ -24,7 +24,7 @@ internal static class AccountVoiceTiles
     public static UIElement Card(ISettingsServices services, IAudioPlayer player, bool freeVoiceSpeaks)
     {
         var list = AccountVoices.Bundled;
-        var chosenId = list.Resolved(OpenClickyConfiguration.Settings.AccountVoiceId).Id;
+        var chosenId = list.Resolved(HiKlickeyConfiguration.Settings.AccountVoiceId).Id;
         var grid = new UniformGrid { Columns = 4, Margin = new Thickness(0, 10, 0, 0) };
         foreach (var voice in list.All)
         {

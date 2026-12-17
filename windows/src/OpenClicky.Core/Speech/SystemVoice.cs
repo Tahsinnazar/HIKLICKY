@@ -5,10 +5,10 @@
 // best installed voice for the reply language is used unless one is picked in Settings → Clicky
 // (`macVoiceIdentifier` in shell.json, kept under the Mac's key so the file stays interchangeable).
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 public sealed class SystemVoice(ISystemVoice voices)
 {
@@ -28,20 +28,20 @@ public sealed class SystemVoice(ISystemVoice voices)
             .ToList();
 
     /// <summary>The voice answers are spoken in: the one picked, if still installed, else the best for the language.</summary>
-    public SystemVoiceInfo? CurrentVoice(OpenClickyShellSettings? settings = null, string? languageCode = null) =>
-        Voices.CurrentVoice(languageCode ?? ReplyLanguage.CurrentCode, (settings ?? OpenClickyConfiguration.Settings).MacVoiceIdentifier);
+    public SystemVoiceInfo? CurrentVoice(HiKlickeyShellSettings? settings = null, string? languageCode = null) =>
+        Voices.CurrentVoice(languageCode ?? ReplyLanguage.CurrentCode, (settings ?? HiKlickeyConfiguration.Settings).MacVoiceIdentifier);
 
     /// <summary>How fast this PC speaks: a little below normal, as the Mac slows its voices (the platform's default rate).</summary>
     public double SpeakingRate => Voices.DefaultSpeakingRate;
 
     /// <summary>Whether answers are spoken by this PC (shell.json `speechVoice` = "mac").</summary>
-    public static bool IsChosen(OpenClickyShellSettings? settings = null) =>
-        (settings ?? OpenClickyConfiguration.Settings).SpeechVoice == "mac";
+    public static bool IsChosen(HiKlickeyShellSettings? settings = null) =>
+        (settings ?? HiKlickeyConfiguration.Settings).SpeechVoice == "mac";
 
     /// <summary><paramref name="text"/> spoken by the current voice, as WAV bytes the player can play.</summary>
-    public Task<byte[]> AudioAsync(string text, OpenClickyShellSettings? settings = null, string? languageCode = null, CancellationToken cancellationToken = default) =>
+    public Task<byte[]> AudioAsync(string text, HiKlickeyShellSettings? settings = null, string? languageCode = null, CancellationToken cancellationToken = default) =>
         Voices.RenderWavAsync(text, languageCode ?? ReplyLanguage.CurrentCode,
-            (settings ?? OpenClickyConfiguration.Settings).MacVoiceIdentifier, SpeakingRate, cancellationToken);
+            (settings ?? HiKlickeyConfiguration.Settings).MacVoiceIdentifier, SpeakingRate, cancellationToken);
 
     /// <summary>"en-GB" → "United Kingdom" (in this PC's display language); null without a region.</summary>
     public static string? RegionName(string languageTag)

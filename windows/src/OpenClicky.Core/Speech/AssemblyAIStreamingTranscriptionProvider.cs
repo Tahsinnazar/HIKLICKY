@@ -1,25 +1,25 @@
 // Ports AssemblyAIStreamingTranscriptionProvider.swift: streaming transcription on AssemblyAI's v3
-// websocket. A short-lived token is minted by the OpenClicky backend (POST /transcribe-token, on
-// OpenClicky's own AssemblyAI key, account only), PCM16 16 kHz is streamed while the key is held,
+// websocket. A short-lived token is minted by the HiKlickey backend (POST /transcribe-token, on
+// HiKlickey's own AssemblyAI key, account only), PCM16 16 kHz is streamed while the key is held,
 // turn-based transcripts are composed into one take, and the final text is delivered on key-up.
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 public sealed class AssemblyAIStreamingTranscriptionProvider : IBuddyTranscriptionProvider
 {
     /// <summary>The backend endpoint that mints a short-lived AssemblyAI streaming token. That key never leaves the server.</summary>
-    private static string TokenProxyUrl => $"{OpenClickyConfiguration.BackendBaseUrl}/transcribe-token";
+    private static string TokenProxyUrl => $"{HiKlickeyConfiguration.BackendBaseUrl}/transcribe-token";
 
     public string DisplayName => "AssemblyAI";
     public bool RequiresSpeechRecognitionPermission => false;
 
-    /// <summary>The token is minted on OpenClicky's own AssemblyAI key, so this needs an account; an own key does not cover it.</summary>
+    /// <summary>The token is minted on HiKlickey's own AssemblyAI key, so this needs an account; an own key does not cover it.</summary>
     public bool IsConfigured => UnavailableExplanation is null;
 
     public string? UnavailableExplanation =>
@@ -88,9 +88,9 @@ public sealed class AssemblyAIStreamingTranscriptionProvider : IBuddyTranscripti
         // The URL is built from the user-configurable backend URL, so a malformed value must throw
         // instead of crashing.
         if (!Uri.TryCreate(TokenProxyUrl, UriKind.Absolute, out var tokenProxyUri))
-            throw new TranscriptionProviderException($"OpenClicky backend URL is invalid: {TokenProxyUrl}");
+            throw new TranscriptionProviderException($"HiKlickey backend URL is invalid: {TokenProxyUrl}");
         var request = new HttpRequestMessage(HttpMethod.Post, tokenProxyUri);
-        OpenClickyConfiguration.Authorize(request);
+        HiKlickeyConfiguration.Authorize(request);
         using var response = await BackendSignIn.SendAsync(request, sent => HttpClients.Shared.SendAsync(sent, cancellationToken)).ConfigureAwait(false);
         var data = await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
         var statusCode = (int)response.StatusCode;

@@ -1,6 +1,6 @@
 //
 //  ClickyAnalytics.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Centralized PostHog analytics wrapper. All event names and properties
 //  are defined here so instrumentation is consistent and easy to audit.
@@ -21,7 +21,7 @@ enum ClickyAnalytics {
 
     // MARK: - Setup
 
-    /// OpenClicky: analytics are opt-in. Upstream shipped the original developer's PostHog key and
+    /// HiKlickey: analytics are opt-in. Upstream shipped the original developer's PostHog key and
     /// sent transcripts + responses to it; here nothing is set up unless `PostHogAPIKey` is present in
     /// Info.plist. Before setup, every `PostHogSDK.shared.capture` call is a no-op.
     static func configure() {
@@ -63,7 +63,7 @@ enum ClickyAnalytics {
         PostHogSDK.shared.capture("onboarding_video_completed")
     }
 
-    /// The 40s onboarding demo interaction where OpenClicky points at something.
+    /// The 40s onboarding demo interaction where HiKlickey points at something.
     static func trackOnboardingDemoTriggered() {
         PostHogSDK.shared.capture("onboarding_demo_triggered")
     }

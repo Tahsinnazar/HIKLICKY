@@ -1,6 +1,6 @@
 //
 //  WindowPositionManager.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Manages positioning the app window on the right edge of the screen
 //  and shrinking overlapping windows from other apps via the Accessibility API.
@@ -20,7 +20,7 @@ enum PermissionRequestPresentationDestination: Equatable {
 class WindowPositionManager {
     private static var hasAttemptedAccessibilitySystemPromptDuringCurrentLaunch = false
     private static var hasAttemptedScreenRecordingSystemPromptDuringCurrentLaunch = false
-    private static let hasPreviouslyConfirmedScreenRecordingPermissionUserDefaultsKey = "com.openclicky.hasPreviouslyConfirmedScreenRecordingPermission"
+    private static let hasPreviouslyConfirmedScreenRecordingPermissionUserDefaultsKey = "com.HiKlickey.hasPreviouslyConfirmedScreenRecordingPermission"
 
     /// Returns true when the Mac currently has more than one connected display.
     /// Uses AppKit's screen list, which is available without ScreenCaptureKit's
@@ -123,7 +123,7 @@ class WindowPositionManager {
     }
 
     /// Quits and relaunches the app. Screen Recording only takes effect on a fresh launch, so the
-    /// permission card offers this once the user has switched OpenClicky on in System Settings.
+    /// permission card offers this once the user has switched HiKlickey on in System Settings.
     /// The new instance starts before this one goes away; macOS would otherwise refuse to launch a
     /// second copy of an app that is still quitting. The executable is run directly rather than
     /// through `open`, which asks LaunchServices for *an* app with this bundle id and can bring up

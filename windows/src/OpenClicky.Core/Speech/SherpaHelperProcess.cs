@@ -1,5 +1,5 @@
 // Ports Sherpa/SherpaHelperProcess.swift. The sherpa-onnx models (Kokoro's voice, Parakeet's
-// hearing) run in helper processes: OpenClicky's own exe started with a flag (Program.Main catches
+// hearing) run in helper processes: HiKlickey's own exe started with a flag (Program.Main catches
 // it before any UI exists). Ending a helper is how its model leaves memory: sherpa-onnx keeps most
 // of a model allocated after it is freed in-process.
 //
@@ -8,10 +8,10 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 public static class SherpaHelperProtocol
 {

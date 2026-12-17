@@ -1,8 +1,8 @@
 //
 //  MacActions.swift
-//  OpenClicky
+//  HiKlickey
 //
-//  The fast lane: the local actions OpenClicky performs itself instead of handing them to the
+//  The fast lane: the local actions HiKlickey performs itself instead of handing them to the
 //  Codex agent. Opening an app or making a folder is one round-trip on the Realtime session
 //  (about two seconds) rather than two Codex model turns (about twelve).
 //
@@ -48,7 +48,7 @@ enum MacActionLocation: String, CaseIterable {
         case .desktop: return "your Desktop"
         case .downloads: return "your Downloads folder"
         case .documents: return "your Documents folder"
-        case .workspace: return "your OpenClicky folder"
+        case .workspace: return "your HiKlickey folder"
         case .home: return "your home folder"
         }
     }
@@ -248,7 +248,7 @@ enum MacActionOutcome: Equatable {
             return "Here's your inbox."
         case .mailUnavailable(let error):
             return error == .notAllowed
-                ? "macOS didn't let me control Mail. Allow OpenClicky under System Settings, Privacy & Security, Automation. I opened Mail instead."
+                ? "macOS didn't let me control Mail. Allow HiKlickey under System Settings, Privacy & Security, Automation. I opened Mail instead."
                 : "I couldn't read Mail in time, so I opened it instead."
         case .draftedEmail(_, let recipient, _):
             return "Drafted an email to \(recipient); it's open for you to check. I don't send email — you do."
@@ -267,7 +267,7 @@ enum MacActionOutcome: Equatable {
         case .mailDraftFailed(let error):
             switch error {
             case .failed(let reason): return "Mail couldn't make the draft: \(reason)."
-            case .notAllowed: return "macOS didn't let me control Mail. Allow OpenClicky under System Settings, Privacy & Security, Automation."
+            case .notAllowed: return "macOS didn't let me control Mail. Allow HiKlickey under System Settings, Privacy & Security, Automation."
             case .timedOut: return "Mail didn't answer in time."
             case .recipientNotFilled: return "The draft is open, but I couldn't fill in the recipient; add it yourself."
             }
@@ -325,7 +325,7 @@ enum MacActionOutcome: Equatable {
         case .noSuchTab:
             return "I couldn't find that tab."
         case .browserNotAllowed:
-            return "macOS didn't let me control the browser. Allow OpenClicky under System Settings, Privacy & Security, Automation."
+            return "macOS didn't let me control the browser. Allow HiKlickey under System Settings, Privacy & Security, Automation."
         case .failed(let reason):
             return "That didn't work: \(reason)."
         }
@@ -725,7 +725,7 @@ final class MacActionRunner {
     static func live(workspaceDirectory: URL) -> MacActionRunner {
         let minimizedWindows = MinimizedWindowsMemory()
         let musicLookup = { () -> MusicLookup in
-            let route = MusicLookupRoute.route(credentials: OpenClickyConfiguration.settings.spotifyCredentials, backendURL: URL(string: OpenClickyConfiguration.settings.backendUrl))
+            let route = MusicLookupRoute.route(credentials: HiKlickeyConfiguration.settings.spotifyCredentials, backendURL: URL(string: HiKlickeyConfiguration.settings.backendUrl))
             if route.logName != lastLoggedMusicRoute {
                 lastLoggedMusicRoute = route.logName
                 AppLog.append("route: music lookup → \(route.logName)")
@@ -771,7 +771,7 @@ final class MacActionRunner {
                 minimizeAllWindows: { keptApp in minimizedWindows.minimizeEverything(keepingAppNamed: keptApp) },
                 restoreMinimizedWindows: { app in minimizedWindows.restore(appNamed: app) },
                 chooseEmailApp: { requested in
-                    EmailApp.choose(requested: requested, setting: OpenClickyConfiguration.settings.emailApp, mailHasAccounts: EmailApp.mailHasAccounts())
+                    EmailApp.choose(requested: requested, setting: HiKlickeyConfiguration.settings.emailApp, mailHasAccounts: EmailApp.mailHasAccounts())
                 },
                 readUnreadMail: {
                     await MailAppleScriptRunner.run(MailScripts.unreadInboxSource()).map(MailScripts.parseUnread)
@@ -861,7 +861,7 @@ enum MacActionParseResult: Equatable {
 
 extension MacAction {
 
-    /// The local actions OpenClicky performs itself. Typed arguments only: `location` is a closed
+    /// The local actions HiKlickey performs itself. Typed arguments only: `location` is a closed
     /// set and there is no path or command anywhere in the schema, so a mishearing cannot widen
     /// what the fast lane is able to do. `parse` below reads the calls these produce.
     // nonisolated so the test target can build the definitions without a main-actor hop; it touches no state.
@@ -870,7 +870,7 @@ extension MacAction {
         let locationProperty: [String: Any] = [
             "type": "string",
             "enum": locations,
-            "description": "Which folder. Leave it out for OpenClicky's own workspace folder.",
+            "description": "Which folder. Leave it out for HiKlickey's own workspace folder.",
         ]
         return [
             [

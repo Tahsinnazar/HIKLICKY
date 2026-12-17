@@ -40,9 +40,9 @@ def use_x11_windows(environment: dict[str, str] | None = None) -> None:
     environment["GDK_BACKEND"] = "x11"
 
 
-# Every OpenClicky window's WM_CLASS, and the launcher's StartupWMClass: the desktop then shows them
-# as OpenClicky, with its icon, instead of an unnamed "Openclicky-linux".
-WINDOW_CLASS = "OpenClicky"
+# Every HiKlickey window's WM_CLASS, and the launcher's StartupWMClass: the desktop then shows them
+# as HiKlickey, with its icon, instead of an unnamed "HiKlickey-linux".
+WINDOW_CLASS = "HiKlickey"
 
 
 def name_the_app() -> None:
@@ -52,6 +52,6 @@ def name_the_app() -> None:
     gi.require_version("Gdk", "3.0")
     from gi.repository import Gdk, GLib
 
-    GLib.set_prgname("openclicky")
-    GLib.set_application_name("OpenClicky")
+    GLib.set_prgname("HiKlickey")
+    GLib.set_application_name("HiKlickey")
     Gdk.set_program_class(WINDOW_CLASS)

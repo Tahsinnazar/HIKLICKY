@@ -49,7 +49,7 @@ Prasanth picked 1 on 2026-12-03.
 ## Decided
 
 **Limits.** `ACCOUNT_MONTHLY_TTS_CHARS` 200k → 500k, `GUEST_TTS_CHARS` 30k → 60k, both in
-`backend/src/ledger.ts` defaults and in `/opt/openclicky/backend.env` on the VPS (keep a dated copy
+`backend/src/ledger.ts` defaults and in `/opt/HiKlickey/backend.env` on the VPS (keep a dated copy
 of the old env, as before).
 
 **Model.** Measured 2026-12-03 from this Mac, time to first byte, 3 runs each, same 100-char sentence:

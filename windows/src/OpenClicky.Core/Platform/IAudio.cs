@@ -1,4 +1,4 @@
-namespace OpenClicky.Core.Platform;
+namespace HiKlickey.Core.Platform;
 
 /// <summary>A capture endpoint (MicrophoneDevice). <see cref="Id"/> is the MMDevice endpoint id, stable across reboots.</summary>
 public sealed record MicrophoneDevice(string Id, string Name, bool IsDefault, bool IsDefaultCommunications);

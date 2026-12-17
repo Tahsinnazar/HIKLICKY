@@ -1,19 +1,19 @@
 //
 //  ScreenTextLocator.cs
-//  OpenClicky (Windows port of the ranking half of ScreenTextLocator.swift)
+//  HiKlickey (Windows port of the ranking half of ScreenTextLocator.swift)
 //
 //  `point_at` snapping. The Realtime model's pixel coordinates are consistently 30–100 px off (its
 //  vision grounding is coarse), so the buddy would land next to the element instead of on it. The
 //  tool therefore also asks for the element's visible text; the screenshot the model saw is OCR'd
 //  (Windows.Media.Ocr in the Windows project, upscaled 2× because UI captions are ~11 px tall at
 //  1280 px), and the guess is snapped to the matching text nearest to it. Icon-only elements keep
-//  the model's coordinates. The recogniser itself is OS code (OpenClicky.Windows/Platform); this
+//  the model's coordinates. The recogniser itself is OS code (HiKlickey.Windows/Platform); this
 //  file only ranks what it found.
 //
 
 using System.Globalization;
 
-namespace OpenClicky.Core.Pointing;
+namespace HiKlickey.Core.Pointing;
 
 /// <summary>One line of text found on a capture, in screenshot pixels (origin top-left, y down).</summary>
 /// <param name="Text">The line as read.</param>

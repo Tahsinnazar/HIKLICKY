@@ -1,12 +1,12 @@
-// Port of macos/OpenClicky/OpenClickyTests/PlanToolProtocolTests.swift.
+// Port of macos/HiKlickey/HiKlickeyTests/PlanToolProtocolTests.swift.
 // The Swift tests build their tools from MacAction.anthropicToolDefinitions(); the Actions folder is
 // not ported yet, so the six quick-action tools are stood in by name and a small schema here.
 // Not ported: the MacAction.parse round trip (Actions folder). offersQuickActionsToAskLane is in
 // AskLaneTests.cs (AskLanePrompts.OffersQuickActionsToAskLane).
 
-using OpenClicky.Core.Answers;
+using HiKlickey.Core.Answers;
 
-namespace OpenClicky.Core.Tests.Answers;
+namespace HiKlickey.Core.Tests.Answers;
 
 public class PlanToolProtocolTests
 {

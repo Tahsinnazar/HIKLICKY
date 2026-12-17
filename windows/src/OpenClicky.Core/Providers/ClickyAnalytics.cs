@@ -8,14 +8,14 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Configuration;
+using HiKlickey.Core.Configuration;
 
-namespace OpenClicky.Core.Providers;
+namespace HiKlickey.Core.Providers;
 
 public static class ClickyAnalytics
 {
     public const string DefaultHost = "https://us.i.posthog.com";
-    private const string DistinctIdKey = "openclicky.analytics.distinctId";
+    private const string DistinctIdKey = "HiKlickey.analytics.distinctId";
 
     private static readonly object ConfigurationLock = new();
     private static string? apiKey;
@@ -57,7 +57,7 @@ public static class ClickyAnalytics
         string? key, id;
         lock (ConfigurationLock) { key = apiKey; id = distinctId; }
         if (key is null || id is null) return null;
-        var propertyObject = new JsonObject { ["$lib"] = "openclicky-windows" };
+        var propertyObject = new JsonObject { ["$lib"] = "HiKlickey-windows" };
         if (properties is not null)
         {
             foreach (var (name, value) in properties) propertyObject[name] = JsonSerializer.SerializeToNode(value);

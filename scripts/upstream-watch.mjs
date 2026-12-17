@@ -194,7 +194,7 @@ const readState = () => {
 };
 
 async function fetchText(url) {
-  const r = await fetch(url, { headers: { "user-agent": "openclicky-upstream-watch" } });
+  const r = await fetch(url, { headers: { "user-agent": "HiKlickey-upstream-watch" } });
   if (!r.ok) throw new Error(`${url} → HTTP ${r.status}`);
   return r.text();
 }

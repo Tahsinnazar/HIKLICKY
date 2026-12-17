@@ -1,13 +1,13 @@
 //
 //  OverlayModel.cs
-//  OpenClicky (Windows port of the overlay half of CompanionManager.swift)
+//  HiKlickey (Windows port of the overlay half of CompanionManager.swift)
 //
 //  Everything the pointer overlay (one click-through window per monitor, Overlay/OverlayWindow.cs)
 //  reads, and the overlay-side rules CompanionManager keeps on the Mac: pointing (pointAt, the
 //  token that re-flies to the same spot, the Settings tour's click ripple), the typewriter caption
 //  beside the pointer, the flight legs back to the mouse between displays
 //  (CursorFlightPlanner), and transient cursor mode (the overlay fades out a second after an
-//  interaction when "show openclicky" is off).
+//  interaction when "show HiKlickey" is off).
 //
 //  Coordinates: physical virtual-desktop pixels (top-left origin, y down), carried in the
 //  ScreenPoint / ScreenRect records. Windows has no single DIP space across monitors of different
@@ -18,10 +18,10 @@
 //
 
 using CommunityToolkit.Mvvm.ComponentModel;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Pointing;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Pointing;
 
-namespace OpenClicky.Core.Companion;
+namespace HiKlickey.Core.Companion;
 
 public sealed partial class OverlayModel : ObservableObject
 {
@@ -71,7 +71,7 @@ public sealed partial class OverlayModel : ObservableObject
 
     /// <summary>Whether the overlay windows are up.</summary>
     [ObservableProperty] private bool isOverlayVisible;
-    /// <summary>"Show OpenClicky": off means transient mode (shown for an interaction, then faded out).</summary>
+    /// <summary>"Show HiKlickey": off means transient mode (shown for an interaction, then faded out).</summary>
     [ObservableProperty] private bool isClickyCursorEnabled = true;
 
     /// <summary>False until the first overlay was shown: only that one types the welcome bubble.</summary>
@@ -102,11 +102,11 @@ public sealed partial class OverlayModel : ObservableObject
     private readonly Preferences? preferences;
 
     /// <summary>Docking the pointer in the island is gone (as on the Mac, 2026-10-28): the stored flag is cleared once at launch.</summary>
-    public const string RetiredDockedPreferenceKey = "isOpenClickyCursorDocked";
+    public const string RetiredDockedPreferenceKey = "isHiKlickeyCursorDocked";
     public const string CursorEnabledPreferenceKey = "isClickyCursorEnabled";
 
     /// <param name="delay">The clock (Task.Delay); tests pass an immediate one.</param>
-    /// <param name="preferences">Where "show openclicky" is remembered (null: not remembered).</param>
+    /// <param name="preferences">Where "show HiKlickey" is remembered (null: not remembered).</param>
     /// <param name="secondsClock">The clock <paramref name="delay"/> runs on, in seconds (the typewriter keeps pace with it).</param>
     public OverlayModel(Func<TimeSpan, CancellationToken, Task>? delay = null, Preferences? preferences = null, Func<double>? secondsClock = null)
     {
@@ -162,7 +162,7 @@ public sealed partial class OverlayModel : ObservableObject
         transientHideCancellation = null;
     }
 
-    /// <summary>In transient mode (show openclicky off): waits for the spoken answer, the pointing and the caption to end,
+    /// <summary>In transient mode (show HiKlickey off): waits for the spoken answer, the pointing and the caption to end,
     /// then fades the overlay out after 1 s. Cancelled when another interaction starts (<see cref="CancelTransientHide"/>).</summary>
     public void ScheduleTransientHideIfNeeded()
     {

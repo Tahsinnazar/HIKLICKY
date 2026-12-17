@@ -1,4 +1,4 @@
-# How OpenClicky works
+# How HiKlickey works
 
 The pieces, how a request travels through them, where the skills live, and how upstream HeyClicky
 releases are followed.
@@ -6,17 +6,17 @@ releases are followed.
 ## Architecture
 
 ```
-  macos/OpenClickyShell (menu bar + ⌥Space panel)      openclicky voice   openclicky do "…"
+  macos/HiKlickeyShell (menu bar + ⌥Space panel)      HiKlickey voice   HiKlickey do "…"
         │ runs the CLI as a subprocess                       │ ffmpeg mic → /agent/transcribe
         ▼                                                    ▼                  │ gate: /v1/messages
   agent/  ──── ask lane: POST /v1/chat/completions ──────────────────────────▶  │   {"lane":"ask"|"agent"}
         │                                                                       ▼
-        │ agent lane: spawn `codex app-server --stdio`, CODEX_HOME=~/.openclicky/codex-home
+        │ agent lane: spawn `codex app-server --stdio`, CODEX_HOME=~/.HiKlickey/codex-home
         │ initialize → thread/start | thread/resume → turn/start → (approvals) → turn/completed
         ▼
   Codex CLI ──── POST /v1/responses ──▶ backend/ (Hono) ── holds OPENAI_API_KEY ──▶ OpenAI
-   model_provider = "openclicky"        │  requireAuth: Supabase JWT or session token
-   env_key = OPENCLICKY_SESSION_TOKEN   │  POST /agent/session-token   JWT → session token
+   model_provider = "HiKlickey"        │  requireAuth: Supabase JWT or session token
+   env_key = HiKlickey_SESSION_TOKEN   │  POST /agent/session-token   JWT → session token
    model_instructions_file =           │  POST /v1/messages           ──▶ Anthropic (gate)
      skills/ModelInstructions.md       │  POST /agent/realtime/session ──▶ OpenAI Realtime secret
    [[skills.config]] path = skills/    │  POST /agent/transcribe       ──▶ OpenAI speech-to-text
@@ -33,10 +33,10 @@ Codex's environment and only ever presents the user's token; the shell does the 
 | Path | What |
 |---|---|
 | `agent/src/codex.ts` | Codex bridge: spawn, JSON-RPC, threads, turns, streaming deltas, approvals, artifacts |
-| `agent/src/cli.ts` | `openclicky run|ask|do|voice|talk|threads|skills|token` |
+| `agent/src/cli.ts` | `HiKlickey run|ask|do|voice|talk|threads|skills|token` |
 | `agent/src/gate.ts`, `ask.ts`, `audio.ts`, `screenshot.ts` | gate lane, ask lane, ffmpeg capture + STT, `screencapture` |
 | `agent/src/codexHome.ts`, `config/codex-config.toml` | renders the isolated `CODEX_HOME/config.toml` (provider, skills, user skills, MCP servers) |
-| `agent/src/skillsLibrary.ts`, `skillMarkdown.ts` | the user skill library on disk (`~/.openclicky/skills`): list, activate, sync `active/` symlinks; SKILL.md frontmatter parser |
+| `agent/src/skillsLibrary.ts`, `skillMarkdown.ts` | the user skill library on disk (`~/.HiKlickey/skills`): list, activate, sync `active/` symlinks; SKILL.md frontmatter parser |
 | `backend/src/app.ts`, `auth.ts`, `proxy.ts` | routes, Supabase/session auth, streaming proxies, Realtime secret, STT |
 | `backend/scripts/` | `mint-dev-jwt.mjs` (local auth), `build-skills-manifest.mjs` (`skills/` + `app-skills/` → `src/skillsManifest.ts`) |
 | `app-skills/` | 17 app-teaching skills (Finder, Safari, Chrome, Xcode, VS Code, Terminal, Figma, Slack, Mail, Notes, Preview, System Settings, Gmail, Google Docs, GitHub, YouTube, DaVinci Resolve), copied into the app at build time; see its README |
@@ -45,13 +45,13 @@ Codex's environment and only ever presents the user's token; the shell does the 
 | `.github/workflows/upstream-watch.yml` | daily run of the watcher; opens an `upstream` issue per new HeyClicky version |
 | `skills/` | `ModelInstructions.md` + 15 skills; regenerate with `npm run port-skills` |
 | `draw-stage/` | the drawing stage shared by the apps: the page, its sandboxed worker, three.js, the samples and the prompts (`README.md` has the protocol and the drawing language); the Mac bundles it with `scripts/embed-draw-stage.sh` |
-| `macos/OpenClicky/` | primary native shell, renamed fork of the original open-source Clicky app + OpenClicky integration (`OPENCLICKY.md`); `SkillLibraryStore`, `AppSkillMatcher`, `SkillPromptBuilder`, `FrontmostAppObserver` are the skills side |
-| `macos/OpenClickyShell/` | minimal SwiftPM menu-bar panel used as a headless smoke harness |
+| `macos/HiKlickey/` | primary native shell, renamed fork of the original open-source Clicky app + HiKlickey integration (`HiKlickey.md`); `SkillLibraryStore`, `AppSkillMatcher`, `SkillPromptBuilder`, `FrontmostAppObserver` are the skills side |
+| `macos/HiKlickeyShell/` | minimal SwiftPM menu-bar panel used as a headless smoke harness |
 | `reference/`, `docs/superpowers/plans/` | reverse-engineering notes and the plans for each cut |
 
 ## Skills
 
-HeyClicky ships skills in three layers, and so does OpenClicky. All of them are Hermes-style
+HeyClicky ships skills in three layers, and so does HiKlickey. All of them are Hermes-style
 `SKILL.md` files (YAML frontmatter with `name`, `description`, optional `apps`, `sites`, `surfaces`;
 lists inline like `[a, b]`; Markdown body). Nothing is compiled into the app or the backend; the
 files are read at run time. `docs/skills.md` is the authoring guide.
@@ -60,10 +60,10 @@ files are read at run time. `docs/skills.md` is the authoring guide.
 |---|---|---|
 | Built-in agent skills (15) | `skills/` | Codex, always on, via `[[skills.config]]` |
 | App-teaching skills (16) | `app-skills/<id>/SKILL.md`, `apps: [bundle ids]` / `sites: [hosts]`, `surfaces: [talk]` | the Mac app: the one matching the frontmost app or site is injected into the Realtime and teacher prompts (≤ 4,000 chars) |
-| User library | `~/.openclicky/skills/library/<id>/SKILL.md` (`OPENCLICKY_USER_SKILLS_DIR`) | activated ones only: Codex through `~/.openclicky/skills/active/` (symlinks, second `[[skills.config]]`), and the voice prompts when `surfaces` includes `talk` (≤ 6,000 chars total) |
+| User library | `~/.HiKlickey/skills/library/<id>/SKILL.md` (`HiKlickey_USER_SKILLS_DIR`) | activated ones only: Codex through `~/.HiKlickey/skills/active/` (symlinks, second `[[skills.config]]`), and the voice prompts when `surfaces` includes `talk` (≤ 6,000 chars total) |
 
-Activation lives in `~/.openclicky/skills/activations.json` (`{ "active": [ids], "updatedAt" }`).
-The CLI and the app read the same files: `openclicky skills list|activate|deactivate|path`, or drop
+Activation lives in `~/.HiKlickey/skills/activations.json` (`{ "active": [ids], "updatedAt" }`).
+The CLI and the app read the same files: `HiKlickey skills list|activate|deactivate|path`, or drop
 a folder into `library/` by hand. Every agent run re-syncs `active/` so Codex sees the current set.
 Skills are not drafted in the app: shared ones arrive as reviewed pull requests to `app-skills/`.
 Matching rules: bundle id exact; a site matches

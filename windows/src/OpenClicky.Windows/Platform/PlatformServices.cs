@@ -1,7 +1,7 @@
 using System.Windows.Threading;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Windows.Platform;
+namespace HiKlickey.Windows.Platform;
 
 /// <summary>
 /// Builds every OS implementation once, for the composition root. Nothing here starts listening:

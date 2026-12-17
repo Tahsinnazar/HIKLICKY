@@ -1,12 +1,12 @@
 # Security policy
 
-OpenClicky hears your microphone, sees your screen when you ask it something, can act on your computer,
+HiKlickey hears your microphone, sees your screen when you ask it something, can act on your computer,
 and holds API keys, so security reports are welcome and taken seriously.
 
 ## Reporting a vulnerability
 
 Please report privately, not in a public issue or discussion:
-[open a private report on GitHub](https://github.com/prasanthsasikumar/openclicky/security/advisories/new).
+[open a private report on GitHub](https://github.com/prasanthsasikumar/HiKlickey/security/advisories/new).
 
 Include what you found, the platform and version, and the steps to reproduce it. This is a small
 open-source project, so replies are best effort. Please give us a reasonable chance to release a fix
@@ -16,12 +16,12 @@ before you publish details. We're happy to credit you unless you'd rather stay a
 
 Fixes go into the latest release on the Mac, Windows and Linux clients. Older versions aren't patched,
 so please check that the problem still exists in the
-[latest release](https://github.com/prasanthsasikumar/openclicky/releases/latest).
+[latest release](https://github.com/prasanthsasikumar/HiKlickey/releases/latest).
 
 ## In scope
 
-- The Mac, Windows and Linux clients, the `openclicky` CLI and the backend in this repository
-- The hosted backend at `api.openclicky.org`
+- The Mac, Windows and Linux clients, the `HiKlickey` CLI and the backend in this repository
+- The hosted backend at `api.HiKlickey.org`
 - API keys, account tokens, screenshots, audio or dictated text exposed or sent somewhere they shouldn't go
 - Ways for a web page, a file or a model's reply to make the app run actions the person didn't ask for
 - Escaping the sandbox the drawing stage runs model-written programs in

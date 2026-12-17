@@ -1,6 +1,6 @@
 //
 //  SettingsIslandPages.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The island's rows on Settings → Island: each plugin's switch, and how the island picks
 //  between the components it has: what it shows first and the capsule's order. Each plugin

@@ -1,9 +1,9 @@
 //
 //  BuddyPushToTalkShortcut.cs
-//  OpenClicky (Windows port of the pure part of BuddyDictationManager.swift)
+//  HiKlickey (Windows port of the pure part of BuddyDictationManager.swift)
 //
 
-namespace OpenClicky.Core.Shortcuts;
+namespace HiKlickey.Core.Shortcuts;
 
 public static class BuddyPushToTalkShortcut
 {

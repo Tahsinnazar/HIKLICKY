@@ -1,6 +1,6 @@
 //
 //  TakeStore.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Every take, on this Mac, in SQLite: what was heard, what was written, where it went. The system
 //  sqlite3 library, so there is no dependency; one serial queue, so there is no contention. The
@@ -65,10 +65,10 @@ struct TakeStats: Equatable {
 
 final class TakeStore: @unchecked Sendable {
     static let defaultFileURL = FileManager.default.homeDirectoryForCurrentUser
-        .appendingPathComponent("Library/Application Support/OpenClicky/dictation.sqlite")
+        .appendingPathComponent("Library/Application Support/HiKlickey/dictation.sqlite")
 
     private var database: OpaquePointer?
-    private let queue = DispatchQueue(label: "org.openclicky.take-store")
+    private let queue = DispatchQueue(label: "org.HiKlickey.take-store")
     let fileURL: URL
 
     init(fileURL: URL = TakeStore.defaultFileURL) throws {

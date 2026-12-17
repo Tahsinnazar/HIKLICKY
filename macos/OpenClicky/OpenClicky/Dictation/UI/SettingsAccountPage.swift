@@ -1,6 +1,6 @@
 //
 //  SettingsAccountPage.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Settings → Account: who you are and what it costs. Sign in (or set up a free account with just
 //  an email, in AccountSheet) or sign out; how much of the free allowance is used and what each
@@ -30,19 +30,19 @@ extension SettingsCatalog {
                 id: "account.usage.sarvam",
                 title: "Sarvam", detail: "Billed by Sarvam to your key.",
                 keywords: ["sarvam", "billing", "engine", "dashboard"],
-                isRelevant: { OpenClickyConfiguration.settings.sarvamKey?.isEmpty == false },
+                isRelevant: { HiKlickeyConfiguration.settings.sarvamKey?.isEmpty == false },
                 view: AnyView(SettingsRow(title: "Sarvam", detail: "Billed by Sarvam to your key.") {
                     Button("Dashboard ↗") { openExternalLink("https://dashboard.sarvam.ai") }
                         .pointerCursor()
                 })),
             SettingsItem(
                 id: "account.usage.backend",
-                title: "OpenAI and AssemblyAI", detail: "Through OpenClicky.",
+                title: "OpenAI and AssemblyAI", detail: "Through HiKlickey.",
                 keywords: ["openai", "assemblyai", "allowance", "metered", "engine"],
                 view: AnyView(BackendEngineUsageRow())),
             SettingsItem(
                 id: "account.backendHost",
-                title: "Host", detail: "Where OpenClicky’s model calls go. Change it in shell.json.",
+                title: "Host", detail: "Where HiKlickey’s model calls go. Change it in shell.json.",
                 keywords: ["backend", "server", "url", "host", "shell.json"],
                 view: AnyView(BackendDetailsRow(kind: .host))),
             SettingsItem(
@@ -65,10 +65,10 @@ extension SettingsCatalog {
                 view: AnyView(ProviderKeysList())),
             SettingsItem(
                 id: "account.keysNote",
-                title: "Where keys go", detail: "Your keys go straight to that provider, never through OpenClicky, and are used instead of the free credits. Stored in ~/.openclicky/shell.json.",
+                title: "Where keys go", detail: "Your keys go straight to that provider, never through HiKlickey, and are used instead of the free credits. Stored in ~/.HiKlickey/shell.json.",
                 keywords: ["shell.json", "byok"],
                 chrome: .footer,
-                view: AnyView(SettingsFootnote(text: "Your keys go straight to that provider, never through OpenClicky, and are used instead of the free credits. Stored in ~/.openclicky/shell.json."))),
+                view: AnyView(SettingsFootnote(text: "Your keys go straight to that provider, never through HiKlickey, and are used instead of the free credits. Stored in ~/.HiKlickey/shell.json."))),
             SettingsItem(
                 id: "account.claudeCodePlan",
                 title: "Claude Code (your Claude plan)", detail: "Answer questions through Claude Code, signed in to your Claude plan.",
@@ -94,7 +94,7 @@ extension SettingsCatalog {
 /// Signed in: the address, sign out, and the confirmation code while the address is unconfirmed.
 /// Signed out: "Not signed in" and Sign In…, which opens the account sheet.
 private struct AccountProfileRow: View {
-    @ObservedObject private var authSession = OpenClickyAuthSession.shared
+    @ObservedObject private var authSession = HiKlickeyAuthSession.shared
     // Read so a guest started in the background (no email) redraws the row.
     @ObservedObject private var shellSettingsRevision = ShellSettingsRevision.shared
     @StateObject private var billing = BillingStatusModel()
@@ -123,8 +123,8 @@ private struct AccountProfileRow: View {
                         GuestConfirmationCodeField(onConfirmed: { billing.refresh() })
                     }
                 } else if authSession.isGuestWithoutEmail {
-                    Text("Trying OpenClicky").font(.system(size: 15, weight: .semibold))
-                    Text("Free on OpenClicky’s credits, on this Mac. Add your email to keep the account, or your own key for more.")
+                    Text("Trying HiKlickey").font(.system(size: 15, weight: .semibold))
+                    Text("Free on HiKlickey’s credits, on this Mac. Add your email to keep the account, or your own key for more.")
                         .font(.system(size: 12)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
@@ -154,7 +154,7 @@ private struct AccountProfileRow: View {
             }
         }
         .padding(.vertical, 6)
-        .onAppear { if OpenClickyConfiguration.hasAccountToken { billing.refresh() } }
+        .onAppear { if HiKlickeyConfiguration.hasAccountToken { billing.refresh() } }
         .onDisappear { resendWork.cancel() }
         .task { await authSession.refreshAccountsOpen() }
         .sheet(isPresented: $showsAccountSheet) {
@@ -180,7 +180,7 @@ private struct AccountProfileRow: View {
 
 private struct PlanSummary: View {
     @StateObject private var billing = BillingStatusModel()
-    @ObservedObject private var authSession = OpenClickyAuthSession.shared
+    @ObservedObject private var authSession = HiKlickeyAuthSession.shared
     @ObservedObject private var shellSettingsRevision = ShellSettingsRevision.shared
     @State private var showsDetails = false
 
@@ -190,7 +190,7 @@ private struct PlanSummary: View {
             if let summary = billing.summary {
                 if summary.byok {
                     meterHeader(trailing: "Your keys")
-                    Text("OpenClicky meters nothing: every request runs on your own key.").font(SettingsLook.caption).foregroundStyle(.secondary)
+                    Text("HiKlickey meters nothing: every request runs on your own key.").font(SettingsLook.caption).foregroundStyle(.secondary)
                 } else if !summary.isMetered {
                     meterHeader(trailing: "Not metered")
                     Text("This backend meters nothing: every request runs without an allowance.").font(SettingsLook.caption).foregroundStyle(.secondary)
@@ -214,12 +214,12 @@ private struct PlanSummary: View {
                         Text("Details").font(SettingsLook.caption).foregroundStyle(.secondary)
                     }
                 }
-            } else if OpenClickyConfiguration.usesOwnKeys {
+            } else if HiKlickeyConfiguration.usesOwnKeys {
                 meterHeader(trailing: "Your keys")
                 Text("No account needed: your keys in shell.json go straight to OpenAI and Anthropic, and nothing is metered.")
                     .font(SettingsLook.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-            } else if !OpenClickyConfiguration.hasAccountToken {
+            } else if !HiKlickeyConfiguration.hasAccountToken {
                 // No sign-in, so there is no allowance to fetch (a plan or another key can make the
                 // app "configured" without one; waiting for a summary then said Loading… forever).
                 meterHeader(trailing: "Sign in to see usage")
@@ -249,16 +249,16 @@ private struct BackendEngineUsageRow: View {
         let _ = shellSettingsRevision.revision
         let detail: String
         let badge: String
-        if OpenClickyConfiguration.usesOwnKeys {
-            detail = OpenClickyConfiguration.hasAccountToken
+        if HiKlickeyConfiguration.usesOwnKeys {
+            detail = HiKlickeyConfiguration.hasAccountToken
                 ? "OpenAI runs straight on your own key, not metered. AssemblyAI is on your account."
                 : "OpenAI runs straight on your own key, not metered. AssemblyAI needs an account."
             badge = "Your key"
-        } else if OpenClickyConfiguration.hasAccountToken {
-            detail = "Through OpenClicky, counted against your free allowance."
+        } else if HiKlickeyConfiguration.hasAccountToken {
+            detail = "Through HiKlickey, counted against your free allowance."
             badge = "Allowance"
         } else {
-            detail = "Through OpenClicky. Needs an account or your own OpenAI key."
+            detail = "Through HiKlickey. Needs an account or your own OpenAI key."
             badge = "Needs account"
         }
         return SettingsRow(title: "OpenAI and AssemblyAI", detail: detail) {
@@ -310,7 +310,7 @@ enum KeyProvider: String, CaseIterable, Identifiable {
         case .elevenLabs: return "Speaks answers in ElevenLabs’ voice, on your own ElevenLabs account."
         case .googleCloud: return "Speaks answers. A Google Cloud API key with the Text-to-Speech API switched on; an AI Studio key won’t do."
         case .amazonPolly: return "Speaks answers in Amazon’s neural voices. Paste access key ID:secret key, then :region if it isn’t us-east-1."
-        case .spotify: return "Finds the song you asked for. Paste client id:client secret from developer.spotify.com; without it OpenClicky’s own lookup is used."
+        case .spotify: return "Finds the song you asked for. Paste client id:client secret from developer.spotify.com; without it HiKlickey’s own lookup is used."
         }
     }
 
@@ -333,7 +333,7 @@ enum KeyProvider: String, CaseIterable, Identifiable {
         }
     }
 
-    var keyPath: WritableKeyPath<OpenClickyShellSettings, String?> {
+    var keyPath: WritableKeyPath<HiKlickeyShellSettings, String?> {
         switch self {
         case .openAI: return \.openaiApiKey
         case .anthropic: return \.anthropicApiKey
@@ -380,7 +380,7 @@ enum KeyProvider: String, CaseIterable, Identifiable {
     }
 
     var savedKey: String? {
-        let key = (OpenClickyConfiguration.settings[keyPath: keyPath] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let key = (HiKlickeyConfiguration.settings[keyPath: keyPath] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         return key.isEmpty ? nil : key
     }
 }
@@ -421,7 +421,7 @@ private struct ProviderKeysList: View {
                 get: { pendingRemoval != nil }, set: { if !$0 { pendingRemoval = nil } })) {
                 Button("Remove", role: .destructive) { if let pendingRemoval { remove(pendingRemoval) } }
             } message: {
-                Text("It’s deleted from ~/.openclicky/shell.json. Keep a copy if you’ll need it again.")
+                Text("It’s deleted from ~/.HiKlickey/shell.json. Keep a copy if you’ll need it again.")
             }
         }
     }
@@ -485,9 +485,9 @@ private struct ProviderKeysList: View {
     }
 
     private func save(_ key: String?, for provider: KeyProvider) {
-        OpenClickyConfiguration.update { $0[keyPath: provider.keyPath] = key }
+        HiKlickeyConfiguration.update { $0[keyPath: provider.keyPath] = key }
         // A changed key is a changed credential: a live realtime session reconnects with it.
-        NotificationCenter.default.post(name: OpenClickyConfiguration.credentialsChangedNotification, object: nil)
+        NotificationCenter.default.post(name: HiKlickeyConfiguration.credentialsChangedNotification, object: nil)
         ShellSettingsRevision.shared.noteChanged()
     }
 
@@ -499,7 +499,7 @@ private struct ProviderKeysList: View {
             let sentence: String
             if let source = provider.answerSource {
                 sentence = await AnswerSourceCheck.run(source, credentials: ProviderRouter.currentCredentials(),
-                                                       modelOverrides: OpenClickyConfiguration.settings.answerModels ?? [:]).sentence
+                                                       modelOverrides: HiKlickeyConfiguration.settings.answerModels ?? [:]).sentence
             } else if let voice = provider.speechVoice {
                 // A voice key is checked by having it say one word.
                 do {
@@ -526,7 +526,7 @@ private struct ProviderKeysList: View {
 /// default. Written to shell.json's `answerModels`, the same field a hand edit uses.
 private struct OpenRouterModelRow: View {
     static let caption = "Any OpenRouter model that can see images, e.g. openai/gpt-4.1-mini. Leave empty for the default."
-    @State private var typed = AnswerModelOverrides.model(for: .openRouter, in: OpenClickyConfiguration.settings.answerModels ?? [:]) ?? ""
+    @State private var typed = AnswerModelOverrides.model(for: .openRouter, in: HiKlickeyConfiguration.settings.answerModels ?? [:]) ?? ""
     @FocusState private var isFocused: Bool
 
     var body: some View {
@@ -545,11 +545,11 @@ private struct OpenRouterModelRow: View {
     }
 
     private func save() {
-        let current = OpenClickyConfiguration.settings.answerModels
+        let current = HiKlickeyConfiguration.settings.answerModels
         let updated = AnswerModelOverrides.setting(typed, for: .openRouter, in: current)
         typed = AnswerModelOverrides.model(for: .openRouter, in: updated ?? [:]) ?? ""
         guard updated != current else { return }
-        OpenClickyConfiguration.update { $0.answerModels = updated }
+        HiKlickeyConfiguration.update { $0.answerModels = updated }
         ShellSettingsRevision.shared.noteChanged()
     }
 }
@@ -582,7 +582,7 @@ private struct PlanSubscriptionRow: View {
                 }
                 SettingsSwitch(isOn: Binding(get: { isOn }, set: { newValue in
                     isOn = newValue
-                    OpenClickyConfiguration.update { settings in
+                    HiKlickeyConfiguration.update { settings in
                         if plan == .claudeCodePlan { settings.useClaudeCodePlan = newValue } else { settings.useCodexPlan = newValue }
                     }
                     ShellSettingsRevision.shared.noteChanged()
@@ -591,7 +591,7 @@ private struct PlanSubscriptionRow: View {
             }
         }
         .task {
-            isOn = plan == .claudeCodePlan ? OpenClickyConfiguration.settings.useClaudeCodePlan == true : OpenClickyConfiguration.settings.useCodexPlan == true
+            isOn = plan == .claudeCodePlan ? HiKlickeyConfiguration.settings.useClaudeCodePlan == true : HiKlickeyConfiguration.settings.useCodexPlan == true
             status = plan == .claudeCodePlan ? await PlanCLIs.claudeCodeStatus() : await PlanCLIs.codexStatus()
         }
     }
@@ -601,7 +601,7 @@ private struct PlanSubscriptionRow: View {
         checkSentence = "Checking… a plan takes a few seconds."
         Task {
             checkSentence = await AnswerSourceCheck.run(plan, credentials: ProviderRouter.currentCredentials(),
-                                                        modelOverrides: OpenClickyConfiguration.settings.answerModels ?? [:]).sentence
+                                                        modelOverrides: HiKlickeyConfiguration.settings.answerModels ?? [:]).sentence
             isChecking = false
         }
     }
@@ -629,9 +629,9 @@ private struct BackendDetailsRow: View {
         let _ = shellSettingsRevision.revision
         switch kind {
         case .host:
-            SettingsRow(title: "Host", detail: OpenClickyConfiguration.backendHostDescription) {
-                Button("Show shell.json") { OpenClickyConfiguration.revealSettingsFile() }
-                    .help(OpenClickyConfiguration.backendBaseURL)
+            SettingsRow(title: "Host", detail: HiKlickeyConfiguration.backendHostDescription) {
+                Button("Show shell.json") { HiKlickeyConfiguration.revealSettingsFile() }
+                    .help(HiKlickeyConfiguration.backendBaseURL)
                     .pointerCursor()
             }
         case .token:
@@ -642,7 +642,7 @@ private struct BackendDetailsRow: View {
     }
 
     private var maskedToken: String {
-        guard let token = OpenClickyConfiguration.token else { return "None" }
+        guard let token = HiKlickeyConfiguration.token else { return "None" }
         return "••••" + String(token.suffix(4))
     }
 }

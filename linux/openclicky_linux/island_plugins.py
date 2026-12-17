@@ -344,8 +344,8 @@ def _tail(path: Path) -> str:
 
 
 def is_own_scratch_rollout(cwd: str | None) -> bool:
-    """OpenClicky's own plan answers run Codex in a scratch folder: not the person's sessions."""
-    return bool(cwd) and "openclicky-plan-answers" in cwd
+    """HiKlickey's own plan answers run Codex in a scratch folder: not the person's sessions."""
+    return bool(cwd) and "HiKlickey-plan-answers" in cwd
 
 
 def agent_sessions(claude_projects: Path | None = None, codex_sessions: Path | None = None, now: float | None = None) -> list[AgentSession]:
@@ -489,11 +489,11 @@ def shelf_items_from_drop(uris: list[str] | None, text: str | None) -> list[Shel
 
 
 class Shelf:
-    """Newest first, at most 40, in `$XDG_DATA_HOME/openclicky/shelf/index.json`."""
+    """Newest first, at most 40, in `$XDG_DATA_HOME/HiKlickey/shelf/index.json`."""
 
     def __init__(self, directory: Path | None = None) -> None:
         base = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
-        self.directory = directory or base / "openclicky" / "shelf"
+        self.directory = directory or base / "HiKlickey" / "shelf"
 
     def items(self) -> list[ShelfItem]:
         try:

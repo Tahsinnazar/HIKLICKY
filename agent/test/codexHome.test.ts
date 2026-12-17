@@ -5,7 +5,7 @@ import path from "node:path";
 import { renderCodexConfig, renderMcpServers, renderSandboxWritableRoots, ensureCodexHome } from "../src/codexHome.js";
 import { resolveConfig } from "../src/config.js";
 
-const tpl = `{{MODEL_LINE}}\nbase_url = "{{BACKEND_URL}}/v1"\npath = "{{OPENCLICKY_ROOT}}/skills"\n[projects."{{WORKSPACE}}"]\n`;
+const tpl = `{{MODEL_LINE}}\nbase_url = "{{BACKEND_URL}}/v1"\npath = "{{HiKlickey_ROOT}}/skills"\n[projects."{{WORKSPACE}}"]\n`;
 
 describe("renderCodexConfig", () => {
   it("fills placeholders and omits model line when unset", () => {
@@ -69,12 +69,12 @@ describe("writable roots configuration", () => {
   it("takes a comma-separated override and expands ~", () => {
     const cfg = resolveConfig({}, {
       HOME: "/Users/x",
-      OPENCLICKY_WRITABLE_ROOTS: "~/Desktop, /Volumes/Work ,",
+      HiKlickey_WRITABLE_ROOTS: "~/Desktop, /Volumes/Work ,",
     });
     expect(cfg.writableRoots).toEqual(["/Users/x/Desktop", "/Volumes/Work"]);
   });
   it("takes an empty override to mean workspace-only", () => {
-    const cfg = resolveConfig({}, { HOME: "/Users/x", OPENCLICKY_WRITABLE_ROOTS: "" });
+    const cfg = resolveConfig({}, { HOME: "/Users/x", HiKlickey_WRITABLE_ROOTS: "" });
     expect(cfg.writableRoots).toEqual([]);
   });
 });

@@ -1,6 +1,6 @@
 //
 //  AskLaneClick.cs
-//  OpenClicky (Windows only: the Mac clicks on the fast voice lane alone)
+//  HiKlickey (Windows only: the Mac clicks on the fast voice lane alone)
 //
 //  `click` on the ask lane. A free account has no fast voice, so hands-free and push-to-talk both
 //  answer here, and "click the first result" could only point (2026-10-29, on the HP). Claude sees
@@ -13,7 +13,7 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
 
-namespace OpenClicky.Core.Actions;
+namespace HiKlickey.Core.Actions;
 
 /// <summary>One click the ask lane's answer asked for, read from its tool call.</summary>
 /// <param name="Point">In the screenshot's pixels, origin top-left, like a [POINT] tag.</param>

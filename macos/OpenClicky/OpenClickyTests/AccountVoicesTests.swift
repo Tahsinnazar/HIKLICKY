@@ -1,6 +1,6 @@
 //
 //  AccountVoicesTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The free voice's gallery (AccountVoices.swift): the bundled list, what a stored choice resolves
 //  to, the samples, the /tts body, and that choosing a voice also makes the free voice speak.
@@ -9,7 +9,7 @@
 import AVFoundation
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct AccountVoicesTests {
     @Test func theBundledListHasSixteenVoicesWithSarahFirstAndDefault() {
@@ -35,14 +35,14 @@ struct AccountVoicesTests {
     }
 
     @Test func theChosenVoiceSurvivesSavingTheSettings() throws {
-        var settings = OpenClickyShellSettings()
+        var settings = HiKlickeyShellSettings()
         settings.accountVoiceID = "JBFqnCBsd6RMkjVDRZzb"
-        let decoded = try JSONDecoder().decode(OpenClickyShellSettings.self, from: JSONEncoder().encode(settings))
+        let decoded = try JSONDecoder().decode(HiKlickeyShellSettings.self, from: JSONEncoder().encode(settings))
         #expect(decoded.accountVoiceID == "JBFqnCBsd6RMkjVDRZzb")
     }
 
     @Test func choosingAVoiceAlsoMakesTheFreeVoiceSpeak() {
-        var settings = OpenClickyShellSettings()
+        var settings = HiKlickeyShellSettings()
         settings.speechVoice = "openai"
         let river = AccountVoices.resolved("SAz9YHcvj6GT2YYXdXww")
         AccountVoiceChoice.apply(river, to: &settings)

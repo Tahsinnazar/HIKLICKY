@@ -1,4 +1,4 @@
-"""Fast voice (the Mac's `RealtimeVoiceClient`): OpenAI Realtime over one WebSocket, so OpenClicky
+"""Fast voice (the Mac's `RealtimeVoiceClient`): OpenAI Realtime over one WebSocket, so HiKlickey
 talks back at once instead of transcribing, asking and speaking in turn. Settings → Clicky → Fast
 voice; it needs an own OpenAI key (the client secret is minted at OpenAI) or the account (the
 backend's `/agent/realtime/session` mints it).
@@ -51,7 +51,7 @@ SEND_EVERY_SECONDS = 0.1
 ECHO_TAIL_SECONDS = 0.35
 
 DEFAULT_INSTRUCTIONS = (
-    "You are OpenClicky, a friendly, fast voice assistant on the user's Linux computer. Keep spoken replies short (one or two "
+    "You are HiKlickey, a friendly, fast voice assistant on the user's Linux computer. Keep spoken replies short (one or two "
     "sentences). Every request comes with a screenshot of the user's current screen (with the pointer position noted when it is "
     "known): \"this\", \"here\", \"that\" refer to what is on screen. Look at the screenshot and answer about it directly; never say "
     "you cannot see the screen and never mention a camera. Answer quick questions yourself. When the user asks how to do something, "
@@ -65,7 +65,7 @@ DEFAULT_INSTRUCTIONS = (
 
 SEND_TO_AGENT_TOOL = {
     "type": "function", "name": "send_to_agent",
-    "description": "Hand a task that requires doing work (files, code, commands, apps, research) to the OpenClicky agent. Returns a short result summary.",
+    "description": "Hand a task that requires doing work (files, code, commands, apps, research) to the HiKlickey agent. Returns a short result summary.",
     "parameters": {"type": "object", "properties": {"task": {"type": "string", "description": "A clear, self-contained description of what to do."}},
                    "required": ["task"]}}
 POINT_AT_TOOL = {
@@ -90,7 +90,7 @@ def realtime_tools() -> list[dict]:
 
 
 def session_update(hands_free: bool, instructions: str, language: str | None, voice: str | None = None) -> dict:
-    """The session as OpenClicky wants it (GA Realtime shape)."""
+    """The session as HiKlickey wants it (GA Realtime shape)."""
     audio_input: dict[str, Any] = {"format": {"type": "audio/pcm", "rate": SAMPLE_RATE},
                                    # Pinned, like the reply: unpinned, English audio came back as Chinese.
                                    "transcription": {"model": "gpt-4o-mini-transcribe", "language": language or "en"}}
@@ -194,14 +194,14 @@ class RealtimeClient:
                 self._socket.close()
             settings = self.settings_reader()
             if not can_use(settings):
-                raise RuntimeError("fast voice needs an openai key or an openclicky account")
+                raise RuntimeError("fast voice needs an openai key or an HiKlickey account")
             self._set_state("connecting")
             instructions = self.instructions()
             try:
                 with urllib.request.urlopen(secret_request(settings, instructions), timeout=15) as response:
                     secret = json.loads(response.read())
             except urllib.error.HTTPError as refusal:
-                raise RuntimeError(f"{'openai' if settings.openai_api_key else 'the openclicky backend'} refused fast voice ({refusal.code})") from refusal
+                raise RuntimeError(f"{'openai' if settings.openai_api_key else 'the HiKlickey backend'} refused fast voice ({refusal.code})") from refusal
             except (urllib.error.URLError, OSError, ValueError) as failure:
                 raise RuntimeError("couldn't reach fast voice. check your internet") from failure
             value = secret.get("value") or (secret.get("client_secret") or {}).get("value")

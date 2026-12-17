@@ -1,6 +1,6 @@
 //
 //  KokoroEngine.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Runs Kokoro through sherpa-onnx's C API (SherpaLibrary).
 //  Only ever used inside the Kokoro helper process (KokoroHelper.swift): freeing the model in the

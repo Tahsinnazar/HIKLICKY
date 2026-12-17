@@ -1,6 +1,6 @@
 //
 //  ClipboardSettings.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The Clipboard plugin's rows in Settings.
 //

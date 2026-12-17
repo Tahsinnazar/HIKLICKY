@@ -1,6 +1,6 @@
 //
-//  OpenClickyApp.swift
-//  OpenClicky
+//  HiKlickeyApp.swift
+//  HiKlickey
 //
 //  Menu bar-only companion app. No dock icon, no main window — just an
 //  always-available status item in the macOS menu bar. Clicking the icon
@@ -16,15 +16,15 @@ import Sparkle
 /// off here, before SwiftUI creates the app delegate and with it the island, the menu bar item and
 /// the shortcut tap.
 @main
-enum OpenClickyMain {
+enum HiKlickeyMain {
     static func main() {
         if CommandLine.arguments.contains(KokoroHelper.flag) { KokoroHelper.run() }
         if CommandLine.arguments.contains(ParakeetHelper.flag) { ParakeetHelper.run() }
-        OpenClickyApp.main()
+        HiKlickeyApp.main()
     }
 }
 
-struct OpenClickyApp: App {
+struct HiKlickeyApp: App {
     @NSApplicationDelegateAdaptor(CompanionAppDelegate.self) var appDelegate
 
     var body: some Scene {
@@ -46,14 +46,14 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
     private var sparkleUpdaterController: SPUStandardUpdaterController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // Line-buffer stdout so `open -a OpenClicky --stdout app.log` shows prints as they happen
+        // Line-buffer stdout so `open -a HiKlickey --stdout app.log` shows prints as they happen
         // (fully buffered, nothing appears until the app exits).
         setvbuf(stdout, nil, _IOLBF, 0)
 
         // One copy at a time: two copies each spoke every answer and fought over the keys. A second
-        // copy brings the first one's window forward and quits. Scripted runs (--openclicky-…)
+        // copy brings the first one's window forward and quits. Scripted runs (--HiKlickey-…)
         // are headless checks and may run beside the app.
-        let isScriptedRun = CommandLine.arguments.contains { $0.hasPrefix("--openclicky-") }
+        let isScriptedRun = CommandLine.arguments.contains { $0.hasPrefix("--HiKlickey-") }
         if !isScriptedRun, let firstCopy = OtherAppCopy.running(bundleIdentifier: Bundle.main.bundleIdentifier,
                                                                  ownProcessIdentifier: ProcessInfo.processInfo.processIdentifier) {
             AppLog.append("launch: another copy is running (pid \(firstCopy.processIdentifier)); quitting this one")
@@ -62,20 +62,20 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
             return
         }
         // A menu-bar app often has no window open, which macOS reads as "idle, may quit it"
-        // (it did, during setup, to the app this one grew from). OpenClicky is never idle that way.
-        ProcessInfo.processInfo.disableAutomaticTermination("OpenClicky lives in the menu bar")
+        // (it did, during setup, to the app this one grew from). HiKlickey is never idle that way.
+        ProcessInfo.processInfo.disableAutomaticTermination("HiKlickey lives in the menu bar")
 
         // The island's style goes back to black once, before anything reads it.
         IslandLook.resetToBlackOnce()
 
-        // OpenClicky: headless check of the agent lane (gate + Codex run via the CLI) without any
+        // HiKlickey: headless check of the agent lane (gate + Codex run via the CLI) without any
         // GUI, permissions, or screen capture. Used by scripted builds:
-        //   OpenClicky.app/Contents/MacOS/OpenClicky --openclicky-smoke-run "create a file called x.txt containing 'y'"
+        //   HiKlickey.app/Contents/MacOS/HiKlickey --HiKlickey-smoke-run "create a file called x.txt containing 'y'"
         let launchArguments = CommandLine.arguments
-        if let argumentIndex = launchArguments.firstIndex(of: "--openclicky-smoke-run"), argumentIndex + 1 < launchArguments.count {
+        if let argumentIndex = launchArguments.firstIndex(of: "--HiKlickey-smoke-run"), argumentIndex + 1 < launchArguments.count {
             let transcript = launchArguments[argumentIndex + 1]
             Task { @MainActor in
-                let agentClient = OpenClickyAgentClient()
+                let agentClient = HiKlickeyAgentClient()
                 let lane = await agentClient.classifyLane(for: transcript)
                 print("smoke: lane=\(lane)")
                 var exitCode: Int32 = 0
@@ -98,10 +98,10 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        if let argumentIndex = launchArguments.firstIndex(of: "--openclicky-smoke-transcribe"), argumentIndex + 1 < launchArguments.count {
+        if let argumentIndex = launchArguments.firstIndex(of: "--HiKlickey-smoke-transcribe"), argumentIndex + 1 < launchArguments.count {
             // Headless check of a dictation engine with a recording instead of the microphone:
-            //   OpenClicky --openclicky-smoke-transcribe take.wav [offline|sarvam|openclicky]
-            // The Sarvam key comes from shell.json or OPENCLICKY_SARVAM_KEY. Prints the raw words,
+            //   HiKlickey --HiKlickey-smoke-transcribe take.wav [offline|sarvam|HiKlickey]
+            // The Sarvam key comes from shell.json or HiKlickey_SARVAM_KEY. Prints the raw words,
             // the formatted take, and exits 0 when something was heard.
             let filePath = launchArguments[argumentIndex + 1]
             let engineName = argumentIndex + 2 < launchArguments.count ? launchArguments[argumentIndex + 2] : "offline"
@@ -113,7 +113,7 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        if let argumentIndex = launchArguments.firstIndex(of: "--openclicky-smoke-talk-file"), argumentIndex + 1 < launchArguments.count {
+        if let argumentIndex = launchArguments.firstIndex(of: "--HiKlickey-smoke-talk-file"), argumentIndex + 1 < launchArguments.count {
             // Headless push-to-talk check with a recorded utterance instead of the microphone:
             // connect, press, stream the file as mic audio in real time, release, print the reply.
             let filePath = launchArguments[argumentIndex + 1]
@@ -123,7 +123,7 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
                 let client = RealtimeVoiceClient()
                 var finished = false
                 client.onEvent = { print("smoke: ▸ \($0)") }
-                client.onTranscript = { role, text in print("smoke: \(role == .user ? "you" : "openclicky"): \(text)") }
+                client.onTranscript = { role, text in print("smoke: \(role == .user ? "you" : "HiKlickey"): \(text)") }
                 client.onAgentTask = { task in "smoke agent would run: \(task)" }
                 client.onMacAction = { action in .failed("smoke run does not perform \(action)") }
                 client.screenContextProvider = { await CompanionScreenCaptureUtility.captureCursorScreenContext() }
@@ -140,13 +140,13 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
                     let started = Date()
                     try await client.connectIfNeeded(mode: .pushToTalk)
                     print("smoke: connected in \(Int(Date().timeIntervalSince(started) * 1000)) ms")
-                    // OPENCLICKY_SMOKE_TEACHER=1 offers the Teacher's tools (switching it on) and runs
+                    // HiKlickey_SMOKE_TEACHER=1 offers the Teacher's tools (switching it on) and runs
                     // what the model asks for as the app would, printing the call.
-                    let offersTeacher = ProcessInfo.processInfo.environment["OPENCLICKY_SMOKE_TEACHER"] == "1"
+                    let offersTeacher = ProcessInfo.processInfo.environment["HiKlickey_SMOKE_TEACHER"] == "1"
                     if offersTeacher {
                         client.pluginToolsProvider = { TeacherPlugin.realtimeToolDefinitions() }
                         client.onTranscript = { role, text in
-                            print("smoke: \(role == .user ? "you" : "openclicky"): \(text)")
+                            print("smoke: \(role == .user ? "you" : "HiKlickey"): \(text)")
                             if role == .user { TeacherPlugin.startLesson(for: text, capture: client.lastScreenCapture) }
                         }
                         client.onPluginToolCall = { toolName, arguments, capture in
@@ -201,7 +201,7 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        if let argumentIndex = launchArguments.firstIndex(of: "--openclicky-smoke-handsfree-file"), argumentIndex + 1 < launchArguments.count {
+        if let argumentIndex = launchArguments.firstIndex(of: "--HiKlickey-smoke-handsfree-file"), argumentIndex + 1 < launchArguments.count {
             // Standard hands-free on a recording instead of the room: a second and a half of quiet
             // either side, cut into turns by the same detector and heard by the ask lane's engine.
             let filePath = launchArguments[argumentIndex + 1]
@@ -234,7 +234,7 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        if let argumentIndex = launchArguments.firstIndex(of: "--openclicky-smoke-handsfree"), argumentIndex + 1 < launchArguments.count {
+        if let argumentIndex = launchArguments.firstIndex(of: "--HiKlickey-smoke-handsfree"), argumentIndex + 1 < launchArguments.count {
             // Standard hands-free's ears, headless: listen for N seconds and print each turn it cuts
             // out of the microphone and what the ask lane's engine heard in it. Nothing is asked.
             let seconds = Double(launchArguments[argumentIndex + 1]) ?? 20
@@ -269,7 +269,7 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        if let argumentIndex = launchArguments.firstIndex(of: "--openclicky-smoke-talk"), argumentIndex + 1 < launchArguments.count {
+        if let argumentIndex = launchArguments.firstIndex(of: "--HiKlickey-smoke-talk"), argumentIndex + 1 < launchArguments.count {
             // Headless Realtime check: connect, greet, listen for N seconds, print transcripts, exit.
             let seconds = Double(launchArguments[argumentIndex + 1]) ?? 10
             setvbuf(stdout, nil, _IONBF, 0)
@@ -277,7 +277,7 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
             Task { @MainActor in
                 let client = RealtimeVoiceClient()
                 client.onEvent = { print("smoke: ▸ \($0)") }
-                client.onTranscript = { role, text in print("smoke: \(role == .user ? "you" : "openclicky"): \(text)") }
+                client.onTranscript = { role, text in print("smoke: \(role == .user ? "you" : "HiKlickey"): \(text)") }
                 client.onAgentTask = { task in "smoke agent would run: \(task)" }
                 client.onMacAction = { action in .failed("smoke run does not perform \(action)") }
                 do {
@@ -288,7 +288,7 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
                         group.cancelAll()
                     }
                     client.startListeningContinuously()
-                    client.requestResponse(instructions: "Greet the user in English in one short sentence as OpenClicky.")
+                    client.requestResponse(instructions: "Greet the user in English in one short sentence as HiKlickey.")
                     var elapsed = 0.0
                     while elapsed < seconds {
                         try? await Task.sleep(nanoseconds: 3_000_000_000)
@@ -305,10 +305,10 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        if let argumentIndex = launchArguments.firstIndex(of: "--openclicky-teacher-render"), argumentIndex + 2 < launchArguments.count {
+        if let argumentIndex = launchArguments.firstIndex(of: "--HiKlickey-teacher-render"), argumentIndex + 2 < launchArguments.count {
             // Draws a sketch file, finished, into a PNG instead of onto the screen (comparing what
             // models draw without showing whatever else is on screen).
-            //   OpenClicky --openclicky-teacher-render sketch.txt out.png [ink|chalk|paper]
+            //   HiKlickey --HiKlickey-teacher-render sketch.txt out.png [ink|chalk|paper]
             let sketchPath = launchArguments[argumentIndex + 1]
             let outputPath = launchArguments[argumentIndex + 2]
             let styleWord = argumentIndex + 3 < launchArguments.count ? launchArguments[argumentIndex + 3] : "paper"
@@ -338,10 +338,10 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
             exit(0)
         }
 
-        if let argumentIndex = launchArguments.firstIndex(of: "--openclicky-teacher-lesson"), argumentIndex + 2 < launchArguments.count {
+        if let argumentIndex = launchArguments.firstIndex(of: "--HiKlickey-teacher-lesson"), argumentIndex + 2 < launchArguments.count {
             // Writes the lesson for a question the way the app starts one (whatever route this
             // Mac's keys or account give), then draws it into a PNG and prints the route and time.
-            //   OpenClicky --openclicky-teacher-lesson "teach me refraction" out.png [screen.jpg]
+            //   HiKlickey --HiKlickey-teacher-lesson "teach me refraction" out.png [screen.jpg]
             let question = launchArguments[argumentIndex + 1]
             let outputPath = launchArguments[argumentIndex + 2]
             let screenshotJPEG = argumentIndex + 3 < launchArguments.count ? FileManager.default.contents(atPath: launchArguments[argumentIndex + 3]) : nil
@@ -383,17 +383,17 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        if let argumentIndex = launchArguments.firstIndex(of: "--openclicky-drawstage-smoke") {
+        if let argumentIndex = launchArguments.firstIndex(of: "--HiKlickey-drawstage-smoke") {
             // Draws on the stage without a voice turn, then exits (see DrawStageSmoke).
             let smokeArguments = Array(launchArguments[(argumentIndex + 1)...])
             Task { @MainActor in await DrawStageSmoke.run(arguments: smokeArguments) }
             return
         }
 
-        if let argumentIndex = launchArguments.firstIndex(of: "--openclicky-teacher-smoke") {
+        if let argumentIndex = launchArguments.firstIndex(of: "--HiKlickey-teacher-smoke") {
             // Draws a lesson on the cursor's screen without a voice turn, then exits: the draw
             // tool's own Pythagoras example, a sketch file, or `picture:<search words>`.
-            //   OpenClicky --openclicky-teacher-smoke [sketch.txt | picture:neuron diagram]
+            //   HiKlickey --HiKlickey-teacher-smoke [sketch.txt | picture:neuron diagram]
             let argument = argumentIndex + 1 < launchArguments.count ? launchArguments[argumentIndex + 1] : nil
             setvbuf(stdout, nil, _IONBF, 0)
             Task { @MainActor in
@@ -428,7 +428,7 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
         }
 
         #if DEBUG
-        if let localAskIndex = launchArguments.firstIndex(of: "--openclicky-local-ask"), localAskIndex + 1 < launchArguments.count {
+        if let localAskIndex = launchArguments.firstIndex(of: "--HiKlickey-local-ask"), localAskIndex + 1 < launchArguments.count {
             // Debug: the local ask rung for one request (gate, Apple's classification, the mapping),
             // each step timed, nothing performed. How the classifier prompt gets tuned.
             setvbuf(stdout, nil, _IONBF, 0)
@@ -466,7 +466,7 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
             }
             return
         }
-        if let rewriteIndex = launchArguments.firstIndex(of: "--openclicky-local-rewrite"), rewriteIndex + 2 < launchArguments.count {
+        if let rewriteIndex = launchArguments.firstIndex(of: "--HiKlickey-local-rewrite"), rewriteIndex + 2 < launchArguments.count {
             // Debug: one rewrite on Apple's model (instruction, then the text), timed, with the check's verdict.
             setvbuf(stdout, nil, _IONBF, 0)
             let instruction = launchArguments[rewriteIndex + 1]
@@ -489,19 +489,19 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
             }
             return
         }
-        if let checkIndex = launchArguments.firstIndex(of: "--openclicky-check-source"), checkIndex + 1 < launchArguments.count {
+        if let checkIndex = launchArguments.firstIndex(of: "--HiKlickey-check-source"), checkIndex + 1 < launchArguments.count {
             // Debug: what Settings → Account's Test button says for one source (AnswerSource raw value).
             setvbuf(stdout, nil, _IONBF, 0)
             Task { @MainActor in
                 guard let source = AnswerSource(rawValue: launchArguments[checkIndex + 1]) else { print("check-source: unknown source"); exit(1) }
                 let outcome = await AnswerSourceCheck.run(source, credentials: ProviderRouter.currentCredentials(),
-                                                          modelOverrides: OpenClickyConfiguration.settings.answerModels ?? [:])
+                                                          modelOverrides: HiKlickeyConfiguration.settings.answerModels ?? [:])
                 print("check-source: \(source.rawValue): \(outcome.sentence)")
                 if case .works = outcome { exit(0) } else { exit(1) }
             }
             return
         }
-        if let voiceIndex = launchArguments.firstIndex(of: "--openclicky-voice-smoke"), voiceIndex + 1 < launchArguments.count {
+        if let voiceIndex = launchArguments.firstIndex(of: "--HiKlickey-voice-smoke"), voiceIndex + 1 < launchArguments.count {
             // Debug: render two sentences in one voice (SpeechVoiceChoice raw value; "kokoro"
             // downloads Kokoro first if needed) and report how long each took. Nothing is played.
             setvbuf(stdout, nil, _IONBF, 0)
@@ -537,14 +537,14 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
                     }
                 }
                 // With a short idle time set, stay long enough for Kokoro to unload.
-                if let idle = ProcessInfo.processInfo.environment["OPENCLICKY_KOKORO_IDLE_SECONDS"].flatMap(UInt64.init) {
+                if let idle = ProcessInfo.processInfo.environment["HiKlickey_KOKORO_IDLE_SECONDS"].flatMap(UInt64.init) {
                     try? await Task.sleep(nanoseconds: (idle + 3) * 1_000_000_000)
                 }
                 exit(0)
             }
             return
         }
-        if launchArguments.contains("--openclicky-mac-voice-smoke") {
+        if launchArguments.contains("--HiKlickey-mac-voice-smoke") {
             // Debug: render one sentence in this Mac's voice to audio (not played) and report it.
             setvbuf(stdout, nil, _IONBF, 0)
             Task { @MainActor in
@@ -562,10 +562,10 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
             }
             return
         }
-        if let argumentIndex = launchArguments.firstIndex(of: "--openclicky-teacher-ask"), argumentIndex + 1 < launchArguments.count {
+        if let argumentIndex = launchArguments.firstIndex(of: "--HiKlickey-teacher-ask"), argumentIndex + 1 < launchArguments.count {
             // Debug: one real question down the ask lane's own prompt and tools (whatever source
             // shell.json routes to) with the Teacher switched on; draws what comes back, then exits.
-            //   OpenClicky --openclicky-teacher-ask "teach me how refraction works"
+            //   HiKlickey --HiKlickey-teacher-ask "teach me how refraction works"
             let question = launchArguments[argumentIndex + 1]
             setvbuf(stdout, nil, _IONBF, 0)
             var settings = IslandComponentSettings(defaults: .standard)
@@ -574,7 +574,7 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
                 print("teacher-ask: route \(ProviderRouter.current(for: .claude).logName)")
                 let captures = (try? await CompanionScreenCaptureUtility.captureAllScreensAsJPEG()) ?? []
                 let cursorCapture = captures.first(where: { $0.isCursorScreen }) ?? captures.first
-                let api = ClaudeAPI(currentProxyURL: { "\(OpenClickyConfiguration.backendBaseURL)/chat" })
+                let api = ClaudeAPI(currentProxyURL: { "\(HiKlickeyConfiguration.backendBaseURL)/chat" })
                 let startedAt = Date()
                 var firstTextAt: Date?
                 do {
@@ -610,14 +610,14 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
             }
             return
         }
-        if launchArguments.contains("--openclicky-answer-smoke") {
+        if launchArguments.contains("--HiKlickey-answer-smoke") {
             // Debug: one real question (a red square) through ClaudeAPI and whatever source
             // shell.json routes to, printing the streamed text and the answer, then exit.
             setvbuf(stdout, nil, _IONBF, 0)
             Task { @MainActor in
                 let route = ProviderRouter.current(for: .claude)
                 print("answer-smoke: route \(route.logName)")
-                let api = ClaudeAPI(currentProxyURL: { "\(OpenClickyConfiguration.backendBaseURL)/chat" })
+                let api = ClaudeAPI(currentProxyURL: { "\(HiKlickeyConfiguration.backendBaseURL)/chat" })
                 let redSquare = AnswerSourceCheck.redSquarePNG()
                 var chunks = 0
                 do {
@@ -637,8 +637,8 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
         }
         #endif
 
-        print("🎯 OpenClicky: Starting...")
-        print("🎯 OpenClicky: Version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "unknown")")
+        print("🎯 HiKlickey: Starting...")
+        print("🎯 HiKlickey: Version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "unknown")")
 
         // Launched from the disk image: offer to move to /Applications and run from there.
         if DiskImageSelfInstaller.offerToInstallIfNeeded() { return }
@@ -648,12 +648,12 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
         ClickyAnalytics.configure()
         ClickyAnalytics.trackAppOpened()
 
-        // The icon colour picked in Settings → General (the Dock and OpenClicky's windows).
+        // The icon colour picked in Settings → General (the Dock and HiKlickey's windows).
         companionManager.dictationSettings.appIconColor.apply()
         menuBarPanelManager = MenuBarPanelManager(companionManager: companionManager)
         companionManager.start()
         #if DEBUG
-        if let renderIndex = launchArguments.firstIndex(of: "--openclicky-render-cards"), renderIndex + 1 < launchArguments.count {
+        if let renderIndex = launchArguments.firstIndex(of: "--HiKlickey-render-cards"), renderIndex + 1 < launchArguments.count {
             // The island's cards as PNG files, drawn off screen, then exit (see IslandCardRender).
             let folder = launchArguments[renderIndex + 1]
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [companionManager] in
@@ -661,23 +661,23 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { exit(0) }
             }
         }
-        if let settingsIndex = launchArguments.firstIndex(of: "--openclicky-open-settings") {
+        if let settingsIndex = launchArguments.firstIndex(of: "--HiKlickey-open-settings") {
             // Drops settings down from the island at a page (general when none is named), to look at it.
             let page = settingsIndex + 1 < launchArguments.count ? DictationSettingsPage(rawValue: launchArguments[settingsIndex + 1]) : nil
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [companionManager] in
                 companionManager.notchHUDManager.debugHoldSettingsOpen(page ?? .general)
             }
         }
-        if launchArguments.contains("--openclicky-island-smoke") {
+        if launchArguments.contains("--HiKlickey-island-smoke") {
             // The island's states played by the app itself (see IslandSmoke).
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [companionManager] in
                 companionManager.permissionPromptController.dismiss()
                 IslandSmoke.run(companionManager: companionManager)
             }
         }
-        if let plateIndex = launchArguments.firstIndex(of: "--openclicky-plate-smoke") {
+        if let plateIndex = launchArguments.firstIndex(of: "--HiKlickey-plate-smoke") {
             // The suggested tasks with six sample cards (nothing saved, nothing run):
-            //   OpenClicky --openclicky-plate-smoke [announce|deck|demo|live]
+            //   HiKlickey --HiKlickey-plate-smoke [announce|deck|demo|live]
             // "live" asks the answer source for real cards, as the menu bar item does.
             let mode = plateIndex + 1 < launchArguments.count ? launchArguments[plateIndex + 1] : "announce"
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [companionManager] in
@@ -692,20 +692,20 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
                 }
             }
         }
-        if let buddyIndex = launchArguments.firstIndex(of: "--openclicky-buddy-smoke") {
+        if let buddyIndex = launchArguments.firstIndex(of: "--HiKlickey-buddy-smoke") {
             // The pointer plays its states by itself (flights, listening, thinking, speaking,
             // idle), about 30 s, logged step by step:
-            //   OpenClicky --openclicky-buddy-smoke [stay|exit]
+            //   HiKlickey --HiKlickey-buddy-smoke [stay|exit]
             let quitsWhenDone = buddyIndex + 1 < launchArguments.count && launchArguments[buddyIndex + 1] == "exit"
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [companionManager] in
                 companionManager.permissionPromptController.dismiss()
                 BuddySmoke.play(on: companionManager, quitsWhenDone: quitsWhenDone)
             }
         }
-        if let tourIndex = launchArguments.firstIndex(of: "--openclicky-ui-tour"), tourIndex + 1 < launchArguments.count {
+        if let tourIndex = launchArguments.firstIndex(of: "--HiKlickey-ui-tour"), tourIndex + 1 < launchArguments.count {
             UITour(companionManager: companionManager, logPath: launchArguments[tourIndex + 1]).run()
         }
-        if let pasteIndex = launchArguments.firstIndex(of: "--openclicky-paste-probe"), pasteIndex + 1 < launchArguments.count {
+        if let pasteIndex = launchArguments.firstIndex(of: "--HiKlickey-paste-probe"), pasteIndex + 1 < launchArguments.count {
             // Debug: does this build's paste land in the front app's text box? ⌘A then the text
             // through FrontAppTextInserter, read back by PasteLanding, after 3 s for the box to be focused.
             setvbuf(stdout, nil, _IONBF, 0)
@@ -722,7 +722,7 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
                 exit(0)
             }
         }
-        if let askIndex = launchArguments.firstIndex(of: "--openclicky-ask"), askIndex + 1 < launchArguments.count {
+        if let askIndex = launchArguments.firstIndex(of: "--HiKlickey-ask"), askIndex + 1 < launchArguments.count {
             // Debug: one typed question through the whole ask lane (the local rung, else the cloud
             // path with its pause and screenshot), exiting once the turn is over. For live checks
             // of the lane without the keyboard; the log says which tier answered.
@@ -747,8 +747,8 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         #endif
-        // OpenClicky: launching at login is opt-in (`registerAsLoginItem` in ~/.openclicky/shell.json).
-        if OpenClickyConfiguration.settings.registerAsLoginItem == true {
+        // HiKlickey: launching at login is opt-in (`registerAsLoginItem` in ~/.HiKlickey/shell.json).
+        if HiKlickeyConfiguration.settings.registerAsLoginItem == true {
             registerAsLoginItemIfNeeded()
         }
         // startSparkleUpdater()
@@ -758,7 +758,7 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
         companionManager.stop()
     }
 
-    /// Opening the app again (Spotlight, Finder, `open -a OpenClicky`) opens the island's settings;
+    /// Opening the app again (Spotlight, Finder, `open -a HiKlickey`) opens the island's settings;
     /// the Dock icon while the window is open brings the window forward.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         companionManager.handleReopen()
@@ -773,9 +773,9 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
         if loginItemService.status != .enabled {
             do {
                 try loginItemService.register()
-                print("🎯 OpenClicky: Registered as login item")
+                print("🎯 HiKlickey: Registered as login item")
             } catch {
-                print("⚠️ OpenClicky: Failed to register as login item: \(error)")
+                print("⚠️ HiKlickey: Failed to register as login item: \(error)")
             }
         }
     }
@@ -791,7 +791,7 @@ final class CompanionAppDelegate: NSObject, NSApplicationDelegate {
         do {
             try updaterController.updater.start()
         } catch {
-            print("⚠️ OpenClicky: Sparkle updater failed to start: \(error)")
+            print("⚠️ HiKlickey: Sparkle updater failed to start: \(error)")
         }
     }
 }

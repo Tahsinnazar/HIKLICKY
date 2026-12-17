@@ -1,6 +1,6 @@
 //
 //  MediaPluginTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The Now playing plugin: the script reply, the running position, the clock, the store and
 //  which player is asked.
@@ -9,7 +9,7 @@
 import AppKit
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct MediaPluginTests {
     let now = Date(timeIntervalSince1970: 1_000_000)
@@ -165,6 +165,6 @@ struct MediaPluginTests {
         store.setEnabled(true)
         await store.refreshNow()
         #expect(store.snapshot == nil && store.refusedPlayer == .spotify)
-        #expect(MediaIslandView.hint(refused: .spotify) == "allow openclicky to control spotify in system settings → privacy & security → automation")
+        #expect(MediaIslandView.hint(refused: .spotify) == "allow HiKlickey to control spotify in system settings → privacy & security → automation")
     }
 }

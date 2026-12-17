@@ -5,9 +5,9 @@
 using System.Net;
 using System.Text;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Tests.Providers;
+namespace HiKlickey.Core.Tests.Providers;
 
 public sealed class ProviderRouteTests
 {
@@ -80,12 +80,12 @@ public sealed class ProviderRouteTests
     public void AnOpenCodeZenKeyAnswersAfterTheOtherOwnKeysAndBeforeThePlans()
     {
         var credentials = new ProviderCredentials(null, null, "t", groqKey: "q", openCodeKey: " sk-zen ", codexPlanOn: true, ollamaUrl: "http://localhost:11434");
-        Assert.Equal([AnswerSource.Groq, AnswerSource.OpenCode, AnswerSource.Ollama, AnswerSource.CodexPlan, AnswerSource.OpenClickyAccount],
+        Assert.Equal([AnswerSource.Groq, AnswerSource.OpenCode, AnswerSource.Ollama, AnswerSource.CodexPlan, AnswerSource.HiKlickeyAccount],
                      credentials.AnswerSourcesInOrder);
         Assert.Equal("sk-zen", credentials.Key(AnswerSource.OpenCode));
         var onlyZen = new ProviderCredentials(null, null, null, openCodeKey: "sk-zen");
         Assert.Equal(ProviderRoute.AnswerProvider(AnswerSource.OpenCode), ProviderRouter.Route(ProviderCapability.Claude, onlyZen));
-        Assert.Equal("sk-zen", ProviderCredentials.FromSettings(new OpenClicky.Core.Configuration.OpenClickyShellSettings { OpenCodeApiKey = "sk-zen" }).OpenCodeKey);
+        Assert.Equal("sk-zen", ProviderCredentials.FromSettings(new HiKlickey.Core.Configuration.HiKlickeyShellSettings { OpenCodeApiKey = "sk-zen" }).OpenCodeKey);
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public sealed class ProviderRouteTests
         Assert.Equal(ProviderRoute.AnswerProvider(AnswerSource.Groq),
             ProviderRouter.Route(ProviderCapability.Claude, new(null, "a", null, groqKey: "q", preferredAnswerSource: AnswerSource.Groq)));
         Assert.Equal(ProviderRoute.Backend,
-            ProviderRouter.Route(ProviderCapability.Claude, new(null, "a", "acct", preferredAnswerSource: AnswerSource.OpenClickyAccount)));
+            ProviderRouter.Route(ProviderCapability.Claude, new(null, "a", "acct", preferredAnswerSource: AnswerSource.HiKlickeyAccount)));
         Assert.Equal(ProviderRoute.AnthropicDirect,
             ProviderRouter.Route(ProviderCapability.Claude, new(null, "a", null, preferredAnswerSource: AnswerSource.Mistral)));
     }
@@ -169,14 +169,14 @@ public sealed class ProviderRouteTests
     [Fact]
     public void TranscriptionIsTheMultipartUploadTheBackendBuilds()
     {
-        var request = DirectProviderRequests.OpenAITranscription("sk-user", Encoding.UTF8.GetBytes("RIFFdata"), "en", "OpenClicky", "b");
+        var request = DirectProviderRequests.OpenAITranscription("sk-user", Encoding.UTF8.GetBytes("RIFFdata"), "en", "HiKlickey", "b");
         Assert.Equal("https://api.openai.com/v1/audio/transcriptions", request.RequestUri!.AbsoluteUri);
         Assert.Equal("multipart/form-data; boundary=b", request.HeaderValue("Content-Type"));
         var body = request.Content!.BodyText();
         Assert.Contains("name=\"file\"; filename=\"audio.wav\"\r\nContent-Type: audio/wav\r\n\r\nRIFFdata\r\n", body);
         Assert.Contains("name=\"model\"\r\n\r\ngpt-4o-mini-transcribe\r\n", body);
         Assert.Contains("name=\"language\"\r\n\r\nen\r\n", body);
-        Assert.Contains("name=\"prompt\"\r\n\r\nOpenClicky\r\n", body);
+        Assert.Contains("name=\"prompt\"\r\n\r\nHiKlickey\r\n", body);
         Assert.EndsWith("--b--\r\n", body);
     }
 

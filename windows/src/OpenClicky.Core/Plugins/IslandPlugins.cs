@@ -1,10 +1,10 @@
 //
 //  IslandPlugins.cs
-//  OpenClicky (Windows port of Plugins/IslandPlugins.swift)
+//  HiKlickey (Windows port of Plugins/IslandPlugins.swift)
 //
 //  The island's plugins: optional extras, each off until the user turns it on in Settings → Plugins.
 //  Everything a plugin needs lives in its own folder under Plugins/ (its figures and store here in
-//  Core, its view and live sources under OpenClicky.Windows/Plugins), so the rest of the app never
+//  Core, its view and live sources under HiKlickey.Windows/Plugins), so the rest of the app never
 //  depends on it. A plugin is an IslandComponent whose IsPlugin is true; the registry below is the
 //  only place that lists them.
 //
@@ -14,16 +14,16 @@
 //  weather are not plugins but switches of their own (Plugins/Calendar, Plugins/Weather).
 //
 
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Plugins.ClipboardList;
-using OpenClicky.Core.Plugins.CodingAgents;
-using OpenClicky.Core.Plugins.FocusTimer;
-using OpenClicky.Core.Plugins.Media;
-using OpenClicky.Core.Plugins.Notes;
-using OpenClicky.Core.Plugins.Shelf;
-using OpenClicky.Core.Plugins.SystemStats;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Plugins.ClipboardList;
+using HiKlickey.Core.Plugins.CodingAgents;
+using HiKlickey.Core.Plugins.FocusTimer;
+using HiKlickey.Core.Plugins.Media;
+using HiKlickey.Core.Plugins.Notes;
+using HiKlickey.Core.Plugins.Shelf;
+using HiKlickey.Core.Plugins.SystemStats;
 
-namespace OpenClicky.Core.Plugins;
+namespace HiKlickey.Core.Plugins;
 
 public static class IslandPluginRegistry
 {

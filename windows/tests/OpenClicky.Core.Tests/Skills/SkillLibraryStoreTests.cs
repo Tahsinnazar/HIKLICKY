@@ -1,12 +1,12 @@
-// Port of OpenClickyTests/SkillLibraryStoreTests.swift — the on-disk skill library (library/,
+// Port of HiKlickeyTests/SkillLibraryStoreTests.swift — the on-disk skill library (library/,
 // active/ entries, activations.json) shared with the CLI. On the Mac `active/<id>` is always a
 // symlink; on Windows it is a symlink, a junction or a copy (see SkillLibraryStore), so the
 // "is linked" checks accept any of the three.
 
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Skills;
+using HiKlickey.Core.Skills;
 
-namespace OpenClicky.Core.Tests.Skills;
+namespace HiKlickey.Core.Tests.Skills;
 
 public sealed class SkillLibraryStoreTests : IDisposable
 {

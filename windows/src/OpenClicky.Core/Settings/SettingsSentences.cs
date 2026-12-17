@@ -9,12 +9,12 @@
 using System.ComponentModel;
 using System.Globalization;
 using System.Text.RegularExpressions;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Core.Settings;
+namespace HiKlickey.Core.Settings;
 
 public static class DictationCleanUp
 {
@@ -34,7 +34,7 @@ public static class DictationCleanUp
     /// <summary>The row's copy. There is no on-device model on Windows, so the words are always tidied online.</summary>
     public static string Detail(bool hasModel)
     {
-        var needsModelNote = hasModel ? "" : L.T(" Needs an AI key (Settings → Keys & Account) or a free OpenClicky account.");
+        var needsModelNote = hasModel ? "" : L.T(" Needs an AI key (Settings → Keys & Account) or a free HiKlickey account.");
         return L.T("Adds punctuation and fixes numbers. Your words are sent online to be tidied, so they appear when you let go. Off: words type straight in as you speak.") + needsModelNote;
     }
 }
@@ -57,7 +57,7 @@ public static class WordsPageSentences
 
     private static readonly (string Lowercase, string Proper)[] ProperNames =
     [
-        ("openclicky", "OpenClicky"), ("openai", "OpenAI"), ("assemblyai", "AssemblyAI"), ("sarvam", "Sarvam"), ("pc", "PC"), ("windows", "Windows"),
+        ("HiKlickey", "HiKlickey"), ("openai", "OpenAI"), ("assemblyai", "AssemblyAI"), ("sarvam", "Sarvam"), ("pc", "PC"), ("windows", "Windows"),
     ];
 
     /// <summary>
@@ -187,7 +187,7 @@ public static class ProviderKeys
         ProviderKey.ElevenLabs => L.T("Speaks answers in ElevenLabs’ voice, on your own ElevenLabs account."),
         ProviderKey.GoogleCloud => L.T("Speaks answers. A Google Cloud API key with the Text-to-Speech API switched on; an AI Studio key won’t do."),
         ProviderKey.AmazonPolly => L.T("Speaks answers in Amazon’s neural voices. Paste access key ID:secret key, then :region if it isn’t us-east-1."),
-        _ => L.T("Finds the song you asked for. Paste client id:client secret from developer.spotify.com; without it OpenClicky’s own lookup is used."),
+        _ => L.T("Finds the song you asked for. Paste client id:client secret from developer.spotify.com; without it HiKlickey’s own lookup is used."),
     };
 
     public static string Placeholder(this ProviderKey provider) => provider switch
@@ -207,7 +207,7 @@ public static class ProviderKeys
         _ => "id:secret",
     };
 
-    public static string? StoredKey(this ProviderKey provider, OpenClickyShellSettings shell) => provider switch
+    public static string? StoredKey(this ProviderKey provider, HiKlickeyShellSettings shell) => provider switch
     {
         ProviderKey.OpenAI => shell.OpenaiApiKey,
         ProviderKey.Anthropic => shell.AnthropicApiKey,
@@ -224,7 +224,7 @@ public static class ProviderKeys
         _ => shell.SpotifyCredentials,
     };
 
-    public static void Store(this ProviderKey provider, OpenClickyShellSettings shell, string? key)
+    public static void Store(this ProviderKey provider, HiKlickeyShellSettings shell, string? key)
     {
         switch (provider)
         {
@@ -245,7 +245,7 @@ public static class ProviderKeys
     }
 
     /// <summary>The saved key, trimmed; null when none.</summary>
-    public static string? SavedKey(this ProviderKey provider, OpenClickyShellSettings shell)
+    public static string? SavedKey(this ProviderKey provider, HiKlickeyShellSettings shell)
     {
         var key = provider.StoredKey(shell)?.Trim();
         return string.IsNullOrEmpty(key) ? null : key;
@@ -279,10 +279,10 @@ public static class ProviderKeys
     };
 
     /// <summary>The providers the "Add a key" menu offers: those without a key; Sarvam only in India.</summary>
-    public static IReadOnlyList<ProviderKey> Unsaved(OpenClickyShellSettings shell, AppRegion region) =>
+    public static IReadOnlyList<ProviderKey> Unsaved(HiKlickeyShellSettings shell, AppRegion region) =>
         AllCases.Where(provider => provider.SavedKey(shell) is null && (provider != ProviderKey.Sarvam || region.OffersIndianOptions())).ToList();
 
-    public static IReadOnlyList<ProviderKey> Saved(OpenClickyShellSettings shell) =>
+    public static IReadOnlyList<ProviderKey> Saved(HiKlickeyShellSettings shell) =>
         AllCases.Where(provider => provider.SavedKey(shell) is not null).ToList();
 }
 
@@ -304,7 +304,7 @@ public static class PlanSubscription
         };
     }
 
-    public static bool IsOn(AnswerSource plan, OpenClickyShellSettings shell) =>
+    public static bool IsOn(AnswerSource plan, HiKlickeyShellSettings shell) =>
         plan == AnswerSource.ClaudeCodePlan ? shell.UseClaudeCodePlan == true : shell.UseCodexPlan == true;
 }
 
@@ -317,7 +317,7 @@ public static class AccountRows
         return route.Kind switch
         {
             ProviderRouteKind.AnthropicDirect => AnswerSource.Anthropic.DisplayName(),
-            ProviderRouteKind.Backend => AnswerSource.OpenClickyAccount.DisplayName(),
+            ProviderRouteKind.Backend => AnswerSource.HiKlickeyAccount.DisplayName(),
             ProviderRouteKind.AnswerProvider => route.Source!.Value.DisplayName(),
             ProviderRouteKind.OpenAIDirect => AnswerSource.OpenAI.DisplayName(),
             _ => L.T("nothing set up yet"),
@@ -334,8 +334,8 @@ public static class AccountRows
                 : L.T("OpenAI runs straight on your own key, not metered. AssemblyAI needs an account."), L.T("Your key"));
         }
         return hasAccountToken
-            ? (L.T("Through OpenClicky, counted against your free allowance."), L.T("Allowance"))
-            : (L.T("Through OpenClicky. Needs an account or your own OpenAI key."), L.T("Needs account"));
+            ? (L.T("Through HiKlickey, counted against your free allowance."), L.T("Allowance"))
+            : (L.T("Through HiKlickey. Needs an account or your own OpenAI key."), L.T("Needs account"));
     }
 
     /// <summary>What the "Free allowance" row shows.</summary>
@@ -345,7 +345,7 @@ public static class AccountRows
     {
         if (summary is not null)
         {
-            if (summary.Byok) return new(L.T("Your keys"), L.T("OpenClicky meters nothing: every request runs on your own key."), null, null);
+            if (summary.Byok) return new(L.T("Your keys"), L.T("HiKlickey meters nothing: every request runs on your own key."), null, null);
             if (!summary.IsMetered) return new(L.T("Not metered"), L.T("This backend meters nothing: every request runs without an allowance."), null, null);
             if (summary.IsSwitchedOff) return new(L.T("Paused"), BillingSummary.SwitchedOffMessage, null, null);
             var fraction = Math.Clamp(summary.FractionUsed, 0, 1);

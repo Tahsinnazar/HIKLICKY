@@ -1,6 +1,6 @@
 //
 //  DrawStageWindow.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The drawing stage's window: a see-through, click-through panel over the whole screen that
 //  hosts the shared stage page (draw-stage/, bundled) in a WKWebView. The page is served over the
@@ -22,7 +22,7 @@ import WebKit
 
 /// The URL scheme the bundled page is served over, and the path rules that keep it in its folder.
 enum DrawStageScheme {
-    static let scheme = "openclicky-stage"
+    static let scheme = "HiKlickey-stage"
     static let host = "page"
     static let pageURL = URL(string: "\(scheme)://\(host)/index.html")!
 
@@ -111,7 +111,7 @@ final class DrawStageWindow: NSObject, DrawStageSurface, DrawStagePreparing {
         webView.setValue(false, forKey: "drawsBackground")
         webView.underPageBackgroundColor = .clear
         if #available(macOS 13.3, *) {
-            webView.isInspectable = ProcessInfo.processInfo.environment["OPENCLICKY_DRAWSTAGE_DEVTOOLS"] == "1"
+            webView.isInspectable = ProcessInfo.processInfo.environment["HiKlickey_DRAWSTAGE_DEVTOOLS"] == "1"
         }
         webView.autoresizingMask = [.width, .height]
 

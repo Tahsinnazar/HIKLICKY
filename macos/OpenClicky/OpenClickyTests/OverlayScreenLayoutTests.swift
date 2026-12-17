@@ -1,6 +1,6 @@
 //
 //  OverlayScreenLayoutTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The overlay windows are built from the screen list; when a display is plugged in, unplugged,
 //  or moved in the arrangement, they must be rebuilt, and left alone otherwise.
@@ -8,7 +8,7 @@
 
 import CoreGraphics
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct OverlayScreenLayoutTests {
     private let builtIn = CGRect(x: 0, y: 0, width: 1512, height: 982)

@@ -1,6 +1,6 @@
 //
 //  ScrollFollow.cs
-//  OpenClicky (Windows; no Swift twin yet)
+//  HiKlickey (Windows; no Swift twin yet)
 //
 //  Drawings that follow a scrolling page: marks drawn straight over the screen (a circle round a
 //  button, an arrow to a line of code) point at what is under them, so when that scrolls they should
@@ -17,9 +17,9 @@
 //  no clear shift and the marks stay.
 //
 
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Plugins.DrawStage;
+namespace HiKlickey.Core.Plugins.DrawStage;
 
 /// <summary>How a strip of the screen moved: by (<paramref name="Dx"/>, <paramref name="Dy"/>) pixels, one of them 0. The
 /// part of the strip that scrolled runs from <paramref name="AreaStart"/> to <paramref name="AreaEnd"/> (exclusive) along

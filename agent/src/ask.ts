@@ -12,7 +12,7 @@ export interface AskOptions {
 }
 
 export const ASK_SYSTEM_PROMPT =
-  "You are OpenClicky's quick-answer lane (the \"higher model\"). Answer the user's question directly and " +
+  "You are HiKlickey's quick-answer lane (the \"higher model\"). Answer the user's question directly and " +
   "concisely, in a voice that could be read aloud. If a screenshot is attached, treat it as the user's " +
   "current desktop context. Do not claim to have performed actions; this lane only answers.";
 

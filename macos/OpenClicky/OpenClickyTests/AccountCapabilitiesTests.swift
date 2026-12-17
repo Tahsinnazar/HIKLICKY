@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct AccountCapabilitiesTests {
     @Test func decodesTheNewBillingSummary() throws {

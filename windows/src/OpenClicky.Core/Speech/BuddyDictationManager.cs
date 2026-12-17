@@ -11,11 +11,11 @@
 // tears the session down.
 
 using CommunityToolkit.Mvvm.ComponentModel;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 /// <summary>The real IDictationCapturing (Core/Dictation's seam): the take controller drives one of these.</summary>
 public sealed partial class BuddyDictationManager : ObservableObject, IDictationCapturing, IDisposable
@@ -407,7 +407,7 @@ public sealed partial class BuddyDictationManager : ObservableObject, IDictation
     {
         string[] baseKeyterms =
         [
-            "OpenClicky", "Codex", "Claude", "Anthropic", "OpenAI", "SwiftUI", "Xcode", "Vercel", "Next.js", "localhost",
+            "HiKlickey", "Codex", "Claude", "Anthropic", "OpenAI", "SwiftUI", "Xcode", "Vercel", "Next.js", "localhost",
         ];
         var uniqueNormalizedKeyterms = new HashSet<string>(StringComparer.Ordinal);
         var orderedKeyterms = new List<string>();

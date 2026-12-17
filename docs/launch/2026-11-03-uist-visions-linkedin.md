@@ -1,8 +1,8 @@
-# LinkedIn post: OpenClicky and Michael Bernstein's UIST 2026 Visions talk
+# LinkedIn post: HiKlickey and Michael Bernstein's UIST 2026 Visions talk
 
 Context: Michael S. Bernstein (Stanford) gave the UIST 2026 Visions talk in Detroit on 2026-11-03,
 "The Interface of Theseus: The Rise of Just-In-Time Interfaces" (UIST Adjunct '26, 2 pages,
-doi 10.1145/3830397.3841887, arXiv 2609.06770). Prasanth's mentors asked for a post framing OpenClicky
+doi 10.1145/3830397.3841887, arXiv 2609.06770). Prasanth's mentors asked for a post framing HiKlickey
 as a step towards it, tagging him.
 
 ## What the talk argues (from the paper)
@@ -22,9 +22,9 @@ as a step towards it, tagging him.
 - Our role shifts to toolkit creators: "we create the levers that shape what gets created and how they
   operate, but we may never lay hands or eyes on the last-mile interfaces themselves."
 
-## The honest bridge to OpenClicky
+## The honest bridge to HiKlickey
 
-OpenClicky does not generate a new interface. It leaves the app exactly as it is and builds the
+HiKlickey does not generate a new interface. It leaves the app exactly as it is and builds the
 *help* just in time: a pointer that lands on the answer on your screen, an explanation drawn by hand
 over the screen (Teach Me), guided steps, dictation in the style of the app in front, and a "do it for
 me" lane. It reads the screen (his "simple screenshot monitoring") and it tears itself away when you
@@ -44,7 +44,7 @@ He also named the hard part himself. Adaptive interfaces have failed before (Off
 menus got rolled back) because people need familiarity. Hogwarts staircases are spectacular and
 useless for getting anywhere.
 
-OpenClicky is a small step into that future that keeps the floor still. The app in front of you
+HiKlickey is a small step into that future that keeps the floor still. The app in front of you
 does not change. What gets built in the moment is the help: you ask out loud "where do I change the
 production branch?", a pointer flies out of the notch and lands on the setting. Ask it to teach you
 and it draws the explanation over your screen by hand. Then it is gone, and the app you know is
@@ -53,7 +53,7 @@ still there.
 It works by looking at your screen, which Michael listed as one of the two ingredients. The other is
 knowing what you need. That is the next thing to work on.
 
-Open source, Mac, Windows and Linux: openclicky.org
+Open source, Mac, Windows and Linux: HiKlickey.org
 
 Thank you @Michael Bernstein for the talk. #UIST2026
 ```
@@ -65,18 +65,18 @@ Michael Bernstein's UIST Visions talk today: interfaces will soon be built just 
 task in front of you, and thrown away after. The catch he raised: people need familiarity, and every
 adaptive interface so far has lost to that.
 
-OpenClicky is my attempt at the middle. The app stays exactly as it is. The help is just-in-time:
+HiKlickey is my attempt at the middle. The app stays exactly as it is. The help is just-in-time:
 ask out loud where something is and a pointer lands on it; ask it to teach you and the explanation
 is drawn over your screen; done, and it is gone.
 
-A step towards the vision, with the floor kept still. Open source: openclicky.org
+A step towards the vision, with the floor kept still. Open source: HiKlickey.org
 
 Thanks @Michael Bernstein. #UIST2026
 ```
 
 ## Video (new take, 30 s, 1080×1350 like the 2026-10-24 post)
 
-Reuse the pipeline in `~/Downloads/OpenClicky-promo-source/` (drive.py, rec.py, edit.py). Blank
+Reuse the pipeline in `~/Downloads/HiKlickey-promo-source/` (drive.py, rec.py, edit.py). Blank
 TextEdit doc, never Notes. Captions in the same hand-drawn style as the Teach Me cut.
 
 | s | On screen | Caption |
@@ -85,9 +85,9 @@ TextEdit doc, never Notes. Captions in the same hand-drawn style as the Teach Me
 | 4–12 | Hold ⌃⌥, ask "where do I change the production branch?". Pointer flies out of the notch, lands, voice answers. | "The help is built in the moment." |
 | 12–22 | "Teach me this page." Handwriting draws the explanation over the screen. | "Drawn for this screen, this question." |
 | 22–27 | Overlay fades. Same page, untouched. | "Then it is gone. The app you know is still there." |
-| 27–30 | End card: OpenClicky mark, openclicky.org, "open source". | |
+| 27–30 | End card: HiKlickey mark, HiKlickey.org, "open source". | |
 
-If there is no time for a new take, `~/Downloads/OpenClicky-LinkedIn-TeachMe.mp4` (33 s) carries the
+If there is no time for a new take, `~/Downloads/HiKlickey-LinkedIn-TeachMe.mp4` (33 s) carries the
 same idea and can go up with Post A as is.
 
 ## Sources

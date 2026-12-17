@@ -1,6 +1,6 @@
 //
 //  PlateContext.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  What this Mac knows about the person's recent work, as the few lines the suggestions are
 //  written from: the next days of the calendar (when the calendar tile has access), the notes

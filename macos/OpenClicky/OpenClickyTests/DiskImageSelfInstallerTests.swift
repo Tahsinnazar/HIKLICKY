@@ -1,28 +1,28 @@
 //
 //  DiskImageSelfInstallerTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct DiskImageSelfInstallerTests {
     @Test func runningFromApplicationsNeedsNothing() {
-        #expect(DiskImageSelfInstaller.plan(bundlePath: "/Applications/OpenClicky.app", fileExists: { _ in true }) == .alreadyInstalled)
-        #expect(DiskImageSelfInstaller.plan(bundlePath: "/Users/me/Downloads/OpenClicky.app", fileExists: { _ in false }) == .alreadyInstalled)
+        #expect(DiskImageSelfInstaller.plan(bundlePath: "/Applications/HiKlickey.app", fileExists: { _ in true }) == .alreadyInstalled)
+        #expect(DiskImageSelfInstaller.plan(bundlePath: "/Users/me/Downloads/HiKlickey.app", fileExists: { _ in false }) == .alreadyInstalled)
     }
 
     @Test func runningFromADiskImageOffersTheCopy() {
-        #expect(DiskImageSelfInstaller.plan(bundlePath: "/Volumes/OpenClicky 0.6.0/OpenClicky.app", fileExists: { _ in false }) == .install(destination: "/Applications/OpenClicky.app", replacesExisting: false))
-        #expect(DiskImageSelfInstaller.plan(bundlePath: "/Volumes/OpenClicky 0.6.0/OpenClicky.app", fileExists: { $0 == "/Applications/OpenClicky.app" }) == .install(destination: "/Applications/OpenClicky.app", replacesExisting: true))
+        #expect(DiskImageSelfInstaller.plan(bundlePath: "/Volumes/HiKlickey 0.6.0/HiKlickey.app", fileExists: { _ in false }) == .install(destination: "/Applications/HiKlickey.app", replacesExisting: false))
+        #expect(DiskImageSelfInstaller.plan(bundlePath: "/Volumes/HiKlickey 0.6.0/HiKlickey.app", fileExists: { $0 == "/Applications/HiKlickey.app" }) == .install(destination: "/Applications/HiKlickey.app", replacesExisting: true))
     }
 
     @Test func installCopiesAndKeepsNoBackupOnSuccess() throws {
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent("openclicky-install-\(UUID().uuidString)")
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("HiKlickey-install-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
-        let source = root.appendingPathComponent("Volumes/X/OpenClicky.app")
-        let destination = root.appendingPathComponent("Applications/OpenClicky.app")
+        let source = root.appendingPathComponent("Volumes/X/HiKlickey.app")
+        let destination = root.appendingPathComponent("Applications/HiKlickey.app")
         try FileManager.default.createDirectory(at: source, withIntermediateDirectories: true)
         try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true)
         try Data("new".utf8).write(to: source.appendingPathComponent("marker"))

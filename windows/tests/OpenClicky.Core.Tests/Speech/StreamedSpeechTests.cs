@@ -4,10 +4,10 @@
 
 using System.Collections.Concurrent;
 using System.Text;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Tests.Speech;
+namespace HiKlickey.Core.Tests.Speech;
 
 public class StreamedSpeechTests
 {

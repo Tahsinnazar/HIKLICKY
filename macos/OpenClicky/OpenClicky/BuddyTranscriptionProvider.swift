@@ -1,6 +1,6 @@
 //
 //  BuddyTranscriptionProvider.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Shared protocol surface for voice transcription backends.
 //
@@ -43,12 +43,12 @@ enum BuddyTranscriptionProviderFactory {
     }
 
     private static func resolveProvider() -> any BuddyTranscriptionProvider {
-        // OpenClicky: ~/.openclicky/shell.json `transcriptionProvider` wins; when the user has a
+        // HiKlickey: ~/.HiKlickey/shell.json `transcriptionProvider` wins; when the user has a
         // backend token but no preference, default to transcription through the backend ("openai")
         // since that needs no extra key. Otherwise fall back to the Info.plist value (upstream behavior).
-        let openClickyPreference = OpenClickyConfiguration.settings.transcriptionProvider?.lowercased()
-            ?? (OpenClickyConfiguration.isConfigured ? PreferredProvider.openAI.rawValue : nil)
-        let preferredProviderRawValue = openClickyPreference
+        let HiKlickeyPreference = HiKlickeyConfiguration.settings.transcriptionProvider?.lowercased()
+            ?? (HiKlickeyConfiguration.isConfigured ? PreferredProvider.openAI.rawValue : nil)
+        let preferredProviderRawValue = HiKlickeyPreference
             ?? AppBundleConfiguration.stringValue(forKey: "VoiceTranscriptionProvider")?.lowercased()
         let preferredProvider = preferredProviderRawValue.flatMap(PreferredProvider.init(rawValue:))
 

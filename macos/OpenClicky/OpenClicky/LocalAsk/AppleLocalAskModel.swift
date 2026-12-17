@@ -1,6 +1,6 @@
 //
 //  AppleLocalAskModel.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Apple's on-device model (Foundation Models, macOS 26 with Apple Intelligence on) as the local
 //  ask rung's model: free, no key, nothing leaves the Mac. Every answer comes through guided

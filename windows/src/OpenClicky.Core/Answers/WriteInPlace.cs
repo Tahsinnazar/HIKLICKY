@@ -1,4 +1,4 @@
-// Port of macos/OpenClicky/OpenClicky/WriteInPlace.swift (the decision logic; the OS side is IWriteInPlaceHost)
+// Port of macos/HiKlickey/HiKlickey/WriteInPlace.swift (the decision logic; the OS side is IWriteInPlaceHost)
 //
 // "Can you rephrase this?" about an email being drafted: Clicky rewrites the text and puts the new
 // version where the old one was. The text is what the person highlighted, or else everything in
@@ -9,19 +9,19 @@
 // The tool's text replaces the old text straight away (Ctrl+Z undoes it), but only if the same box
 // still has focus with the same text in it: a reply that arrives after they clicked elsewhere is
 // spoken, never pasted somewhere new. The original stays on the clipboard afterwards. Password
-// fields and OpenClicky's own windows are never targets.
+// fields and HiKlickey's own windows are never targets.
 
 using System.Globalization;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Answers;
+namespace HiKlickey.Core.Answers;
 
 /// <summary>
 /// The focused element as the OS side reads it (Swift `FocusedFieldSnapshot`). Apps are named by
 /// process image name ("chrome.exe") where the Mac used bundle ids.
-/// Wired (OpenClicky.Windows/Companion/CompanionAdapters.cs WriteInPlaceHost): map from the Platform layer's focused-field snapshot (UIA: ValuePattern /
+/// Wired (HiKlickey.Windows/Companion/CompanionAdapters.cs WriteInPlaceHost): map from the Platform layer's focused-field snapshot (UIA: ValuePattern /
 /// TextPattern selection, IsPassword, ControlType) once it exists.
 /// </summary>
 public sealed record WritingFieldSnapshot(
@@ -69,8 +69,8 @@ public sealed record WritingTarget(WritingScope Scope, string Text, string? AppP
     /// <summary>The most text sent along for a rewrite: a long email, not a whole document.</summary>
     public const int MaximumCharacters = 6_000;
 
-    /// <summary>OpenClicky's own process image name (the Mac compared Bundle.main.bundleIdentifier).</summary>
-    public const string OwnProcessName = "OpenClicky.exe";
+    /// <summary>HiKlickey's own process image name (the Mac compared Bundle.main.bundleIdentifier).</summary>
+    public const string OwnProcessName = "HiKlickey.exe";
 
     /// <summary>The target in a snapshot of the focused element, or null when there is nothing to rewrite.</summary>
     public static WritingTarget? Target(WritingFieldSnapshot snapshot, string? ownProcessName = OwnProcessName)
@@ -164,7 +164,7 @@ public sealed record WritingTarget(WritingScope Scope, string Text, string? AppP
     }
 
     /// <summary>
-    /// Reads the target from the app in front. Right after the typed composer closes, OpenClicky is
+    /// Reads the target from the app in front. Right after the typed composer closes, HiKlickey is
     /// still in front for a moment while the previous app comes back, so this waits for it.
     /// </summary>
     public static async Task<WritingTarget?> CaptureFromFrontAppAsync(IWriteInPlaceHost host, Action<string>? log = null,
@@ -242,7 +242,7 @@ public interface IWriteInPlaceHost
     /// no permission on Windows, so this is normally true; false when UIA is unavailable.
     /// </summary>
     bool CanReadFocusedFields { get; }
-    /// <summary>OpenClicky's own window is the foreground window.</summary>
+    /// <summary>HiKlickey's own window is the foreground window.</summary>
     bool IsOwnProcessInFront();
     WritingFieldSnapshot SnapshotFocusedField();
     /// <summary>Ctrl+A into the focused field (selects only that box).</summary>
@@ -337,7 +337,7 @@ public static class WriteInPlace
 
     /// <summary>Added to the ask prompt when the tool is offered.</summary>
     public const string PromptInstruction =
-        "writing in place: when the user asks you to rephrase, rewrite, shorten, fix or translate the text quoted as highlighted or in their text box, call write_in_place with the complete new text, and say only a few words about what you changed (for example \"made it warmer and shorter.\"). openclicky puts it in their email and tells them how to undo it. never read the new text out.";
+        "writing in place: when the user asks you to rephrase, rewrite, shorten, fix or translate the text quoted as highlighted or in their text box, call write_in_place with the complete new text, and say only a few words about what you changed (for example \"made it warmer and shorter.\"). HiKlickey puts it in their email and tells them how to undo it. never read the new text out.";
 
     /// <summary>Added to the ask prompt when no text to write over was found, so a rewrite is not read out instead.</summary>
     public const string NoTargetPromptInstruction =

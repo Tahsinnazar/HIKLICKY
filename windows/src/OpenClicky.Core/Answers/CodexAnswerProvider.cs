@@ -1,4 +1,4 @@
-// Port of macos/OpenClicky/OpenClicky/CodexAnswerProvider.swift
+// Port of macos/HiKlickey/HiKlickey/CodexAnswerProvider.swift
 //
 // Answers on the person's ChatGPT plan through Codex, for one turn, with its tools switched off:
 //
@@ -15,7 +15,7 @@
 //
 // Why these flags:
 //   - It uses the person's own login: CODEX_HOME is removed from the environment so the default
-//     %USERPROFILE%\.codex is read, never OpenClicky's agent home.
+//     %USERPROFILE%\.codex is read, never HiKlickey's agent home.
 //   - `--ignore-user-config` skips config.toml (auth still comes from CODEX_HOME). With the
 //     person's config, plugins and skills loaded, a one-word answer took 34 s and ran shell
 //     commands to read skill files; without it, 6 s and no commands.
@@ -33,9 +33,9 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Answers;
+namespace HiKlickey.Core.Answers;
 
 public sealed class CodexAnswerProvider(
     string executablePath,

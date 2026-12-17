@@ -2,7 +2,7 @@
 // for every request, never one per call: creating and dropping clients exhausts sockets, the
 // lesson the Mac learned with URLSession. Tests swap the handler with `UseHandler`.
 
-namespace OpenClicky.Core.Providers;
+namespace HiKlickey.Core.Providers;
 
 public static class HttpClients
 {
@@ -30,7 +30,7 @@ public static class HttpClients
     {
         // Streamed answers can run long; a caller that needs a shorter limit passes a token.
         client.Timeout = TimeSpan.FromMinutes(5);
-        client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", $"OpenClicky-Windows/{Configuration.AppBundleConfiguration.ShortVersionString.Replace(' ', '-')}");
+        client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", $"HiKlickey-Windows/{Configuration.AppBundleConfiguration.ShortVersionString.Replace(' ', '-')}");
         return client;
     }
 

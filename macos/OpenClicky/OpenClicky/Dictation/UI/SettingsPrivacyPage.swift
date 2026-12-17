@@ -1,8 +1,8 @@
 //
 //  SettingsPrivacyPage.swift
-//  OpenClicky
+//  HiKlickey
 //
-//  Settings → Privacy & Security: what OpenClicky can use, and what it keeps. The three
+//  Settings → Privacy & Security: what HiKlickey can use, and what it keeps. The three
 //  permissions with their live state, reading nearby text, what is kept on this Mac and for how
 //  long, where each file lives, and (under them) what leaves the Mac.
 //
@@ -95,10 +95,10 @@ extension SettingsCatalog {
                 })),
             SettingsItem(
                 id: "privacy.whereKeys",
-                title: "Keys and account", detail: "~/.openclicky/shell.json",
+                title: "Keys and account", detail: "~/.HiKlickey/shell.json",
                 keywords: ["shell.json", "token", "file", "key"],
-                view: AnyView(SettingsRow(title: "Keys and account", detail: "~/.openclicky/shell.json") {
-                    Button("Show in Finder") { OpenClickyConfiguration.revealSettingsFile() }
+                view: AnyView(SettingsRow(title: "Keys and account", detail: "~/.HiKlickey/shell.json") {
+                    Button("Show in Finder") { HiKlickeyConfiguration.revealSettingsFile() }
                         .pointerCursor()
                 })),
             SettingsItem(
@@ -175,7 +175,7 @@ private struct PermissionRow: View {
 
     private var detail: String {
         if permission == .accessibility && !isGranted {
-            return permission.detail + " Can’t see OpenClicky in the list? The island’s permission card can drag it in for you, and reset a stale row."
+            return permission.detail + " Can’t see HiKlickey in the list? The island’s permission card can drag it in for you, and reset a stale row."
         }
         return permission.detail
     }
@@ -245,7 +245,7 @@ private struct PrivacySummaryNote: View {
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 3) {
                 Text("The full privacy policy is in the project’s")
-                Button("README") { openExternalLink("https://github.com/prasanthsasikumar/openclicky#readme") }
+                Button("README") { openExternalLink("https://github.com/prasanthsasikumar/HiKlickey#readme") }
                     .buttonStyle(.link)
                     .pointerCursor()
                 Text(".")

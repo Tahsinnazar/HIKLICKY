@@ -1,6 +1,6 @@
-// Port of macos/OpenClicky/OpenClicky/MacActions.swift.
+// Port of macos/HiKlickey/HiKlickey/MacActions.swift.
 //
-// The fast lane: the local actions OpenClicky performs itself instead of handing them to the
+// The fast lane: the local actions HiKlickey performs itself instead of handing them to the
 // Codex agent. Opening an app or making a folder is one round-trip on the Realtime session
 // (about two seconds) rather than two Codex model turns (about twelve).
 //
@@ -13,7 +13,7 @@
 // when parsing, so a plan or a cached prompt that says it keeps working); folder names follow the
 // Windows rules (reserved device names, `<>:"/\|?*`, a trailing dot or space); the four known
 // folders come from the shell (redirected folders included) through IDesktopActionExecutor. The
-// log prefix stays `mac action:` so macos/OpenClicky/scripts/measure-actions.sh reads Windows
+// log prefix stays `mac action:` so macos/HiKlickey/scripts/measure-actions.sh reads Windows
 // logs unchanged. `scroll`, `open_folder`, `find_files` and `find_on_page` (2026-10-29) are the
 // moving-around set; their pure parts and Windows differences are in ScreenNavigation.cs, and
 // `switch_tab`'s in BrowserControl.cs.
@@ -21,10 +21,10 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Actions;
+namespace HiKlickey.Core.Actions;
 
 /// <summary>The folders the fast lane will touch. A closed set, so no spoken phrase can widen it.</summary>
 public enum DesktopActionLocation
@@ -88,7 +88,7 @@ public static class DesktopActionLocations
         DesktopActionLocation.Desktop => "your Desktop",
         DesktopActionLocation.Downloads => "your Downloads folder",
         DesktopActionLocation.Documents => "your Documents folder",
-        DesktopActionLocation.Workspace => "your OpenClicky folder",
+        DesktopActionLocation.Workspace => "your HiKlickey folder",
         _ => "your home folder",
     };
 }
@@ -451,7 +451,7 @@ public abstract record DesktopAction
     public const int FindOnPageMaximumLength = 100;
 
     /// <summary>
-    /// The local actions OpenClicky performs itself, as Realtime function tools. Typed arguments
+    /// The local actions HiKlickey performs itself, as Realtime function tools. Typed arguments
     /// only: `location` is a closed set and there is no path or command anywhere in the schema, so
     /// a mishearing cannot widen what the fast lane is able to do. `Parse` below reads the calls
     /// these produce.
@@ -462,7 +462,7 @@ public abstract record DesktopAction
         {
             ["type"] = "string",
             ["enum"] = new JsonArray(DesktopActionLocations.All.Select(location => (JsonNode)location.RawValue()).ToArray()),
-            ["description"] = "Which folder. Leave it out for OpenClicky's own workspace folder.",
+            ["description"] = "Which folder. Leave it out for HiKlickey's own workspace folder.",
         };
         JsonObject Function(string name, string description, JsonObject properties, params string[] required) => new()
         {
@@ -950,7 +950,7 @@ public sealed class DesktopActionRunner
 
     /// <summary>The runner the app uses: the real home folder, the configured workspace, the shell's known folders.</summary>
     public static DesktopActionRunner Live(IDesktopActionExecutor executor) =>
-        new(executor, OpenClickyPaths.HomeDirectory, () => OpenClickyConfiguration.WorkspacePath, usesKnownFolders: true, new DesktopActionExtras
+        new(executor, HiKlickeyPaths.HomeDirectory, () => HiKlickeyConfiguration.WorkspacePath, usesKnownFolders: true, new DesktopActionExtras
         {
             LookUpTrack = query =>
             {
@@ -962,7 +962,7 @@ public sealed class DesktopActionRunner
                 }
                 return new MusicLookup(route).SearchAsync(query);
             },
-            ChooseEmailApp = requested => EmailApps.Choose(requested, OpenClickyConfiguration.Settings.EmailApp),
+            ChooseEmailApp = requested => EmailApps.Choose(requested, HiKlickeyConfiguration.Settings.EmailApp),
         });
 
     /// <summary>Where a location is on this PC.</summary>
@@ -1255,7 +1255,7 @@ public sealed record DesktopActionExtras
 
 /// <summary>
 /// The log lines for a fast action. The prefix stays `mac action:` on Windows on purpose: the
-/// measure script (macos/OpenClicky/scripts/measure-actions.sh) greps for
+/// measure script (macos/HiKlickey/scripts/measure-actions.sh) greps for
 /// `mac action: &lt;tool&gt; … in &lt;seconds&gt; s`.
 /// </summary>
 public static class DesktopActionLog

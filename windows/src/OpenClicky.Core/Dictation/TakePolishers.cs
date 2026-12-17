@@ -8,10 +8,10 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Dictation;
+namespace HiKlickey.Core.Dictation;
 
 public enum TakePolishErrorKind
 {
@@ -67,7 +67,7 @@ public sealed class SarvamTakePolisher(SarvamSpeechClient client) : ITakePolishe
 public enum BackendPolishErrorKind { InvalidBackendUrl, Refused, Unreadable }
 
 /// <summary>
-/// Why the backend's chat route did not polish a take. Its own type: these are OpenClicky's
+/// Why the backend's chat route did not polish a take. Its own type: these are HiKlickey's
 /// answers, and logging them as Sarvam's ("sarvam refused (401)") sent people to the wrong key.
 /// </summary>
 public sealed class BackendPolishException : Exception
@@ -82,25 +82,25 @@ public sealed class BackendPolishException : Exception
     }
 
     public static BackendPolishException InvalidBackendUrl() =>
-        new(BackendPolishErrorKind.InvalidBackendUrl, 0, "", "the openclicky backend address in settings isn't a valid url.");
+        new(BackendPolishErrorKind.InvalidBackendUrl, 0, "", "the HiKlickey backend address in settings isn't a valid url.");
 
     public static BackendPolishException Refused(int status, string message) =>
-        new(BackendPolishErrorKind.Refused, status, message, $"openclicky refused the clean-up ({status}): {message}");
+        new(BackendPolishErrorKind.Refused, status, message, $"HiKlickey refused the clean-up ({status}): {message}");
 
     public static BackendPolishException Unreadable() =>
-        new(BackendPolishErrorKind.Unreadable, 0, "", "openclicky's clean-up answer had no text in it.");
+        new(BackendPolishErrorKind.Unreadable, 0, "", "HiKlickey's clean-up answer had no text in it.");
 }
 
 /// <summary>
 /// Polishes through OpenAI's chat completions: straight to OpenAI on the person's own OpenAI key,
-/// else through the OpenClicky backend's OpenAI-shaped chat route.
+/// else through the HiKlickey backend's OpenAI-shaped chat route.
 /// </summary>
 public sealed class BackendTakePolisher : ITakePolisher
 {
     public const string Model = "gpt-4o-mini";
     public static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(20);
 
-    public string DisplayName => "OpenClicky";
+    public string DisplayName => "HiKlickey";
 
     public static JsonObject Body(string system, string user) => new()
     {
@@ -118,7 +118,7 @@ public sealed class BackendTakePolisher : ITakePolisher
         var body = Body(system, user);
         HttpResponseMessage response;
         // Which side answered decides whose error a refusal is: OpenAI's own (the person's key) or
-        // OpenClicky's (the backend).
+        // HiKlickey's (the backend).
         bool wentStraightToOpenAI;
         var route = ProviderRouter.Current(ProviderCapability.OpenAIChat);
         switch (route.Kind)
@@ -133,12 +133,12 @@ public sealed class BackendTakePolisher : ITakePolisher
             case ProviderRouteKind.Unavailable:
                 throw TakePolishException.NotSetUp(route.Sentence ?? ProviderRouter.NeedsOpenAIKeySentence);
             default:
-                if (!Uri.TryCreate($"{OpenClickyConfiguration.BackendBaseUrl}/v1/chat/completions", UriKind.Absolute, out var url))
+                if (!Uri.TryCreate($"{HiKlickeyConfiguration.BackendBaseUrl}/v1/chat/completions", UriKind.Absolute, out var url))
                 {
                     throw BackendPolishException.InvalidBackendUrl();
                 }
                 var request = new HttpRequestMessage(HttpMethod.Post, url) { Content = DirectProviderRequests.JsonContent(body) };
-                OpenClickyConfiguration.Authorize(request);
+                HiKlickeyConfiguration.Authorize(request);
                 // A refused sign-in is refreshed once and sent again (BackendSignIn); what is left here is the backend's answer.
                 response = await BackendSignIn.SendAsync(request, sent => HttpClients.Shared.SendAsync(sent, timeout.Token)).ConfigureAwait(false);
                 wentStraightToOpenAI = false;
@@ -204,7 +204,7 @@ public sealed class AccountPolishException : Exception
     public static AccountPolishException Unavailable(int status) =>
         new(null, status, status == 503 ? AccountLimitErrors.ServiceTroubleMessage : CouldNotReach);
 
-    public const string CouldNotReach = "couldn't reach openclicky right now.";
+    public const string CouldNotReach = "couldn't reach HiKlickey right now.";
 }
 
 /// <summary>
@@ -222,12 +222,12 @@ public sealed class AccountTakePolisher : ITakePolisher
     /// Puts the stored sign-in on the request; injectable so tests carry a token of their own
     /// (a request sent without one gets its 401 back, never a refresh).
     /// </summary>
-    public Action<HttpRequestMessage> Authorize { get; init; } = OpenClickyConfiguration.Authorize;
-    public string BackendBaseUrl { get; init; } = OpenClickyConfiguration.BackendBaseUrl;
+    public Action<HttpRequestMessage> Authorize { get; init; } = HiKlickeyConfiguration.Authorize;
+    public string BackendBaseUrl { get; init; } = HiKlickeyConfiguration.BackendBaseUrl;
 
     public static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(20);
 
-    public string DisplayName => "OpenClicky";
+    public string DisplayName => "HiKlickey";
 
     public async Task<string> PolishAsync(string system, string user, CancellationToken cancellationToken = default)
     {

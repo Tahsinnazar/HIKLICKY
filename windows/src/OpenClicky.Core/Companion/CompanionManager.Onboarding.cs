@@ -1,12 +1,12 @@
 //
 //  CompanionManager.Onboarding.cs
-//  OpenClicky (Windows port of CompanionManager.swift: uses, model downloads, the microphone menu)
+//  HiKlickey (Windows port of CompanionManager.swift: uses, model downloads, the microphone menu)
 //
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Companion;
+namespace HiKlickey.Core.Companion;
 
 public sealed partial class CompanionManager
 {

@@ -3,12 +3,12 @@ using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Channels;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Windows.Platform;
+namespace HiKlickey.Windows.Platform;
 
 /// <summary>
-/// Runs the openclicky / claude / codex CLIs. Commands resolve through PATH + PATHEXT and
+/// Runs the HiKlickey / claude / codex CLIs. Commands resolve through PATH + PATHEXT and
 /// %APPDATA%\npm (where npm puts global shims). npm's .cmd shims are not run through cmd.exe —
 /// cmd's quoting would mangle prompts passed as arguments — but read for the script they wrap,
 /// which is then run with node directly; other .cmd/.bat files go through cmd /d /s /c.
@@ -24,7 +24,7 @@ public sealed partial class ProcessRunner : IProcessRunner
         var directories = (Environment.GetEnvironmentVariable("PATH") ?? string.Empty)
             .Split(';', StringSplitOptions.RemoveEmptyEntries)
             .Append(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "npm"))
-            .Append(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "openclicky"))
+            .Append(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "HiKlickey"))
             .Select(directory => Environment.ExpandEnvironmentVariables(directory.Trim().Trim('"')))
             .Where(directory => directory.Length > 0)
             .Distinct(StringComparer.OrdinalIgnoreCase);

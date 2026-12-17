@@ -230,7 +230,7 @@ class Voice:
         self.spoken: list[str] = []
 
     def _command(self) -> list[str]:
-        return self._helper_command or [sys.executable, "-m", "openclicky_linux.voice_helper", str(model_folder(KOKORO))]
+        return self._helper_command or [sys.executable, "-m", "HiKlickey_linux.voice_helper", str(model_folder(KOKORO))]
 
     def prepare(self) -> None:
         """Starts the helper now (a question was asked), so the voice has loaded by the answer."""

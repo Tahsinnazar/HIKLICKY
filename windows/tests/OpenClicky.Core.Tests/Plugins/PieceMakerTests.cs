@@ -5,11 +5,11 @@
 using System.Net;
 using System.Text;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Plugins.DrawStage;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Plugins.DrawStage;
 
-namespace OpenClicky.Core.Tests.Plugins;
+namespace HiKlickey.Core.Tests.Plugins;
 
 public sealed class PieceMakerTests
 {
@@ -209,11 +209,11 @@ public sealed class PieceMakerTests
     [Fact]
     public void SettingsPickTheMakerAndItsAddress()
     {
-        var api = new OpenClicky.Core.Answers.ClaudeAPI(() => "http://localhost/chat");
-        Assert.IsType<DrawingModelPieceMaker>(PieceMakers.For(new OpenClickyShellSettings(), api, () => null));
-        var ollama = PieceMakers.For(new OpenClickyShellSettings { PieceMaker = "llamaMeshOllama", OllamaUrl = "http://ai-pc:11434" }, api, () => null);
+        var api = new HiKlickey.Core.Answers.ClaudeAPI(() => "http://localhost/chat");
+        Assert.IsType<DrawingModelPieceMaker>(PieceMakers.For(new HiKlickeyShellSettings(), api, () => null));
+        var ollama = PieceMakers.For(new HiKlickeyShellSettings { PieceMaker = "llamaMeshOllama", OllamaUrl = "http://ai-pc:11434" }, api, () => null);
         Assert.Equal("LLaMA-Mesh at http://ai-pc:11434", ollama.Name);
-        var hunyuan = PieceMakers.For(new OpenClickyShellSettings { PieceMaker = "hunyuan3d", PieceMakerUrl = "http://ai-pc:8081/" }, api, () => null);
+        var hunyuan = PieceMakers.For(new HiKlickeyShellSettings { PieceMaker = "hunyuan3d", PieceMakerUrl = "http://ai-pc:8081/" }, api, () => null);
         Assert.Equal("Hunyuan3D-2 at http://ai-pc:8081", hunyuan.Name);
     }
 
@@ -252,9 +252,9 @@ public sealed class PieceMakerTests
     [Fact]
     public void PiecesAreOfferedWhenAMakerIsSetUpOrDrawingsAreVeryDetailed()
     {
-        Assert.False(DrawStageLesson.OffersPieces(new OpenClickyShellSettings()));
-        Assert.True(DrawStageLesson.OffersPieces(new OpenClickyShellSettings { PieceMaker = "hunyuan3d" }));
-        Assert.True(DrawStageLesson.OffersPieces(new OpenClickyShellSettings { DrawingDetail = "veryDetailed" }));
+        Assert.False(DrawStageLesson.OffersPieces(new HiKlickeyShellSettings()));
+        Assert.True(DrawStageLesson.OffersPieces(new HiKlickeyShellSettings { PieceMaker = "hunyuan3d" }));
+        Assert.True(DrawStageLesson.OffersPieces(new HiKlickeyShellSettings { DrawingDetail = "veryDetailed" }));
         Assert.Contains("f.piece({make, of, size", DrawStageLesson.SystemPrompt(1280, 720, pieces: true));
         Assert.DoesNotContain("f.piece(", DrawStageLesson.SystemPrompt(1280, 720));
     }

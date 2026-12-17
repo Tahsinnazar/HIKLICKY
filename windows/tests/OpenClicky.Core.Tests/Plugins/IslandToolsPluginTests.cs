@@ -1,12 +1,12 @@
 // Ports IslandToolsPluginTests.swift: the Timer, Notes and Clipboard plugins. The focus cycle's phases and rounds,
 // pausing with a fixed clock, the notes file, and the clipboard list.
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Plugins.ClipboardList;
-using OpenClicky.Core.Plugins.FocusTimer;
-using OpenClicky.Core.Plugins.Notes;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Plugins.ClipboardList;
+using HiKlickey.Core.Plugins.FocusTimer;
+using HiKlickey.Core.Plugins.Notes;
 
-namespace OpenClicky.Core.Tests.Plugins;
+namespace HiKlickey.Core.Tests.Plugins;
 
 public class FocusTimerTests
 {

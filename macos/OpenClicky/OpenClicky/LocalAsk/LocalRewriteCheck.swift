@@ -1,6 +1,6 @@
 //
 //  LocalRewriteCheck.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Whether a rewrite from the on-device model may be pasted over the person's text. A small model
 //  sometimes answers the text instead of rewriting it, returns it unchanged, or drops most of it;

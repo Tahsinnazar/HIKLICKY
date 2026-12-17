@@ -1,6 +1,6 @@
 //
 //  DrawStageMessagesTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The JSON between the app and the drawing stage's page, both ways: what the app builds must be
 //  what stage.js reads, and what the page sends must come out as a DrawStageEvent (or nothing).
@@ -9,7 +9,7 @@
 import CoreGraphics
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @Suite struct DrawStageMessagesTests {
     private func object(_ json: String) throws -> [String: Any] {

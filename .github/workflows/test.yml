@@ -27,7 +27,7 @@ jobs:
       - run: npm run check:skills
       # The free voice's list must match in the backend, the Mac app and the Windows app.
       - run: npm run check:voices
-      # CHANGELOG.md must have a section for the version in macos/OpenClicky/VERSION: it is what
+      # CHANGELOG.md must have a section for the version in macos/HiKlickey/VERSION: it is what
       # the update dialog shows, so a version bump without notes fails here, not at release time.
       - run: npm run check:changelog
       - run: npm test
@@ -51,20 +51,20 @@ jobs:
       # the hosted runner reports an audio device but cannot build one, and the test host dies. It
       # runs by hand (see its header) and under the Thread Sanitizer, not here.
       - name: Build the app and run its unit tests (unsigned)
-        working-directory: macos/OpenClicky
+        working-directory: macos/HiKlickey
         # Both commands pipe into `tail`, and the default shell (`bash -e`) reports the exit status
         # of the LAST command in a pipeline — so a failed build showed up as a green check. An
         # explicit `shell: bash` runs with `-o pipefail`, which fails the step on xcodebuild itself.
         shell: bash
         run: |
-          xcodebuild -project OpenClicky.xcodeproj -scheme OpenClicky -destination 'platform=macOS' \
+          xcodebuild -project HiKlickey.xcodeproj -scheme HiKlickey -destination 'platform=macOS' \
             -derivedDataPath build/DerivedData build-for-testing CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | tail -5
-          xcodebuild -project OpenClicky.xcodeproj -scheme OpenClicky -destination 'platform=macOS' \
-            -derivedDataPath build/DerivedData test-without-building -only-testing:OpenClickyTests \
-            -skip-testing:OpenClickyTests/RealtimeAudioEngineConcurrencyTests CODE_SIGNING_ALLOWED=NO 2>&1 | tee test.log | tail -20
+          xcodebuild -project HiKlickey.xcodeproj -scheme HiKlickey -destination 'platform=macOS' \
+            -derivedDataPath build/DerivedData test-without-building -only-testing:HiKlickeyTests \
+            -skip-testing:HiKlickeyTests/RealtimeAudioEngineConcurrencyTests CODE_SIGNING_ALLOWED=NO 2>&1 | tee test.log | tail -20
       - name: Show the errors when the build or the tests failed
         if: failure()
-        working-directory: macos/OpenClicky
+        working-directory: macos/HiKlickey
         run: |
           # The tests first: Swift Testing names a failed test in a "failed on" line, and the check in "recorded an
           # issue" / "Expectation failed" lines. Then the compiler's own errors (": error:"): a bare "error:" also
@@ -79,8 +79,8 @@ jobs:
         with:
           name: macos-test-log
           path: |
-            macos/OpenClicky/test.log
-            macos/OpenClicky/build.log
+            macos/HiKlickey/test.log
+            macos/HiKlickey/build.log
           retention-days: 7
 
   linux-client:
@@ -110,5 +110,5 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
-      - run: dotnet build windows/OpenClicky.Windows.sln -c Release
-      - run: dotnet test windows/tests/OpenClicky.Core.Tests -c Release --no-build
+      - run: dotnet build windows/HiKlickey.Windows.sln -c Release
+      - run: dotnet test windows/tests/HiKlickey.Core.Tests -c Release --no-build

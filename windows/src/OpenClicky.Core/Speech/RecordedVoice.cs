@@ -1,4 +1,4 @@
-// Ports RecordedVoice.swift: the lines OpenClicky says the same way every time, recorded once in
+// Ports RecordedVoice.swift: the lines HiKlickey says the same way every time, recorded once in
 // its answering voice (OpenAI speech, marin) and shipped with the app (Assets\RecordedVoice\*.mp3,
 // copied from the Mac bundle), so they sound good with no key and no network: the first-run tour's
 // narration, and the notices that used to be read by the system voice ("i didn't get an
@@ -12,11 +12,11 @@
 //
 // Gap: the Mac plays these at volume 0.85; IAudioPlayer has no volume, so they play at full volume.
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Shortcuts;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Shortcuts;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 public sealed class RecordedVoice
 {
@@ -75,31 +75,31 @@ public sealed class RecordedVoice
     {
         ["i didn't get an answer. please ask again."] = Line.NoticeEmptyAnswer,
         ["i couldn't see your screen just now. please ask again."] = Line.NoticeNoScreen,
-        ["screen recording is off for openclicky. turn it on in system settings, privacy and security, screen recording."] = Line.NoticeScreenRecordingOff,
-        ["i couldn't reach openclicky. check your internet and ask again."] = Line.NoticeNoInternet,
+        ["screen recording is off for HiKlickey. turn it on in system settings, privacy and security, screen recording."] = Line.NoticeScreenRecordingOff,
+        ["i couldn't reach HiKlickey. check your internet and ask again."] = Line.NoticeNoInternet,
         ["the answer stopped partway. please ask again."] = Line.NoticeStoppedPartway,
         ["something went wrong getting your answer. please ask again."] = Line.NoticeWentWrong,
         ["realtime voice is unavailable right now."] = Line.NoticeRealtimeUnavailable,
-        // Recorded by macos/OpenClicky/scripts/record-voice-lines.py; RecordedVoiceTests fails when one
+        // Recorded by macos/HiKlickey/scripts/record-voice-lines.py; RecordedVoiceTests fails when one
         // of these sentences changes in the code, as the reminder to record it again.
         ["i can answer that once you add your email for a free account, in settings, account. a key from openai, anthropic, openrouter, gemini and others works too."] = Line.NoticeNeedsKeyAnswer,
         ["i can do that once you add your email for a free account, in settings, account. your own openai key works too."] = Line.NoticeNeedsKeyOpenAI,
-        ["your openclicky sign-in has expired. sign in again in settings, account."] = Line.NoticeSignInExpired,
+        ["your HiKlickey sign-in has expired. sign in again in settings, account."] = Line.NoticeSignInExpired,
         ["your own api key was refused. check it in settings, keys & plans."] = Line.NoticeOwnKeyRefused,
         ["please ask that again."] = Line.NoticeAskAgain,
-        ["couldn't reach openclicky right now, try again in a minute."] = Line.NoticeUnreachableRetry,
-        ["something went wrong talking to the openclicky backend. check the backend and your token in the settings file."] = Line.NoticeBackendTrouble,
+        ["couldn't reach HiKlickey right now, try again in a minute."] = Line.NoticeUnreachableRetry,
+        ["something went wrong talking to the HiKlickey backend. check the backend and your token in the settings file."] = Line.NoticeBackendTrouble,
         ["you've used this month's free allowance, it comes back on the 1st. dictation still works."] = Line.NoticeMonthAllowanceUsed,
         ["you've used today's free allowance, it comes back tomorrow. dictation still works."] = Line.NoticeDayAllowanceUsed,
-        ["openclicky's free allowance is used up for now, you can keep going with your own key."] = Line.NoticeFreeBudgetUsed,
+        ["HiKlickey's free allowance is used up for now, you can keep going with your own key."] = Line.NoticeFreeBudgetUsed,
         ["that needs your own key for now."] = Line.NoticeNeedsOwnKey,
-        ["openclicky's free accounts are full right now, you can use your own key instead."] = Line.NoticeAccountsFull,
+        ["HiKlickey's free accounts are full right now, you can use your own key instead."] = Line.NoticeAccountsFull,
         ["this account is paused. dictation still works."] = Line.NoticeAccountPaused,
         ["confirm your email to keep going: type the code from the email in settings, account."] = Line.NoticeConfirmEmail,
-        ["this pc already has two openclicky accounts, sign in with one of them."] = Line.NoticeDeviceLimit,
+        ["this pc already has two HiKlickey accounts, sign in with one of them."] = Line.NoticeDeviceLimit,
         ["your free trial has ended. add your email in settings, keys and account, to keep going for free."] = Line.NoticeGuestTrialEnded,
-        ["openclicky's free service is having trouble, try again in a minute."] = Line.NoticeServiceTrouble,
-        ["this login isn't switched on for openclicky yet. write to hello@flowsxr.com, or use your own key."] = Line.NoticeSwitchedOff,
+        ["HiKlickey's free service is having trouble, try again in a minute."] = Line.NoticeServiceTrouble,
+        ["this login isn't switched on for HiKlickey yet. write to hello@flowsxr.com, or use your own key."] = Line.NoticeSwitchedOff,
     };
 
     public static Line? LineFor(string spokenText) =>

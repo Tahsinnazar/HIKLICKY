@@ -1,6 +1,6 @@
 //
 //  AppSkillMatcher.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Picks the app-teaching skill for whatever is in front of the user. Pure function so it is
 //  testable; FrontmostAppObserver produces the context from NSWorkspace + Accessibility.

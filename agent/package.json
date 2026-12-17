@@ -1,10 +1,10 @@
 {
-  "name": "@openclicky/agent",
+  "name": "@HiKlickey/agent",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "bin": {
-    "openclicky": "dist/cli.js"
+    "HiKlickey": "dist/cli.js"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json && node -e \"require('node:fs').chmodSync('dist/cli.js', 0o755)\"",

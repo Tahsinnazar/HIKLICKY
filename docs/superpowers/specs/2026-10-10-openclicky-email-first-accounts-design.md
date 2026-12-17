@@ -1,11 +1,11 @@
-# OpenClicky email-first accounts — design
+# HiKlickey email-first accounts — design
 
-Date: 2026-10-10. Amends `2026-10-08-openclicky-accounts-design.md` (§3 journey, §5.7 limits, §6.1
+Date: 2026-10-10. Amends `2026-10-08-HiKlickey-accounts-design.md` (§3 journey, §5.7 limits, §6.1
 sign-up). Everything else there — the grant ledger, model policy, tools, ElevenLabs — stands.
 
 ## 1. Goal
 
-Installing OpenClicky must not put a login wall in front of the first polished dictation. During
+Installing HiKlickey must not put a login wall in front of the first polished dictation. During
 setup the person types **only their email**. The app gets a working account at once, a
 confirmation link arrives in their inbox, and confirming raises the allowance. There are no
 passwords anywhere; signing in on another Mac is email + a 6-digit code.
@@ -32,7 +32,7 @@ confirmed. The backend trusts that claim (it is signed) and records the first ti
 
 ## 3. The person's journey
 
-1. Onboarding "account" step: one field, *your email — for your free openclicky account*, a
+1. Onboarding "account" step: one field, *your email — for your free HiKlickey account*, a
    *continue* button, and *use my own key instead*.
 2. Continue → `POST /auth/start`. Typical answer: a session. The app stores it, shows *you're set
    — check your inbox to unlock your full free allowance*, and polish/answers work right away.
@@ -117,7 +117,7 @@ accepted — the global $1,000 budget is the hard backstop.
 ### 4.5 Removed
 
 `POST /auth/signup`, the `/auth/reset` page and `ACCOUNT_RESET_REDIRECT_URL`. The `/auth/confirmed`
-page stays (copy: *your openclicky account is confirmed — you can close this tab*).
+page stays (copy: *your HiKlickey account is confirmed — you can close this tab*).
 
 ### 4.6 Schema (`backend/supabase/schema.sql`, idempotent)
 
@@ -136,14 +136,14 @@ page stays (copy: *your openclicky account is confirmed — you can close this t
 - `rate_limit_anonymous_users` raised to 300/hour: every anonymous sign-up comes from the
   backend's single IP, and the backend does the per-IP limiting itself.
 - Email OTP length 6, expiry 15 minutes.
-- Templates: *Change email address* becomes "Confirm your OpenClicky email" (link); *Magic link*
-  becomes "Your OpenClicky code: {{ .Token }}" (code only, no link).
+- Templates: *Change email address* becomes "Confirm your HiKlickey email" (link); *Magic link*
+  becomes "Your HiKlickey code: {{ .Token }}" (code only, no link).
 
 ## 5. Mac app
 
 ### 5.1 Device hash
 
-`SHA-256("openclicky-device-v1:" + IOPlatformUUID)` as lowercase hex, computed in a small
+`SHA-256("HiKlickey-device-v1:" + IOPlatformUUID)` as lowercase hex, computed in a small
 `DeviceIdentity` helper (IOKit `IOPlatformExpertDevice`). The raw UUID never leaves the Mac. Both
 Apple-silicon and Intel Macs have one.
 
@@ -168,7 +168,7 @@ with *resend link*.
 
 ### 5.4 Windows
 
-The device hash on Windows will be `SHA-256("openclicky-device-v1:" + MachineGuid)`; the backend
+The device hash on Windows will be `SHA-256("HiKlickey-device-v1:" + MachineGuid)`; the backend
 contract is platform-neutral.
 
 ## 6. Testing

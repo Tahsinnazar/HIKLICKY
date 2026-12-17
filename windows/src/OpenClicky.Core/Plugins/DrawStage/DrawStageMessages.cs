@@ -1,6 +1,6 @@
 //
 //  DrawStageMessages.cs
-//  OpenClicky (Windows; no Swift twin yet)
+//  HiKlickey (Windows; no Swift twin yet)
 //
 //  The messages between the app and the drawing stage's page (Assets/DrawStage/stage.js), as JSON
 //  objects with a "type". The app sends beginStream, continueStream, feed, lineStarted, lineEnded,
@@ -11,7 +11,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace OpenClicky.Core.Plugins.DrawStage;
+namespace HiKlickey.Core.Plugins.DrawStage;
 
 /// <summary>How the page times each beat's strokes: by its own estimate of the line's length (about 2.6 words a second),
 /// or by the voice (the page asks for each line with lineDue and waits for lineStarted / lineEnded).</summary>

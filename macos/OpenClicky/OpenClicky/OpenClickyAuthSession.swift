@@ -1,6 +1,6 @@
 //
-//  OpenClickyAuthSession.swift
-//  OpenClicky
+//  HiKlickeyAuthSession.swift
+//  HiKlickey
 //
 //  Email-first accounts. The one question is the email (POST /auth/start): a new email is signed in
 //  at once, unconfirmed, with a link mailed to it; an email that already has an account is mailed a
@@ -15,8 +15,8 @@ import Combine
 import Foundation
 
 @MainActor
-final class OpenClickyAuthSession: ObservableObject {
-    static let shared = OpenClickyAuthSession()
+final class HiKlickeyAuthSession: ObservableObject {
+    static let shared = HiKlickeyAuthSession()
 
     @Published private(set) var isRefreshing = false
     @Published private(set) var lastErrorText: String?
@@ -57,8 +57,8 @@ final class OpenClickyAuthSession: ObservableObject {
     }
 
     /// Email of the signed-in account, when the session came from a sign-in (not a pasted token).
-    var accountEmail: String? { OpenClickyConfiguration.settings.accountEmail?.nonEmpty }
-    var canRefresh: Bool { OpenClickyConfiguration.settings.refreshToken?.nonEmpty != nil }
+    var accountEmail: String? { HiKlickeyConfiguration.settings.accountEmail?.nonEmpty }
+    var canRefresh: Bool { HiKlickeyConfiguration.settings.refreshToken?.nonEmpty != nil }
 
     /// Refreshes a stale session at launch and keeps refreshing on a timer.
     func start() {
@@ -70,7 +70,7 @@ final class OpenClickyAuthSession: ObservableObject {
             activationObserver = NotificationCenter.default.addObserver(
                 forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main
             ) { _ in
-                Task { @MainActor in OpenClickyAuthSession.shared.checkConfirmationOnActivate() }
+                Task { @MainActor in HiKlickeyAuthSession.shared.checkConfirmationOnActivate() }
             }
         }
         Task {
@@ -81,7 +81,7 @@ final class OpenClickyAuthSession: ObservableObject {
         }
     }
 
-    nonisolated static let unreachableMessage = "couldn't reach openclicky right now, try again in a minute."
+    nonisolated static let unreachableMessage = "couldn't reach HiKlickey right now, try again in a minute."
 
     nonisolated struct Session: Decodable, Equatable { let access_token: String; let refresh_token: String; let expires_in: Double }
     nonisolated enum StartOutcome: Equatable { case signedIn(Session, confirmed: Bool), codeSent, failed(String) }
@@ -113,7 +113,7 @@ final class OpenClickyAuthSession: ObservableObject {
     }
 
     nonisolated static let badCodeMessage = "that code didn't work. check it, or ask for a new one."
-    nonisolated static let accountsUnavailableMessage = "openclicky's accounts are having trouble right now, try again in a few minutes."
+    nonisolated static let accountsUnavailableMessage = "HiKlickey's accounts are having trouble right now, try again in a few minutes."
 
     /// "wait about 3 minutes" when the backend said how long (Retry-After, in seconds).
     nonisolated static func slowDownMessage(retryAfterSeconds: Int?) -> String {
@@ -219,7 +219,7 @@ final class OpenClickyAuthSession: ObservableObject {
         guard Self.canStart(from: emailFlow) else { return }
         let trimmed = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard let device = DeviceIdentity.current,
-              let request = Self.startRequest(backendBaseURL: OpenClickyConfiguration.backendBaseURL, email: trimmed, device: device) else {
+              let request = Self.startRequest(backendBaseURL: HiKlickeyConfiguration.backendBaseURL, email: trimmed, device: device) else {
             lastErrorText = Self.unreachableMessage
             emailFlow = .failed(Self.unreachableMessage); return
         }
@@ -228,14 +228,14 @@ final class OpenClickyAuthSession: ObservableObject {
         await run(request, email: trimmed, inFlight: .sending, returnTo: resendingCode ? emailFlow : nil)
     }
 
-    /// Try it with no email: a guest made from this Mac's device hash alone, on OpenClicky's
+    /// Try it with no email: a guest made from this Mac's device hash alone, on HiKlickey's
     /// credits (the allowance is per Mac, so reinstalling does not refill it). The email can come
     /// later through `start(email:)`, whose guest replaces this one. False when the backend wants
     /// an email after all (its guest room is full) or cannot be reached.
     @discardableResult
     func startGuestWithoutEmail() async -> Bool {
-        guard !OpenClickyConfiguration.isConfigured, let device = DeviceIdentity.current,
-              let request = Self.post(OpenClickyConfiguration.backendBaseURL, "/auth/guest", ["device": device]) else { return false }
+        guard !HiKlickeyConfiguration.isConfigured, let device = DeviceIdentity.current,
+              let request = Self.post(HiKlickeyConfiguration.backendBaseURL, "/auth/guest", ["device": device]) else { return false }
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
             let status = (response as? HTTPURLResponse)?.statusCode ?? 0
@@ -268,17 +268,17 @@ final class OpenClickyAuthSession: ObservableObject {
     /// Mac, the guest room full) the question goes on and is refused as before.
     func startGuestIfNothingCanAnswer() async {
         guard Self.shouldStartGuestBeforeAsking(answerRoute: ProviderRouter.current(for: .claude),
-                                                hasAccountToken: OpenClickyConfiguration.hasAccountToken) else { return }
+                                                hasAccountToken: HiKlickeyConfiguration.hasAccountToken) else { return }
         AppLog.append("sign-in: nothing can answer this question; starting a guest first")
         await startGuestWithoutEmail()
     }
 
     /// Signed in as a guest that has not given an email yet.
-    var isGuestWithoutEmail: Bool { OpenClickyConfiguration.hasAccountToken && accountEmail == nil }
+    var isGuestWithoutEmail: Bool { HiKlickeyConfiguration.hasAccountToken && accountEmail == nil }
 
     func submitCode(_ code: String) async {
         guard case .needsCode(let email) = emailFlow,
-              let request = Self.codeRequest(backendBaseURL: OpenClickyConfiguration.backendBaseURL, email: email, code: code.filter(\.isNumber), device: DeviceIdentity.current) else { return }
+              let request = Self.codeRequest(backendBaseURL: HiKlickeyConfiguration.backendBaseURL, email: email, code: code.filter(\.isNumber), device: DeviceIdentity.current) else { return }
         await run(request, email: email, inFlight: .checkingCode(email: email))
     }
 
@@ -320,8 +320,8 @@ final class OpenClickyAuthSession: ObservableObject {
     /// Mails the confirmation link again.
     func resendLink() async -> Bool {
         await refreshIfNeeded()
-        let token = OpenClickyConfiguration.settings.token
-        guard !token.isEmpty, let request = Self.resendRequest(backendBaseURL: OpenClickyConfiguration.backendBaseURL, token: token) else { return false }
+        let token = HiKlickeyConfiguration.settings.token
+        guard !token.isEmpty, let request = Self.resendRequest(backendBaseURL: HiKlickeyConfiguration.backendBaseURL, token: token) else { return false }
         let answer = try? await BackendSignIn.send(request) { try await URLSession.shared.data(for: $0) }
         let status = (answer?.1 as? HTTPURLResponse)?.statusCode ?? 0
         if (200..<300).contains(status) { watchConfirmation(); return true }
@@ -337,9 +337,9 @@ final class OpenClickyAuthSession: ObservableObject {
     /// inbox. Returns the sentence to show under the field, nil when confirmed.
     func confirmEmail(code: String) async -> String? {
         await refreshIfNeeded()
-        let token = OpenClickyConfiguration.settings.token
+        let token = HiKlickeyConfiguration.settings.token
         let digits = code.filter(\.isNumber)
-        guard !token.isEmpty, let request = Self.confirmRequest(backendBaseURL: OpenClickyConfiguration.backendBaseURL, token: token, code: digits) else {
+        guard !token.isEmpty, let request = Self.confirmRequest(backendBaseURL: HiKlickeyConfiguration.backendBaseURL, token: token, code: digits) else {
             return Self.unreachableMessage
         }
         // Not through BackendSignIn: this route's 401 is a wrong code, not a dead sign-in.
@@ -446,8 +446,8 @@ final class OpenClickyAuthSession: ObservableObject {
     /// `becauseSignInExpired`: the backend or the sign-in server refused this sign-in for good.
     /// The person did not ask for it, so the account form, the log and a quiet caption all say why.
     func signOut(becauseSignInExpired: Bool) {
-        let hadSession = OpenClickyConfiguration.hasAccountToken
-        OpenClickyConfiguration.update { settings in
+        let hadSession = HiKlickeyConfiguration.hasAccountToken
+        HiKlickeyConfiguration.update { settings in
             settings.token = ""
             settings.refreshToken = nil
             settings.tokenExpiresAt = nil
@@ -464,7 +464,7 @@ final class OpenClickyAuthSession: ObservableObject {
     }
 
     /// Posted when a dead sign-in signed this Mac out; the object is the sentence.
-    static let signInExpiredNotification = Notification.Name("openClickySignInExpired")
+    static let signInExpiredNotification = Notification.Name("HiKlickeySignInExpired")
 
     private func announceSignInExpired() {
         emailFlow = .failed(Self.sessionExpiredMessage)
@@ -481,7 +481,7 @@ final class OpenClickyAuthSession: ObservableObject {
     @discardableResult
     func refreshIfNeeded(force: Bool = false) async -> RefreshOutcome {
         if let refreshInFlight { return await refreshInFlight.value }
-        let settings = OpenClickyConfiguration.settings
+        let settings = HiKlickeyConfiguration.settings
         guard let refreshToken = settings.refreshToken?.nonEmpty else { return .notNeeded }
         let expiresAt = settings.tokenExpiresAt ?? 0
         guard force || Date().timeIntervalSince1970 > expiresAt - refreshLeadSeconds else { return .notNeeded }
@@ -563,7 +563,7 @@ final class OpenClickyAuthSession: ObservableObject {
     /// renew the token or the renewed token is refused as well.
     func handleBackendRejection(sentToken: String? = nil) async -> RejectionOutcome {
         let decision = Self.decisionAfterRejection(
-            currentToken: OpenClickyConfiguration.token, sentToken: sentToken,
+            currentToken: HiKlickeyConfiguration.token, sentToken: sentToken,
             hasRefreshToken: canRefresh, tokenFromLastForcedRefresh: tokenFromLastForcedRefresh)
         AppLog.append("sign-in: backend refused the token (401): \(decision)")
         switch decision {
@@ -577,7 +577,7 @@ final class OpenClickyAuthSession: ObservableObject {
         case .refresh:
             switch await refreshIfNeeded(force: true) {
             case .refreshed:
-                tokenFromLastForcedRefresh = OpenClickyConfiguration.token
+                tokenFromLastForcedRefresh = HiKlickeyConfiguration.token
                 return .tryAgain
             case .signedOut:
                 return .signedOut
@@ -588,7 +588,7 @@ final class OpenClickyAuthSession: ObservableObject {
     }
 
     nonisolated static let askAgainSentence = "please ask that again."
-    nonisolated static let spokenSignInExpiredSentence = "your openclicky sign-in has expired. sign in again in settings, account."
+    nonisolated static let spokenSignInExpiredSentence = "your HiKlickey sign-in has expired. sign in again in settings, account."
     nonisolated static let ownKeyRefusedSentence = "your own api key was refused. check it in settings, keys & plans."
 
     nonisolated static func spokenSentence(after outcome: RejectionOutcome) -> String {
@@ -618,14 +618,14 @@ final class OpenClickyAuthSession: ObservableObject {
             return Self.ownKeyRefusedSentence
         }
         // No account on this Mac, only own keys: there is no sign-in to expire, so never "sign in again".
-        if !OpenClickyConfiguration.hasAccountToken && OpenClickyConfiguration.isConfigured {
+        if !HiKlickeyConfiguration.hasAccountToken && HiKlickeyConfiguration.isConfigured {
             AppLog.append("sign-in: 401 on a mac with own keys and no account; nothing to sign out of")
             return Self.ownKeyRefusedSentence
         }
         return Self.spokenSentence(after: await handleBackendRejection())
     }
 
-    nonisolated static let httpStatusKey = "OpenClickyAuthHTTPStatus"
+    nonisolated static let httpStatusKey = "HiKlickeyAuthHTTPStatus"
     nonisolated static let sessionExpiredMessage = "your sign-in expired, sign in again with your email."
 
     /// A 4xx from the token endpoint means this refresh token is dead; a 429, a 5xx or no answer
@@ -639,12 +639,12 @@ final class OpenClickyAuthSession: ObservableObject {
     private func authConfig() async throws -> AuthConfig {
         // backendBaseURL is user-configurable (shell.json or an environment override), not a
         // compile-time literal, so a malformed value must throw instead of crashing the app.
-        guard let url = URL(string: "\(OpenClickyConfiguration.backendBaseURL)/auth/config") else {
-            throw NSError(domain: "OpenClickyAuth", code: 3, userInfo: [NSLocalizedDescriptionKey: "backend URL is invalid"])
+        guard let url = URL(string: "\(HiKlickeyConfiguration.backendBaseURL)/auth/config") else {
+            throw NSError(domain: "HiKlickeyAuth", code: 3, userInfo: [NSLocalizedDescriptionKey: "backend URL is invalid"])
         }
         let (data, response) = try await URLSession.shared.data(from: url)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else {
-            throw NSError(domain: "OpenClickyAuth", code: 1, userInfo: [NSLocalizedDescriptionKey: "this backend has no sign-in configured"])
+            throw NSError(domain: "HiKlickeyAuth", code: 1, userInfo: [NSLocalizedDescriptionKey: "this backend has no sign-in configured"])
         }
         return try JSONDecoder().decode(AuthConfig.self, from: data)
     }
@@ -653,7 +653,7 @@ final class OpenClickyAuthSession: ObservableObject {
         // `config.supabaseUrl` comes straight from the backend's /auth/config JSON response — a
         // malformed or hostile value must throw instead of crashing the app.
         guard let tokenURL = URL(string: "\(config.supabaseUrl)/auth/v1/token?grant_type=\(grant)") else {
-            throw NSError(domain: "OpenClickyAuth", code: 4, userInfo: [NSLocalizedDescriptionKey: "sign-in backend returned an invalid Supabase URL"])
+            throw NSError(domain: "HiKlickeyAuth", code: 4, userInfo: [NSLocalizedDescriptionKey: "sign-in backend returned an invalid Supabase URL"])
         }
         var request = URLRequest(url: tokenURL)
         request.httpMethod = "POST"
@@ -665,13 +665,13 @@ final class OpenClickyAuthSession: ObservableObject {
             let json = (try? JSONSerialization.jsonObject(with: data) as? [String: Any]) ?? [:]
             let message = (json["error_description"] as? String) ?? (json["msg"] as? String) ?? (json["error"] as? String) ?? "sign-in rejected"
             let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-            throw NSError(domain: "OpenClickyAuth", code: 2, userInfo: [NSLocalizedDescriptionKey: message, Self.httpStatusKey: status])
+            throw NSError(domain: "HiKlickeyAuth", code: 2, userInfo: [NSLocalizedDescriptionKey: message, Self.httpStatusKey: status])
         }
         return try JSONDecoder().decode(TokenResponse.self, from: data)
     }
 
     private func store(_ session: Session, email: String) {
-        OpenClickyConfiguration.update { settings in
+        HiKlickeyConfiguration.update { settings in
             settings.token = session.access_token
             settings.refreshToken = session.refresh_token
             settings.tokenExpiresAt = Date().timeIntervalSince1970 + session.expires_in

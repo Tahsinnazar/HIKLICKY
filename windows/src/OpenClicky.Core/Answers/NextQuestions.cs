@@ -4,14 +4,14 @@
 // the voice is still speaking (CompanionManager.NextQuestions). That works the same for the fast voice, the standard
 // voice and drawings; a fast-voice tool couldn't, since its output makes the model speak again.
 //
-// Only when the person's own key, model or plan answers: on OpenClicky's free allowance the extra request would use up
+// Only when the person's own key, model or plan answers: on HiKlickey's free allowance the extra request would use up
 // questions. Settings → Clicky → Talking → Next questions turns it off.
 
 using System.Text.RegularExpressions;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Answers;
+namespace HiKlickey.Core.Answers;
 
 public static partial class NextQuestions
 {
@@ -35,7 +35,7 @@ public static partial class NextQuestions
 
     public static void SetOn(Preferences preferences, bool on) => preferences.Set(PreferenceKey, on);
 
-    /// <summary>Asked only of the person's own key, model or plan, never of OpenClicky's free allowance (or when nothing
+    /// <summary>Asked only of the person's own key, model or plan, never of HiKlickey's free allowance (or when nothing
     /// can answer).</summary>
     public static bool RouteAllows(ProviderRouteKind kind) =>
         kind is ProviderRouteKind.OpenAIDirect or ProviderRouteKind.AnthropicDirect or ProviderRouteKind.AnswerProvider;

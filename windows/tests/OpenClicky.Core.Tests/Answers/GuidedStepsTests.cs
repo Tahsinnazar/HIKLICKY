@@ -1,9 +1,9 @@
-// Port of macos/OpenClicky/OpenClickyTests/GuidedStepsTests.swift (+ Windows key mapping and the watcher).
+// Port of macos/HiKlickey/HiKlickeyTests/GuidedStepsTests.swift (+ Windows key mapping and the watcher).
 
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Pointing;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Pointing;
 
-namespace OpenClicky.Core.Tests.Answers;
+namespace HiKlickey.Core.Tests.Answers;
 
 public class GuidedStepsTests
 {

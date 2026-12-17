@@ -1,10 +1,10 @@
 //
 //  OtherAppCopyTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct OtherAppCopyTests {
     @Test func ourOwnProcessIsNotAnotherCopy() {

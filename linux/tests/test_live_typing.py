@@ -1,11 +1,11 @@
 """Live typing: settled words, phrases, the final line-up, and a take that types as it is spoken."""
 
-from openclicky_linux import live_typing
-from openclicky_linux.controller import DictationHost, DictationTakeController, FocusedWindow, OrbModel, TakeState
-from openclicky_linux.gestures import DictationPressed, DictationReleased
-from openclicky_linux.live_typing import StableWordCommitter, align, text_to_type
-from openclicky_linux.recorder import SAMPLE_RATE
-from openclicky_linux.space import SEEDED_STYLES, DictationSpace, DictionaryTerm
+from HiKlickey_linux import live_typing
+from HiKlickey_linux.controller import DictationHost, DictationTakeController, FocusedWindow, OrbModel, TakeState
+from HiKlickey_linux.gestures import DictationPressed, DictationReleased
+from HiKlickey_linux.live_typing import StableWordCommitter, align, text_to_type
+from HiKlickey_linux.recorder import SAMPLE_RATE
+from HiKlickey_linux.space import SEEDED_STYLES, DictationSpace, DictionaryTerm
 
 OTHER = SEEDED_STYLES[-1]
 
@@ -35,9 +35,9 @@ def test_a_possible_shortcut_and_a_split_alias_are_held_back():
 
 
 def test_phrases_are_spaced_cased_and_spelled_your_way():
-    space = DictationSpace(dictionary=(DictionaryTerm(written="OpenClicky", heard_as=("open clicky",)),))
-    assert text_to_type(["um", "try", "open", "clicky."], OTHER, space, "") == "Try OpenClicky."
-    assert text_to_type(["it", "works"], OTHER, space, "Try OpenClicky.") == " It works"
+    space = DictationSpace(dictionary=(DictionaryTerm(written="HiKlickey", heard_as=("open clicky",)),))
+    assert text_to_type(["um", "try", "open", "clicky."], OTHER, space, "") == "Try HiKlickey."
+    assert text_to_type(["it", "works"], OTHER, space, "Try HiKlickey.") == " It works"
     assert text_to_type(["now,", "really"], OTHER, space, "It works") == " now, really"
     assert text_to_type([","], OTHER, space, "word") == ","
     assert live_typing.contains_control_characters("a\nb") and not live_typing.contains_control_characters("नमस्ते‍")

@@ -1,5 +1,5 @@
-// Ports ReplyLanguage.swift: the one language OpenClicky speaks, from `language` in
-// %USERPROFILE%\.openclicky\shell.json (Settings → Voice → Language), English until another is
+// Ports ReplyLanguage.swift: the one language HiKlickey speaks, from `language` in
+// %USERPROFILE%\.HiKlickey\shell.json (Settings → Voice → Language), English until another is
 // chosen.
 //
 // The Realtime prompt used to say "Speak English unless the user speaks another language", and
@@ -9,7 +9,7 @@
 
 using System.Globalization;
 
-namespace OpenClicky.Core.Configuration;
+namespace HiKlickey.Core.Configuration;
 
 public static class ReplyLanguage
 {
@@ -42,7 +42,7 @@ public static class ReplyLanguage
     /// The configured language as an ISO-639-1 code, which is what the transcription models take:
     /// "en-US" in shell.json is sent as "en".
     /// </summary>
-    public static string CurrentCode => NormalizedCode(OpenClickyConfiguration.Settings.Language);
+    public static string CurrentCode => NormalizedCode(HiKlickeyConfiguration.Settings.Language);
 
     public static string NormalizedCode(string? configured)
     {
@@ -104,7 +104,7 @@ public static class ReplyLanguage
         var name = EnglishName(code);
         return $"Always speak and write in {name}. Every reply is in {name}: whatever language the user "
             + "seems to use, whatever language the transcript shows, and whatever language any earlier "
-            + "reply in this conversation was in. Only the user changes this, in OpenClicky's settings. "
+            + "reply in this conversation was in. Only the user changes this, in HiKlickey's settings. "
             + "If a turn is silent, only noise, or too short to make out, do not invent what was said: "
             + $"say in {name} that you did not catch that and ask them to say it again.";
     }

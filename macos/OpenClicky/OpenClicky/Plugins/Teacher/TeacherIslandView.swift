@@ -1,6 +1,6 @@
 //
 //  TeacherIslandView.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The Teacher's row on the island: what is on the board and a button that clears it, or, with
 //  nothing up, a line saying what to ask. A switch on the right turns the Teacher plugin off (and

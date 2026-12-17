@@ -5,4 +5,4 @@ obj/
 Releases/
 publish/
 # The built-in dictation model, fetched by scripts/fetch-speech-model.ps1 (too big for git).
-src/OpenClicky.Windows/Assets/Models/
+src/HiKlickey.Windows/Assets/Models/

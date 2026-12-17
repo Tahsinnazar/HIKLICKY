@@ -1,13 +1,13 @@
 // The orb as the take controller drives it (the state half of Dictation/OrbPanel.swift's OrbModel):
 // the phase, the hint pill, the live words, the transcript box and its rewrite chips. The orb's
-// window lives in OpenClicky.Windows/Orb; Companion's orb model is being written alongside.
+// window lives in HiKlickey.Windows/Orb; Companion's orb model is being written alongside.
 //
 // Wired (Core/Companion/OrbModelDictationAdapter.cs): Companion's OrbModel implements IDictationOrb (or the orb view binds a
 // DictationOrbState directly), and the composition root hands it to DictationTakeController.
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace OpenClicky.Core.Dictation;
+namespace HiKlickey.Core.Dictation;
 
 /// <summary>Where the orb is in a take (Swift OrbPhase). Records, so two phases compare by value.</summary>
 public abstract record DictationOrbPhase

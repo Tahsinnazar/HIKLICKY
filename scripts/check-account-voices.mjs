@@ -10,8 +10,8 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const SOURCE = "config/account-voices.json";
 export const APP_FOLDERS = [
-  "macos/OpenClicky/OpenClicky/AccountVoices",
-  "windows/src/OpenClicky.Windows/Assets/AccountVoices",
+  "macos/HiKlickey/HiKlickey/AccountVoices",
+  "windows/src/HiKlickey.Windows/Assets/AccountVoices",
 ];
 
 const problems = [];

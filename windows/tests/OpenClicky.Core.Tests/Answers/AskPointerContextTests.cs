@@ -1,13 +1,13 @@
-// Port of macos/OpenClicky/OpenClickyTests/AskPointerContextTests.swift
+// Port of macos/HiKlickey/HiKlickeyTests/AskPointerContextTests.swift
 //
 // "What is this?" with the mouse on something: where the pointer is in the screenshot the model
 // sees, the close-up around it, and the second ask of the same question in a row. The JPEG crop is
 // the platform's; here the square it cuts is checked.
 
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Tests.Answers;
+namespace HiKlickey.Core.Tests.Answers;
 
 public class AskPointerContextTests
 {

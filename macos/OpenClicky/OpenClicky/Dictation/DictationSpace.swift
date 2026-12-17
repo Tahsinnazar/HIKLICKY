@@ -1,9 +1,9 @@
 //
 //  DictationSpace.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  "Your space": the styles each app is written in, the dictionary of names spelled your way, and
-//  the spoken shortcuts that expand into saved text. Three JSON files under ~/.openclicky/dictation,
+//  the spoken shortcuts that expand into saved text. Three JSON files under ~/.HiKlickey/dictation,
 //  readable and editable by hand, watched for changes made outside the app.
 //
 
@@ -61,7 +61,7 @@ struct DictationStyle: Codable, Identifiable, Equatable {
     }
 }
 
-/// "you say X → OpenClicky writes Y": a name or term spelled the way you want it.
+/// "you say X → HiKlickey writes Y": a name or term spelled the way you want it.
 struct DictionaryTerm: Codable, Identifiable, Equatable {
     var id: UUID
     /// What it should be written as.
@@ -79,7 +79,7 @@ struct DictionaryTerm: Codable, Identifiable, Equatable {
     }
 }
 
-/// "you say my sign-off → OpenClicky writes the saved text": expands only when the whole take is
+/// "you say my sign-off → HiKlickey writes the saved text": expands only when the whole take is
 /// the trigger.
 struct SpokenShortcut: Codable, Identifiable, Equatable {
     var id: UUID
@@ -118,7 +118,7 @@ struct DictationSpace: Equatable {
     }
 }
 
-/// Reads and writes the space under ~/.openclicky/dictation, and reloads when the files change.
+/// Reads and writes the space under ~/.HiKlickey/dictation, and reloads when the files change.
 @MainActor
 final class DictationSpaceStore: ObservableObject {
     @Published private(set) var space: DictationSpace
@@ -128,7 +128,7 @@ final class DictationSpaceStore: ObservableObject {
     private var pendingReload: DispatchWorkItem?
     private var lastWriteFingerprint = ""
 
-    static let defaultDirectoryURL = URL(fileURLWithPath: NSString(string: "~/.openclicky/dictation").expandingTildeInPath)
+    static let defaultDirectoryURL = URL(fileURLWithPath: NSString(string: "~/.HiKlickey/dictation").expandingTildeInPath)
 
     init(directoryURL: URL = DictationSpaceStore.defaultDirectoryURL) {
         self.directoryURL = directoryURL

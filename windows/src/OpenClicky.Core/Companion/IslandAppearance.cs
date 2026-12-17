@@ -1,6 +1,6 @@
 //
 //  IslandAppearance.cs
-//  OpenClicky (Windows port of IslandAppearance.swift)
+//  HiKlickey (Windows port of IslandAppearance.swift)
 //
 //  The island's style and which way it grows when hovered, in the Mac's keys. Blend is black
 //  melting into a translucent bottom; liquid glass is the whole open island translucent under a
@@ -10,10 +10,10 @@
 //  the peek, the busy strip and the cards stay solid black.
 //
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Core.Companion;
+namespace HiKlickey.Core.Companion;
 
 public enum IslandLook
 {
@@ -32,12 +32,12 @@ public enum IslandPeekDirection
 
 public static class IslandLooks
 {
-    public const string DefaultsKey = "openclicky.island.style";
+    public const string DefaultsKey = "HiKlickey.island.style";
     public const IslandLook DefaultLook = IslandLook.Black;
     /// <summary>Set once the style has been put back to black (<see cref="ResetToBlackOnce"/>).</summary>
-    public const string BlackResetKey = "openclicky.island.style.blackReset";
+    public const string BlackResetKey = "HiKlickey.island.style.blackReset";
     /// <summary>The old glass slider (0 all black, above 0 a melt), read once for someone who set it by hand.</summary>
-    public const string LegacyGlassLevelKey = "openclicky.island.glassLevel";
+    public const string LegacyGlassLevelKey = "HiKlickey.island.glassLevel";
 
     public static string RawValue(this IslandLook look) => look switch
     {
@@ -95,7 +95,7 @@ public static class IslandLooks
 
 public static class IslandPeekDirections
 {
-    public const string DefaultsKey = "openclicky.island.peekDirection";
+    public const string DefaultsKey = "HiKlickey.island.peekDirection";
     public const IslandPeekDirection DefaultDirection = IslandPeekDirection.Sideways;
 
     public static string RawValue(this IslandPeekDirection direction) => direction == IslandPeekDirection.Down ? "down" : "sideways";

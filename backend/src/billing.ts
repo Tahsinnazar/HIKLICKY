@@ -5,7 +5,7 @@ import { OPENAI_KEY_HEADER } from "./keys.js";
 import type { SupabaseRest } from "./db.js";
 
 /**
- * Billing for users on OpenClicky's keys: a plan grants monthly credits, every metered route
+ * Billing for users on HiKlickey's keys: a plan grants monthly credits, every metered route
  * records what it cost, and the gate refuses once the period's credits are spent. Requests that
  * bring their own key (keys.ts) never touch any of this.
  */

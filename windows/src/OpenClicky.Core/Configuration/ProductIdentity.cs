@@ -1,7 +1,7 @@
-// The product people launch. Internal folders, the executable name and the OpenClicky and OpenMausBot
+// The product people launch. Internal folders, the executable name and the HiKlickey and OpenMausBot
 // licenses stay as they are; this is the name on the windows, the tray and the about row.
 
-namespace OpenClicky.Core.Configuration;
+namespace HiKlickey.Core.Configuration;
 
 public static class ProductIdentity
 {

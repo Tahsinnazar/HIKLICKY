@@ -1,8 +1,8 @@
 // Talking with a mouse button: which low-level mouse messages are which button, and the stored choice.
 
-using OpenClicky.Core.Shortcuts;
+using HiKlickey.Core.Shortcuts;
 
-namespace OpenClicky.Core.Tests.Shortcuts;
+namespace HiKlickey.Core.Tests.Shortcuts;
 
 public class MouseTalkButtonTests
 {

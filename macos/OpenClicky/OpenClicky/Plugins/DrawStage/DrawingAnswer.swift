@@ -1,6 +1,6 @@
 //
 //  DrawingAnswer.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  One answer drawn on the stage while it is spoken: the model's reply streams in, its program is
 //  fed to the stage as it grows, each say() line goes to the voice the moment the stage has run it

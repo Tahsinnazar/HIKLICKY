@@ -1,6 +1,6 @@
 //
 //  DrawStageLesson.cs
-//  OpenClicky (Windows; no Swift twin yet)
+//  HiKlickey (Windows; no Swift twin yet)
 //
 //  A question answered by drawing on the stage while the answer is spoken. The answer is one
 //  program in the drawing language (docs/draw-stage.md): its say() lines are what the voice
@@ -20,12 +20,12 @@
 //
 
 using System.Text.RegularExpressions;
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Plugins.Teacher;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Plugins.Teacher;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Plugins.DrawStage;
+namespace HiKlickey.Core.Plugins.DrawStage;
 
 /// <summary>How much a drawing shows (Settings → Clicky → Drawings): the parts in a 3D figure, the beats, and the room the model
 /// has to write them.</summary>
@@ -115,14 +115,14 @@ public static partial class DrawStageLesson
     /// person can answer quickly with a small local model and draw with a stronger one; with neither set, the same
     /// <paramref name="answers"/> that answers questions.
     /// </summary>
-    public static ClaudeAPI WriterFor(OpenClickyShellSettings settings, ClaudeAPI answers)
+    public static ClaudeAPI WriterFor(HiKlickeyShellSettings settings, ClaudeAPI answers)
     {
         var source = AnswerSources.FromRawValue(settings.DrawingSource);
-        var model = OpenClickyConfiguration.Cleaned(settings.DrawingModel);
+        var model = HiKlickeyConfiguration.Cleaned(settings.DrawingModel);
         if (source is null && model is null) return answers;
         var modelOverrides = new Dictionary<string, string>(settings.AnswerModels ?? []);
         return new ClaudeAPI(
-            () => $"{OpenClickyConfiguration.BackendBaseUrl}/chat",
+            () => $"{HiKlickeyConfiguration.BackendBaseUrl}/chat",
             model ?? answers.Model,
             currentCredentials: source is { } chosen ? () => ProviderRouter.CurrentCredentials() with { PreferredAnswerSource = chosen } : null,
             makeAnswerProvider: (answering, credentials, cancellationToken) =>
@@ -375,7 +375,7 @@ public static partial class DrawStageLesson
 
     /// <summary>Whether drawings are offered pieces made apart (f.piece): when a 3D maker is set up, or drawings are very detailed
     /// (the drawing model then builds each piece in a call of its own).</summary>
-    public static bool OffersPieces(OpenClickyShellSettings settings) =>
+    public static bool OffersPieces(HiKlickeyShellSettings settings) =>
         PieceMakers.KindFrom(settings.PieceMaker) != PieceMakerKind.DrawingModel || DetailFrom(settings.DrawingDetail) == DrawingDetail.VeryDetailed;
 
     /// <summary>How to build a complex real thing from pieces a 3D maker makes, one at a time.</summary>
@@ -402,7 +402,7 @@ public static partial class DrawStageLesson
         """;
 
     private static string SystemPromptText(int width, int height, string beats, int calls, string parts, int partsAtMost) => AssistantName.Introduce($$"""
-        You are OpenClicky, a friendly teacher who answers by drawing on the person's screen while you talk, like a teacher at a whiteboard. Your answer is spoken aloud and drawn at the same time.
+        You are HiKlickey, a friendly teacher who answers by drawing on the person's screen while you talk, like a teacher at a whiteboard. Your answer is spoken aloud and drawn at the same time.
 
         Reply with ONE ```js code block and nothing else. The block is a small program in the drawing language below. It runs statement by statement while you write it, so the picture appears as you speak.
 

@@ -1,6 +1,6 @@
 //
 //  StandardHandsFree.cs
-//  OpenClicky (Windows port of StandardHandsFree.swift's detector and sign-offs)
+//  HiKlickey (Windows port of StandardHandsFree.swift's detector and sign-offs)
 //
 //  Hands-free without a realtime key: the microphone stays open, a spoken turn is cut out of it on
 //  this PC (loudness against the room's own noise, half a second kept from before the speech so the
@@ -12,7 +12,7 @@
 
 using System.Text;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 /// <summary>Finds spoken turns in a stream of 20 ms frames (16 kHz mono). Pure, so it is unit-tested with
 /// synthetic audio (StandardHandsFreeTests).</summary>

@@ -1,15 +1,15 @@
 //
 //  SettingsTourTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The one-minute Settings tour has a recording for every step and stays about a minute long, and
-//  the pointer starts hiding until a shake once OpenClicky is familiar.
+//  the pointer starts hiding until a shake once HiKlickey is familiar.
 //
 
 import AVFoundation
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct SettingsTourTests {
     @Test func everyStepHasItsRecording() throws {

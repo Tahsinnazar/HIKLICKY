@@ -1,6 +1,6 @@
 //
 //  WriteInPlace.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  "Can you rephrase this?" about an email being drafted: Clicky rewrites the text and puts the new
 //  version where the old one was. The text is what the person highlighted, or else everything in
@@ -11,7 +11,7 @@
 //  The tool's text replaces the old text straight away (the person asked for that; ⌘Z undoes it),
 //  but only if the same box still has focus with the same text in it: a reply that arrives after
 //  they clicked elsewhere is spoken, never pasted somewhere new. The original stays on the
-//  clipboard afterwards. Password fields and OpenClicky's own windows are never targets.
+//  clipboard afterwards. Password fields and HiKlickey's own windows are never targets.
 //
 
 import AppKit
@@ -133,7 +133,7 @@ struct WritingTarget: Equatable {
         }
     }
 
-    /// Reads the target from the app in front. Right after the typed composer closes, OpenClicky
+    /// Reads the target from the app in front. Right after the typed composer closes, HiKlickey
     /// is still in front for a moment while the previous app comes back, so this waits for it.
     @MainActor
     static func captureFromFrontApp() async -> WritingTarget? {
@@ -245,7 +245,7 @@ enum WriteInPlace {
 
     /// Added to the ask prompt when the tool is offered.
     static let promptInstruction = """
-    writing in place: when the user asks you to rephrase, rewrite, shorten, fix or translate the text quoted as highlighted or in their text box, call write_in_place with the complete new text, and say only a few words about what you changed (for example "made it warmer and shorter."). openclicky puts it in their email and tells them how to undo it. never read the new text out.
+    writing in place: when the user asks you to rephrase, rewrite, shorten, fix or translate the text quoted as highlighted or in their text box, call write_in_place with the complete new text, and say only a few words about what you changed (for example "made it warmer and shorter."). HiKlickey puts it in their email and tells them how to undo it. never read the new text out.
     """
 
     /// Added to the ask prompt when no text to write over was found, so a rewrite is not read out instead.

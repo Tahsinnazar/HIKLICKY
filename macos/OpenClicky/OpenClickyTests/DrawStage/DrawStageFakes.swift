@@ -1,6 +1,6 @@
 //
 //  DrawStageFakes.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  A stand-in for the stage window: records what the app posts to the page and whether it is
 //  shown, and lets a test play the page's side (ready, line, finished…) through the controller.
@@ -8,7 +8,7 @@
 
 import AppKit
 import Foundation
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 final class FakeDrawStageSurface: DrawStageSurface {

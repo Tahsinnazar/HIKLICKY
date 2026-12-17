@@ -1,6 +1,6 @@
 //
 //  IslandGlow.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The light inside the island's bottom corners while Clicky is listening, thinking, speaking or
 //  has an agent working, and the sweep that runs along its bottom edge while an agent works. The

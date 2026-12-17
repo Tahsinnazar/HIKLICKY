@@ -1,6 +1,6 @@
 //
 //  AccountCapabilities.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  One answer to "what can this person use?", so every lane asks the same question: a free
 //  account (signed in, on the grant: Apple hears, Claude thinks, ElevenLabs speaks, no realtime,
@@ -21,10 +21,10 @@ struct AccountCapabilities: Equatable {
     /// A key that runs realtime voice on its own (a Gemini key), whatever the account says.
     var ownRealtimeKey = false
 
-    static func current(settings: OpenClickyShellSettings = OpenClickyConfiguration.settings, defaults: UserDefaults = .standard) -> AccountCapabilities {
+    static func current(settings: HiKlickeyShellSettings = HiKlickeyConfiguration.settings, defaults: UserDefaults = .standard) -> AccountCapabilities {
         let signedIn = !settings.token.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         return AccountCapabilities(
-            kind: kind(ownOpenAIKey: OpenClickyConfiguration.usesOwnKeys(settings), signedIn: signedIn,
+            kind: kind(ownOpenAIKey: HiKlickeyConfiguration.usesOwnKeys(settings), signedIn: signedIn,
                        plan: defaults.string(forKey: AccountProfileStore.planKey)),
             ownRealtimeKey: RealtimeVoiceProvider.hasOwnKey(ProviderCredentials(settings: settings)))
     }
@@ -65,13 +65,13 @@ enum AccountLimitError: String, Equatable {
         switch self {
         case .personalLimit: return "you've used this month's free allowance, it comes back on the 1st. dictation still works."
         case .dailyLimit: return "you've used today's free allowance, it comes back tomorrow. dictation still works."
-        case .monthlyBudget: return "openclicky's free allowance is used up for now, you can keep going with your own key."
+        case .monthlyBudget: return "HiKlickey's free allowance is used up for now, you can keep going with your own key."
         case .notOnPlan: return "that needs your own key for now."
-        case .accountsFull: return "openclicky's free accounts are full right now, you can use your own key instead."
+        case .accountsFull: return "HiKlickey's free accounts are full right now, you can use your own key instead."
         case .blocked: return "this account is paused. dictation still works."
         case .ttsBudget: return ""
         case .confirmEmail: return "confirm your email to keep going: type the code from the email in settings, account."
-        case .deviceLimit: return "this mac already has two openclicky accounts, sign in with one of them."
+        case .deviceLimit: return "this mac already has two HiKlickey accounts, sign in with one of them."
         }
     }
 
@@ -84,7 +84,7 @@ enum AccountLimitError: String, Equatable {
     static let guestTrialEndedMessage = "your free trial has ended. add your email in settings, keys and account, to keep going for free."
 
     /// A grant route answered 503 `unavailable`: the ledger itself could not be reached.
-    static let serviceTroubleMessage = "openclicky's free service is having trouble, try again in a minute."
+    static let serviceTroubleMessage = "HiKlickey's free service is having trouble, try again in a minute."
 
     /// True for the backend's 503 `{"error":"unavailable"}` on a grant route.
     static func isServiceTrouble(status: Int, body: Data) -> Bool {
@@ -99,9 +99,9 @@ enum UsageLevel: Equatable { case plenty, runningLow, usedUp }
 extension BillingSummary {
     /// Requests are metered on the grant. Older backends send no plan: byok was their only signal.
     var isMetered: Bool { plan.map { $0 == "grant" } ?? !byok }
-    /// A grant login with no OpenClicky account row: the backend refuses it until someone adds it.
+    /// A grant login with no HiKlickey account row: the backend refuses it until someone adds it.
     var isSwitchedOff: Bool { plan == "grant" && onPlan == false && !blocked }
-    static let switchedOffMessage = "this login isn't switched on for openclicky yet. write to hello@flowsxr.com, or use your own key."
+    static let switchedOffMessage = "this login isn't switched on for HiKlickey yet. write to hello@flowsxr.com, or use your own key."
     static let runningLowNotice = "your free allowance is running low this month, dictation still works offline."
 
     /// The month to remember when the "running low" notice is due: a metered account past 80% (and
@@ -126,10 +126,10 @@ extension BillingSummary {
 @MainActor
 final class AccountProfileStore: ObservableObject {
     static let shared = AccountProfileStore()
-    nonisolated static let planKey = "openclicky.account.plan"
-    nonisolated static let runningLowNoticeKey = "openclicky.account.runningLowNoticeMonth"
+    nonisolated static let planKey = "HiKlickey.account.plan"
+    nonisolated static let runningLowNoticeKey = "HiKlickey.account.runningLowNoticeMonth"
     /// Posted when the backend's answer changed what this login can use.
-    static let profileChangedNotification = Notification.Name("openClickyAccountProfileChanged")
+    static let profileChangedNotification = Notification.Name("HiKlickeyAccountProfileChanged")
 
     /// Whether a grant login is switched on (nil until the backend has said).
     @Published private(set) var onPlan: Bool?
@@ -150,7 +150,7 @@ final class AccountProfileStore: ObservableObject {
     func start() {
         guard credentialsObserver == nil else { return }
         credentialsObserver = NotificationCenter.default.addObserver(
-            forName: OpenClickyConfiguration.credentialsChangedNotification, object: nil, queue: .main
+            forName: HiKlickeyConfiguration.credentialsChangedNotification, object: nil, queue: .main
         ) { _ in
             Task { @MainActor in AccountProfileStore.shared.refresh() }
         }
@@ -158,7 +158,7 @@ final class AccountProfileStore: ObservableObject {
     }
 
     func refresh() {
-        guard OpenClickyConfiguration.hasAccountToken else {
+        guard HiKlickeyConfiguration.hasAccountToken else {
             onPlan = nil
             lastConfirmed = nil
             noteKind()

@@ -1,6 +1,6 @@
 //
 //  OpenAIChatAnswerProvider.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Answers through an OpenAI-compatible Chat Completions endpoint: OpenAI, OpenRouter, Groq,
 //  Mistral and xAI all accept the same streamed request, so one provider serves the five of them
@@ -241,9 +241,9 @@ nonisolated struct OpenAIChatAnswerProvider: AnswerProvider {
         urlRequest.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
         if source == .openRouter {
             // OpenRouter's app attribution: optional, but it is how the requests show up as
-            // OpenClicky's on their side instead of as an unnamed client.
-            urlRequest.setValue("https://github.com/prasanthsasikumar/openclicky", forHTTPHeaderField: "HTTP-Referer")
-            urlRequest.setValue("OpenClicky", forHTTPHeaderField: "X-Title")
+            // HiKlickey's on their side instead of as an unnamed client.
+            urlRequest.setValue("https://github.com/prasanthsasikumar/HiKlickey", forHTTPHeaderField: "HTTP-Referer")
+            urlRequest.setValue("HiKlickey", forHTTPHeaderField: "X-Title")
         }
         urlRequest.httpBody = try JSONSerialization.data(withJSONObject: makeRequestBody(source: source, model: model, answerRequest: answerRequest))
         return urlRequest

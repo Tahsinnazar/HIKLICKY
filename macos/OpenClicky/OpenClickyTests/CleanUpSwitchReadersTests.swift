@@ -1,6 +1,6 @@
 //
 //  CleanUpSwitchReadersTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  "clean up my words with ai" is two stored settings (polishWithModel, polishOfflineTakes) read
 //  in several places. Every reader must give the take's own answer,
@@ -10,13 +10,13 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 struct CleanUpSwitchReadersTests {
 
     @Test func cleanUpWithAModelIsOnFromTheFirstTake() {
-        let defaults = UserDefaults(suiteName: "openclicky-cleanup-fresh-\(UUID().uuidString)")!
+        let defaults = UserDefaults(suiteName: "HiKlickey-cleanup-fresh-\(UUID().uuidString)")!
         #expect(DictationSettings(defaults: defaults).polishWithModel)
         defaults.set(false, forKey: "dictation.polishWithModel")
         #expect(!DictationSettings(defaults: defaults).polishWithModel)

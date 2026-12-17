@@ -1,9 +1,9 @@
 //
 //  OpenAIAudioTranscriptionProvider.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Upload transcription on OpenAI's audio transcription API: the take is buffered and sent as one
-//  WAV on release, straight to OpenAI on the person's own key or through the OpenClicky backend.
+//  WAV on release, straight to OpenAI on the person's own key or through the HiKlickey backend.
 //
 
 import AVFoundation
@@ -19,9 +19,9 @@ struct OpenAIAudioTranscriptionProviderError: LocalizedError {
 
 final class OpenAIAudioTranscriptionProvider: BuddyTranscriptionProvider {
     // `ProviderRouter` decides where each upload goes: with the person's own OpenAI key, straight to
-    // OpenAI's /audio/transcriptions; otherwise through the OpenClicky backend (POST
-    // /agent/transcribe) on the account's token, where OpenClicky's key and model choice are used.
-    let displayName = "OpenClicky"
+    // OpenAI's /audio/transcriptions; otherwise through the HiKlickey backend (POST
+    // /agent/transcribe) on the account's token, where HiKlickey's key and model choice are used.
+    let displayName = "HiKlickey"
     let requiresSpeechRecognitionPermission = false
     /// The language to transcribe in (a bare code such as "hi"); nil lets the model detect it. Read
     /// when a take starts, on the main actor where the settings live. Dictation passes the styles
@@ -49,7 +49,7 @@ final class OpenAIAudioTranscriptionProvider: BuddyTranscriptionProvider {
     ) async throws -> any BuddyStreamingTranscriptionSession {
         guard isConfigured else {
             throw OpenAIAudioTranscriptionProviderError(
-                message: unavailableExplanation ?? "OpenClicky transcription is not configured."
+                message: unavailableExplanation ?? "HiKlickey transcription is not configured."
             )
         }
 
@@ -89,8 +89,8 @@ private final class OpenAIAudioTranscriptionSession: BuddyStreamingTranscription
     /// `backendBaseURL` is user-configurable (shell.json or an environment override), not a
     /// compile-time literal, so a malformed value must throw instead of crashing the app.
     private static func transcriptionURL() throws -> URL {
-        guard let url = URL(string: "\(OpenClickyConfiguration.backendBaseURL)/agent/transcribe") else {
-            throw OpenAIAudioTranscriptionProviderError(message: "OpenClicky backend URL is invalid.")
+        guard let url = URL(string: "\(HiKlickeyConfiguration.backendBaseURL)/agent/transcribe") else {
+            throw OpenAIAudioTranscriptionProviderError(message: "HiKlickey backend URL is invalid.")
         }
         return url
     }
@@ -102,7 +102,7 @@ private final class OpenAIAudioTranscriptionSession: BuddyStreamingTranscription
     private let onFinalTranscriptReady: (String) -> Void
     private let onError: (Error) -> Void
 
-    private let stateQueue = DispatchQueue(label: "com.openclicky.openai.transcription")
+    private let stateQueue = DispatchQueue(label: "com.HiKlickey.openai.transcription")
     private let audioPCM16Converter = BuddyPCM16AudioConverter(
         targetSampleRate: Double(targetSampleRate)
     )
@@ -162,7 +162,7 @@ private final class OpenAIAudioTranscriptionSession: BuddyStreamingTranscription
             print("[OpenAI Transcription] recorded \(String(format: "%.1f", recordedSeconds)) s, peak \(peakSampleMagnitude)/32767")
             if PCM16SilenceGate.isSilent(peakMagnitude: peakSampleMagnitude) {
                 print("[OpenAI Transcription] audio is silent (the microphone may be held by another engine); not uploading")
-                AppLog.append("transcription (openclicky): audio is silent (peak \(peakSampleMagnitude)/32767); not uploading")
+                AppLog.append("transcription (HiKlickey): audio is silent (peak \(peakSampleMagnitude)/32767); not uploading")
                 self.transcriptionUploadTask = Task { [weak self] in
                     self?.deliverFinalTranscript("")
                 }
@@ -218,7 +218,7 @@ private final class OpenAIAudioTranscriptionSession: BuddyStreamingTranscription
         } catch {
             guard !stateQueue.sync(execute: { isCancelled }) else { return }
             print("[OpenAI Transcription] ❌ Upload failed (audio size: \(wavAudioData.count) bytes): \(error.localizedDescription)")
-            AppLog.append("transcription (openclicky): upload failed (\(wavAudioData.count) bytes): \(error.localizedDescription)")
+            AppLog.append("transcription (HiKlickey): upload failed (\(wavAudioData.count) bytes): \(error.localizedDescription)")
             onError(error)
         }
     }
@@ -242,7 +242,7 @@ private final class OpenAIAudioTranscriptionSession: BuddyStreamingTranscription
             var request = URLRequest(url: try Self.transcriptionURL())
             request.httpMethod = "POST"
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            OpenClickyConfiguration.authorize(&request)
+            HiKlickeyConfiguration.authorize(&request)
 
             var requestBody: [String: Any] = [
                 "audio": wavAudioData.base64EncodedString(),
@@ -261,14 +261,14 @@ private final class OpenAIAudioTranscriptionSession: BuddyStreamingTranscription
 
         guard let httpResponse = response as? HTTPURLResponse else {
             throw OpenAIAudioTranscriptionProviderError(
-                message: "OpenClicky transcription returned an invalid response."
+                message: "HiKlickey transcription returned an invalid response."
             )
         }
 
         guard (200...299).contains(httpResponse.statusCode) else {
             let responseText = String(data: responseData, encoding: .utf8) ?? "Unknown error"
             throw OpenAIAudioTranscriptionProviderError(
-                message: "OpenClicky transcription failed (HTTP \(httpResponse.statusCode)): \(responseText)"
+                message: "HiKlickey transcription failed (HTTP \(httpResponse.statusCode)): \(responseText)"
             )
         }
 
@@ -280,7 +280,7 @@ private final class OpenAIAudioTranscriptionSession: BuddyStreamingTranscription
         }
 
         throw OpenAIAudioTranscriptionProviderError(
-            message: "OpenClicky transcription returned an empty transcript."
+            message: "HiKlickey transcription returned an empty transcript."
         )
     }
 

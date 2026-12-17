@@ -30,7 +30,7 @@ def card_title(result: AgentRunResult) -> str:
 class ResultCard:
     def __init__(self, on_follow_up: Callable[[], None]) -> None:
         self.on_follow_up = on_follow_up
-        self.window = Gtk.Window(title="OpenClicky agent")
+        self.window = Gtk.Window(title="HiKlickey agent")
         self.window.set_type_hint(Gdk.WindowTypeHint.UTILITY)
         self.window.set_keep_above(True)
         self.window.set_accept_focus(False)

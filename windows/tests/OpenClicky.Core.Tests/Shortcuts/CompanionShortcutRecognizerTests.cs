@@ -2,10 +2,10 @@
 // dictation key) → Right Ctrl (the Windows default). The dictation key is identified by its
 // side-specific virtual-key code, as the low-level hook reports it.
 
-using OpenClicky.Core.Shortcuts;
-using static OpenClicky.Core.Shortcuts.CompanionShortcutEvent;
+using HiKlickey.Core.Shortcuts;
+using static HiKlickey.Core.Shortcuts.CompanionShortcutEvent;
 
-namespace OpenClicky.Core.Tests.Shortcuts;
+namespace HiKlickey.Core.Tests.Shortcuts;
 
 public class CompanionShortcutRecognizerTests
 {

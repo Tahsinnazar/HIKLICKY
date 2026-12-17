@@ -1,6 +1,6 @@
 //
 //  TeacherBoardView.cs
-//  OpenClicky (Windows port of Plugins/Teacher/TeacherBoardView.swift)
+//  HiKlickey (Windows port of Plugins/Teacher/TeacherBoardView.swift)
 //
 //  How a lesson is drawn: each stroke appears in order at a hand's pace (lines trace out, words
 //  write a letter at a time), with a slight wobble so it reads as drawn, not plotted. The
@@ -19,11 +19,11 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
-using OpenClicky.Core.Plugins.Teacher;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Windows.Theme;
+using HiKlickey.Core.Plugins.Teacher;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Windows.Theme;
 
-namespace OpenClicky.Windows.Plugins.Teacher;
+namespace HiKlickey.Windows.Plugins.Teacher;
 
 /// <summary>The colours for each ink role on each board style, and the handwriting.</summary>
 internal static class TeacherInkPalette

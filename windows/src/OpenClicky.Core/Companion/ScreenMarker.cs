@@ -1,6 +1,6 @@
 //
 //  ScreenMarker.cs
-//  OpenClicky (Windows; no Swift twin yet)
+//  HiKlickey (Windows; no Swift twin yet)
 //
 //  Marking part of the screen before asking: the island's marker button (or its shortcut, Ctrl+Alt+M
 //  unless Settings pick another, only while drawn answers are on) lets the
@@ -13,10 +13,10 @@
 //  The drawing window is the platform's (IScreenMarkerSurface); what the mark means is decided here.
 //
 
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Companion;
+namespace HiKlickey.Core.Companion;
 
 /// <summary>The keys that start a mark from anywhere (Settings → Clicky → Drawings).</summary>
 public enum MarkerShortcut

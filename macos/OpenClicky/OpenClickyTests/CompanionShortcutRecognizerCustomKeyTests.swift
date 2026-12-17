@@ -1,6 +1,6 @@
 //
 //  CompanionShortcutRecognizerCustomKeyTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  A recorded dictation key that is not a modifier (F13) arrives as keyDown/keyUp, with
 //  autorepeat, and must behave exactly like fn does on flagsChanged.
@@ -8,7 +8,7 @@
 
 import AppKit
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct CompanionShortcutRecognizerCustomKeyTests {
     private static let f13: UInt16 = 105

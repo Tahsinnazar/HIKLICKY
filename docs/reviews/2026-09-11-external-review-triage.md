@@ -21,7 +21,7 @@ After this pass: backend 70, agent 93, macOS 130 (from 120), and `tsc` covers `t
 | Raw upstream error bodies and rate-limit headers echoed to clients | `554ec79` | Logged server-side instead; `openai-*`, `x-ratelimit-*`, `set-cookie` stripped. |
 | CI reported success on a failed Swift build | `ac1d8b6` | `shell: bash` for pipefail. Every prior green macos-app run proved only that `tail` worked. |
 | Test files never type-checked | `108c01e` | Immediately found a test importing `KeyLike`, which jose no longer exports. |
-| CLI reported a version matching nothing | `698dba1` | Reads `macos/OpenClicky/VERSION`. |
+| CLI reported a version matching nothing | `698dba1` | Reads `macos/HiKlickey/VERSION`. |
 | `admin remove` deleted an account with no confirmation | `70a0085` | Types the email back; `--yes` for scripts. |
 | Runtime image shipped dev dependencies; no HEALTHCHECK | `70a0085` | **Unverified** — no Docker on this machine. |
 | TOML injection from unquoted paths, Codex child inheriting every env secret, no run timeout, `--password` on the command line, `process.exit` orphaning the child | `698dba1` | Five agent-CLI findings, plus the same env fix for the `codex mcp` child. |
@@ -87,7 +87,7 @@ After this pass: backend 70, agent 93, macOS 130 (from 120), and `tsc` covers `t
 
 - **`admin remove` "undocumented"** — it is listed in the command usage line; the missing piece was
   the confirmation, which is fixed.
-- **`OpenClickyShell` defines a drifted second shape over `shell.json`** — true, but nothing builds
+- **`HiKlickeyShell` defines a drifted second shape over `shell.json`** — true, but nothing builds
   or ships it, so the fix is to delete the target, which belongs with the dead-code pass.
 - **The UI test target is Xcode boilerplate CI never runs** — same: delete it with the dead code.
 

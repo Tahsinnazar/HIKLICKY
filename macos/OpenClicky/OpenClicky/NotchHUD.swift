@@ -1,15 +1,15 @@
 //
 //  NotchHUD.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The notch HUD, drawn like HeyClicky's: a solid black island hanging from the top of the screen
 //  around the notch, its top corners flaring into the menu bar and its bottom corners rounded, with
 //  no border and no shadow. Colours and sizes come from `DS.HUD` (the refinement sheet). States:
 //    collapsed — exactly the notch (or a virtual notch on other displays): hovering peeks, a
 //                click opens the panel
-//    compact   — a 380 × 37 strip that opens while OpenClicky listens / thinks / speaks, one
+//    compact   — a 380 × 37 strip that opens while HiKlickey listens / thinks / speaks, one
 //                caption line taller when there is something to say under it
-//    connect   — the "connect <app> to openclicky?" card that opens when a supported app or site
+//    connect   — the "connect <app> to HiKlickey?" card that opens when a supported app or site
 //                comes to the front for the first time (never / not now / connect + example prompts)
 //    full      — the one short panel that opens on hover or click: the band (pointer status,
 //                voice pill, Settings, quit) over one row ((i), the four shortcuts); no tabs
@@ -142,7 +142,7 @@ final class NotchHUDModel: ObservableObject {
         geometry.hasHardwareNotch ? geometry.notchHeight : max(geometry.notchHeight, 34)
     }
 
-    /// The "Connect <app> to OpenClicky" card to show, if any; set by `AppConnectPromptController`.
+    /// The "Connect <app> to HiKlickey" card to show, if any; set by `AppConnectPromptController`.
     @Published var connectPrompt: AppConnectPrompt?
 
     /// The permission card to show, if any; set by `PermissionPromptController`.
@@ -910,7 +910,7 @@ final class NotchHUDManager {
     private var clickOutsideMonitor: Any?
     private var hoverPollTimer: Timer?
     private var busyCancellables = Set<AnyCancellable>()
-    /// Where the islands live (Settings → general → "where openclicky lives").
+    /// Where the islands live (Settings → general → "where HiKlickey lives").
     private(set) var placement = HUDPlacement.stored
 
     /// The screen the primary HUD lives on: the one with a hardware notch, else the menu-bar screen.
@@ -957,7 +957,7 @@ final class NotchHUDManager {
     private var applicationActiveBeforeComposer: NSRunningApplication?
 
     /// Opens the one-line composer on the island under the pointer and gives it the keyboard.
-    /// The HUD panel is non-activating, so OpenClicky activates itself for the duration.
+    /// The HUD panel is non-activating, so HiKlickey activates itself for the duration.
     /// The agent thread a typed request goes to while the composer was opened as a follow-up
     /// (the island's agent component); nil sends it wherever a spoken request would go.
     private(set) var composerThreadId: String?
@@ -1053,7 +1053,7 @@ final class NotchHUDManager {
     private var applicationActiveBeforeComponentTyping: NSRunningApplication?
 
     /// Gives the keyboard to an editor inside the open island, when it is clicked. Like the
-    /// composer: the panel is non-activating, so OpenClicky activates itself and makes the
+    /// composer: the panel is non-activating, so HiKlickey activates itself and makes the
     /// island's window key and the editor first responder; macOS 14's cooperative activation can
     /// land late and hand key status elsewhere, so the window is made key again a moment later.
     func beginComponentTyping(in view: NSView) {
@@ -1125,7 +1125,7 @@ final class NotchHUDManager {
         isShown = true
         // The HUD is the app's home and is shown exactly once at launch: a good moment to start
         // keeping a signed-in session fresh (refresh before the access token expires).
-        OpenClickyAuthSession.shared.start()
+        HiKlickeyAuthSession.shared.start()
         if screenChangeObserver == nil {
             observeScreenChanges()
             observeBusyState(of: companionManager)
@@ -1172,7 +1172,7 @@ final class NotchHUDManager {
         showCaption(message, holdSeconds: 30)
     }
 
-    /// Shows the "Connect <app> to OpenClicky" card on every screen's island (nil hides it).
+    /// Shows the "Connect <app> to HiKlickey" card on every screen's island (nil hides it).
     func setConnectPrompt(_ prompt: AppConnectPrompt?) {
         connectPrompt = prompt
         instances.forEach { $0.model.setConnectPrompt(prompt) }
@@ -2034,7 +2034,7 @@ struct NotchCompactStatusView: View {
         switch companionManager.voiceState {
         case .idle:
             if companionManager.agentActivityText != nil { return "an agent is working" }
-            return companionManager.isAlwaysListening ? "hands-free · just talk" : "openclicky"
+            return companionManager.isAlwaysListening ? "hands-free · just talk" : "HiKlickey"
         case .listening:
             if isDictating { return "dictating" }
             return companionManager.isAlwaysListening ? "listening · hands-free" : "listening"

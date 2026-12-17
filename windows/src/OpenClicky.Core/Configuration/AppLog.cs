@@ -1,12 +1,12 @@
-// Ports AppLog.swift: a plain-text log at %LOCALAPPDATA%\OpenClicky\Logs\app.log (the Mac's
-// ~/Library/Logs/OpenClicky/app.log). The app has no console, so when the buddy points at the
+// Ports AppLog.swift: a plain-text log at %LOCALAPPDATA%\HiKlickey\Logs\app.log (the Mac's
+// ~/Library/Logs/HiKlickey/app.log). The app has no console, so when the buddy points at the
 // wrong thing, this is where the `point_at` line can be read afterwards. Truncated at launch past
 // 2 MB, one timestamped line per call, safe from any thread; each line also goes to Debug output.
 
 using System.Diagnostics;
 using System.Text;
 
-namespace OpenClicky.Core.Configuration;
+namespace HiKlickey.Core.Configuration;
 
 public static class AppLog
 {
@@ -34,8 +34,8 @@ public static class AppLog
 
     private static string DefaultFilePath()
     {
-        if (IsTestRun()) return Path.Combine(Path.GetTempPath(), "openclicky-tests.log");
-        return OpenClickyPaths.LogFile;
+        if (IsTestRun()) return Path.Combine(Path.GetTempPath(), "HiKlickey-tests.log");
+        return HiKlickeyPaths.LogFile;
     }
 
     private static bool IsTestRun() =>

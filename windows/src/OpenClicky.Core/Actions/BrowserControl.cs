@@ -1,4 +1,4 @@
-// Port of macos/OpenClicky/OpenClicky/BrowserControl.swift (the pure parts).
+// Port of macos/HiKlickey/HiKlickey/BrowserControl.swift (the pure parts).
 //
 // Tabs by voice. A voice click on a search result opened the page in a background tab, which is no
 // use to someone who cannot see or reach the tab strip, and "show me that tab" had nothing to do it
@@ -6,7 +6,7 @@
 // asked), and `switch_tab` goes to a tab by name or position.
 //
 // The pure parts (which tab a target names, which link value may be loaded, the keys that reach a
-// tab) are unit-tested; the live half is OpenClicky.Windows/Platform/DesktopActionExecutor.Browser.cs.
+// tab) are unit-tested; the live half is HiKlickey.Windows/Platform/DesktopActionExecutor.Browser.cs.
 //
 // Windows differences: the Mac drives Chrome, Brave, Edge and Safari through AppleScript; Windows has
 // no scripting dictionary, so UI Automation reads the link under the point (the Hyperlink among the
@@ -17,9 +17,9 @@
 // (the address bar), so a named tab is matched by its title too: the spoken words run together are
 // looked for inside the title as well as the host ("you tube" is the "YouTube" tab).
 
-using OpenClicky.Core.Pointing;
+using HiKlickey.Core.Pointing;
 
-namespace OpenClicky.Core.Actions;
+namespace HiKlickey.Core.Actions;
 
 /// <summary>Which tab `switch_tab` goes to.</summary>
 public abstract record BrowserTabTarget
@@ -68,7 +68,7 @@ public static class BrowserControl
             case BrowserTabTarget.Next: return activeIndex % tabs.Count + 1;
             case BrowserTabTarget.Previous: return activeIndex <= 1 ? tabs.Count : activeIndex - 1;
             // New tabs open beside the one they came from, but the last tab is what "the newest" means to
-            // someone who cannot see the strip, and a link opened by OpenClicky goes there too.
+            // someone who cannot see the strip, and a link opened by HiKlickey goes there too.
             case BrowserTabTarget.Newest: return tabs.Count;
             case BrowserTabTarget.First: return 1;
             case BrowserTabTarget.Named named:

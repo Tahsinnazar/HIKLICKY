@@ -1,7 +1,7 @@
 """Step by step guidance: the Mac app's `GuidedSteps.swift`, ported with its numbers and sentences.
 
 Asked how to do something that takes several steps on screen, the answer gives and points at only
-the first step and ends with the [NEXT] marker. OpenClicky then waits for the person to do it (a
+the first step and ends with the [NEXT] marker. HiKlickey then waits for the person to do it (a
 click, or Return or Tab after typing), and a moment later, once a menu or dialog has had time to
 open, asks again on its own with a fresh screenshot; the answer is the next step, until one comes
 without the marker. A wall of instructions is no use to someone who looks away from it after every
@@ -43,7 +43,7 @@ def removing_markers(text: str) -> str:
 
 
 def next_step_request(goal: str, pixels_off_target: int | None = None) -> str:
-    """The question OpenClicky asks for the person once they did a step. It repeats what they first
+    """The question HiKlickey asks for the person once they did a step. It repeats what they first
     asked, because the conversation keeps only the last ten exchanges and a long guide would
     otherwise lose its goal. A click well away from the pointed spot (`ask_lane.click_verdict`)
     says how far off, so the model checks the new screen before going on."""
@@ -80,6 +80,6 @@ def reaction(step_input: str, ask_is_pending: bool) -> Reaction:
 
 PROMPT_SECTION = f"""
 guided steps:
-when they ask how to do something that takes more than one step on screen, give only the first step, point at it, and end your reply with {MARKER}. a step is one click, or one thing to type, nothing more. openclicky then waits for them to do it (a click, or return or tab after typing) and asks you on its own with "{NEXT_STEP_REQUEST_OPENING} …" and a fresh screenshot. look at the new screen and give the next step the same way: one step, pointed at, ending with {MARKER} while more steps remain. leave {MARKER} off the last step, and off any answer that isn't a step. if the new screen shows they clicked something else or went somewhere unexpected, gently help them back, still ending with {MARKER}. if the screen hasn't changed the way that step should change it, it didn't work yet: point at the same thing again and say to try once more. if you can't tell whether the step worked, say what they should see and what to do then, and end with {MARKER} so you keep waiting with them. never end a step with a question. if a permission, password or security prompt is on screen and it isn't what they asked about, it is not a step: never point at it or tell them which button to pick. reply as usual, the tag first pointing at the first step of their task, then a few words that the prompt is theirs to decide, then the step, ending with {MARKER}. for a step that is typing, say what to type and to press tab or click the next thing when they're done.
+when they ask how to do something that takes more than one step on screen, give only the first step, point at it, and end your reply with {MARKER}. a step is one click, or one thing to type, nothing more. HiKlickey then waits for them to do it (a click, or return or tab after typing) and asks you on its own with "{NEXT_STEP_REQUEST_OPENING} …" and a fresh screenshot. look at the new screen and give the next step the same way: one step, pointed at, ending with {MARKER} while more steps remain. leave {MARKER} off the last step, and off any answer that isn't a step. if the new screen shows they clicked something else or went somewhere unexpected, gently help them back, still ending with {MARKER}. if the screen hasn't changed the way that step should change it, it didn't work yet: point at the same thing again and say to try once more. if you can't tell whether the step worked, say what they should see and what to do then, and end with {MARKER} so you keep waiting with them. never end a step with a question. if a permission, password or security prompt is on screen and it isn't what they asked about, it is not a step: never point at it or tell them which button to pick. reply as usual, the tag first pointing at the first step of their task, then a few words that the prompt is theirs to decide, then the step, ending with {MARKER}. for a step that is typing, say what to type and to press tab or click the next thing when they're done.
 example: user asks how to turn on dark mode: "[POINT:612,88:settings button] open settings first. {MARKER}"
 """

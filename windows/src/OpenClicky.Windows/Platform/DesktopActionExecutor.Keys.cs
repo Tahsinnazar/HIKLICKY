@@ -3,11 +3,11 @@
 // (never into a password box), and a window minimized, maximized, restored, closed or brought to the front by app.
 
 using System.Runtime.InteropServices;
-using OpenClicky.Core.Actions;
-using OpenClicky.Core.Configuration;
-using static OpenClicky.Windows.Platform.NativeMethods;
+using HiKlickey.Core.Actions;
+using HiKlickey.Core.Configuration;
+using static HiKlickey.Windows.Platform.NativeMethods;
 
-namespace OpenClicky.Windows.Platform;
+namespace HiKlickey.Windows.Platform;
 
 public sealed partial class DesktopActionExecutor
 {

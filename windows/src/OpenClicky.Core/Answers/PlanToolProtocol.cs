@@ -1,4 +1,4 @@
-// Port of macos/OpenClicky/OpenClicky/PlanToolProtocol.swift
+// Port of macos/HiKlickey/HiKlickey/PlanToolProtocol.swift
 //
 // Quick actions for the plan CLIs. `claude -p --tools ""` and `codex exec` run with no tools of
 // their own, so the request's quick-action tools cannot be offered the way an API offers them.
@@ -21,7 +21,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
-namespace OpenClicky.Core.Answers;
+namespace HiKlickey.Core.Answers;
 
 /// <summary>How a tag ended: its own "]", the end of its line, or the end of the text so far.</summary>
 public enum ActionTagEnding

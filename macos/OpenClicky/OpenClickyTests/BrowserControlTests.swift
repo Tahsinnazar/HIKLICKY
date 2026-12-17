@@ -1,6 +1,6 @@
 //
 //  BrowserControlTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  Which tab "next", "the newest" or "the Cars & Bids tab" means, the click tool's new_tab
 //  argument, and the AppleScript string a link becomes.
@@ -8,7 +8,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct BrowserControlTests {
 

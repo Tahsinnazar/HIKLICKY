@@ -1,6 +1,6 @@
 //
 //  BrowserControl.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Tabs by voice. A voice click on a search result opened the page in a background tab, which is
 //  no use to someone who cannot see or reach the tab strip, and "show me that tab" had nothing to
@@ -46,7 +46,7 @@ nonisolated enum BrowserControl {
         case .next: return activeIndex % tabs.count + 1
         case .previous: return activeIndex <= 1 ? tabs.count : activeIndex - 1
         // New tabs open beside the one they came from, but the last tab is what "the newest" means
-        // to someone who cannot see the strip, and a link opened by OpenClicky goes there too.
+        // to someone who cannot see the strip, and a link opened by HiKlickey goes there too.
         case .newest: return tabs.count
         case .first: return 1
         case .named(let words):

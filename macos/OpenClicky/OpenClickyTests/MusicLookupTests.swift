@@ -1,6 +1,6 @@
 //
 //  MusicLookupTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  "Play Blinding Lights": where the song lookup goes, which result is played, and how the two
 //  result shapes (the backend's and Spotify's own) decode. The network and Spotify itself are not
@@ -9,7 +9,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct MusicLookupTests {
     @Test func ownCredentialsGoToSpotifyAndOtherwiseTheBackend() {

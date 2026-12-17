@@ -1,6 +1,6 @@
 //
 //  AnswerProviderHTTPTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The two HTTP answer providers: the OpenAI-compatible chat request (images as data URLs, history,
 //  tools as functions, the OpenRouter headers, the token-limit field) and Gemini's (inlineData,
@@ -12,7 +12,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 /// Records the request a provider sent and answers with canned lines.
 private final class CannedTransport: @unchecked Sendable {
@@ -173,8 +173,8 @@ struct AnswerProviderHTTPTests {
     @Test func openRouterIsToldWhoIsAsking() throws {
         let urlRequest = try OpenAIChatAnswerProvider.makeURLRequest(source: .openRouter, apiKey: "or-test", model: "anthropic/claude-sonnet-4.6", answerRequest: sampleRequest)
         #expect(urlRequest.url?.host == "openrouter.ai")
-        #expect(urlRequest.value(forHTTPHeaderField: "HTTP-Referer") == "https://github.com/prasanthsasikumar/openclicky")
-        #expect(urlRequest.value(forHTTPHeaderField: "X-Title") == "OpenClicky")
+        #expect(urlRequest.value(forHTTPHeaderField: "HTTP-Referer") == "https://github.com/prasanthsasikumar/HiKlickey")
+        #expect(urlRequest.value(forHTTPHeaderField: "X-Title") == "HiKlickey")
         #expect(urlRequest.value(forHTTPHeaderField: "Authorization") == "Bearer or-test")
     }
 

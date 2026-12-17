@@ -7,29 +7,29 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Win32;
-using OpenClicky.Core.Agents;
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Plugins.DrawStage;
-using OpenClicky.Core.Plugins.Teacher;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Shortcuts;
-using OpenClicky.Core.Settings;
-using OpenClicky.Core.Speech;
-using OpenClicky.Windows.AppWindow;
-using OpenClicky.Windows.Companion;
-using OpenClicky.Windows.Dictation;
-using OpenClicky.Windows.Island;
-using OpenClicky.Windows.Overlay;
-using OpenClicky.Windows.Platform;
-using OpenClicky.Windows.Plugins.DrawStage;
-using OpenClicky.Windows.Plugins.Teacher;
-using OpenClicky.Windows.Tray;
+using HiKlickey.Core.Agents;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Plugins.DrawStage;
+using HiKlickey.Core.Plugins.Teacher;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Shortcuts;
+using HiKlickey.Core.Settings;
+using HiKlickey.Core.Speech;
+using HiKlickey.Windows.AppWindow;
+using HiKlickey.Windows.Companion;
+using HiKlickey.Windows.Dictation;
+using HiKlickey.Windows.Island;
+using HiKlickey.Windows.Overlay;
+using HiKlickey.Windows.Platform;
+using HiKlickey.Windows.Plugins.DrawStage;
+using HiKlickey.Windows.Plugins.Teacher;
+using HiKlickey.Windows.Tray;
 
-namespace OpenClicky.Windows;
+namespace HiKlickey.Windows;
 
 public sealed class AppComposition : ICompanionHost, IDisposable
 {
@@ -81,17 +81,17 @@ public sealed class AppComposition : ICompanionHost, IDisposable
         AppLog.Write($"launch: screens in {Core.Localization.L.Language}");
         dictationSettings = DictationSettings.Shared;
 
-        OpenClickyConfiguration.EnsureSettingsFileExists();
-        OpenClickyConfiguration.StartWatchingSettingsFile(SynchronizationContext.Current);
-        OpenClickyConfiguration.SettingsFileUnreadable += reason => AppLog.Write($"settings: shell.json unreadable: {reason}");
-        OpenClickyAuthSession.Shared.Start(SynchronizationContext.Current);
+        HiKlickeyConfiguration.EnsureSettingsFileExists();
+        HiKlickeyConfiguration.StartWatchingSettingsFile(SynchronizationContext.Current);
+        HiKlickeyConfiguration.SettingsFileUnreadable += reason => AppLog.Write($"settings: shell.json unreadable: {reason}");
+        HiKlickeyAuthSession.Shared.Start(SynchronizationContext.Current);
 
         RegisterLocalModels(platform.Processes, platform.Network, preferences, platform.MainThread, dictationSettings);
         SpeechVoiceServices.Current = SpeechVoiceServices.ForThisPC(platform.SystemVoice);
         if (KokoroVoice.Shared is { } kokoro) kokoro.IsCurrentVoice = () => SpeechVoiceChoices.Current() == SpeechVoiceChoice.Kokoro;
 
         spaceStore = new DictationSpaceStore();
-        try { takeStore = new TakeStore(OpenClickyPaths.DictationDatabaseFile); }
+        try { takeStore = new TakeStore(HiKlickeyPaths.DictationDatabaseFile); }
         catch (Exception error) { AppLog.Write($"take store unavailable: {error.Message}"); }
 
         companionUi = new CompanionUi(platform.Screens, preferences);
@@ -147,7 +147,7 @@ public sealed class AppComposition : ICompanionHost, IDisposable
         // The Teacher plugin's board windows (its state is Core's TeacherBoard).
         TeacherBoard.Shared.Surface = new TeacherBoardWindows(platform.Screens);
         // The drawing stage's window (its state is Core's DrawStageController); WebView2 starts the first time it is shown.
-        // Its drawings are saved to Videos\OpenClicky as a picture and a video.
+        // Its drawings are saved to Videos\HiKlickey as a picture and a video.
         var drawStageWindow = new DrawStageWindow();
         DrawStageController.Shared.Surface = drawStageWindow;
         // The stage covers the whole screen and comes up over our floating windows; the pointer and the island stay above it.
@@ -156,7 +156,7 @@ public sealed class AppComposition : ICompanionHost, IDisposable
         // Marking part of the screen to ask about (the island's marker button, Ctrl+Alt+M); its state is Core's ScreenMarker.
         // Its shortcut is held only while drawn answers are on, and follows the Teacher's switch, the drawing switch and Settings.
         screenMarker = new Overlay.ScreenMarkerWindow(platform.Screens, () => MarkerShortcuts.Wanted(
-            OpenClickyConfiguration.Settings.MarkerShortcut, DrawStageLesson.IsEnabled(preferences, TeacherPlugin.IsEnabled)));
+            HiKlickeyConfiguration.Settings.MarkerShortcut, DrawStageLesson.IsEnabled(preferences, TeacherPlugin.IsEnabled)));
         ScreenMarker.Shared.Surface = screenMarker;
         refreshMarkerKeys = () => platform.MainThread.Post(screenMarker.RefreshHotkey);
         markerKeyObservations =
@@ -164,7 +164,7 @@ public sealed class AppComposition : ICompanionHost, IDisposable
             preferences.Observe(TeacherPlugin.LessonsKey, refreshMarkerKeys),
             preferences.Observe(DrawStageLesson.PreferenceKey, refreshMarkerKeys),
         ];
-        OpenClickyConfiguration.SettingsChanged += refreshMarkerKeys;
+        HiKlickeyConfiguration.SettingsChanged += refreshMarkerKeys;
         Companion = new CompanionManager(services,
             new CompanionModels(companionUi.Overlay, companionUi.Island, companionUi.Orb, companionUi.AgentCard), this);
         // Questions to ask next after an answer, as buttons under the island; a tap asks it.
@@ -201,7 +201,7 @@ public sealed class AppComposition : ICompanionHost, IDisposable
     public static void RegisterLocalModels(IProcessRunner processes, INetworkReachability network, Preferences preferences, IMainThread? mainThread,
                                            DictationSettings? dictationSettings = null)
     {
-        var helperPath = Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "OpenClicky.exe");
+        var helperPath = Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "HiKlickey.exe");
         KokoroVoice.Shared ??= new KokoroVoice(processes, network, preferences, helperPath, mainThread);
         MoonshineDictation.Shared ??= new MoonshineDictation(processes, helperPath);
         if (ParakeetDictation.Shared is null)
@@ -222,7 +222,7 @@ public sealed class AppComposition : ICompanionHost, IDisposable
         memoryWatch.Start();
         if (Companion.DictationTakeController is { } controller) controller.HideOwnWindows = () => dictationWindow?.Hide();
         // Launching at sign-in is opt-in (`registerAsLoginItem` in shell.json), as on the Mac.
-        if (OpenClickyConfiguration.Settings.RegisterAsLoginItem == true && !platform.LoginItem.IsEnabled) platform.LoginItem.SetEnabled(true);
+        if (HiKlickeyConfiguration.Settings.RegisterAsLoginItem == true && !platform.LoginItem.IsEnabled) platform.LoginItem.SetEnabled(true);
         AppLog.Write("launch: ready");
         NoteAgentRuntime();
         if (restartedAfterUpdate && updater.CurrentVersion is { } updatedTo)
@@ -301,7 +301,7 @@ public sealed class AppComposition : ICompanionHost, IDisposable
         // Settings window follows it itself.
         void ApplyAppIconColor()
         {
-            OpenClickyMarkDrawing.CurrentColor = dictationSettings.AppIconColor;
+            HiKlickeyMarkDrawing.CurrentColor = dictationSettings.AppIconColor;
             trayIcon.SetColor(dictationSettings.AppIconColor);
         }
         ApplyAppIconColor();
@@ -377,7 +377,7 @@ public sealed class AppComposition : ICompanionHost, IDisposable
 
     public void RevealSettingsFile()
     {
-        try { System.Diagnostics.Process.Start("explorer.exe", $"/select,\"{OpenClickyConfiguration.SettingsFilePath}\""); }
+        try { System.Diagnostics.Process.Start("explorer.exe", $"/select,\"{HiKlickeyConfiguration.SettingsFilePath}\""); }
         catch (Exception error) { AppLog.Write($"settings: couldn't reveal shell.json ({error.Message})"); }
     }
 
@@ -433,7 +433,7 @@ public sealed class AppComposition : ICompanionHost, IDisposable
         if (lowMemoryNotification != 0) CloseHandle(lowMemoryNotification);
         mouseTalkObservation.Dispose();
         foreach (var observation in markerKeyObservations) observation.Dispose();
-        OpenClickyConfiguration.SettingsChanged -= refreshMarkerKeys;
+        HiKlickeyConfiguration.SettingsChanged -= refreshMarkerKeys;
         pointerColorObservation.Dispose();
         pointerStyleObservation.Dispose();
         captionColorObservation.Dispose();
@@ -462,7 +462,7 @@ public sealed class AppComposition : ICompanionHost, IDisposable
         companionUi.Dispose();
         if (dictationWindow is not null) { dictationWindow.HidesOnClose = false; dictationWindow.Close(); }
         takeStore?.Dispose();
-        OpenClickyConfiguration.StopWatchingSettingsFile();
+        HiKlickeyConfiguration.StopWatchingSettingsFile();
         platform.Dispose();
     }
 }

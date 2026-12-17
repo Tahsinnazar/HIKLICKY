@@ -5,7 +5,7 @@
 using System.Collections.Concurrent;
 using System.Reflection;
 
-namespace OpenClicky.Core.Configuration;
+namespace HiKlickey.Core.Configuration;
 
 [AttributeUsage(AttributeTargets.Field)]
 public sealed class RawValueAttribute(string value) : Attribute

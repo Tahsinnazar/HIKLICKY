@@ -68,7 +68,7 @@ STEP_KEY_CODES = frozenset({KEY_ENTER, KEY_KPENTER, KEY_TAB})
 # struct input_event: a timeval (two native longs), then type, code (u16) and value (s32).
 INPUT_EVENT = struct.Struct("llHHi")
 # Our own virtual keyboard's name (`uinput.py`): its keystrokes are the paste, never the person's.
-OWN_DEVICE_NAME = "OpenClicky virtual keyboard"
+OWN_DEVICE_NAME = "HiKlickey virtual keyboard"
 RESCAN_SECONDS = 2.0
 
 
@@ -266,9 +266,9 @@ class InputDeviceListener:
         if not self._devices:
             access = check_access(self._device_paths()) if self._probe is probe_device else InputAccess(0, 0)
             if access.refused:
-                raise RuntimeError("openclicky may not read the keyboard yet: run `openclicky-linux setup` once (it asks for your password)")
+                raise RuntimeError("HiKlickey may not read the keyboard yet: run `HiKlickey-linux setup` once (it asks for your password)")
             raise RuntimeError("no keyboard was found under /dev/input")
-        self._thread = threading.Thread(target=self._run, name="openclicky-input", daemon=True)
+        self._thread = threading.Thread(target=self._run, name="HiKlickey-input", daemon=True)
         self._thread.start()
 
     def stop(self) -> None:

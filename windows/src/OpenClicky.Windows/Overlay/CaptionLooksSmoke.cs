@@ -1,9 +1,9 @@
 //
 //  CaptionLooksSmoke.cs
-//  OpenClicky (Windows)
+//  HiKlickey (Windows)
 //
 //  Shows every caption look without opening a window or touching the mouse:
-//    OpenClicky --openclicky-caption-looks <folder>
+//    HiKlickey --HiKlickey-caption-looks <folder>
 //  draws the overlay's own caption bubble (OverlayWindow.MakeBubble + StyleCaption) in each colour, without a glow and
 //  with each glow, on a white page and on a dark screen, and saves one PNG sheet per glow in <folder>.
 //
@@ -13,14 +13,14 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Windows.Platform;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Windows.Platform;
 
-namespace OpenClicky.Windows.Overlay;
+namespace HiKlickey.Windows.Overlay;
 
 internal static class CaptionLooksSmoke
 {
-    public const string Flag = "--openclicky-caption-looks";
+    public const string Flag = "--HiKlickey-caption-looks";
 
     private const string Sample = "The sky looks blue because air scatters blue light more than the other colours.";
 
@@ -28,7 +28,7 @@ internal static class CaptionLooksSmoke
     {
         ConsoleAttachment.Attach();
         var flagIndex = Array.IndexOf(args, Flag);
-        var folder = flagIndex >= 0 && flagIndex + 1 < args.Length ? args[flagIndex + 1] : Path.Combine(Path.GetTempPath(), "OpenClickyCaptionLooks");
+        var folder = flagIndex >= 0 && flagIndex + 1 < args.Length ? args[flagIndex + 1] : Path.Combine(Path.GetTempPath(), "HiKlickeyCaptionLooks");
         Directory.CreateDirectory(folder);
         try
         {

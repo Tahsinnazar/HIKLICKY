@@ -1,13 +1,13 @@
 """Updates (the Mac's Sparkle, Windows' Velopack): a new Linux package on GitHub Releases is found,
-checked and installed into OpenClicky's own virtualenv, then OpenClicky starts again.
+checked and installed into HiKlickey's own virtualenv, then HiKlickey starts again.
 
 - Checked once a day (Settings → General → Check for updates on their own; on by default), or with
   "Check now". The releases are listed through GitHub's API; one carries a Linux package when it
-  has `openclicky_linux-<version>-py3-none-any.whl` and `SHA256SUMS-linux.txt` (the
+  has `HiKlickey_linux-<version>-py3-none-any.whl` and `SHA256SUMS-linux.txt` (the
   `linux-release` workflow attaches both).
 - The wheel is downloaded, its SHA-256 checked against the release's sums, and installed with the
   virtualenv's own pip. Nothing is installed that does not match.
-- Only an installed copy updates itself (`install.sh`'s `~/.local/openclicky`); a copy run from a
+- Only an installed copy updates itself (`install.sh`'s `~/.local/HiKlickey`); a copy run from a
   checkout says so, and `git pull` updates it.
 """
 
@@ -28,10 +28,10 @@ from pathlib import Path
 
 from . import __version__, applog, preferences
 
-RELEASES_URL = "https://api.github.com/repos/prasanthsasikumar/openclicky/releases?per_page=15"
+RELEASES_URL = "https://api.github.com/repos/prasanthsasikumar/HiKlickey/releases?per_page=15"
 CHECK_EVERY_SECONDS = 24 * 3600
 LAST_CHECK_KEY = "lastUpdateCheck"
-WHEEL_PATTERN = re.compile(r"^openclicky_linux-(\d+(?:\.\d+)*)-py3-none-any\.whl$")
+WHEEL_PATTERN = re.compile(r"^HiKlickey_linux-(\d+(?:\.\d+)*)-py3-none-any\.whl$")
 SUMS_NAME = "SHA256SUMS-linux.txt"
 
 
@@ -77,11 +77,11 @@ def expected_sha256(sums_text: str, file_name: str) -> str | None:
 
 def is_installed_copy() -> bool:
     """Running from install.sh's virtualenv (never a checkout's)."""
-    return Path(sys.prefix).resolve() == (Path.home() / ".local" / "openclicky").resolve()
+    return Path(sys.prefix).resolve() == (Path.home() / ".local" / "HiKlickey").resolve()
 
 
 def _get(url: str, timeout: float = 20) -> bytes:
-    request = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": f"openclicky-linux/{__version__}"})
+    request = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": f"HiKlickey-linux/{__version__}"})
     with urllib.request.urlopen(request, timeout=timeout) as response:
         return response.read()
 
@@ -113,7 +113,7 @@ def install(update: Update, fetch=_get, run=subprocess.run) -> None:
     wheel = fetch(update.wheel_url, timeout=120)
     if hashlib.sha256(wheel).hexdigest() != expected:
         raise OSError("the downloaded package did not match its checksum, so it was not installed")
-    with tempfile.TemporaryDirectory(prefix="openclicky-update-") as folder:
+    with tempfile.TemporaryDirectory(prefix="HiKlickey-update-") as folder:
         path = Path(folder) / update.wheel_name
         path.write_bytes(wheel)
         finished = run([sys.executable, "-m", "pip", "install", "--quiet", "--upgrade", str(path)], capture_output=True, text=True, timeout=600)
@@ -123,5 +123,5 @@ def install(update: Update, fetch=_get, run=subprocess.run) -> None:
 
 
 def restart() -> None:
-    """OpenClicky starts again as the new version (the same command, the same arguments)."""
-    os.execv(sys.executable, [sys.executable, "-m", "openclicky_linux", *sys.argv[1:]])
+    """HiKlickey starts again as the new version (the same command, the same arguments)."""
+    os.execv(sys.executable, [sys.executable, "-m", "HiKlickey_linux", *sys.argv[1:]])

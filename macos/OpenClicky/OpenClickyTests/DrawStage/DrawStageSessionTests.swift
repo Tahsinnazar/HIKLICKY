@@ -1,6 +1,6 @@
 //
 //  DrawStageSessionTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The stage's state across questions: an attempt that draws nothing gives back what was there
 //  (the bubble, or the open drawing), an interrupted drawing stays open for a follow-up, and the
@@ -11,7 +11,7 @@ import AppKit
 import CoreGraphics
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 final class FakeDrawStageBubble: DrawStageBubbling {

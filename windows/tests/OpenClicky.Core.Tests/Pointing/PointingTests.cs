@@ -2,9 +2,9 @@
 // space is y-down), OverlayScreenLayoutTests.swift, and SpokenChunkerTests.swift's PointTagPositionTests plus the
 // tag case of AskLaneFailureTests (CompanionManager.parsePointingCoordinates → PointTagParser).
 
-using OpenClicky.Core.Pointing;
+using HiKlickey.Core.Pointing;
 
-namespace OpenClicky.Core.Tests.Pointing;
+namespace HiKlickey.Core.Tests.Pointing;
 
 public class PointingTests
 {

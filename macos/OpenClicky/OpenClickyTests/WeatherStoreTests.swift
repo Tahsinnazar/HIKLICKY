@@ -1,6 +1,6 @@
 //
 //  WeatherStoreTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The Weather plugin's pure parts: how a WMO code looks, the unit and its conversion, the
 //  Open-Meteo replies and the request URLs.
@@ -8,7 +8,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct WeatherStoreTests {
     // MARK: - codes

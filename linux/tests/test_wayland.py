@@ -12,8 +12,8 @@ import time
 
 import pytest
 
-from openclicky_linux import evdev, inputaccess, session, uinput
-from openclicky_linux.evdev import (BTN_LEFT, EV_KEY, EV_REL, EV_SYN, KEY_A, KEY_ENTER, KEY_ESC, KEY_INSERT, KEY_LEFTALT,
+from HiKlickey_linux import evdev, inputaccess, session, uinput
+from HiKlickey_linux.evdev import (BTN_LEFT, EV_KEY, EV_REL, EV_SYN, KEY_A, KEY_ENTER, KEY_ESC, KEY_INSERT, KEY_LEFTALT,
                                     KEY_LEFTCTRL, KEY_LEFTSHIFT, KEY_RIGHTCTRL, KEY_Z, DeviceKind, InputDeviceListener)
 
 
@@ -162,7 +162,7 @@ def test_the_virtual_keyboard_writes_kernel_input_events(tmp_path):
 
 
 def test_the_virtual_keyboard_is_named_so_the_listener_leaves_it_out():
-    assert evdev.OWN_DEVICE_NAME == "OpenClicky virtual keyboard"
+    assert evdev.OWN_DEVICE_NAME == "HiKlickey virtual keyboard"
     assert uinput.UINPUT_SETUP.size == 92  # struct uinput_setup, as the kernel lays it out
 
 
@@ -171,13 +171,13 @@ def test_the_virtual_keyboard_is_named_so_the_listener_leaves_it_out():
 
 def test_the_permission_tags_keyboards_mice_and_uinput_for_the_person_at_the_seat():
     script = inputaccess.install_script()
-    assert str(inputaccess.RULE_PATH) == "/etc/udev/rules.d/70-openclicky-input.rules"
+    assert str(inputaccess.RULE_PATH) == "/etc/udev/rules.d/70-HiKlickey-input.rules"
     for line in ('ENV{ID_INPUT_KEYBOARD}=="1", TAG+="uaccess"', 'ENV{ID_INPUT_MOUSE}=="1", TAG+="uaccess"',
                  'KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess"'):
         assert line in script
     assert "udevadm trigger --action=change --subsystem-match=input" in script
     assert "modprobe uinput" in script
-    assert "rm -f /etc/udev/rules.d/70-openclicky-input.rules" in inputaccess.remove_script()
+    assert "rm -f /etc/udev/rules.d/70-HiKlickey-input.rules" in inputaccess.remove_script()
 
 
 def test_a_closed_password_dialog_changes_nothing_and_says_so(monkeypatch):

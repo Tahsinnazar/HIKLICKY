@@ -6,7 +6,7 @@
 
 using System.Globalization;
 
-namespace OpenClicky.Core.Settings;
+namespace HiKlickey.Core.Settings;
 
 public enum SettingsItemChrome
 {

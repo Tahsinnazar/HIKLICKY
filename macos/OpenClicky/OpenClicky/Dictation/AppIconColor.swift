@@ -1,11 +1,11 @@
 //
 //  AppIconColor.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The app icon's colour, picked in Settings → General: the five directions from the Claude Design
-//  "OpenClicky Icon Directions" (2026-10-30). Signal is the bundle's own icon; the others are
+//  "HiKlickey Icon Directions" (2026-10-30). Signal is the bundle's own icon; the others are
 //  AppIcon-<name> images drawn by scripts/make-app-icon.py. The pick is shown in the Dock (while the
-//  window is open) and in OpenClicky's own windows. Finder and Launchpad keep the bundle's icon:
+//  window is open) and in HiKlickey's own windows. Finder and Launchpad keep the bundle's icon:
 //  writing a custom icon into the app bundle breaks its code signature, and with it the macOS
 //  permissions.
 //
@@ -35,7 +35,7 @@ enum AppIconColor: String, CaseIterable, Identifiable {
         self == .signal ? nil : NSImage(named: imageName)
     }
 
-    /// Shows this colour in the Dock and in OpenClicky's windows.
+    /// Shows this colour in the Dock and in HiKlickey's windows.
     @MainActor func apply() {
         NSApp.applicationIconImage = dockImage
     }

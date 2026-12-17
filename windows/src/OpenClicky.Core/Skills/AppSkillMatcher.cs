@@ -1,10 +1,10 @@
-// Port of macos/OpenClicky/OpenClicky/AppSkillMatcher.swift
+// Port of macos/HiKlickey/HiKlickey/AppSkillMatcher.swift
 //
 // Picks the app-teaching skill for whatever is in front of the user. Pure function so it is
 // testable; the Windows frontmost-app observer (GetForegroundWindow → process, UI Automation for
 // the browser URL) produces the context.
 
-namespace OpenClicky.Core.Skills;
+namespace HiKlickey.Core.Skills;
 
 public sealed record FrontAppContext
 {

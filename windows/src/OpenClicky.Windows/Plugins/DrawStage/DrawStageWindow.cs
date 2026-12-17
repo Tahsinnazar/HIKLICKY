@@ -1,6 +1,6 @@
 //
 //  DrawStageWindow.cs
-//  OpenClicky (Windows; no Swift twin yet)
+//  HiKlickey (Windows; no Swift twin yet)
 //
 //  The drawing stage on screen (IDrawStageSurface): one see-through, click-through, topmost window
 //  over a monitor, showing Assets/DrawStage/index.html in WebView2. A WPF window can't do this: a
@@ -8,7 +8,7 @@
 //  covers the screen. So the window is a plain Win32 popup without a redirection surface, its
 //  content is a Windows.UI.Composition visual tree, and WebView2 runs in visual hosting mode
 //  (CoreWebView2CompositionController) with a transparent background: the page's alpha reaches
-//  the desktop. Left out of screenshots like every floating OpenClicky window, so the next
+//  the desktop. Left out of screenshots like every floating HiKlickey window, so the next
 //  question's screenshot sees the screen, not the drawing. Marks pointing at the screen follow it
 //  when it scrolls (StageScrollWatch).
 //
@@ -19,21 +19,21 @@
 using System.IO;
 using System.Runtime.InteropServices;
 using Microsoft.Web.WebView2.Core;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Plugins.DrawStage;
-using OpenClicky.Windows.Overlay;
-using OpenClicky.Windows.Platform;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Plugins.DrawStage;
+using HiKlickey.Windows.Overlay;
+using HiKlickey.Windows.Platform;
 using Windows.UI.Composition;
 using Windows.UI.Composition.Desktop;
 using WinRT;
 
-namespace OpenClicky.Windows.Plugins.DrawStage;
+namespace HiKlickey.Windows.Plugins.DrawStage;
 
 internal sealed class DrawStageWindow : IDrawStageSurface, IDisposable
 {
     /// <summary>The page's origin: the app's Assets/DrawStage folder, mapped by WebView2 (never on the network).</summary>
-    public const string PageHost = "drawstage.openclicky";
+    public const string PageHost = "drawstage.HiKlickey";
     private const string PageUrl = "https://" + PageHost + "/index.html";
     private static string PageFolder => Path.Combine(AppContext.BaseDirectory, "Assets", "DrawStage");
 
@@ -134,7 +134,7 @@ internal sealed class DrawStageWindow : IDrawStageSurface, IDisposable
 
     private void CreateWindow()
     {
-        var className = "OpenClicky.DrawStage." + Guid.NewGuid().ToString("N");
+        var className = "HiKlickey.DrawStage." + Guid.NewGuid().ToString("N");
         var windowClass = new NativeMethods.WNDCLASSEX
         {
             cbSize = (uint)Marshal.SizeOf<NativeMethods.WNDCLASSEX>(),
@@ -146,7 +146,7 @@ internal sealed class DrawStageWindow : IDrawStageSurface, IDisposable
         // No redirection surface: the composition tree is the window's only content, alpha and all. Layered (fully
         // opaque as a layer) + transparent: the mouse goes to whatever is under the drawing.
         const uint exStyle = WS_EX_NOREDIRECTIONBITMAP | WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE;
-        windowHandle = NativeMethods.CreateWindowEx(exStyle, className, "OpenClicky drawing", WS_POPUP, 0, 0, 1, 1, 0, 0, windowClass.hInstance, 0);
+        windowHandle = NativeMethods.CreateWindowEx(exStyle, className, "HiKlickey drawing", WS_POPUP, 0, 0, 1, 1, 0, 0, windowClass.hInstance, 0);
         if (windowHandle == 0) throw new InvalidOperationException("CreateWindowEx failed: " + Marshal.GetLastWin32Error());
         SetLayeredWindowAttributes(windowHandle, 0, 255, LWA_ALPHA);
         if (!FloatingWindowSupport.AllowsScreenCapture) WindowCaptureExclusion.Exclude(windowHandle);
@@ -176,7 +176,7 @@ internal sealed class DrawStageWindow : IDrawStageSurface, IDisposable
     {
         // No white flash while the page loads: the default background is see-through from the first frame.
         Environment.SetEnvironmentVariable("WEBVIEW2_DEFAULT_BACKGROUND_COLOR", "0");
-        var userData = Path.Combine(OpenClickyPaths.AppDataDirectory, "DrawStage");
+        var userData = Path.Combine(HiKlickeyPaths.AppDataDirectory, "DrawStage");
         var environment = await CoreWebView2Environment.CreateAsync(null, userData);
         var controller = await environment.CreateCoreWebView2CompositionControllerAsync(windowHandle);
         // WebView2 marshals RootVisualTarget as a classic COM object: hand it the visual's own IUnknown.
@@ -190,7 +190,7 @@ internal sealed class DrawStageWindow : IDrawStageSurface, IDisposable
         controller.ShouldDetectMonitorScaleChanges = false;
         var page = controller.CoreWebView2;
         var settings = page.Settings;
-        var devTools = Environment.GetEnvironmentVariable("OPENCLICKY_DRAWSTAGE_DEVTOOLS") == "1";
+        var devTools = Environment.GetEnvironmentVariable("HiKlickey_DRAWSTAGE_DEVTOOLS") == "1";
         settings.AreDevToolsEnabled = devTools;
         settings.AreDefaultContextMenusEnabled = devTools;
         settings.AreBrowserAcceleratorKeysEnabled = false;

@@ -5,7 +5,7 @@ import { ipOf } from "./accountAuth.js";
 /**
  * `GET /music/search?q=…`: the song lookup behind the app's play_music action, for people with no
  * Spotify credentials of their own. Spotify's catalogue search needs an app's client credentials
- * (not a user login), so it runs here on OpenClicky's. The route is public: it carries only the
+ * (not a user login), so it runs here on HiKlickey's. The route is public: it carries only the
  * words, returns only catalogue data, and own-key people have no account token to send.
  */
 export type MusicTrack = { uri: string; name: string; artists: string[]; album: string; durationMs: number };

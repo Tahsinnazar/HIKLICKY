@@ -1,6 +1,6 @@
 //
 //  AgentSessions.cs
-//  OpenClicky (Windows port of Plugins/CodingAgents/AgentSessions.swift)
+//  HiKlickey (Windows port of Plugins/CodingAgents/AgentSessions.swift)
 //
 //  The Coding agents plugin's eyes: what a Claude Code or Codex session is doing, read from the
 //  session's own log on disk (no network, nothing written), when a session counts as live, and the
@@ -11,10 +11,10 @@
 //
 
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Core.Plugins.CodingAgents;
+namespace HiKlickey.Core.Plugins.CodingAgents;
 
 /// <summary>The plugin's component: the coding agents running on this PC.</summary>
 public static class CodingAgentsPlugin
@@ -187,15 +187,15 @@ public static class AgentSessionParser
         return new AgentTailParse(activity, title, cwd);
     }
 
-    /// <summary>OpenClicky's own plan answers run Codex in a scratch folder under the temporary directory; they are
+    /// <summary>HiKlickey's own plan answers run Codex in a scratch folder under the temporary directory; they are
     /// not the user's sessions.</summary>
     public static bool IsOwnScratchRollout(string? cwd)
     {
         if (cwd is null) return false;
-        var scratchRoot = Path.Combine(Path.GetTempPath(), "openclicky-plan-answers");
+        var scratchRoot = Path.Combine(Path.GetTempPath(), "HiKlickey-plan-answers");
         return cwd.StartsWith(scratchRoot, StringComparison.OrdinalIgnoreCase)
-            || cwd.Contains("\\openclicky-plan-answers\\", StringComparison.OrdinalIgnoreCase)
-            || cwd.Contains("/openclicky-plan-answers/", StringComparison.Ordinal);
+            || cwd.Contains("\\HiKlickey-plan-answers\\", StringComparison.OrdinalIgnoreCase)
+            || cwd.Contains("/HiKlickey-plan-answers/", StringComparison.Ordinal);
     }
 
     // MARK: Pieces

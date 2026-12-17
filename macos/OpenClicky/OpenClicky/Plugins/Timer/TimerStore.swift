@@ -1,6 +1,6 @@
 //
 //  TimerStore.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The Timer plugin's one live instance. It lives outside the island's views so a run keeps
 //  going (and chimes between phases) after the island closes, and so other parts of the island
@@ -25,9 +25,9 @@ enum TimerMode: String, CaseIterable, Equatable {
 
 /// The minutes each phase lasts, in UserDefaults (Settings → Tools → Timer).
 enum TimerSettings {
-    static let focusMinutesKey = "openclicky.timer.focusMinutes"
-    static let breakMinutesKey = "openclicky.timer.breakMinutes"
-    static let longBreakMinutesKey = "openclicky.timer.longBreakMinutes"
+    static let focusMinutesKey = "HiKlickey.timer.focusMinutes"
+    static let breakMinutesKey = "HiKlickey.timer.breakMinutes"
+    static let longBreakMinutesKey = "HiKlickey.timer.longBreakMinutes"
 
     static let defaultFocusMinutes = 25
     static let defaultBreakMinutes = 5

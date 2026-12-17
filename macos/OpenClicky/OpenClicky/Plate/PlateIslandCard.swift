@@ -1,6 +1,6 @@
 //
 //  PlateIslandCard.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  What the island shows for the day's cards: the announcement (the weekday, how many, a fan of
 //  three cards, not now / see all), the header over the open deck, a line while the cards are

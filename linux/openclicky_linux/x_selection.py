@@ -1,7 +1,7 @@
 """Wayland: the clipboard and the primary selection, owned through XWayland so the moment the
 compositor has taken them up can be seen.
 
-OpenClicky's windows are X11 ones, so its clipboard is XWayland's, which the compositor copies
+HiKlickey's windows are X11 ones, so its clipboard is XWayland's, which the compositor copies
 across to Wayland apps. That copy is not instant: a paste keystroke sent straight after setting the
 clipboard reached a native Wayland app before the compositor had the new text, and the app pasted
 whatever was on the clipboard before (live-tested on GNOME 42). So the selections are owned here,

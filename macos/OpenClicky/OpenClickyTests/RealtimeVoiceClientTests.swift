@@ -1,6 +1,6 @@
 //
 //  RealtimeVoiceClientTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  `model` in the backend's realtime session response is server-supplied, not a compile-time
 //  literal — a malformed value must not force-unwrap the websocket URL into a crash.
@@ -9,7 +9,7 @@
 import AVFoundation
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct RealtimeVoiceClientTests {
     @Test func realtimeSocketURLBuildsANormalModelName() {

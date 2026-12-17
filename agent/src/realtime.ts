@@ -12,7 +12,7 @@ import { openaiRoute, needsOpenAI, realtimeSecretBody } from "./providerRoute.js
  * Audio I/O is delegated to ffmpeg (capture) and ffplay (playback) so this stays dependency-free.
  */
 
-export const TALK_INSTRUCTIONS = `You are OpenClicky, a friendly, fast macOS voice assistant. Speak English unless the user speaks another language. Keep spoken replies short (one or two sentences).
+export const TALK_INSTRUCTIONS = `You are HiKlickey, a friendly, fast macOS voice assistant. Speak English unless the user speaks another language. Keep spoken replies short (one or two sentences).
 Answer quick questions yourself. For anything that requires doing work on the computer — creating or editing files or code,
 running commands, using apps or integrations, research with sources, multi-step tasks — call the send_to_agent tool with a clear,
 self-contained task description, then tell the user in one sentence what happened. Never pretend work was done without the tool.
@@ -21,7 +21,7 @@ If the user is just chatting, chat. Do not read file paths aloud character by ch
 export const SEND_TO_AGENT_TOOL = {
   type: "function",
   name: "send_to_agent",
-  description: "Hand a task that requires doing work (files, code, commands, apps, research) to the OpenClicky agent. Returns a short result summary.",
+  description: "Hand a task that requires doing work (files, code, commands, apps, research) to the HiKlickey agent. Returns a short result summary.",
   parameters: {
     type: "object",
     properties: { task: { type: "string", description: "A clear, self-contained description of what to do." } },
@@ -44,7 +44,7 @@ export interface RealtimeSessionOptions {
   /** Speak a short greeting as soon as the session is configured (default true). */
   greet?: boolean;
   /**
-   * Keep sending mic audio while OpenClicky speaks (default false). Without acoustic echo
+   * Keep sending mic audio while HiKlickey speaks (default false). Without acoustic echo
    * cancellation the model hears itself through the speakers, so the mic is muted during playback
    * plus a short tail; turn this on with a headset to allow barge-in.
    */
@@ -137,7 +137,7 @@ export class RealtimeSession {
     ws.send(JSON.stringify(sessionUpdate({ voice: this.opts.voice, instructions: this.opts.instructions })));
     if (this.opts.greet !== false) {
       // Say hello right away so the user hears the session is live before speaking.
-      ws.send(JSON.stringify({ type: "response.create", response: { instructions: "Greet the user in English in one short sentence as OpenClicky and ask what they need." } }));
+      ws.send(JSON.stringify({ type: "response.create", response: { instructions: "Greet the user in English in one short sentence as HiKlickey and ask what they need." } }));
     }
     this.startMic();
   }

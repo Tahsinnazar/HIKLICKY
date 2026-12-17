@@ -5,10 +5,10 @@
 // take as WAV after release, used when no socket opens. The wire format (URLs, messages, decoding)
 // is SarvamSpeechClient's, reached through ISarvamSpeechWire.
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 public sealed class SarvamTranscriptionProvider : IBuddyTranscriptionProvider
 {
@@ -32,7 +32,7 @@ public sealed class SarvamTranscriptionProvider : IBuddyTranscriptionProvider
         Func<ISpeechWebSocket>? makeSocket = null)
     {
         this.languageCode = languageCode;
-        this.key = key ?? (() => OpenClickyConfiguration.Settings.SarvamKey);
+        this.key = key ?? (() => HiKlickeyConfiguration.Settings.SarvamKey);
         this.unavailableReason = unavailableReason ?? Dictation.DictationEngineResolver.SarvamUnavailableReason;
         this.wire = wire ?? (() => SarvamSpeechWire.Required);
         this.makeSocket = makeSocket ?? (() => new ClientSpeechWebSocket());

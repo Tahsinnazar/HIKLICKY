@@ -1,10 +1,10 @@
 // Ports SettingsLayoutTests.swift: every row has one place, each page folds at most one group and
 // last, and the merged pointer picker reads and writes the two settings beneath it.
 
-using OpenClicky.Core.Pointing;
-using OpenClicky.Core.Settings;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Core.Settings;
 
-namespace OpenClicky.Core.Tests.Settings;
+namespace HiKlickey.Core.Tests.Settings;
 
 public sealed class SettingsLayoutTests
 {

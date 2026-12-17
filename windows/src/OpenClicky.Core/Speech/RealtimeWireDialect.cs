@@ -8,11 +8,11 @@
 // The Swift protocol is IRealtimeWireDialect here (C#'s interface naming).
 
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 /// <summary>Who answers the fast voice lane and hands-free. Raw values are shell.json's `realtimeProvider`.</summary>
 public enum RealtimeVoiceProvider
@@ -289,13 +289,13 @@ public sealed class GeminiLiveDialect(int sampleRate, string? resumptionHandle, 
         };
         if (declarations.Count > 0) setup["tools"] = new JsonArray(new JsonObject { ["functionDeclarations"] = declarations });
         // The Gemini voice picked in Settings speaks here too, so answers and the fast voice sound the same.
-        if (Configuration.OpenClickyConfiguration.Settings.GeminiVoice is { Length: > 0 })
+        if (Configuration.HiKlickeyConfiguration.Settings.GeminiVoice is { Length: > 0 })
         {
             ((JsonObject)setup["generationConfig"]!)["speechConfig"] = new JsonObject
             {
                 ["voiceConfig"] = new JsonObject
                 {
-                    ["prebuiltVoiceConfig"] = new JsonObject { ["voiceName"] = CloudVoiceRequests.GeminiVoiceFor(Configuration.OpenClickyConfiguration.Settings) },
+                    ["prebuiltVoiceConfig"] = new JsonObject { ["voiceName"] = CloudVoiceRequests.GeminiVoiceFor(Configuration.HiKlickeyConfiguration.Settings) },
                 },
             };
         }

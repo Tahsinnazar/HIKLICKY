@@ -1,9 +1,9 @@
 // Moonshine's quiet edges: a take that opens with a long quiet spell (held while the model loaded)
 // is cut down to the voice plus a little air on each side before Moonshine reads it.
 
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Tests.Speech;
+namespace HiKlickey.Core.Tests.Speech;
 
 public class MoonshineTrimTests
 {

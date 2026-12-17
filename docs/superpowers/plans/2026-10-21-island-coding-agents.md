@@ -14,11 +14,11 @@
 
 - Deployment target macOS 14.2; Swift Testing; no new dependencies; no new entitlements.
 - Session reading is local files only: `$CLAUDE_CONFIG_DIR` (default `~/.claude`) `projects/*/*.jsonl` and `~/.codex/sessions/**/rollout-*.jsonl`; at most the last 64 KB of a file; only files modified in the last 10 min; the component never writes there.
-- OpenClicky's own Codex answers (rollouts whose `cwd` is under `<tmp>/openclicky-plan-answers/`) are not sessions.
+- HiKlickey's own Codex answers (rollouts whose `cwd` is under `<tmp>/HiKlickey-plan-answers/`) are not sessions.
 - The agents component is never the moment's component (`contextualKey` ignores it).
 - Copy lower-case and short: "nothing running", "start claude or codex in a terminal and it shows up here", "sign in to claude to see limits", "allow keychain access to see limits", "resets 2 h 10 m". Agent names "claude" / "codex"; SF Symbols only, no logos.
-- Test command: the scratch runner `t.sh Suite[,Suite]` (xcodebuild test, `-only-testing:OpenClickyTests/<Suite>`).
-- Commit messages describe OpenClicky's own features; end with `Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>`.
+- Test command: the scratch runner `t.sh Suite[,Suite]` (xcodebuild test, `-only-testing:HiKlickeyTests/<Suite>`).
+- Commit messages describe HiKlickey's own features; end with `Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>`.
 
 ## Review Focus
 
@@ -33,8 +33,8 @@
 ### Task 1: Sessions and the parsers
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/AgentSessions.swift`
-- Test: `macos/OpenClicky/OpenClickyTests/AgentSessionsTests.swift`
+- Create: `macos/HiKlickey/HiKlickey/AgentSessions.swift`
+- Test: `macos/HiKlickey/HiKlickeyTests/AgentSessionsTests.swift`
 
 **Interfaces:**
 - Produces: `enum AgentKind: String, Codable { case claudeCode = "claude", codex }` with `var displayName: String` ("claude" / "codex"); `enum AgentActivity: Equatable { case tool(name: String, detail: String?), thinking, writing(String), waiting, idle; var line: String }` ("editing Foo.swift" for Edit/Write/MultiEdit with a file, "reading Foo.swift" for Read, "running: git status" for Bash/shell with a command, "<tool name lower-cased>" otherwise, "thinking", "writing", "waiting", "done"); `struct AgentSession: Equatable, Identifiable { let id: String; let agent: AgentKind; let project: String; let title: String?; let activity: AgentActivity; let lastEventAt: Date; static let liveWindow: TimeInterval = 120; static let recentWindow: TimeInterval = 600; func isLive(now: Date) -> Bool }` (live = `lastEventAt` within 120 s and `activity != .idle`); `struct AgentTailParse: Equatable { var activity: AgentActivity; var title: String?; var cwd: String? }`; `enum AgentSessionParser { static func parseClaudeTail(_ text: String) -> AgentTailParse; static func parseCodexTail(_ text: String) -> AgentTailParse; static func isOwnScratchRollout(cwd: String?) -> Bool }`.
@@ -103,7 +103,7 @@ struct AgentSessionsTests {
         #expect(AgentSessionParser.parseCodexTail(message).activity == .writing("Here is the plan"))
         let firstPrompt = claudeLine(["type": "response_item", "payload": ["type": "message", "role": "user", "content": [["type": "input_text", "text": "make the site faster please"]]]])
         #expect(AgentSessionParser.parseCodexTail([meta, firstPrompt, call].joined(separator: "\n")).title == "make the site faster please")
-        #expect(AgentSessionParser.isOwnScratchRollout(cwd: FileManager.default.temporaryDirectory.appendingPathComponent("openclicky-plan-answers/abc").path))
+        #expect(AgentSessionParser.isOwnScratchRollout(cwd: FileManager.default.temporaryDirectory.appendingPathComponent("HiKlickey-plan-answers/abc").path))
         #expect(!AgentSessionParser.isOwnScratchRollout(cwd: "/Users/me/Code/site"))
     }
 
@@ -125,8 +125,8 @@ struct AgentSessionsTests {
 ### Task 2: The watcher
 
 **Files:**
-- Modify: `macos/OpenClicky/OpenClicky/AgentSessions.swift`
-- Test: `macos/OpenClicky/OpenClickyTests/AgentSessionsTests.swift`
+- Modify: `macos/HiKlickey/HiKlickey/AgentSessions.swift`
+- Test: `macos/HiKlickey/HiKlickeyTests/AgentSessionsTests.swift`
 
 **Interfaces:**
 - Produces: `struct AgentLogRoots { var claudeProjects: URL; var codexSessions: URL; static var standard: AgentLogRoots }` (`CLAUDE_CONFIG_DIR` honoured); `@MainActor final class AgentSessionWatcher: ObservableObject { @Published private(set) var sessions: [AgentSession]; var liveCount: Int; var peekLine: String? ("claude · editing Foo.swift" for the newest live session); init(roots: AgentLogRoots, now: @escaping () -> Date = Date.init); func refreshNow(); func setEnabled(_:); func beginWatching(); func endWatching(); var pollInterval: TimeInterval (3 while watched, 20 while enabled only); var isPolling: Bool; static let tailBytes = 65_536 }` — `refreshNow` lists `claudeProjects/*/*.jsonl` and `codexSessions/**/rollout-*.jsonl`, keeps files with `contentModificationDate` within 10 min, reads the last 64 KB, parses, drops own-scratch rollouts, sorts live first then newest.
@@ -146,7 +146,7 @@ struct AgentSessionsTests {
     let stale = claude.appendingPathComponent("stale.jsonl")
     try assistant([["type": "thinking", "thinking": "x"]], stopReason: nil).write(to: stale, atomically: true, encoding: .utf8)
     try FileManager.default.setAttributes([.modificationDate: now.addingTimeInterval(-900)], ofItemAtPath: stale.path)
-    let scratch = FileManager.default.temporaryDirectory.appendingPathComponent("openclicky-plan-answers/x").path
+    let scratch = FileManager.default.temporaryDirectory.appendingPathComponent("HiKlickey-plan-answers/x").path
     try claudeLine(["type": "session_meta", "payload": ["cwd": scratch]]).write(to: codex.appendingPathComponent("rollout-own.jsonl"), atomically: true, encoding: .utf8)
     try claudeLine(["type": "session_meta", "payload": ["cwd": "/Users/me/site"]]).write(to: codex.appendingPathComponent("rollout-site.jsonl"), atomically: true, encoding: .utf8)
     let watcher = AgentSessionWatcher(roots: AgentLogRoots(claudeProjects: root.appendingPathComponent("claude/projects"), codexSessions: root.appendingPathComponent("codex/sessions")), now: { now })
@@ -176,8 +176,8 @@ struct AgentSessionsTests {
 ### Task 3: Claude's plan limits
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/ClaudeUsage.swift`
-- Test: `macos/OpenClicky/OpenClickyTests/ClaudeUsageTests.swift`
+- Create: `macos/HiKlickey/HiKlickey/ClaudeUsage.swift`
+- Test: `macos/HiKlickey/HiKlickeyTests/ClaudeUsageTests.swift`
 
 **Interfaces:**
 - Produces: `struct UsageWindow: Equatable { var fraction: Double; var resetsAt: Date? }`; `struct ClaudeUsage: Equatable { var fiveHour: UsageWindow; var sevenDay: UsageWindow; static func parse(_ data: Data) -> ClaudeUsage? }` (`utilization` 0…100 → fraction; `resets_at` ISO 8601 with fractional seconds allowed); `enum ClaudeUsageState: Equatable { case none, signInNeeded, keychainRefused, figures(ClaudeUsage, stale: Bool) }`; `enum ClaudeCredentialResult { case token(String), missing, refused }`; `protocol ClaudeCredentialReading { func readAccessToken() -> ClaudeCredentialResult }`; `struct KeychainClaudeCredentialReader: ClaudeCredentialReading` (service `Claude Code-credentials`, `SecItemCopyMatching`, `errSecItemNotFound` → missing; `errSecAuthFailed` / `errSecInteractionNotAllowed` / `errSecUserCanceled` → refused; JSON `claudeAiOauth.accessToken`); `enum ClaudeUsagePolicy { static let fetchInterval: TimeInterval = 300; static let keychainInterval: TimeInterval = 1800; static func shouldReadKeychain(lastRead: Date?, now: Date) -> Bool; static func resetText(until: Date?, now: Date) -> String }` ("resets 2 h 10 m", "resets 35 m", "resets soon" under a minute, "" for nil); `@MainActor final class ClaudeUsageStore: ObservableObject { @Published private(set) var state: ClaudeUsageState; init(credentials: any ClaudeCredentialReading, transport: @escaping (String) async -> (Data, Int)?, now: @escaping () -> Date = Date.init); func beginWatching(); func endWatching(); func setEnabled(_:) (false resets `keychainRefused` and the last-read clock); func refreshNow() async }`.
@@ -245,12 +245,12 @@ struct ClaudeUsageTests {
 ### Task 4: The component, the view, the peek line
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/AgentsIslandView.swift`
+- Create: `macos/HiKlickey/HiKlickey/AgentsIslandView.swift`
 - Modify: `IslandComponents.swift` (registry; `IslandComponent.settingsDetail`), `NotchHUD.swift` (manager owns `agentSessions`, `claudeUsage`; enabling follows the switch; debug hooks), `NotchHUDPanels.swift` (`NotchPeekLine.shortStatusText(companionManager:agentLine:)`), `Dictation/UI/SettingsGeneralPage.swift` (switch row shows `settingsDetail`), `UITour.swift` (shot `04e-panel-agents`), `AGENTS.md`
 - Test: `IslandComponentSelectorTests.swift`, `AgentSessionsTests.swift`
 
 **Interfaces:**
-- Produces: `struct AgentsIslandComponent: IslandComponent` (id `agents`, "Coding agents", `terminal`, 76, optional, always available, `settingsDetail` = "Follows Claude Code and Codex sessions on this Mac from their own logs. macOS asks once to let OpenClicky read Claude Code's sign-in for the plan limits."); `protocol IslandComponent { var settingsDetail: String? { get } }` default nil; `struct AgentsIslandView: View` with `static func rows(for sessions: [AgentSession], now: Date) -> [AgentRow]` (`AgentRow { id, agent: String, project, line, isLive }`, at most 3) and `static func overflowText(count: Int) -> String?` ("+2 more"); `NotchPeekLine.shortStatusText(companionManager:agentLine: String?)` returns `agentLine` when given; `NotchHUDManager.agentSessions: AgentSessionWatcher`, `claudeUsage: ClaudeUsageStore`, `func syncOptionalComponents()` (called from the UserDefaults observer and at start: `agentSessions.setEnabled(...)`, `claudeUsage.setEnabled(...)` from the enabled set); `debugSetAgentSessions(_:)` (Debug).
+- Produces: `struct AgentsIslandComponent: IslandComponent` (id `agents`, "Coding agents", `terminal`, 76, optional, always available, `settingsDetail` = "Follows Claude Code and Codex sessions on this Mac from their own logs. macOS asks once to let HiKlickey read Claude Code's sign-in for the plan limits."); `protocol IslandComponent { var settingsDetail: String? { get } }` default nil; `struct AgentsIslandView: View` with `static func rows(for sessions: [AgentSession], now: Date) -> [AgentRow]` (`AgentRow { id, agent: String, project, line, isLive }`, at most 3) and `static func overflowText(count: Int) -> String?` ("+2 more"); `NotchPeekLine.shortStatusText(companionManager:agentLine: String?)` returns `agentLine` when given; `NotchHUDManager.agentSessions: AgentSessionWatcher`, `claudeUsage: ClaudeUsageStore`, `func syncOptionalComponents()` (called from the UserDefaults observer and at start: `agentSessions.setEnabled(...)`, `claudeUsage.setEnabled(...)` from the enabled set); `debugSetAgentSessions(_:)` (Debug).
 
 - [ ] **Step 1: Write the failing tests**:
 

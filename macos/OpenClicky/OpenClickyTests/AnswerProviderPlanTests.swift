@@ -1,6 +1,6 @@
 //
 //  AnswerProviderPlanTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The plan CLIs (Claude Code, Codex): how each call is built, how their output is read, how
 //  failures become sentences, and how the status checks read `claude auth status` / `codex login
@@ -10,7 +10,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 /// Records each call and answers with canned output. For Codex it writes the canned last message
 /// to the `-o` path, the way the real CLI does.
@@ -511,7 +511,7 @@ struct AnswerProviderPlanTests {
     @Test func processEnvironmentDropsPlanOverridesAndPutsTheExecutablesFolderFirst() {
         let baseEnvironment = [
             "PATH": "/usr/bin:/bin", "HOME": "/home/test", "USER": "test",
-            "ANTHROPIC_API_KEY": "ak", "OPENAI_API_KEY": "sk", "CODEX_HOME": "/home/test/.openclicky/codex-home",
+            "ANTHROPIC_API_KEY": "ak", "OPENAI_API_KEY": "sk", "CODEX_HOME": "/home/test/.HiKlickey/codex-home",
             "CLAUDECODE": "1", "CLAUDE_CODE_SESSION_ID": "abc",
         ]
         let environment = PlanCLIs.processEnvironment(forExecutableAt: "/home/test/.nvm/bin/codex", baseEnvironment: baseEnvironment, homeDirectory: "/home/test")

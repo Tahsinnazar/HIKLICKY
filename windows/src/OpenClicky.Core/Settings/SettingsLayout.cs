@@ -11,9 +11,9 @@
 // listed; the Windows-only ones (tap to keep listening, the tray icon) sit where their Mac
 // neighbours do.
 
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Core.Settings;
+namespace HiKlickey.Core.Settings;
 
 public static class SettingsLayout
 {

@@ -1,6 +1,6 @@
 //
 //  IslandComponentViews.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  How the island is drawn: the surface (black around the camera melting into glass below) and,
 //  later in this file, the components that fill its slot and the capsule that flips them.

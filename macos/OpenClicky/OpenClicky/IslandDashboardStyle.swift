@@ -1,6 +1,6 @@
 //
 //  IslandDashboardStyle.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The open island's dashboard look, shared by every column and tile on it: white at low opacity
 //  on the black or glass island, continuous corners, small semibold type, monospaced digits.

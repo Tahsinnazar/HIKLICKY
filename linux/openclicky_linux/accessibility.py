@@ -10,7 +10,7 @@ turns on, and off by default). With it on:
 - **on Wayland the app in front has a name** (its styles, the skills, and whether it is a terminal).
 
 The focused object is followed from AT-SPI's focus events (asking every app would take seconds).
-Every call has a short timeout: an app that hangs never holds OpenClicky up. Apps started before
+Every call has a short timeout: an app that hangs never holds HiKlickey up. Apps started before
 the switch came on may need reopening before they answer (Chromium and Electron check at start).
 """
 
@@ -134,7 +134,7 @@ class FocusTracker:
             return
         try:
             if event.source.get_process_id() == self._own_process_id:
-                return  # OpenClicky's own ask box, Settings: never the text being talked about
+                return  # HiKlickey's own ask box, Settings: never the text being talked about
         except Exception:  # noqa: BLE001 - an app that went away
             return
         self.focused = event.source

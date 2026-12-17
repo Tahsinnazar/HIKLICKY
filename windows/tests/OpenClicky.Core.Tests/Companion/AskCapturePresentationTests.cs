@@ -1,6 +1,6 @@
-using OpenClicky.Core.Companion;
+using HiKlickey.Core.Companion;
 
-namespace OpenClicky.Core.Tests.Companion;
+namespace HiKlickey.Core.Tests.Companion;
 
 public class AskCapturePresentationTests
 {

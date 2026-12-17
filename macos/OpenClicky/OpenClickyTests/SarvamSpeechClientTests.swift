@@ -1,14 +1,14 @@
 //
 //  SarvamSpeechClientTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  Request shapes and message decoding for Sarvam's REST and streaming speech APIs, with no
-//  network. The live check is `--openclicky-smoke-transcribe`.
+//  network. The live check is `--HiKlickey-smoke-transcribe`.
 //
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct SarvamSpeechClientTests {
     @Test func theTranscriptionRequestIsMultipartWithTheKeyInAHeader() {

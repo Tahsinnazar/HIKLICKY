@@ -1,12 +1,12 @@
-// Port of macos/OpenClicky/OpenClicky/AnswerProviderFactory.swift
+// Port of macos/HiKlickey/HiKlickey/AnswerProviderFactory.swift
 //
 // The provider for a source ProviderRouter picked: the key it needs from the credentials, the
 // model (shell.json `answerModels`, else the source's default), and for the two plans the CLI's
 // path on this PC.
 
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Answers;
+namespace HiKlickey.Core.Answers;
 
 public static class AnswerProviderFactory
 {
@@ -55,7 +55,7 @@ public static class AnswerProviderFactory
                 return new CodexAnswerProvider(codexPath, model);
             default:
                 // ClaudeAPI answers these itself (Anthropic, the account); the router never hands them over.
-                throw Missing(source, "answers through openclicky's own path.");
+                throw Missing(source, "answers through HiKlickey's own path.");
         }
     }
 

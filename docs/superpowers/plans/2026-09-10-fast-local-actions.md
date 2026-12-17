@@ -15,10 +15,10 @@
 - Tools never accept a filesystem path. Locations come from the closed enum `desktop | downloads | documents | workspace | home`; an unknown value is an error, never a fallback.
 - No shell, no `osascript`, no AppleScript in the fast lane except `set_volume`, whose only mechanism on macOS is `osascript -e "set volume output volume <level>"` with an integer clamped to 0–100 in Swift before it is interpolated.
 - Every tool returns exactly one sentence, in the words given in Task 1's `spokenSentence`. That string is what the assistant says out loud; treat it as product copy, not as a log line.
-- Naming: follow `macos/OpenClicky/AGENTS.md` — full words, no abbreviations, no single-character names. `element` not `el`, `applicationURL` not `appURL`.
+- Naming: follow `macos/HiKlickey/AGENTS.md` — full words, no abbreviations, no single-character names. `element` not `el`, `applicationURL` not `appURL`.
 - Do not fix the known non-blocking warnings (Swift 6 concurrency, deprecated `onChange`).
 - Swift tests are Swift Testing (`import Testing`, `@Test`, `#expect`), not XCTest.
-- Run Swift tests with `xcodebuild test -project OpenClicky.xcodeproj -scheme OpenClicky -destination 'platform=macOS' -only-testing:OpenClickyTests` from `macos/OpenClicky`. Quit the running app first (`pkill -x OpenClicky`), or the test run fails to install.
+- Run Swift tests with `xcodebuild test -project HiKlickey.xcodeproj -scheme HiKlickey -destination 'platform=macOS' -only-testing:HiKlickeyTests` from `macos/HiKlickey`. Quit the running app first (`pkill -x HiKlickey`), or the test run fails to install.
 - Agent tests: `npm test -w agent` from the repo root.
 
 ---
@@ -28,8 +28,8 @@
 The pure core: no AppKit, no filesystem, no side effects. Everything here is directly testable, and Task 2 builds the executor on top of it.
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/MacActions.swift`
-- Test: `macos/OpenClicky/OpenClickyTests/MacActionsTests.swift`
+- Create: `macos/HiKlickey/HiKlickey/MacActions.swift`
+- Test: `macos/HiKlickey/HiKlickeyTests/MacActionsTests.swift`
 
 **Interfaces:**
 - Consumes: nothing.
@@ -43,12 +43,12 @@ The pure core: no AppKit, no filesystem, no side effects. Everything here is dir
 
 - [ ] **Step 1: Write the failing test**
 
-Create `macos/OpenClicky/OpenClickyTests/MacActionsTests.swift`:
+Create `macos/HiKlickey/HiKlickeyTests/MacActionsTests.swift`:
 
 ```swift
 //
 //  MacActionsTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The fast lane's pure core: which folder a spoken location means, which names and URLs are
 //  allowed through, and the one sentence the assistant says for every outcome.
@@ -56,12 +56,12 @@ Create `macos/OpenClicky/OpenClickyTests/MacActionsTests.swift`:
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct MacActionsTests {
 
     private let homeDirectory = URL(fileURLWithPath: "/Users/tester")
-    private let workspaceDirectory = URL(fileURLWithPath: "/Users/tester/OpenClicky")
+    private let workspaceDirectory = URL(fileURLWithPath: "/Users/tester/HiKlickey")
 
     @Test func locationsResolveToTheFoldersTheyName() {
         let resolve = { (location: MacActionLocation) in
@@ -70,7 +70,7 @@ struct MacActionsTests {
         #expect(resolve(.desktop) == "/Users/tester/Desktop")
         #expect(resolve(.downloads) == "/Users/tester/Downloads")
         #expect(resolve(.documents) == "/Users/tester/Documents")
-        #expect(resolve(.workspace) == "/Users/tester/OpenClicky")
+        #expect(resolve(.workspace) == "/Users/tester/HiKlickey")
         #expect(resolve(.home) == "/Users/tester")
     }
 
@@ -124,7 +124,7 @@ struct MacActionsTests {
 
     @Test func theSpokenLocationNameReadsNaturally() {
         #expect(MacActionLocation.desktop.spokenName == "your Desktop")
-        #expect(MacActionLocation.workspace.spokenName == "your OpenClicky folder")
+        #expect(MacActionLocation.workspace.spokenName == "your HiKlickey folder")
         #expect(MacActionLocation.home.spokenName == "your home folder")
     }
 }
@@ -133,21 +133,21 @@ struct MacActionsTests {
 - [ ] **Step 2: Run the test to verify it fails**
 
 ```bash
-cd macos/OpenClicky && pkill -x OpenClicky; xcodebuild test -project OpenClicky.xcodeproj -scheme OpenClicky -destination 'platform=macOS' -only-testing:OpenClickyTests/MacActionsTests 2>&1 | tail -20
+cd macos/HiKlickey && pkill -x HiKlickey; xcodebuild test -project HiKlickey.xcodeproj -scheme HiKlickey -destination 'platform=macOS' -only-testing:HiKlickeyTests/MacActionsTests 2>&1 | tail -20
 ```
 
 Expected: build failure, `cannot find 'MacActionLocation' in scope`.
 
 - [ ] **Step 3: Write the implementation**
 
-Create `macos/OpenClicky/OpenClicky/MacActions.swift`:
+Create `macos/HiKlickey/HiKlickey/MacActions.swift`:
 
 ```swift
 //
 //  MacActions.swift
-//  OpenClicky
+//  HiKlickey
 //
-//  The fast lane: the local actions OpenClicky performs itself instead of handing them to the
+//  The fast lane: the local actions HiKlickey performs itself instead of handing them to the
 //  Codex agent. Opening an app or making a folder is one round-trip on the Realtime session
 //  (about two seconds) rather than two Codex model turns (about twelve).
 //
@@ -192,7 +192,7 @@ enum MacActionLocation: String, CaseIterable {
         case .desktop: return "your Desktop"
         case .downloads: return "your Downloads folder"
         case .documents: return "your Documents folder"
-        case .workspace: return "your OpenClicky folder"
+        case .workspace: return "your HiKlickey folder"
         case .home: return "your home folder"
         }
     }
@@ -280,7 +280,7 @@ enum MacActionValidation {
 - [ ] **Step 4: Run the test to verify it passes**
 
 ```bash
-cd macos/OpenClicky && xcodebuild test -project OpenClicky.xcodeproj -scheme OpenClicky -destination 'platform=macOS' -only-testing:OpenClickyTests/MacActionsTests 2>&1 | grep -E "passed|failed|TEST (SUCCEEDED|FAILED)"
+cd macos/HiKlickey && xcodebuild test -project HiKlickey.xcodeproj -scheme HiKlickey -destination 'platform=macOS' -only-testing:HiKlickeyTests/MacActionsTests 2>&1 | grep -E "passed|failed|TEST (SUCCEEDED|FAILED)"
 ```
 
 Expected: 6 tests passed, `** TEST SUCCEEDED **`.
@@ -288,7 +288,7 @@ Expected: 6 tests passed, `** TEST SUCCEEDED **`.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add macos/OpenClicky/OpenClicky/MacActions.swift macos/OpenClicky/OpenClickyTests/MacActionsTests.swift
+git add macos/HiKlickey/HiKlickey/MacActions.swift macos/HiKlickey/HiKlickeyTests/MacActionsTests.swift
 git commit -m "feat(mac): locations, validation and spoken copy for the fast action lane"
 ```
 
@@ -297,8 +297,8 @@ git commit -m "feat(mac): locations, validation and spoken copy for the fast act
 ### Task 2: MacActionRunner — performing the actions
 
 **Files:**
-- Modify: `macos/OpenClicky/OpenClicky/MacActions.swift` (append the runner)
-- Modify: `macos/OpenClicky/OpenClickyTests/MacActionsTests.swift` (append a runner suite)
+- Modify: `macos/HiKlickey/HiKlickey/MacActions.swift` (append the runner)
+- Modify: `macos/HiKlickey/HiKlickeyTests/MacActionsTests.swift` (append a runner suite)
 
 **Interfaces:**
 - Consumes: `MacActionLocation`, `MacActionOutcome`, `MacActionValidation` from Task 1.
@@ -309,7 +309,7 @@ git commit -m "feat(mac): locations, validation and spoken copy for the fast act
 
 - [ ] **Step 1: Write the failing test**
 
-Append to `macos/OpenClicky/OpenClickyTests/MacActionsTests.swift`:
+Append to `macos/HiKlickey/HiKlickeyTests/MacActionsTests.swift`:
 
 ```swift
 @MainActor
@@ -327,7 +327,7 @@ struct MacActionRunnerTests {
     private func makeRunner(root: URL, recorder: Recorder) -> MacActionRunner {
         MacActionRunner(
             homeDirectory: root,
-            workspaceDirectory: root.appendingPathComponent("OpenClicky"),
+            workspaceDirectory: root.appendingPathComponent("HiKlickey"),
             findApplication: { name in recorder.installedApplications[name.lowercased()] },
             launchApplication: { url in recorder.launchedApplications.append(url) },
             openURL: { url in recorder.openedURLs.append(url) },
@@ -416,14 +416,14 @@ struct MacActionRunnerTests {
 - [ ] **Step 2: Run the test to verify it fails**
 
 ```bash
-cd macos/OpenClicky && xcodebuild test -project OpenClicky.xcodeproj -scheme OpenClicky -destination 'platform=macOS' -only-testing:OpenClickyTests/MacActionRunnerTests 2>&1 | tail -20
+cd macos/HiKlickey && xcodebuild test -project HiKlickey.xcodeproj -scheme HiKlickey -destination 'platform=macOS' -only-testing:HiKlickeyTests/MacActionRunnerTests 2>&1 | tail -20
 ```
 
 Expected: build failure, `cannot find 'MacActionRunner' in scope`.
 
 - [ ] **Step 3: Write the implementation**
 
-Append to `macos/OpenClicky/OpenClicky/MacActions.swift`:
+Append to `macos/HiKlickey/HiKlickey/MacActions.swift`:
 
 ```swift
 import AppKit
@@ -597,7 +597,7 @@ final class MacActionRunner {
 - [ ] **Step 4: Run the test to verify it passes**
 
 ```bash
-cd macos/OpenClicky && xcodebuild test -project OpenClicky.xcodeproj -scheme OpenClicky -destination 'platform=macOS' -only-testing:OpenClickyTests/MacActionRunnerTests 2>&1 | grep -E "passed|failed|TEST (SUCCEEDED|FAILED)"
+cd macos/HiKlickey && xcodebuild test -project HiKlickey.xcodeproj -scheme HiKlickey -destination 'platform=macOS' -only-testing:HiKlickeyTests/MacActionRunnerTests 2>&1 | grep -E "passed|failed|TEST (SUCCEEDED|FAILED)"
 ```
 
 Expected: 6 tests passed, `** TEST SUCCEEDED **`.
@@ -605,7 +605,7 @@ Expected: 6 tests passed, `** TEST SUCCEEDED **`.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add macos/OpenClicky/OpenClicky/MacActions.swift macos/OpenClicky/OpenClickyTests/MacActionsTests.swift
+git add macos/HiKlickey/HiKlickey/MacActions.swift macos/HiKlickey/HiKlickeyTests/MacActionsTests.swift
 git commit -m "feat(mac): run the fast local actions natively"
 ```
 
@@ -623,8 +623,8 @@ git commit -m "feat(mac): run the fast local actions natively"
 Keeping parsing separate from the socket is what makes it testable — `handleToolCall` itself can never be unit-tested, because it needs a live Realtime connection.
 
 **Files:**
-- Modify: `macos/OpenClicky/OpenClicky/MacActions.swift` (append the parser)
-- Modify: `macos/OpenClicky/OpenClickyTests/MacActionsTests.swift` (append a parser suite)
+- Modify: `macos/HiKlickey/HiKlickey/MacActions.swift` (append the parser)
+- Modify: `macos/HiKlickey/HiKlickeyTests/MacActionsTests.swift` (append a parser suite)
 
 **Interfaces:**
 - Consumes: `MacAction`, `MacActionLocation` from Tasks 1–2.
@@ -632,7 +632,7 @@ Keeping parsing separate from the socket is what makes it testable — `handleTo
 
 - [ ] **Step 1: Write the failing test**
 
-Append to `macos/OpenClicky/OpenClickyTests/MacActionsTests.swift`:
+Append to `macos/HiKlickey/HiKlickeyTests/MacActionsTests.swift`:
 
 ```swift
 struct MacActionParsingTests {
@@ -672,14 +672,14 @@ struct MacActionParsingTests {
 - [ ] **Step 2: Run the test to verify it fails**
 
 ```bash
-cd macos/OpenClicky && xcodebuild test -project OpenClicky.xcodeproj -scheme OpenClicky -destination 'platform=macOS' -only-testing:OpenClickyTests/MacActionParsingTests 2>&1 | tail -20
+cd macos/HiKlickey && xcodebuild test -project HiKlickey.xcodeproj -scheme HiKlickey -destination 'platform=macOS' -only-testing:HiKlickeyTests/MacActionParsingTests 2>&1 | tail -20
 ```
 
 Expected: build failure, `type 'MacAction' has no member 'parse'`.
 
 - [ ] **Step 3: Write the implementation**
 
-Append to `macos/OpenClicky/OpenClicky/MacActions.swift`:
+Append to `macos/HiKlickey/HiKlickey/MacActions.swift`:
 
 ```swift
 /// What the tool call turned out to be.
@@ -743,7 +743,7 @@ extension MacAction {
 - [ ] **Step 4: Run the test to verify it passes**
 
 ```bash
-cd macos/OpenClicky && xcodebuild test -project OpenClicky.xcodeproj -scheme OpenClicky -destination 'platform=macOS' -only-testing:OpenClickyTests/MacActionParsingTests 2>&1 | grep -E "passed|failed|TEST (SUCCEEDED|FAILED)"
+cd macos/HiKlickey && xcodebuild test -project HiKlickey.xcodeproj -scheme HiKlickey -destination 'platform=macOS' -only-testing:HiKlickeyTests/MacActionParsingTests 2>&1 | grep -E "passed|failed|TEST (SUCCEEDED|FAILED)"
 ```
 
 Expected: 4 tests passed, `** TEST SUCCEEDED **`.
@@ -751,7 +751,7 @@ Expected: 4 tests passed, `** TEST SUCCEEDED **`.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add macos/OpenClicky/OpenClicky/MacActions.swift macos/OpenClicky/OpenClickyTests/MacActionsTests.swift
+git add macos/HiKlickey/HiKlickey/MacActions.swift macos/HiKlickey/HiKlickeyTests/MacActionsTests.swift
 git commit -m "feat(mac): parse fast-action tool calls off the Realtime session"
 ```
 
@@ -760,10 +760,10 @@ git commit -m "feat(mac): parse fast-action tool calls off the Realtime session"
 ### Task 4: Offer the tools on the Realtime session and dispatch them
 
 **Files:**
-- Modify: `macos/OpenClicky/OpenClicky/RealtimeVoiceClient.swift` — tool definitions in the `session.update` payload (around line 254–282), the instructions string (line 129–142), the callback property (near line 79), and the dispatch in `handleToolCall` (around line 645–655)
-- Modify: `macos/OpenClicky/OpenClicky/CompanionManager.swift:212` — supply the live runner
-- Modify: `macos/OpenClicky/OpenClicky/OpenClickyApp.swift:83` and `:146` — the two smoke-test stubs
-- Test: `macos/OpenClicky/OpenClickyTests/MacActionsTests.swift` (append)
+- Modify: `macos/HiKlickey/HiKlickey/RealtimeVoiceClient.swift` — tool definitions in the `session.update` payload (around line 254–282), the instructions string (line 129–142), the callback property (near line 79), and the dispatch in `handleToolCall` (around line 645–655)
+- Modify: `macos/HiKlickey/HiKlickey/CompanionManager.swift:212` — supply the live runner
+- Modify: `macos/HiKlickey/HiKlickey/HiKlickeyApp.swift:83` and `:146` — the two smoke-test stubs
+- Test: `macos/HiKlickey/HiKlickeyTests/MacActionsTests.swift` (append)
 
 **Interfaces:**
 - Consumes: `MacAction.parse`, `MacActionRunner.live`, `MacActionOutcome.spokenSentence`.
@@ -771,7 +771,7 @@ git commit -m "feat(mac): parse fast-action tool calls off the Realtime session"
 
 - [ ] **Step 1: Write the failing test**
 
-Append to `macos/OpenClicky/OpenClickyTests/MacActionsTests.swift`:
+Append to `macos/HiKlickey/HiKlickeyTests/MacActionsTests.swift`:
 
 ```swift
 struct FastActionToolDefinitionTests {
@@ -802,7 +802,7 @@ struct FastActionToolDefinitionTests {
 - [ ] **Step 2: Run the test to verify it fails**
 
 ```bash
-cd macos/OpenClicky && xcodebuild test -project OpenClicky.xcodeproj -scheme OpenClicky -destination 'platform=macOS' -only-testing:OpenClickyTests/FastActionToolDefinitionTests 2>&1 | tail -20
+cd macos/HiKlickey && xcodebuild test -project HiKlickey.xcodeproj -scheme HiKlickey -destination 'platform=macOS' -only-testing:HiKlickeyTests/FastActionToolDefinitionTests 2>&1 | tail -20
 ```
 
 Expected: build failure, `type 'RealtimeVoiceClient' has no member 'fastActionToolDefinitions'`.
@@ -820,7 +820,7 @@ In `RealtimeVoiceClient.swift`, add the callback next to `onAgentTask` (line 79)
 Add the tool definitions as a static function on `RealtimeVoiceClient` (put it directly above the function that builds the `session.update` payload):
 
 ```swift
-    /// The local actions OpenClicky performs itself. Typed arguments only: `location` is a closed
+    /// The local actions HiKlickey performs itself. Typed arguments only: `location` is a closed
     /// set and there is no path or command anywhere in the schema, so a mishearing cannot widen
     /// what the fast lane is able to do. See MacActions.swift.
     static func fastActionToolDefinitions() -> [[String: Any]] {
@@ -828,7 +828,7 @@ Add the tool definitions as a static function on `RealtimeVoiceClient` (put it d
         let locationProperty: [String: Any] = [
             "type": "string",
             "enum": locations,
-            "description": "Which folder. Leave it out for OpenClicky's own workspace folder.",
+            "description": "Which folder. Leave it out for HiKlickey's own workspace folder.",
         ]
         return [
             [
@@ -914,7 +914,7 @@ In `handleToolCall`, add the fast-action branch before the existing `switch name
         switch MacAction.parse(toolName: name, arguments: arguments) {
         case .action(let action):
             let startedAt = Date()
-            let outcome = await onMacAction?(action) ?? .failed("OpenClicky is not available")
+            let outcome = await onMacAction?(action) ?? .failed("HiKlickey is not available")
             log("mac action: \(name) \(outcome.spokenSentence) in \(String(format: "%.2f", Date().timeIntervalSince(startedAt))) s")
             try? send(["type": "conversation.item.create", "item": ["type": "function_call_output", "call_id": callId, "output": outcome.spokenSentence]])
             requestContinuation(after: event)
@@ -957,7 +957,7 @@ In `CompanionManager.swift`, add the runner as a stored property next to `notchH
 ```swift
     /// Performs the fast local actions the Realtime session asks for (see MacActions.swift).
     private let macActionRunner = MacActionRunner.live(
-        workspaceDirectory: URL(fileURLWithPath: OpenClickyConfiguration.workspacePath)
+        workspaceDirectory: URL(fileURLWithPath: HiKlickeyConfiguration.workspacePath)
     )
 ```
 
@@ -965,12 +965,12 @@ and after the `onAgentTask` assignment at line 212, add:
 
 ```swift
         realtimeVoiceClient.onMacAction = { [weak self] action in
-            guard let self else { return .failed("OpenClicky is not available") }
+            guard let self else { return .failed("HiKlickey is not available") }
             return await self.macActionRunner.perform(action)
         }
 ```
 
-In `OpenClickyApp.swift`, next to each `client.onAgentTask = { task in "smoke agent would run: \(task)" }` (lines 83 and 146), add:
+In `HiKlickeyApp.swift`, next to each `client.onAgentTask = { task in "smoke agent would run: \(task)" }` (lines 83 and 146), add:
 
 ```swift
                 client.onMacAction = { action in .failed("smoke run does not perform \(action)") }
@@ -979,7 +979,7 @@ In `OpenClickyApp.swift`, next to each `client.onAgentTask = { task in "smoke ag
 - [ ] **Step 4: Run the full Swift suite**
 
 ```bash
-cd macos/OpenClicky && pkill -x OpenClicky; xcodebuild test -project OpenClicky.xcodeproj -scheme OpenClicky -destination 'platform=macOS' -only-testing:OpenClickyTests 2>&1 | grep -E "error:|\*\* TEST (SUCCEEDED|FAILED) \*\*"
+cd macos/HiKlickey && pkill -x HiKlickey; xcodebuild test -project HiKlickey.xcodeproj -scheme HiKlickey -destination 'platform=macOS' -only-testing:HiKlickeyTests 2>&1 | grep -E "error:|\*\* TEST (SUCCEEDED|FAILED) \*\*"
 ```
 
 Expected: `** TEST SUCCEEDED **`, and no test that passed before now fails.
@@ -987,7 +987,7 @@ Expected: `** TEST SUCCEEDED **`, and no test that passed before now fails.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add macos/OpenClicky/OpenClicky/RealtimeVoiceClient.swift macos/OpenClicky/OpenClicky/CompanionManager.swift macos/OpenClicky/OpenClicky/OpenClickyApp.swift macos/OpenClicky/OpenClickyTests/MacActionsTests.swift
+git add macos/HiKlickey/HiKlickey/RealtimeVoiceClient.swift macos/HiKlickey/HiKlickey/CompanionManager.swift macos/HiKlickey/HiKlickey/HiKlickeyApp.swift macos/HiKlickey/HiKlickeyTests/MacActionsTests.swift
 git commit -m "feat(mac): offer the fast local actions on the Realtime session"
 ```
 
@@ -998,10 +998,10 @@ git commit -m "feat(mac): offer the fast local actions on the Realtime session"
 Without this the two-second claim cannot be checked. Task 4 already logs fast actions; this adds the agent lane's missing end line.
 
 **Files:**
-- Modify: `macos/OpenClicky/OpenClicky/RealtimeVoiceClient.swift` — the `send_to_agent` case (around line 648)
+- Modify: `macos/HiKlickey/HiKlickey/RealtimeVoiceClient.swift` — the `send_to_agent` case (around line 648)
 
 **Interfaces:**
-- Consumes: the existing `log(_:)` helper, which writes to `~/Library/Logs/OpenClicky/app.log`.
+- Consumes: the existing `log(_:)` helper, which writes to `~/Library/Logs/HiKlickey/app.log`.
 - Produces: an `agent task finished:` line carrying elapsed seconds.
 
 - [ ] **Step 1: Write the implementation**
@@ -1022,13 +1022,13 @@ There is no unit test for this step: it is one log line on a path that needs a l
 - [ ] **Step 2: Verify by hand**
 
 ```bash
-cd macos/OpenClicky && pkill -x OpenClicky && scripts/release.sh --no-notarize && open /Applications/OpenClicky.app
+cd macos/HiKlickey && pkill -x HiKlickey && scripts/release.sh --no-notarize && open /Applications/HiKlickey.app
 ```
 
 Hold the talk shortcut and say "summarise what's on my screen" (a request that must reach the agent lane), then:
 
 ```bash
-grep "agent task" ~/Library/Logs/OpenClicky/app.log | tail -2
+grep "agent task" ~/Library/Logs/HiKlickey/app.log | tail -2
 ```
 
 Expected: an `agent task:` line followed by an `agent task finished in N.NN s` line.
@@ -1036,7 +1036,7 @@ Expected: an `agent task:` line followed by an `agent task finished in N.NN s` l
 - [ ] **Step 3: Commit**
 
 ```bash
-git add macos/OpenClicky/OpenClicky/RealtimeVoiceClient.swift
+git add macos/HiKlickey/HiKlickey/RealtimeVoiceClient.swift
 git commit -m "feat(mac): log how long each agent run took"
 ```
 
@@ -1149,7 +1149,7 @@ Add `import fs from "node:fs";` at the top of `agent/src/config.ts` if it is not
 In `skills/ModelInstructions.md`, in the "Workflow routing:" list, add as the first two bullets:
 
 ```markdown
-- OpenClicky performs simple local actions itself before you are involved — opening an app, opening a URL, creating a single folder, revealing a file, volume and media keys. Those requests do not reach you; do not plan around them or offer to do them faster.
+- HiKlickey performs simple local actions itself before you are involved — opening an app, opening a URL, creating a single folder, revealing a file, volume and media keys. Those requests do not reach you; do not plan around them or offer to do them faster.
 - do not enumerate MCP resources to find out whether Computer Use exists. The attached tools are already in your tool list: if the `computer-use` server is there, use it per the `cua-driver` contract; if it is not, use the shell directly for local file and app actions rather than searching for an alternative.
 ```
 
@@ -1174,9 +1174,9 @@ Expected: `resolveCuaDriverBin` appears in the built output. (The app runs `agen
 - [ ] **Step 6: Verify the server is attached**
 
 ```bash
-export OPENCLICKY_TOKEN="$(python3 -c "import json,os;print(json.load(open(os.path.expanduser('~/.openclicky/shell.json')))['token'])")"
-node agent/dist/cli.js run "say ready" --events --cwd ~/OpenClicky > /dev/null 2>&1
-grep -A2 "mcp_servers.computer-use" ~/.openclicky/codex-home/config.toml
+export HiKlickey_TOKEN="$(python3 -c "import json,os;print(json.load(open(os.path.expanduser('~/.HiKlickey/shell.json')))['token'])")"
+node agent/dist/cli.js run "say ready" --events --cwd ~/HiKlickey > /dev/null 2>&1
+grep -A2 "mcp_servers.computer-use" ~/.HiKlickey/codex-home/config.toml
 ```
 
 Expected: the `[mcp_servers.computer-use]` block with the driver's path.
@@ -1193,8 +1193,8 @@ git commit -m "fix(agent): attach the Computer Use server the instructions assum
 ### Task 7: Measure it
 
 **Files:**
-- Create: `macos/OpenClicky/scripts/measure-actions.sh`
-- Modify: `macos/OpenClicky/AGENTS.md` — the Key Files table and Build & Run section
+- Create: `macos/HiKlickey/scripts/measure-actions.sh`
+- Modify: `macos/HiKlickey/AGENTS.md` — the Key Files table and Build & Run section
 
 **Interfaces:**
 - Consumes: the `mac action:` and `agent task finished in` log lines from Tasks 4–5.
@@ -1202,7 +1202,7 @@ git commit -m "fix(agent): attach the Computer Use server the instructions assum
 
 - [ ] **Step 1: Write the script**
 
-Create `macos/OpenClicky/scripts/measure-actions.sh`:
+Create `macos/HiKlickey/scripts/measure-actions.sh`:
 
 ```bash
 #!/usr/bin/env bash
@@ -1216,7 +1216,7 @@ Create `macos/OpenClicky/scripts/measure-actions.sh`:
 # p95 under 2 s for open_app and create_folder.
 set -euo pipefail
 
-LOG="$HOME/Library/Logs/OpenClicky/app.log"
+LOG="$HOME/Library/Logs/HiKlickey/app.log"
 VERB="${1:-}"
 [[ -f "$LOG" ]] || { echo "no log at $LOG — run the app first"; exit 1; }
 
@@ -1241,13 +1241,13 @@ grep -E "mac action: [a-z_]+ .* in [0-9.]+ s" "$LOG" \
 ```
 
 ```bash
-chmod +x macos/OpenClicky/scripts/measure-actions.sh
+chmod +x macos/HiKlickey/scripts/measure-actions.sh
 ```
 
 - [ ] **Step 2: Install the build and exercise every verb**
 
 ```bash
-cd macos/OpenClicky && pkill -x OpenClicky && scripts/release.sh --no-notarize && open /Applications/OpenClicky.app
+cd macos/HiKlickey && pkill -x HiKlickey && scripts/release.sh --no-notarize && open /Applications/HiKlickey.app
 ```
 
 Hold the talk shortcut and say each of these, waiting for the reply between them:
@@ -1270,16 +1270,16 @@ Expected: `open_app` and `create_folder` p95 under 2.00 s. If either is above, d
 
 - [ ] **Step 4: Update the docs**
 
-In `macos/OpenClicky/AGENTS.md`, add to the Key Files table after the `AppConnectPrompt.swift` row:
+In `macos/HiKlickey/AGENTS.md`, add to the Key Files table after the `AppConnectPrompt.swift` row:
 
 ```markdown
-| `MacActions.swift` | ~330 | The fast lane: the local actions OpenClicky performs itself instead of routing them to Codex — `open_app`, `open_url`, `create_folder`, `reveal_in_finder`, `set_volume`, `media_control`, offered to the Realtime session as tools next to `point_at`. Typed arguments only: `location` is a closed enum (desktop/downloads/documents/workspace/home), names are rejected if they could escape it, and only http(s) URLs open — a mishearing can misname a folder but cannot produce a command. Each action returns one sentence, which is what the assistant says. About two seconds against twelve through the agent lane; anything outside the set still goes to `send_to_agent`. Unit-tested. |
+| `MacActions.swift` | ~330 | The fast lane: the local actions HiKlickey performs itself instead of routing them to Codex — `open_app`, `open_url`, `create_folder`, `reveal_in_finder`, `set_volume`, `media_control`, offered to the Realtime session as tools next to `point_at`. Typed arguments only: `location` is a closed enum (desktop/downloads/documents/workspace/home), names are rejected if they could escape it, and only http(s) URLs open — a mishearing can misname a folder but cannot produce a command. Each action returns one sentence, which is what the assistant says. About two seconds against twelve through the agent lane; anything outside the set still goes to `send_to_agent`. Unit-tested. |
 ```
 
 And in the Build & Run section, after the `release.sh` lines:
 
 ```markdown
-`scripts/measure-actions.sh` reports p50/p95 per verb from `~/Library/Logs/OpenClicky/app.log`
+`scripts/measure-actions.sh` reports p50/p95 per verb from `~/Library/Logs/HiKlickey/app.log`
 (`mac action:` and `agent task finished in` lines). The fast lane's acceptance number is p95 under
 2 s for `open_app` and `create_folder`.
 ```
@@ -1287,7 +1287,7 @@ And in the Build & Run section, after the `release.sh` lines:
 - [ ] **Step 5: Commit**
 
 ```bash
-git add macos/OpenClicky/scripts/measure-actions.sh macos/OpenClicky/AGENTS.md
+git add macos/HiKlickey/scripts/measure-actions.sh macos/HiKlickey/AGENTS.md
 git commit -m "test(mac): measure the fast lane from the app's own log"
 ```
 

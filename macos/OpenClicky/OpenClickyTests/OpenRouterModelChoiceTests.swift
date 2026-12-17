@@ -1,6 +1,6 @@
 //
 //  OpenRouterModelChoiceTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  Settings → Keys → OpenRouter → Model (issue #77): the model typed there is the one the answer
 //  request names, empty or blank means the default, and what the field writes is what shell.json's
@@ -9,7 +9,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct OpenRouterModelChoiceTests {
     private let onlyOpenRouter = ProviderCredentials(openAIKey: nil, anthropicKey: nil, accountToken: nil, openRouterKey: "sk-or-test")
@@ -55,7 +55,7 @@ struct OpenRouterModelChoiceTests {
 
     @Test func aShellJSONOverrideDecodes() throws {
         let json = Data(#"{"openRouterApiKey":"sk-or-test","answerModels":{"openRouter":"openai/gpt-4.1-mini"}}"#.utf8)
-        let settings = try JSONDecoder().decode(OpenClickyShellSettings.self, from: json)
+        let settings = try JSONDecoder().decode(HiKlickeyShellSettings.self, from: json)
         #expect(AnswerModelOverrides.model(for: .openRouter, in: settings.answerModels ?? [:]) == "openai/gpt-4.1-mini")
     }
 }

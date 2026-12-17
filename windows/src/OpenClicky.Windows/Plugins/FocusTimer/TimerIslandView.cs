@@ -1,6 +1,6 @@
 //
 //  TimerIslandView.cs
-//  OpenClicky (Windows port of Plugins/Timer/TimerIslandView.swift and TimerStore.playChime)
+//  HiKlickey (Windows port of Plugins/Timer/TimerIslandView.swift and TimerStore.playChime)
 //
 //  The Timer plugin's view: a focus/break cycle or a stopwatch, the time large, the phase above it,
 //  start/pause and reset on the right, the mode switch on top. The app's one TimerStore lives here
@@ -14,13 +14,13 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Plugins.FocusTimer;
-using OpenClicky.Windows.Island;
-using OpenClicky.Windows.Theme;
-using static OpenClicky.Windows.Island.IslandUi;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Plugins.FocusTimer;
+using HiKlickey.Windows.Island;
+using HiKlickey.Windows.Theme;
+using static HiKlickey.Windows.Island.IslandUi;
 
-namespace OpenClicky.Windows.Plugins.FocusTimer;
+namespace HiKlickey.Windows.Plugins.FocusTimer;
 
 internal sealed class TimerIslandView : Grid, IIslandContent
 {

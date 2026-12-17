@@ -1,5 +1,5 @@
 // What the ask lane says (or does not say) when an answer does not arrive normally: the logic
-// parts of macos/OpenClicky/OpenClicky/CompanionManager.swift that AskLaneFailureTests covers.
+// parts of macos/HiKlickey/HiKlickey/CompanionManager.swift that AskLaneFailureTests covers.
 //
 // Windows: URLError's codes become .NET's exceptions. A cancelled question is an
 // OperationCanceledException (TaskCanceledException included) that is not HttpClient's own
@@ -7,9 +7,9 @@
 // timeouts (TimeoutException, or a TaskCanceledException carrying one).
 
 using System.Net.Http;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Answers;
+namespace HiKlickey.Core.Answers;
 
 /// <summary>
 /// The screenshot for a question could not be taken, as opposed to the backend failing
@@ -123,12 +123,12 @@ public static class AskLaneFailures
         {
             return screenRecordingAllowed
                 ? "i couldn't see your screen just now. please ask again."
-                : "screen recording is off for openclicky. turn it on in settings, privacy and security, screen recording.";
+                : "screen recording is off for HiKlickey. turn it on in settings, privacy and security, screen recording.";
         }
-        if (IsUnreachable(error)) return "i couldn't reach openclicky. check your internet and ask again.";
+        if (IsUnreachable(error)) return "i couldn't reach HiKlickey. check your internet and ask again.";
         if (RefusedQuestion(error) is { Status: 401 or 403 })
         {
-            return "something went wrong talking to the openclicky backend. check the backend and your token in the settings file.";
+            return "something went wrong talking to the HiKlickey backend. check the backend and your token in the settings file.";
         }
         // Not an HTTP refusal: the stream had started when Anthropic reported the failure (as the Mac says it, outage or not).
         if (error is ClaudeApiException { Code: ClaudeAPI.MidStreamErrorCode }) return "the answer stopped partway. please ask again.";

@@ -1,8 +1,8 @@
-// Port of macos/OpenClicky/OpenClickyTests/SpokenNumbersTests.swift.
+// Port of macos/HiKlickey/HiKlickeyTests/SpokenNumbersTests.swift.
 
-using OpenClicky.Core.Dictation;
+using HiKlickey.Core.Dictation;
 
-namespace OpenClicky.Core.Tests.Dictation;
+namespace HiKlickey.Core.Tests.Dictation;
 
 public class SpokenNumbersTests
 {

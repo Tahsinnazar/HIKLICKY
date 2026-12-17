@@ -1,6 +1,6 @@
 //
 //  ScreenNavigationTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The pure parts of moving around by voice: how far a scroll goes, which clicks are left to the
 //  person, the coordinate flip for events, and the Spotlight query a spoken name becomes.
@@ -9,7 +9,7 @@
 import CoreGraphics
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct ScreenNavigationTests {
 

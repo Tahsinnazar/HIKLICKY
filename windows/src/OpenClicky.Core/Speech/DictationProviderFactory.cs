@@ -2,10 +2,10 @@
 // built as, the Mac's DictationEngineResolver.makeProvider. The offline engine needs the Platform's
 // Windows speech recogniser, so the factory is made with it at startup.
 
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 public sealed class DictationProviderFactory(IOfflineSpeechRecognizer offlineRecognizer) : IDictationProviderFactory
 {
@@ -25,7 +25,7 @@ public sealed class DictationProviderFactory(IOfflineSpeechRecognizer offlineRec
         new SarvamTranscriptionProvider(() => language().Code, unavailableReason: DictationEngineResolver.SarvamUnavailableReason);
 
     /// <summary>OpenAI's transcription: on the person's own OpenAI key, else the backend's /agent/transcribe (the router decides).</summary>
-    public IBuddyTranscriptionProvider MakeOpenClicky(Func<string?> bareLanguageCode) => new OpenAIAudioTranscriptionProvider(bareLanguageCode);
+    public IBuddyTranscriptionProvider MakeHiKlickey(Func<string?> bareLanguageCode) => new OpenAIAudioTranscriptionProvider(bareLanguageCode);
 
     public IBuddyTranscriptionProvider MakeAssemblyAI(Func<string?> bareLanguageCode) => new AssemblyAIStreamingTranscriptionProvider(bareLanguageCode);
     public IBuddyTranscriptionProvider MakeServer(Func<string?> bareLanguageCode) => new SpeechServerTranscriptionProvider(bareLanguageCode);

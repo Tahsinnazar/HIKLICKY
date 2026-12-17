@@ -7,13 +7,13 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace OpenClicky.Core.Configuration;
+namespace HiKlickey.Core.Configuration;
 
 public static class DeviceIdentity
 {
     public static string Hash(string platformUuid)
     {
-        var digest = SHA256.HashData(Encoding.UTF8.GetBytes($"openclicky-device-v1:{platformUuid}"));
+        var digest = SHA256.HashData(Encoding.UTF8.GetBytes($"HiKlickey-device-v1:{platformUuid}"));
         return Convert.ToHexString(digest).ToLowerInvariant();
     }
 

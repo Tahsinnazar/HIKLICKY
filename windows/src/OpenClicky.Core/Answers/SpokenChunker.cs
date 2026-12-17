@@ -1,4 +1,4 @@
-// Port of macos/OpenClicky/OpenClicky/SpokenChunker.swift
+// Port of macos/HiKlickey/HiKlickey/SpokenChunker.swift
 //
 // Cuts Claude's streamed answer into pieces the voice can start on before the answer is finished.
 // The first sentence goes out the moment it ends (once it is at least `firstChunkMinimum`
@@ -26,7 +26,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 
-namespace OpenClicky.Core.Answers;
+namespace HiKlickey.Core.Answers;
 
 public sealed class SpokenChunker
 {

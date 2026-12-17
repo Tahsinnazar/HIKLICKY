@@ -1,8 +1,8 @@
 """Where point_at lands: snapped to the element's text, else located by Claude, else the guess."""
 
-from openclicky_linux import grounding
-from openclicky_linux.config import LinuxSettings
-from openclicky_linux.grounding import TextLine, grounding_prompt, locate_text, parse_located, resolve
+from HiKlickey_linux import grounding
+from HiKlickey_linux.config import LinuxSettings
+from HiKlickey_linux.grounding import TextLine, grounding_prompt, locate_text, parse_located, resolve
 
 LINES = [TextLine("File Edit View", 0, 0, 140, 20), TextLine("Export as PDF", 300, 200, 130, 20),
          TextLine("Edit", 300, 300, 40, 20), TextLine("Edit", 300, 340, 40, 20)]

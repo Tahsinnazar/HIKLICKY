@@ -1,6 +1,6 @@
 """Every take, on this computer, in SQLite: what was heard, what was written, where it went. The Mac's
 `TakeStore.swift` with the same tables and columns (so a database can be read by either), at
-`$XDG_DATA_HOME/openclicky/dictation.sqlite`. Nothing in it ever leaves the computer; incognito
+`$XDG_DATA_HOME/HiKlickey/dictation.sqlite`. Nothing in it ever leaves the computer; incognito
 (Settings) keeps takes out of it, and the Words window's history can delete one or all.
 
 A take an engine could not finish keeps its audio beside it (`TakeAudioStore`, the Mac's), so the
@@ -52,7 +52,7 @@ COLUMNS = ("id", "created_at", "mode", "status", "raw_text", "formatted_text", "
 
 def default_path() -> Path:
     base = os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local" / "share")
-    return Path(base) / "openclicky" / "dictation.sqlite"
+    return Path(base) / "HiKlickey" / "dictation.sqlite"
 
 
 @dataclass

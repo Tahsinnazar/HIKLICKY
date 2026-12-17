@@ -3,9 +3,9 @@
 //   built-in (0, 0, 1512 × 982), external above it at (-173, -1080, 1920 × 1080),
 //   the Mac's dock point (756, 944) is 38 below the built-in display's top edge → (756, 38).
 
-using OpenClicky.Core.Pointing;
+using HiKlickey.Core.Pointing;
 
-namespace OpenClicky.Core.Tests.Pointing;
+namespace HiKlickey.Core.Tests.Pointing;
 
 public class CursorFlightPlannerTests
 {

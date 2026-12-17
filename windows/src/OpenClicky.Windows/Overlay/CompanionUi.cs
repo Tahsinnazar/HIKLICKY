@@ -1,6 +1,6 @@
 //
 //  CompanionUi.cs
-//  OpenClicky (Windows)
+//  HiKlickey (Windows)
 //
 //  The floating companion UI in one place for the composition root: the pointer overlay, the
 //  islands, the orb and the agent result card, with their models, and the little wiring that is
@@ -9,8 +9,8 @@
 //  is the orchestrator's: it drives the models and listens to their events.
 //
 //  Wired (CompanionManager + AppComposition), kept as the map: for the composition root / CompanionManager port:
-//   - App startup: `--openclicky-ui-demo` → Overlay.UiDemo.Run(); merge Theme/OpenClickyTheme.xaml into
-//     App.Resources if XAML views want the tokens; set <ApplicationIcon>Assets\OpenClicky.ico</ApplicationIcon>.
+//   - App startup: `--HiKlickey-ui-demo` → Overlay.UiDemo.Run(); merge Theme/HiKlickeyTheme.xaml into
+//     App.Resources if XAML views want the tokens; set <ApplicationIcon>Assets\HiKlickey.ico</ApplicationIcon>.
 //   - Mirror CompanionManager state into the models: OverlayModel.VoiceState / CurrentAudioPowerLevel /
 //     IsPointerAwake (PointerPresenceTracker on a 30 Hz mouse sample), IslandCompanionModel's VoiceState,
 //     AgentActivityText, LastTranscript, AnsweringSourceName, IsAlwaysListening, IsDictatingToFrontApp,
@@ -30,17 +30,17 @@
 //   - The Ctrl-twice shortcut → IslandCompanionModel.OpenTextComposer(); a window coming forward → DismissPanels().
 //   - Transient mode: OverlayModel.ScheduleTransientHideIfNeeded() after each interaction, IsAnswerAudioPlaying
 //     from the speech queue; CancelTransientHide() + ShowOverlayOnAllScreens() on the hotkey.
-//   - Agent card: AgentResultCardModel.BeginLoading(threadId), then the thread read through the openclicky CLI;
+//   - Agent card: AgentResultCardModel.BeginLoading(threadId), then the thread read through the HiKlickey CLI;
 //     FollowUpRequested → submitTextToAgent.
 //
 
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Windows.Island;
-using OpenClicky.Windows.Orb;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Windows.Island;
+using HiKlickey.Windows.Orb;
 
-namespace OpenClicky.Windows.Overlay;
+namespace HiKlickey.Windows.Overlay;
 
 public sealed class CompanionUi : IDisposable
 {

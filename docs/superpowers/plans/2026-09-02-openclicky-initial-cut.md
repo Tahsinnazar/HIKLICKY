@@ -1,8 +1,8 @@
-# OpenClicky Initial Cut Implementation Plan
+# HiKlickey Initial Cut Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** A headless vertical slice of OpenClicky: a Hono backend that holds provider keys and verifies Supabase auth, a TypeScript bridge that drives Codex CLI over JSON-RPC stdio through that backend, and the ported skills/config that define agent behavior.
+**Goal:** A headless vertical slice of HiKlickey: a Hono backend that holds provider keys and verifies Supabase auth, a TypeScript bridge that drives Codex CLI over JSON-RPC stdio through that backend, and the ported skills/config that define agent behavior.
 
 **Architecture:** `agent/` spawns `codex app-server --stdio` with an isolated `CODEX_HOME` whose `config.toml` points Codex's model provider at `backend/` (`wire_api = "responses"`, session token via `env_key`). `backend/` is a single Hono app that runs under Node (`@hono/node-server`) and Cloudflare Workers unchanged; it verifies Supabase JWTs, mints short-lived HS256 session tokens, and streams proxied OpenAI Responses / Chat Completions / Anthropic Messages calls. `skills/` + `config/` are static assets rendered into the Codex home at run time.
 
@@ -16,16 +16,16 @@
 - No secrets copied from reference material (no PostHog/Sentry/Supabase values).
 - Skip the proprietary `powerpoint` skill (it is not in the reference set anyway).
 - Do NOT implement: SwiftUI shell, voice/realtime, cua-driver wiring, Composio, paywall, PostHog, Sentry, Sparkle. Stub/TODO only.
-- Rebrand `HeyClicky`/`Clicky` → `OpenClicky`; `clicky-*` skill names → `openclicky-*`; leave `cua-driver`, `doc`, `frontend-design`, `obsidian`, `pdf`, `spreadsheet`, `vercel-deploy` names as-is.
+- Rebrand `HeyClicky`/`Clicky` → `HiKlickey`; `clicky-*` skill names → `HiKlickey-*`; leave `cua-driver`, `doc`, `frontend-design`, `obsidian`, `pdf`, `spreadsheet`, `vercel-deploy` names as-is.
 - Remove `clicky-crons` from the Codex config.
 - Backend default port `8787`; agent default `--backend-url http://localhost:8787`.
-- Codex 0.152.1 facts (verified by probe): `wire_api = "chat"` is rejected, so the backend MUST proxy `POST /v1/responses`; `thread/resume` needs the same `CODEX_HOME` across runs, so the isolated home is stable (`~/.openclicky/codex-home`), not per-run temp; shell tool is `exec_command` with `{cmd: string}`; server approval requests are `item/commandExecution/requestApproval` and `item/fileChange/requestApproval` answered with `{decision: "accept"}`.
+- Codex 0.152.1 facts (verified by probe): `wire_api = "chat"` is rejected, so the backend MUST proxy `POST /v1/responses`; `thread/resume` needs the same `CODEX_HOME` across runs, so the isolated home is stable (`~/.HiKlickey/codex-home`), not per-run temp; shell tool is `exec_command` with `{cmd: string}`; server approval requests are `item/commandExecution/requestApproval` and `item/fileChange/requestApproval` answered with `{decision: "accept"}`.
 - No git commits (harness rule: commit only when the user asks). Steps that say "Commit" are replaced by "Verify" checkpoints.
 
 ## File Structure
 
 ```
-openclicky/
+HiKlickey/
   package.json                 # npm workspaces: backend, agent; build/test/dev scripts
   tsconfig.base.json           # shared strict TS settings
   .env.example                 # every env var documented
@@ -48,10 +48,10 @@ openclicky/
     src/artifacts.ts           # workspace snapshot diff + fileChange extraction
     src/codex.ts               # CodexAgent: spawn, initialize, run/resume turn
     src/ask.ts                 # lightweight chat completion via backend (SSE)
-    src/cli.ts                 # `openclicky run|ask|token`
+    src/cli.ts                 # `HiKlickey run|ask|token`
     test/*.test.ts, test/integration.test.ts
   skills/                      # ModelInstructions.md + 15 ported skills + ATTRIBUTION.md
-  config/codex-config.toml     # template with {{OPENCLICKY_ROOT}}, {{BACKEND_URL}}, {{WORKSPACE}}
+  config/codex-config.toml     # template with {{HiKlickey_ROOT}}, {{BACKEND_URL}}, {{WORKSPACE}}
   scripts/port-skills.mjs      # reproducible port of reference skills → skills/
 ```
 
@@ -69,7 +69,7 @@ openclicky/
 
 ```json
 {
-  "name": "openclicky",
+  "name": "HiKlickey",
   "private": true,
   "version": "0.1.0",
   "description": "Open-source macOS AI voice assistant (headless initial cut)",
@@ -104,7 +104,7 @@ openclicky/
 
 - [ ] **Step 3: Write `.gitignore`** (`node_modules/`, `dist/`, `.env`, `.dev.vars`, `.wrangler/`, `*.log`)
 
-- [ ] **Step 4: Write `.env.example`** documenting `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_JWT_SECRET`, `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_MODEL`, `ANTHROPIC_API_KEY`, `BACKEND_URL`, `SESSION_TOKEN_SECRET`, `SESSION_TOKEN_TTL_SECONDS`, `OPENCLICKY_TOKEN`, `OPENCLICKY_CODEX_HOME`, `OPENCLICKY_WORKSPACE`, `OPENCLICKY_MODEL`, with one comment line each saying which side reads it.
+- [ ] **Step 4: Write `.env.example`** documenting `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_JWT_SECRET`, `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_MODEL`, `ANTHROPIC_API_KEY`, `BACKEND_URL`, `SESSION_TOKEN_SECRET`, `SESSION_TOKEN_TTL_SECONDS`, `HiKlickey_TOKEN`, `HiKlickey_CODEX_HOME`, `HiKlickey_WORKSPACE`, `HiKlickey_MODEL`, with one comment line each saying which side reads it.
 
 - [ ] **Step 5: Verify** — `node -e "JSON.parse(require('fs').readFileSync('package.json','utf8'))"` exits 0.
 
@@ -133,7 +133,7 @@ openclicky/
 
 ```json
 {
-  "name": "@openclicky/backend",
+  "name": "@HiKlickey/backend",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -256,7 +256,7 @@ import { getEnv, type Env } from "./env.js";
 
 export class AuthError extends Error { status = 401; }
 export type Principal = { sub: string; email?: string; via: "supabase" | "session" };
-const SESSION_TYP = "openclicky-session";
+const SESSION_TYP = "HiKlickey-session";
 const enc = (s: string) => new TextEncoder().encode(s);
 
 export function bearerFrom(header: string | undefined): string | undefined {
@@ -292,7 +292,7 @@ export async function issueSessionToken(p: { sub: string; email?: string }, env:
   const expiresAt = Math.floor(Date.now() / 1000) + ttl;
   const token = await new SignJWT({ email: p.email })
     .setProtectedHeader({ alg: "HS256", typ: SESSION_TYP })
-    .setSubject(p.sub).setIssuedAt().setExpirationTime(expiresAt).setIssuer("openclicky-backend")
+    .setSubject(p.sub).setIssuedAt().setExpirationTime(expiresAt).setIssuer("HiKlickey-backend")
     .sign(enc(env.SESSION_TOKEN_SECRET));
   return { token, expiresAt };
 }
@@ -303,7 +303,7 @@ export async function verifySessionToken(token: string, env: Env): Promise<Princ
   try { header = decodeProtectedHeader(token); } catch { throw new AuthError("malformed token"); }
   if (header.typ !== SESSION_TYP) throw new AuthError("not a session token");
   try {
-    const { payload } = await jwtVerify(token, enc(env.SESSION_TOKEN_SECRET), { algorithms: ["HS256"], issuer: "openclicky-backend" });
+    const { payload } = await jwtVerify(token, enc(env.SESSION_TOKEN_SECRET), { algorithms: ["HS256"], issuer: "HiKlickey-backend" });
     return { sub: String(payload.sub), email: payload.email as string | undefined, via: "session" };
   } catch (e) { throw new AuthError(`invalid session token: ${(e as Error).message}`); }
 }
@@ -502,7 +502,7 @@ import app from "./app.js";
 loadDotenv({ path: path.resolve(process.cwd(), ".dev.vars"), quiet: true });
 loadDotenv({ path: path.resolve(process.cwd(), "../.env"), quiet: true });
 const port = Number(process.env.PORT ?? 8787);
-serve({ fetch: app.fetch, port }, (info) => console.log(`openclicky backend listening on http://localhost:${info.port}`));
+serve({ fetch: app.fetch, port }, (info) => console.log(`HiKlickey backend listening on http://localhost:${info.port}`));
 ```
 
 - [ ] **Step 6: Write `backend/wrangler.toml`**, `backend/.dev.vars.example`, `backend/scripts/mint-dev-jwt.mjs` (reads `.dev.vars` for `SUPABASE_JWT_SECRET`, prints an HS256 JWT with `sub=dev-user`, `role=authenticated`, `exp=+24h`; args `--sub`, `--email`).
@@ -519,30 +519,30 @@ serve({ fetch: app.fetch, port }, (info) => console.log(`openclicky backend list
 - Create: `scripts/port-skills.mjs`, `skills/**` (generated), `skills/ATTRIBUTION.md`, `config/codex-config.toml`
 
 **Interfaces:**
-- Produces: `skills/ModelInstructions.md`; 15 skill dirs (`openclicky-artifacts`, `openclicky-build-preview`, `openclicky-creative-studio`, `openclicky-dev-setup-doctor`, `openclicky-email-assistant`, `openclicky-google-workspace`, `openclicky-repo-operator`, `openclicky-research-report`, `cua-driver`, `doc`, `frontend-design`, `obsidian`, `pdf`, `spreadsheet`, `vercel-deploy`); `config/codex-config.toml` template with placeholders `{{OPENCLICKY_ROOT}}`, `{{BACKEND_URL}}`, `{{WORKSPACE}}`.
+- Produces: `skills/ModelInstructions.md`; 15 skill dirs (`HiKlickey-artifacts`, `HiKlickey-build-preview`, `HiKlickey-creative-studio`, `HiKlickey-dev-setup-doctor`, `HiKlickey-email-assistant`, `HiKlickey-google-workspace`, `HiKlickey-repo-operator`, `HiKlickey-research-report`, `cua-driver`, `doc`, `frontend-design`, `obsidian`, `pdf`, `spreadsheet`, `vercel-deploy`); `config/codex-config.toml` template with placeholders `{{HiKlickey_ROOT}}`, `{{BACKEND_URL}}`, `{{WORKSPACE}}`.
 
-- [ ] **Step 1: Write `scripts/port-skills.mjs`**: copies each dir under `reference/clicky-bundled-skills/` to `skills/` (renaming `clicky-*` → `openclicky-*`), rewrites text files (`.md`, `.yaml`, `.sh`, `.py`) with rules: `HeyClicky` → `OpenClicky`; `\bClicky\b` → `OpenClicky`; `\bclicky-(artifacts|build-preview|creative-studio|dev-setup-doctor|email-assistant|google-workspace|repo-operator|research-report|crons|scheduled-crons)\b` → `openclicky-$1`; `.clicky-preview.log` → `.openclicky-preview.log`; frontmatter `name: clicky-x` → `name: openclicky-x`. Also writes `skills/ModelInstructions.md` from `reference/clicky-model-instructions-verbatim.md` with the same rules. Skips any dir named `powerpoint`. Binary files (`.png`, `.svg`) copied byte-for-byte.
-- [ ] **Step 2: Run** `npm run port-skills`; verify `ls skills` shows 15 dirs + `ModelInstructions.md`; `grep -rIl 'HeyClicky\|clicky-' skills` returns nothing except `openclicky-*`.
+- [ ] **Step 1: Write `scripts/port-skills.mjs`**: copies each dir under `reference/clicky-bundled-skills/` to `skills/` (renaming `clicky-*` → `HiKlickey-*`), rewrites text files (`.md`, `.yaml`, `.sh`, `.py`) with rules: `HeyClicky` → `HiKlickey`; `\bClicky\b` → `HiKlickey`; `\bclicky-(artifacts|build-preview|creative-studio|dev-setup-doctor|email-assistant|google-workspace|repo-operator|research-report|crons|scheduled-crons)\b` → `HiKlickey-$1`; `.clicky-preview.log` → `.HiKlickey-preview.log`; frontmatter `name: clicky-x` → `name: HiKlickey-x`. Also writes `skills/ModelInstructions.md` from `reference/clicky-model-instructions-verbatim.md` with the same rules. Skips any dir named `powerpoint`. Binary files (`.png`, `.svg`) copied byte-for-byte.
+- [ ] **Step 2: Run** `npm run port-skills`; verify `ls skills` shows 15 dirs + `ModelInstructions.md`; `grep -rIl 'HeyClicky\|clicky-' skills` returns nothing except `HiKlickey-*`.
 - [ ] **Step 3: Write `skills/ATTRIBUTION.md`** (source: HeyClicky bundled skills reverse-engineered on 2026-09-02, rebranded; vercel-deploy keeps its own LICENSE.txt/ATTRIBUTION.md; `powerpoint` intentionally omitted).
 - [ ] **Step 4: Write `config/codex-config.toml`**:
 
 ```toml
-# OpenClicky Codex CLI config template.
-# Rendered by agent/src/codexHome.ts into $OPENCLICKY_CODEX_HOME/config.toml.
-# Placeholders: {{OPENCLICKY_ROOT}} {{BACKEND_URL}} {{WORKSPACE}} {{MODEL_LINE}}
+# HiKlickey Codex CLI config template.
+# Rendered by agent/src/codexHome.ts into $HiKlickey_CODEX_HOME/config.toml.
+# Placeholders: {{HiKlickey_ROOT}} {{BACKEND_URL}} {{WORKSPACE}} {{MODEL_LINE}}
 {{MODEL_LINE}}
-model_provider = "openclicky"
-model_instructions_file = "{{OPENCLICKY_ROOT}}/skills/ModelInstructions.md"
+model_provider = "HiKlickey"
+model_instructions_file = "{{HiKlickey_ROOT}}/skills/ModelInstructions.md"
 js_repl = true
 multi_agent = true
 
-# Keys stay server-side: Codex talks to the OpenClicky backend, which holds the real provider key.
-# Codex sends `Authorization: Bearer $OPENCLICKY_SESSION_TOKEN` (env_key) on every request.
-[model_providers.openclicky]
-name = "OpenClicky backend"
+# Keys stay server-side: Codex talks to the HiKlickey backend, which holds the real provider key.
+# Codex sends `Authorization: Bearer $HiKlickey_SESSION_TOKEN` (env_key) on every request.
+[model_providers.HiKlickey]
+name = "HiKlickey backend"
 base_url = "{{BACKEND_URL}}/v1"
 wire_api = "responses"          # Codex >= 0.15x rejects wire_api = "chat"
-env_key = "OPENCLICKY_SESSION_TOKEN"
+env_key = "HiKlickey_SESSION_TOKEN"
 requires_openai_auth = false
 supports_websockets = false
 
@@ -550,7 +550,7 @@ supports_websockets = false
 url = "https://developers.openai.com/mcp"
 
 [[skills.config]]
-path = "{{OPENCLICKY_ROOT}}/skills"
+path = "{{HiKlickey_ROOT}}/skills"
 enabled = true
 
 # TODO(next cut): computer-use (cua-driver) and composio MCP servers — see reference/codex-config.toml.
@@ -573,14 +573,14 @@ trust_level = "trusted"
 **Interfaces:**
 - Produces:
   - `interface AgentConfig { backendUrl: string; token?: string; codexHome: string; codexBin: string; workspace: string; model?: string; root: string; verbose: boolean }`
-  - `resolveConfig(flags: Partial<AgentConfig>, env?: NodeJS.ProcessEnv): AgentConfig` — env: `BACKEND_URL`/`OPENCLICKY_BACKEND_URL`, `OPENCLICKY_TOKEN`, `OPENCLICKY_CODEX_HOME` (default `~/.openclicky/codex-home`), `OPENCLICKY_CODEX_BIN` (default `codex`), `OPENCLICKY_WORKSPACE` (default cwd), `OPENCLICKY_MODEL`; `root` = repo root (`path.resolve(__dirname, "../..")`).
+  - `resolveConfig(flags: Partial<AgentConfig>, env?: NodeJS.ProcessEnv): AgentConfig` — env: `BACKEND_URL`/`HiKlickey_BACKEND_URL`, `HiKlickey_TOKEN`, `HiKlickey_CODEX_HOME` (default `~/.HiKlickey/codex-home`), `HiKlickey_CODEX_BIN` (default `codex`), `HiKlickey_WORKSPACE` (default cwd), `HiKlickey_MODEL`; `root` = repo root (`path.resolve(__dirname, "../..")`).
   - `renderCodexConfig(template: string, v: { root: string; backendUrl: string; workspace: string; model?: string }): string`
   - `ensureCodexHome(cfg: AgentConfig): { configPath: string }` — writes `config.toml`, creates dir.
   - `parseJsonLines(buffer: string): { messages: unknown[]; rest: string }`
   - `class JsonRpcStdio { constructor(stdin: Writable, stdout: Readable); request<T>(method, params?): Promise<T>; respond(id, result): void; onNotification(cb: (method: string, params: any) => void): void; onServerRequest(cb: (id: number|string, method: string, params: any) => void): void; }`
   - `snapshotWorkspace(dir: string): Map<string, number>`; `diffSnapshots(before, after): string[]` (new or modified absolute paths, sorted); `artifactsFromItems(items: unknown[]): string[]` (paths from `fileChange` items' `changes[].path`).
 
-- [ ] **Step 1: Write `agent/package.json`** (`name: @openclicky/agent`, `type: module`, `bin: { openclicky: "dist/cli.js" }`, scripts `build: tsc -p tsconfig.json`, `test: vitest run`, `dev: tsx src/cli.ts`; deps `commander ^15`; devDeps typescript, tsx, vitest, @types/node) and `agent/tsconfig.json` (extends base; `rootDir: src`, `outDir: dist`, `include: ["src"]`).
+- [ ] **Step 1: Write `agent/package.json`** (`name: @HiKlickey/agent`, `type: module`, `bin: { HiKlickey: "dist/cli.js" }`, scripts `build: tsc -p tsconfig.json`, `test: vitest run`, `dev: tsx src/cli.ts`; deps `commander ^15`; devDeps typescript, tsx, vitest, @types/node) and `agent/tsconfig.json` (extends base; `rootDir: src`, `outDir: dist`, `include: ["src"]`).
 
 - [ ] **Step 2: Write failing tests**
 
@@ -592,11 +592,11 @@ describe("resolveConfig", () => {
   it("applies defaults", () => {
     const c = resolveConfig({}, { HOME: "/home/u" } as any);
     expect(c.backendUrl).toBe("http://localhost:8787");
-    expect(c.codexHome).toBe("/home/u/.openclicky/codex-home");
+    expect(c.codexHome).toBe("/home/u/.HiKlickey/codex-home");
     expect(c.codexBin).toBe("codex"); expect(c.workspace).toBe(process.cwd()); expect(c.token).toBeUndefined();
   });
   it("env then flags win", () => {
-    const c = resolveConfig({ token: "flag" }, { HOME: "/h", BACKEND_URL: "http://b:1/", OPENCLICKY_TOKEN: "env", OPENCLICKY_WORKSPACE: "/ws" } as any);
+    const c = resolveConfig({ token: "flag" }, { HOME: "/h", BACKEND_URL: "http://b:1/", HiKlickey_TOKEN: "env", HiKlickey_WORKSPACE: "/ws" } as any);
     expect(c.backendUrl).toBe("http://b:1"); expect(c.token).toBe("flag"); expect(c.workspace).toBe("/ws");
   });
 });
@@ -605,7 +605,7 @@ describe("resolveConfig", () => {
 ```ts
 import { describe, it, expect } from "vitest";
 import { renderCodexConfig } from "../src/codexHome.js";
-const tpl = `{{MODEL_LINE}}\nbase_url = "{{BACKEND_URL}}/v1"\npath = "{{OPENCLICKY_ROOT}}/skills"\n[projects."{{WORKSPACE}}"]\n`;
+const tpl = `{{MODEL_LINE}}\nbase_url = "{{BACKEND_URL}}/v1"\npath = "{{HiKlickey_ROOT}}/skills"\n[projects."{{WORKSPACE}}"]\n`;
 describe("renderCodexConfig", () => {
   it("fills placeholders and omits model line when unset", () => {
     const out = renderCodexConfig(tpl, { root: "/r", backendUrl: "http://x", workspace: "/w" });
@@ -687,7 +687,7 @@ describe("artifacts", () => {
   - `interface RunResult { threadId: string; turnId: string; status: "completed" | "failed" | "interrupted"; finalMessage: string; artifacts: string[]; error?: string }`
   - `class CodexAgent { constructor(cfg: AgentConfig, hooks?: { onEvent?: (line: string) => void }); start(): Promise<void>; run(task: string, opts?: { threadId?: string; imagePath?: string }): Promise<RunResult>; stop(): Promise<void> }`
   - `ask(cfg: AgentConfig, question: string, opts?: { imagePath?: string; fetchImpl?: typeof fetch }): Promise<string>`; `parseSseStream(text: string): string` (joins `choices[0].delta.content`).
-  - CLI `openclicky run <task> [--thread id] [--image path] [--backend-url url] [--token t] [--cwd dir] [--model m] [--json] [--verbose]`, `openclicky ask <question> [--image path] ...`, `openclicky token --email e --password p` (Supabase password grant with `SUPABASE_URL`/`SUPABASE_ANON_KEY`, then exchange at `/agent/session-token`; prints session token).
+  - CLI `HiKlickey run <task> [--thread id] [--image path] [--backend-url url] [--token t] [--cwd dir] [--model m] [--json] [--verbose]`, `HiKlickey ask <question> [--image path] ...`, `HiKlickey token --email e --password p` (Supabase password grant with `SUPABASE_URL`/`SUPABASE_ANON_KEY`, then exchange at `/agent/session-token`; prints session token).
 
 - [ ] **Step 1: Write `agent/test/ask.test.ts`** (fake backend `http.Server` returning SSE chunks; assert `ask` sends `Authorization: Bearer <token>`, `stream: true`, `model: "default"`, image becomes `image_url` data URL part; result equals joined deltas; non-200 throws with body).
 
@@ -714,7 +714,7 @@ export class CodexAgent {
 
   async start() {
     ensureCodexHome(this.cfg);
-    const env = { ...process.env, CODEX_HOME: this.cfg.codexHome, OPENCLICKY_SESSION_TOKEN: this.cfg.token ?? "" };
+    const env = { ...process.env, CODEX_HOME: this.cfg.codexHome, HiKlickey_SESSION_TOKEN: this.cfg.token ?? "" };
     delete env.OPENAI_API_KEY; delete env.ANTHROPIC_API_KEY; // keys never reach the agent engine
     this.child = spawn(this.cfg.codexBin, ["app-server", "--stdio"], { env, stdio: ["pipe", "pipe", "pipe"] });
     this.child.stderr!.on("data", (d) => { if (this.cfg.verbose) process.stderr.write(`[codex] ${d}`); });
@@ -729,7 +729,7 @@ export class CodexAgent {
       else this.rpc!.respond(id, {});
       this.log(`approval auto-accepted: ${method}`);
     });
-    await Promise.race([this.rpc.request("initialize", { clientInfo: { name: "openclicky", title: "OpenClicky", version: "0.1.0" }, capabilities: { experimentalApi: true } }), exited]);
+    await Promise.race([this.rpc.request("initialize", { clientInfo: { name: "HiKlickey", title: "HiKlickey", version: "0.1.0" }, capabilities: { experimentalApi: true } }), exited]);
   }
 
   async run(task: string, opts: { threadId?: string; imagePath?: string } = {}): Promise<RunResult> {
@@ -779,7 +779,7 @@ export class CodexAgent {
 **Files:**
 - Modify: `README.md` (replace with architecture/setup/run/auth-flow; keep old reference index as a final "Reference material" section)
 
-- [ ] **Step 1: Write README** sections: What this is; Architecture (ASCII diagram of agent → codex → backend → OpenAI, Supabase auth); Prerequisites (Node 22, `npm i -g @openai/codex`); Setup (`npm install`, `.dev.vars`, `.env`); Run backend (`npm run dev -w backend`, `wrangler dev`); Run agent (`npx openclicky ...` or `node agent/dist/cli.js`, env vars); Auth flow (Supabase sign-in → JWT → `/agent/session-token` → session token → `OPENCLICKY_TOKEN`; local dev: `npm run mint-jwt -w backend`); Scope/not-implemented list; Next cut.
+- [ ] **Step 1: Write README** sections: What this is; Architecture (ASCII diagram of agent → codex → backend → OpenAI, Supabase auth); Prerequisites (Node 22, `npm i -g @openai/codex`); Setup (`npm install`, `.dev.vars`, `.env`); Run backend (`npm run dev -w backend`, `wrangler dev`); Run agent (`npx HiKlickey ...` or `node agent/dist/cli.js`, env vars); Auth flow (Supabase sign-in → JWT → `/agent/session-token` → session token → `HiKlickey_TOKEN`; local dev: `npm run mint-jwt -w backend`); Scope/not-implemented list; Next cut.
 - [ ] **Step 2: Run the definition-of-done checklist** and record real outputs: health, 401, session-token exchange, `ask`, `run` creating `hello.txt`, `run --thread` twice. Where no real provider key exists, run the same commands against the fake upstream from the integration test and label the result clearly as fake-model.
 
 ## Self-Review

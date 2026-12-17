@@ -1,6 +1,6 @@
 //
 //  ClaudeUsage.cs
-//  OpenClicky (Windows port of Plugins/CodingAgents/ClaudeUsage.swift)
+//  HiKlickey (Windows port of Plugins/CodingAgents/ClaudeUsage.swift)
 //
 //  Claude's plan limits for the Coding agents plugin, read with the sign-in Claude Code already
 //  keeps on this PC: two windows (5 hours, 7 days), each a fraction and a reset time. The Mac reads
@@ -11,10 +11,10 @@
 //
 
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Plugins.CodingAgents;
+namespace HiKlickey.Core.Plugins.CodingAgents;
 
 public sealed record UsageWindow(double Fraction, DateTimeOffset? ResetsAt);
 

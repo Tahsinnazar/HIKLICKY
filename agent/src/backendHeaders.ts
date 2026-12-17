@@ -11,12 +11,12 @@ export function backendHeaders(cfg: Pick<AgentConfig, "token" | "openaiApiKey" |
   return {
     ...extra,
     ...(cfg.token ? { authorization: `Bearer ${cfg.token}` } : {}),
-    ...(cfg.openaiApiKey ? { "x-openclicky-openai-key": cfg.openaiApiKey } : {}),
-    ...(cfg.anthropicApiKey ? { "x-openclicky-anthropic-key": cfg.anthropicApiKey } : {}),
+    ...(cfg.openaiApiKey ? { "x-HiKlickey-openai-key": cfg.openaiApiKey } : {}),
+    ...(cfg.anthropicApiKey ? { "x-HiKlickey-anthropic-key": cfg.anthropicApiKey } : {}),
   };
 }
 
 /** A backend call can be authorised: a token, or the user's own OpenAI key (which needs no account). */
 export const canCallBackend = (cfg: Pick<AgentConfig, "token" | "openaiApiKey">): boolean => Boolean(cfg.token || cfg.openaiApiKey);
 
-export const MISSING_CREDENTIALS = "missing token: set OPENCLICKY_TOKEN or pass --token, or bring your own OpenAI key (OPENCLICKY_OPENAI_KEY)";
+export const MISSING_CREDENTIALS = "missing token: set HiKlickey_TOKEN or pass --token, or bring your own OpenAI key (HiKlickey_OPENAI_KEY)";

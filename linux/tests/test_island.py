@@ -3,8 +3,8 @@
 import json
 import time
 
-from openclicky_linux import island_plugins
-from openclicky_linux.island_plugins import (Activity, AgentSession, ShelfItem, SystemSampler, SystemSnapshot, agent_sessions,
+from HiKlickey_linux import island_plugins
+from HiKlickey_linux.island_plugins import (Activity, AgentSession, ShelfItem, SystemSampler, SystemSnapshot, agent_sessions,
                                              parse_claude_tail, parse_codex_tail, parse_usage, peek_line, reset_text,
                                              shelf_items_from_drop, system_figures, track_from)
 
@@ -12,7 +12,7 @@ from openclicky_linux.island_plugins import (Activity, AgentSession, ShelfItem, 
 def island():
     import gi
     gi.require_version("Gtk", "3.0")
-    from openclicky_linux import island as island_module
+    from HiKlickey_linux import island as island_module
     return island_module
 
 

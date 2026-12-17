@@ -1,9 +1,9 @@
 // How the caption beside the pointer looks (Settings → Clicky → Talking): the colour of its words and how much they
-// glow. "White on red" is the bubble OpenClicky has always had; every other colour writes its words on a dark,
+// glow. "White on red" is the bubble HiKlickey has always had; every other colour writes its words on a dark,
 // see-through card, so they read on a white page and on a dark screen alike. The glow is a soft halo in the words'
 // own colour. Saved in Preferences next to the pointer's look (PointerLook).
 
-namespace OpenClicky.Core.Pointing;
+namespace HiKlickey.Core.Pointing;
 
 public enum CaptionGlow
 {

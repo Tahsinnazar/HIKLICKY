@@ -1,6 +1,6 @@
 //
 //  MicrophoneEchoGateTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  Hands-free on a microphone without echo cancellation (the lid closed, a chosen microphone):
 //  the microphone is held while Clicky speaks and for a moment after, so its own voice is not
@@ -9,7 +9,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct MicrophoneEchoGateTests {
     @Test func echoCancellationNeverHoldsTheMicrophone() {

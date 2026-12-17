@@ -24,7 +24,7 @@ struct PanelView: View {
                 .foregroundStyle(runner.isRunning ? .orange : .accentColor)
                 .symbolEffect(.pulse, isActive: runner.isRunning)
             VStack(alignment: .leading, spacing: 1) {
-                Text(runner.isRunning ? "Working…" : "OpenClicky").font(.headline)
+                Text(runner.isRunning ? "Working…" : "HiKlickey").font(.headline)
                 Text(runner.status).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
             }
             if let lane = runner.lane {
@@ -96,7 +96,7 @@ struct PanelView: View {
 
     private var composer: some View {
         HStack {
-            TextField("Ask or tell OpenClicky what to do…", text: $input)
+            TextField("Ask or tell HiKlickey what to do…", text: $input)
                 .textFieldStyle(.roundedBorder)
                 .focused($focused)
                 .onSubmit(send)

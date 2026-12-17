@@ -1,6 +1,6 @@
 //
 //  CompanionShortcutRecognizer.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Recognises the keyboard shortcuts from the raw modifier / key events of the global event tap:
 //    Dictate     hold the dictation key (fn)      hold → speak → release; a tap starts a take that

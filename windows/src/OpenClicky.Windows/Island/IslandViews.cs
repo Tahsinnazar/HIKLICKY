@@ -1,6 +1,6 @@
 //
 //  IslandViews.cs
-//  OpenClicky (Windows port of the views in NotchHUD.swift, NotchHUDPanels.swift,
+//  HiKlickey (Windows port of the views in NotchHUD.swift, NotchHUDPanels.swift,
 //  PermissionPrompt.swift, AppConnectPrompt.swift and FirstRunTour.swift)
 //
 //  What the island shows in each state, drawn with the HUD tokens: the collapsed handle, the busy
@@ -11,21 +11,21 @@
 //  the models (Refresh) and animates its indicators every frame (Tick).
 //
 
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Localization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Shapes;
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Windows.Overlay;
-using OpenClicky.Windows.Theme;
-using static OpenClicky.Windows.Island.IslandUi;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Windows.Overlay;
+using HiKlickey.Windows.Theme;
+using static HiKlickey.Windows.Island.IslandUi;
 
-namespace OpenClicky.Windows.Island;
+namespace HiKlickey.Windows.Island;
 
 internal interface IIslandContent
 {
@@ -338,13 +338,15 @@ internal sealed class CaptionStripView : DockPanel, IIslandContent
 internal sealed class ComposerView : DockPanel, IIslandContent
 {
     private readonly IslandCompanionModel hub;
+    private readonly IslandModel model;
     private readonly TextBox field;
     private readonly TextBlock placeholder;
     private readonly TextBlock hint;
 
-    public ComposerView(IslandCompanionModel hub)
+    public ComposerView(IslandCompanionModel hub, IslandModel model)
     {
         this.hub = hub;
+        this.model = model;
         Margin = new Thickness(18, 0, 18, 0);
         LastChildFill = true;
         // SF Symbols' text.cursor: an I-beam (Segoe Fluent Icons has none).
@@ -387,6 +389,7 @@ internal sealed class ComposerView : DockPanel, IIslandContent
             {
                 eventArgs.Handled = true;
                 var text = field.Text;
+                hub.NoteComposerComponent(model.ActiveComponent.Id);
                 hub.SubmitComposerCommand.Execute(text);
             }
             else if (eventArgs.Key == Key.Escape)
@@ -861,8 +864,8 @@ internal sealed class FullPanelView : Grid, IIslandContent
         eye.Margin = new Thickness(6, 0, 0, 0);
         controls.Children.Add(eye);
         // Quick action: mark part of the screen, then ask about it.
-        var markKeys = MarkerShortcuts.Wanted(OpenClicky.Core.Configuration.OpenClickyConfiguration.Settings.MarkerShortcut,
-            OpenClicky.Core.Plugins.DrawStage.DrawStageLesson.IsEnabled(OpenClicky.Core.Configuration.Preferences.Shared, OpenClicky.Core.Plugins.Teacher.TeacherPlugin.IsEnabled));
+        var markKeys = MarkerShortcuts.Wanted(HiKlickey.Core.Configuration.HiKlickeyConfiguration.Settings.MarkerShortcut,
+            HiKlickey.Core.Plugins.DrawStage.DrawStageLesson.IsEnabled(HiKlickey.Core.Configuration.Preferences.Shared, HiKlickey.Core.Plugins.Teacher.TeacherPlugin.IsEnabled));
         var marker = new IslandIconButton(Icons.Marker, 12,
             L.T("Mark part of the screen to ask about") + (markKeys is { } keys ? $" ({MarkerShortcuts.Title(keys)})" : ""), () =>
         {

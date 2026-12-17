@@ -1,6 +1,6 @@
 //
 //  SettingsAboutPage.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The rows that were Settings → About, now on General: the version with Check Now (one row), the
 //  daily update check, the source and reporting a bug.
@@ -14,7 +14,7 @@ extension SettingsCatalog {
         [
             SettingsItem(
                 id: "about.app",
-                title: "OpenClicky", detail: "Version \(AppVersion.shortVersion) (\(AppVersion.buildNumber)) · Open source, MIT",
+                title: "HiKlickey", detail: "Version \(AppVersion.shortVersion) (\(AppVersion.buildNumber)) · Open source, MIT",
                 keywords: ["version", "about", "build", "mit", "license", "update", "updates", "sparkle", "check now"],
                 view: AnyView(AboutAppRow())),
             SettingsItem(
@@ -22,7 +22,7 @@ extension SettingsCatalog {
                 title: "Source code", detail: "Issues and pull requests welcome.",
                 keywords: ["github", "source", "license", "mit", "code"],
                 view: AnyView(SettingsRow(title: "Source code", detail: "Issues and pull requests welcome.") {
-                    Button("GitHub ↗") { openExternalLink("https://github.com/prasanthsasikumar/openclicky") }
+                    Button("GitHub ↗") { openExternalLink("https://github.com/prasanthsasikumar/HiKlickey") }
                         .pointerCursor()
                 })),
             SettingsItem(
@@ -33,7 +33,7 @@ extension SettingsCatalog {
                     HStack(spacing: 8) {
                         Button("Show Log") { NSWorkspace.shared.activateFileViewerSelecting([AppLog.fileURL]) }
                             .pointerCursor()
-                        Button("Open Issues ↗") { openExternalLink("https://github.com/prasanthsasikumar/openclicky/issues") }
+                        Button("Open Issues ↗") { openExternalLink("https://github.com/prasanthsasikumar/HiKlickey/issues") }
                             .pointerCursor()
                     }
                 })),
@@ -54,7 +54,7 @@ private struct AboutAppRow: View {
                 .frame(width: 44, height: 44)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text("OpenClicky").font(.system(size: 15, weight: .semibold))
+                Text("HiKlickey").font(.system(size: 15, weight: .semibold))
                 Text("Version \(AppVersion.shortVersion) (\(AppVersion.buildNumber)) · Open source, MIT")
                     .font(.system(size: 12)).foregroundStyle(.secondary)
                     .textSelection(.enabled)

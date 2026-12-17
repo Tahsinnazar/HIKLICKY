@@ -1,14 +1,14 @@
-// Wires Pointing/ScreenElementGrounder to ClaudeAPI, as macos/OpenClicky/OpenClicky/ScreenElementGrounder.swift
+// Wires Pointing/ScreenElementGrounder to ClaudeAPI, as macos/HiKlickey/HiKlickey/ScreenElementGrounder.swift
 // does in `locate(label:text:userRequest:in:)`: the route ProviderRouter picks for Claude becomes a
 // GroundingRoute (own Anthropic key: Claude at Anthropic directly; another answer key: its own
 // provider; else the backend's /chat on the account), and the request goes through
 // `ClaudeAPI("{backendBaseURL}/chat", model: ScreenElementGrounder.Model).AnalyzeImageAsync`.
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Answers;
+namespace HiKlickey.Core.Answers;
 
 public static class ScreenElementGrounding
 {
@@ -53,7 +53,7 @@ public static class ScreenElementGrounding
         CancellationToken cancellationToken = default)
     {
         var route = GroundingRouteFor(ProviderRouter.Current(ProviderCapability.Claude));
-        api ??= new ClaudeAPI(() => $"{OpenClickyConfiguration.BackendBaseUrl}/chat", ScreenElementGrounder.Model);
+        api ??= new ClaudeAPI(() => $"{HiKlickeyConfiguration.BackendBaseUrl}/chat", ScreenElementGrounder.Model);
         return ScreenElementGrounder.LocateAsync(label, text, userRequest, imageData, screenshotWidthInPixels, screenshotHeightInPixels,
                                                  route, AnalyzeImageThrough(api, cancellationToken), AppLog.Write);
     }

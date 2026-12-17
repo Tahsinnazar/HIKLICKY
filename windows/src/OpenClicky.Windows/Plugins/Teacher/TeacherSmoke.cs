@@ -1,27 +1,27 @@
 //
 //  TeacherSmoke.cs
-//  OpenClicky (Windows port of OpenClickyApp.swift's --openclicky-teacher-smoke)
+//  HiKlickey (Windows port of HiKlickeyApp.swift's --HiKlickey-teacher-smoke)
 //
 //  Draws a lesson on the cursor's screen without a voice turn, then exits: the draw tool's own
 //  Pythagoras example, a sketch file, a picture search, or a lesson the writer composes for a
 //  question (that one needs a key or an account in shell.json). The board is left capturable so
 //  `--shot` can save the screen with the lesson on it.
 //
-//    OpenClicky --openclicky-teacher-smoke [sketch.txt | picture:<words> | lesson:<question>] [--shot <file.png>]
+//    HiKlickey --HiKlickey-teacher-smoke [sketch.txt | picture:<words> | lesson:<question>] [--shot <file.png>]
 //
 
 using System.IO;
 using System.Windows;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Plugins.Teacher;
-using OpenClicky.Windows.Overlay;
-using OpenClicky.Windows.Platform;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Plugins.Teacher;
+using HiKlickey.Windows.Overlay;
+using HiKlickey.Windows.Platform;
 
-namespace OpenClicky.Windows.Plugins.Teacher;
+namespace HiKlickey.Windows.Plugins.Teacher;
 
 internal static class TeacherSmoke
 {
-    public const string Flag = "--openclicky-teacher-smoke";
+    public const string Flag = "--HiKlickey-teacher-smoke";
 
     public static int Run(string[] args)
     {

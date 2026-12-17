@@ -1,6 +1,6 @@
 //
 //  ClaudeUsageTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  Claude's plan limits: the reply's two windows, how a reset reads, and the store's states
 //  (sign in, a refused Keychain, stale figures).
@@ -8,7 +8,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct ClaudeUsageTests {
     let reply = Data(#"{"five_hour":{"utilization":38.0,"resets_at":"2026-10-21T15:00:00.000000+00:00"},"seven_day":{"utilization":37.0,"resets_at":"2026-10-25T09:00:00+00:00"},"extra_usage":{}}"#.utf8)

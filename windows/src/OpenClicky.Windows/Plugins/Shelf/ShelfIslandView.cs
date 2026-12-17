@@ -1,6 +1,6 @@
 //
 //  ShelfIslandView.cs
-//  OpenClicky (Windows port of Plugins/Shelf/ShelfIslandView.swift)
+//  HiKlickey (Windows port of Plugins/Shelf/ShelfIslandView.swift)
 //
 //  The Shelf plugin's row: a tile for each thing dropped on the island. A tile drags out (an OLE drag,
 //  so the shelf learns whether the drop landed and lets the tile go), a click copies it, hovering shows
@@ -16,12 +16,12 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Plugins.Shelf;
-using OpenClicky.Windows.Island;
-using OpenClicky.Windows.Theme;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Plugins.Shelf;
+using HiKlickey.Windows.Island;
+using HiKlickey.Windows.Theme;
 
-namespace OpenClicky.Windows.Plugins.Shelf;
+namespace HiKlickey.Windows.Plugins.Shelf;
 
 internal sealed class ShelfIslandView : Grid, IIslandContent
 {

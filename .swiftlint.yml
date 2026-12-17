@@ -10,13 +10,13 @@
 # What is left are the rules that catch bugs rather than opinions.
 
 included:
-  - macos/OpenClicky/OpenClicky
-  - macos/OpenClicky/OpenClickyTests
-  - macos/OpenClickyShell/Sources
+  - macos/HiKlickey/HiKlickey
+  - macos/HiKlickey/HiKlickeyTests
+  - macos/HiKlickeyShell/Sources
 
 excluded:
-  - macos/OpenClicky/build
-  - macos/OpenClicky/OpenClickyUITests
+  - macos/HiKlickey/build
+  - macos/HiKlickey/HiKlickeyUITests
 
 disabled_rules:
   # These all argue for shorter code or shorter names. See the note above.

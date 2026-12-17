@@ -1,6 +1,6 @@
 """The first-run setup: the Mac's permission cards and the start of its tour, as one window, page by
 page. It runs before the app starts (so Wayland's permission is in place before the keys are
-watched), again with `openclicky-linux setup`, and on Wayland whenever the permission is missing.
+watched), again with `HiKlickey-linux setup`, and on Wayland whenever the permission is missing.
 
 1. hello
 2. Wayland only: **your keys** (the one-time permission, `inputaccess.py`: the Mac's Accessibility)
@@ -9,7 +9,7 @@ watched), again with `openclicky-linux setup`, and on Wayland whenever the permi
 3. **microphone**: pick one, test it with a level meter (nothing is kept)
 4. **answers**: a free account by email (6-digit code for an existing one), or your own key
 5. **offline**: dictation and the voice on this computer (Parakeet and Kokoro, about 840 MB)
-6. **start at login**, and OpenClicky added to the applications menu
+6. **start at login**, and HiKlickey added to the applications menu
 7. **all set**: the shortcuts
 
 Every page can be skipped but the Wayland permission, without which nothing would hear the keys.
@@ -40,13 +40,13 @@ WINDOW_WIDTH = 560
 MICROPHONE_TEST_SECONDS = 3.0
 
 _CSS = b"""
-.openclicky-setup-title { font-size: 20pt; font-weight: 700; }
-.openclicky-setup-detail { font-size: 11.5pt; }
-.openclicky-setup-small { font-size: 9.5pt; opacity: 0.75; }
-.openclicky-setup-good { color: #2f9e44; }
-.openclicky-setup-bad { color: #e03131; }
-.openclicky-dot { min-width: 8px; min-height: 8px; border-radius: 4px; background-color: alpha(currentColor, 0.2); }
-.openclicky-dot.current { background-color: #f0452b; }
+.HiKlickey-setup-title { font-size: 20pt; font-weight: 700; }
+.HiKlickey-setup-detail { font-size: 11.5pt; }
+.HiKlickey-setup-small { font-size: 9.5pt; opacity: 0.75; }
+.HiKlickey-setup-good { color: #2f9e44; }
+.HiKlickey-setup-bad { color: #e03131; }
+.HiKlickey-dot { min-width: 8px; min-height: 8px; border-radius: 4px; background-color: alpha(currentColor, 0.2); }
+.HiKlickey-dot.current { background-color: #f0452b; }
 """
 
 
@@ -99,11 +99,11 @@ class Page:
         self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         self.title = Gtk.Label(label=title, xalign=0)
         self.title.set_line_wrap(True)
-        self.title.get_style_context().add_class("openclicky-setup-title")
+        self.title.get_style_context().add_class("HiKlickey-setup-title")
         self.detail = Gtk.Label(label=detail, xalign=0)
         self.detail.set_line_wrap(True)
         self.detail.set_max_width_chars(60)
-        self.detail.get_style_context().add_class("openclicky-setup-detail")
+        self.detail.get_style_context().add_class("HiKlickey-setup-detail")
         self.box.pack_start(self.title, False, False, 0)
         self.box.pack_start(self.detail, False, False, 0)
         self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
@@ -119,12 +119,12 @@ class Page:
 
     def say(self, text: str, good: bool | None = None) -> None:
         style = self.status.get_style_context()
-        style.remove_class("openclicky-setup-good")
-        style.remove_class("openclicky-setup-bad")
+        style.remove_class("HiKlickey-setup-good")
+        style.remove_class("HiKlickey-setup-bad")
         if good is True:
-            style.add_class("openclicky-setup-good")
+            style.add_class("HiKlickey-setup-good")
         elif good is False:
-            style.add_class("openclicky-setup-bad")
+            style.add_class("HiKlickey-setup-bad")
         self.status.set_text(text)
 
 
@@ -139,7 +139,7 @@ class SetupWindow:
         provider = Gtk.CssProvider()
         provider.load_from_data(_CSS)
         Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
-        self.window = Gtk.Window(title="Set up OpenClicky")
+        self.window = Gtk.Window(title="Set up HiKlickey")
         self.window.set_default_size(WINDOW_WIDTH, 460)
         self.window.set_border_width(24)
         self.window.set_position(Gtk.WindowPosition.CENTER)
@@ -168,7 +168,7 @@ class SetupWindow:
         for page in self.pages:
             self.stack.add_named(page.box, page.page_id)
             dot = Gtk.Box()
-            dot.get_style_context().add_class("openclicky-dot")
+            dot.get_style_context().add_class("HiKlickey-dot")
             self.dots.pack_start(dot, False, False, 0)
         self.index = 0
         self._busy = False
@@ -189,7 +189,7 @@ class SetupWindow:
                         primary="allow", secondary="not now")
             page.body.pack_start(self._small(
                 "what it allows: programs you run can read the keyboard while you are at this computer, as every program "
-                "could on x11. openclicky acts only on its own keys and never keeps or sends a keystroke."), False, False, 0)
+                "could on x11. HiKlickey acts only on its own keys and never keeps or sends a keystroke."), False, False, 0)
             self.pages.append(page)
             self.actions["keys"] = self._allow_keys
         if self.wayland:
@@ -249,7 +249,7 @@ class SetupWindow:
         page = Page("startup", "open me when you log in?",
                     "then left ctrl works from the moment you log in, without opening me first. i'm in your "
                     "applications menu either way.", primary="continue", secondary=None)
-        self.start_at_login = Gtk.CheckButton(label="start openclicky when i log in")
+        self.start_at_login = Gtk.CheckButton(label="start HiKlickey when i log in")
         self.start_at_login.set_active(True)
         page.body.pack_start(self.start_at_login, False, False, 0)
         self.pages.append(page)
@@ -273,7 +273,7 @@ class SetupWindow:
         label = Gtk.Label(label=text, xalign=0)
         label.set_line_wrap(True)
         label.set_max_width_chars(64)
-        label.get_style_context().add_class("openclicky-setup-small")
+        label.get_style_context().add_class("HiKlickey-setup-small")
         return label
 
     # MARK: moving between pages
@@ -477,14 +477,14 @@ class SetupWindow:
         if source:
             self.page.say(f"✓ answers come from {source}.", good=True)
             return
-        # Nothing to type to get going (the Mac's tour): a guest on OpenClicky's free credits, so
+        # Nothing to type to get going (the Mac's tour): a guest on HiKlickey's free credits, so
         # asking works right away; the email above keeps them.
         page = self.page
 
         def started(outcome) -> None:
             if isinstance(outcome, accounts.Outcome) and outcome.kind == "signed_in":
                 self.account_form.refresh()
-                page.say("✓ you can try me right away on openclicky's free credits. add your email to keep them.", good=True)
+                page.say("✓ you can try me right away on HiKlickey's free credits. add your email to keep them.", good=True)
 
         run_in_background(accounts.start_guest, started)
 
@@ -547,7 +547,7 @@ class SetupWindow:
 
 
 def install_speech_engine() -> None:
-    """sherpa-onnx, the engine Parakeet and Kokoro run on, into the Python OpenClicky runs in (its own
+    """sherpa-onnx, the engine Parakeet and Kokoro run on, into the Python HiKlickey runs in (its own
     virtualenv): the same pinned version the Mac embeds."""
     finished = subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "sherpa-onnx==1.13.8"],
                               capture_output=True, text=True, timeout=600)

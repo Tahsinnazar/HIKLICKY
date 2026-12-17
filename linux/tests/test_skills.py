@@ -2,10 +2,10 @@
 
 import json
 
-from openclicky_linux import skills
-from openclicky_linux.ask import AskExtras, Conversation, Screenshot, answer_request
-from openclicky_linux.config import LinuxSettings
-from openclicky_linux.skills import FrontApp, SkillLibrary, match_app_skill, parse_skill, prompt_block
+from HiKlickey_linux import skills
+from HiKlickey_linux.ask import AskExtras, Conversation, Screenshot, answer_request
+from HiKlickey_linux.config import LinuxSettings
+from HiKlickey_linux.skills import FrontApp, SkillLibrary, match_app_skill, parse_skill, prompt_block
 
 
 def skill(skill_id, apps=(), sites=(), body="notes", surfaces="[talk]"):
@@ -32,7 +32,7 @@ def test_a_skill_needs_a_name_and_a_description():
 def test_the_window_class_finds_the_app_skill_for_the_same_app_on_linux():
     available = [skill("google-chrome", apps=["com.google.Chrome"]), skill("vscode", apps=["com.microsoft.VSCode"]),
                  skill("gmail", sites=["mail.google.com"]), skill("google", sites=["google.com"])]
-    assert match_app_skill(FrontApp("Code", "main.py - openclicky"), available).id == "vscode"
+    assert match_app_skill(FrontApp("Code", "main.py - HiKlickey"), available).id == "vscode"
     assert match_app_skill(FrontApp("Google-chrome", "New Tab - Google Chrome"), available).id == "google-chrome"
     # A site in a browser's title wins over the browser's own skill; the most specific site wins.
     assert match_app_skill(FrontApp("Google-chrome", "Inbox - mail.google.com - Google Chrome"), available).id == "gmail"

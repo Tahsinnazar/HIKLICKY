@@ -2,43 +2,43 @@
 #
 # Deploy the backend to the VPS as a Docker container behind Caddy.
 #
-#   OPENCLICKY_SERVER=user@host scripts/deploy-backend.sh        # rsync, build the image, (re)start it
-#   OPENCLICKY_SERVER=user@host scripts/deploy-backend.sh --env   # ...and upload backend/.dev.vars too
+#   HiKlickey_SERVER=user@host scripts/deploy-backend.sh        # rsync, build the image, (re)start it
+#   HiKlickey_SERVER=user@host scripts/deploy-backend.sh --env   # ...and upload backend/.dev.vars too
 #
 # --env uploads $DEPLOY_ENV_FILE (default backend/.dev.vars, the file the local backend also reads).
 # The hosted backend's env (grant key, GRANT_ACCOUNTS=true) lives in the git-ignored backend/.hosted.vars:
 #
 #   DEPLOY_ENV_FILE=backend/.hosted.vars npm run deploy:backend -- --env
 #
-# First-time server setup is included: /opt/openclicky, the Caddy site block, ufw already allows 443.
-# Needs: ssh to $OPENCLICKY_SERVER working with a key, and a DNS A record for $OPENCLICKY_API_HOST
+# First-time server setup is included: /opt/HiKlickey, the Caddy site block, ufw already allows 443.
+# Needs: ssh to $HiKlickey_SERVER working with a key, and a DNS A record for $HiKlickey_API_HOST
 # pointing at that server.
 #
 # There is deliberately no default target. This repository is public, and a default of
 # `root@<address>` published both where the server is and that it is reached as root — to anyone
 # reading the repo, and to every fork. Set it in your shell or an untracked env file:
 #
-#   export OPENCLICKY_SERVER=root@api.openclicky.org
+#   export HiKlickey_SERVER=root@api.HiKlickey.org
 #
 # Prefer the hostname over a raw IP: the address can change without this command changing, and a
 # hostname is already public in a way an origin IP is not.
 set -euo pipefail
 
-if [[ -z "${OPENCLICKY_SERVER:-}" ]]; then
+if [[ -z "${HiKlickey_SERVER:-}" ]]; then
   cat >&2 <<'USAGE'
-OPENCLICKY_SERVER is not set — this script has no default deploy target on purpose.
+HiKlickey_SERVER is not set — this script has no default deploy target on purpose.
 
-  export OPENCLICKY_SERVER=root@api.openclicky.org   # ssh target, host or user@host
-  export OPENCLICKY_API_HOST=api.openclicky.org      # optional, the public hostname Caddy serves
+  export HiKlickey_SERVER=root@api.HiKlickey.org   # ssh target, host or user@host
+  export HiKlickey_API_HOST=api.HiKlickey.org      # optional, the public hostname Caddy serves
 
 Then run this script again.
 USAGE
   exit 2
 fi
 
-SERVER="$OPENCLICKY_SERVER"
-API_HOST="${OPENCLICKY_API_HOST:-api.openclicky.org}"
-REMOTE_DIR=/opt/openclicky
+SERVER="$HiKlickey_SERVER"
+API_HOST="${HiKlickey_API_HOST:-api.HiKlickey.org}"
+REMOTE_DIR=/opt/HiKlickey
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 UPLOAD_ENV=0
@@ -69,14 +69,14 @@ echo "▸ building the image and starting the container"
 ssh "$SERVER" bash -s -- "$API_HOST" <<'REMOTE'
 set -euo pipefail
 API_HOST="$1"
-cd /opt/openclicky
-[[ -f backend.env ]] || { echo "missing /opt/openclicky/backend.env (run with --env once)" >&2; exit 1; }
+cd /opt/HiKlickey
+[[ -f backend.env ]] || { echo "missing /opt/HiKlickey/backend.env (run with --env once)" >&2; exit 1; }
 cp src/backend/deploy/docker-compose.yml docker-compose.yml
-docker build -q -f src/backend/Dockerfile -t openclicky-backend:latest src >/dev/null
+docker build -q -f src/backend/Dockerfile -t HiKlickey-backend:latest src >/dev/null
 docker compose up -d --remove-orphans
 # Caddy site block, added once.
 if ! grep -q "$API_HOST" /etc/caddy/Caddyfile; then
-  { echo; sed "s/__API_HOST__/$API_HOST/" src/backend/deploy/Caddyfile.openclicky; } >> /etc/caddy/Caddyfile
+  { echo; sed "s/__API_HOST__/$API_HOST/" src/backend/deploy/Caddyfile.HiKlickey; } >> /etc/caddy/Caddyfile
   caddy validate --config /etc/caddy/Caddyfile >/dev/null && systemctl reload caddy
   echo "  added the Caddy site block"
 fi

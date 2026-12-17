@@ -1,4 +1,4 @@
-// Port of macos/OpenClicky/OpenClicky/PlanCLIs.swift
+// Port of macos/HiKlickey/HiKlickey/PlanCLIs.swift
 //
 // The two command-line tools a person may already pay for through a plan rather than a key: the
 // Claude Code CLI (`claude`, a Claude plan) and Codex (`codex`, a ChatGPT plan). This file finds
@@ -22,9 +22,9 @@ using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using OpenClicky.Core.Configuration;
+using HiKlickey.Core.Configuration;
 
-namespace OpenClicky.Core.Answers;
+namespace HiKlickey.Core.Answers;
 
 /// <summary>Whether a plan CLI can answer right now.</summary>
 public enum PlanCliStatus
@@ -124,7 +124,7 @@ public static class PlanCLIs
         get
         {
             var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            return string.IsNullOrEmpty(profile) ? OpenClickyPaths.HomeDirectory : profile;
+            return string.IsNullOrEmpty(profile) ? HiKlickeyPaths.HomeDirectory : profile;
         }
     }
 
@@ -199,7 +199,7 @@ public static class PlanCLIs
 
     /// <summary>
     /// The PATH to search: this process's, then the user's and the machine's as saved (a CLI
-    /// installed while OpenClicky runs is only on those).
+    /// installed while HiKlickey runs is only on those).
     /// </summary>
     public static string SearchPathVariable()
     {
@@ -244,7 +244,7 @@ public static class PlanCLIs
             try
             {
                 var output = await processRunner.RunAsync(candidate, ["--version"], null, Path.GetTempPath(),
-                                                          OpenClickyConfiguration.ProcessEnvironment(), StatusCheckTimeoutSeconds, null,
+                                                          HiKlickeyConfiguration.ProcessEnvironment(), StatusCheckTimeoutSeconds, null,
                                                           cancellationToken).ConfigureAwait(false);
                 if (!output.TimedOut && output.ExitStatus == 0) versions.Add((candidate, output.StandardOutputText));
             }
@@ -379,14 +379,14 @@ public static class PlanCLIs
 
     /// <summary>
     /// Environment variables that would make the CLI bill something other than the person's plan,
-    /// or that mark a nested Claude Code session (present when OpenClicky itself was started from a
+    /// or that mark a nested Claude Code session (present when HiKlickey itself was started from a
     /// terminal inside Claude Code) and would make `claude -p` talk to the outer session.
     /// </summary>
     public static readonly IReadOnlyList<string> EnvironmentVariablesRemovedForPlanCLIs =
     [
         // An API key in the environment wins over the plan's sign-in in both CLIs.
         "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "OPENAI_API_KEY",
-        // Codex must use the person's own login (%USERPROFILE%\.codex), never OpenClicky's agent home.
+        // Codex must use the person's own login (%USERPROFILE%\.codex), never HiKlickey's agent home.
         "CODEX_HOME",
         "CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_CHILD_SESSION",
         "CLAUDE_CODE_SESSION_ATTENDED", "CLAUDE_CODE_MESSAGING_SOCKET", "CLAUDE_CODE_MESSAGING_TOKEN",
@@ -402,7 +402,7 @@ public static class PlanCLIs
                                                                 string? homeDirectory = null, string? appDataDirectory = null,
                                                                 string? localAppDataDirectory = null)
     {
-        baseEnvironment ??= OpenClickyConfiguration.ProcessEnvironment();
+        baseEnvironment ??= HiKlickeyConfiguration.ProcessEnvironment();
         homeDirectory ??= RealHomeDirectory;
         var comparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
         var environment = new Dictionary<string, string>(baseEnvironment, comparer);
@@ -439,7 +439,7 @@ public static class PlanCLIs
     /// </summary>
     public static string MakeScratchWorkingDirectory()
     {
-        var scratchDirectory = Path.Combine(Path.GetTempPath(), "openclicky-plan-answers", Guid.NewGuid().ToString().ToUpperInvariant());
+        var scratchDirectory = Path.Combine(Path.GetTempPath(), "HiKlickey-plan-answers", Guid.NewGuid().ToString().ToUpperInvariant());
         Directory.CreateDirectory(scratchDirectory);
         return scratchDirectory;
     }

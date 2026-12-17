@@ -13,7 +13,7 @@ export interface GateDecision {
   gated: boolean;
 }
 
-export const GATE_SYSTEM_PROMPT = `You are OpenClicky's launch gate. Classify the user's request into exactly one lane:
+export const GATE_SYSTEM_PROMPT = `You are HiKlickey's launch gate. Classify the user's request into exactly one lane:
 - "ask": a question, explanation, opinion, translation, summary of provided text, or anything answerable in a short spoken reply with no files, tools, apps, or web work.
 - "agent": anything that requires doing work: creating/editing files or code, running commands, research with sources, using apps or integrations, multi-step tasks, or anything referring to "my" files/repo/project.
 Reply with ONLY a JSON object: {"lane":"ask"|"agent","reason":"<one short sentence>"}`;

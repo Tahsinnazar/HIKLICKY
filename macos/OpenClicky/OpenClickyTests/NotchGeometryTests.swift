@@ -1,6 +1,6 @@
 //
 //  NotchGeometryTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The virtual notch on displays without a hardware notch hangs from the menu bar band — and
 //  from the very top edge on a display that shows no menu bar.
@@ -8,7 +8,7 @@
 
 import CoreGraphics
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct NotchGeometryTests {
     @Test func displayWithAMenuBarHangsFromTheMenuBarBand() {

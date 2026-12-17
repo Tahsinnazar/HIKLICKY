@@ -1,9 +1,9 @@
 ---
-name: openclicky-dev-setup-doctor
+name: HiKlickey-dev-setup-doctor
 description: Diagnose and fix developer environment, agent runtime, MCP, API key, package manager, localhost, Node/npm/Python, Supabase, Cloudflare/Wrangler, Codex, Claude Code, and terminal setup problems.
 ---
 
-# OpenClicky Dev Setup Doctor
+# HiKlickey Dev Setup Doctor
 
 Help non-expert builders understand and repair their local development environment. Prefer diagnosis before changes, and explain the failure in plain language.
 
@@ -13,8 +13,8 @@ Help non-expert builders understand and repair their local development environme
 - The user asks what to run next.
 
 ## Do Not Use When
-- The user asks for normal repo feature work, PRs, commits, or CI review; use `openclicky-repo-operator`.
-- The user asks to build and visually preview a site/app; use `openclicky-build-preview`, then return here only for setup blockers.
+- The user asks for normal repo feature work, PRs, commits, or CI review; use `HiKlickey-repo-operator`.
+- The user asks to build and visually preview a site/app; use `HiKlickey-build-preview`, then return here only for setup blockers.
 - The user asks to connect an external app account; only diagnose local auth/config if a real connection runtime is exposed, otherwise report that the connection surface is not shipped in this build.
 
 ## Primary Path
@@ -26,7 +26,7 @@ Help non-expert builders understand and repair their local development environme
 ## Fallbacks
 - If permissions/auth are missing, state the exact missing permission or login and the next setup action.
 - If a local server is not running, start it only when the user asked for a working preview or task execution.
-- Use app-specific setup skills, such as OpenClicky's local-dev skill, when they apply.
+- Use app-specific setup skills, such as HiKlickey's local-dev skill, when they apply.
 
 ## Safety
 - Do not overwrite `.env` files or secrets.

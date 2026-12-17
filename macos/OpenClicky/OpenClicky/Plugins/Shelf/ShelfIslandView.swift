@@ -1,6 +1,6 @@
 //
 //  ShelfIslandView.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The Shelf component: a row of tiles for what was dropped on the island. A tile drags out
 //  (an AppKit drag session, so the shelf learns whether the drop landed and lets the tile go),
@@ -27,7 +27,7 @@ struct ShelfIslandComponent: IslandComponent {
 /// When a tile dragged out leaves the shelf, and what a drag may do at its destination.
 enum ShelfDragPolicy {
     /// Rides along with every tile dragged out, so the island knows its own.
-    static let markerType = NSPasteboard.PasteboardType("com.openclicky.shelf-item")
+    static let markerType = NSPasteboard.PasteboardType("com.HiKlickey.shelf-item")
 
     /// The destination took it (a copy or a move): the tile goes. A refused drop keeps it.
     static func removesAfterDrag(operation: NSDragOperation) -> Bool {

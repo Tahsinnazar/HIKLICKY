@@ -1,6 +1,6 @@
 //
 //  Weather.cs
-//  OpenClicky (Windows port of Plugins/Weather/WeatherModel.swift and WeatherSettings.swift's keys)
+//  HiKlickey (Windows port of Plugins/Weather/WeatherModel.swift and WeatherSettings.swift's keys)
 //
 //  The weather tile's pure parts: the settings, the unit and its conversion, the WMO weather code
 //  read as a symbol, a word and a sky, and the Open-Meteo requests and replies. Everything here is
@@ -11,11 +11,11 @@
 
 using System.Globalization;
 using System.Text.Json;
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Core.Plugins.Weather;
+namespace HiKlickey.Core.Plugins.Weather;
 
 /// <summary>Where the weather keeps its choices, in the Mac's keys.</summary>
 public static class WeatherSettingsKeys
@@ -23,11 +23,11 @@ public static class WeatherSettingsKeys
     /// <summary>Off by default: the tile only asks the network (and maybe for the location) once turned on.</summary>
     public const string Enabled = IslandHomeLayout.WeatherEnabledKey;
     /// <summary>"celsius" or "fahrenheit"; when unset, the region's measurement system decides.</summary>
-    public const string Unit = "openclicky.weather.unit";
+    public const string Unit = "HiKlickey.weather.unit";
     /// <summary>On by default; off means the typed place below is used instead.</summary>
-    public const string UseLocation = "openclicky.weather.useLocation";
+    public const string UseLocation = "HiKlickey.weather.useLocation";
     /// <summary>A city typed by the person, used when "Use my location" is off.</summary>
-    public const string Place = "openclicky.weather.place";
+    public const string Place = "HiKlickey.weather.place";
 
     public static IReadOnlyList<string> All { get; } = [Enabled, Unit, UseLocation, Place];
 }

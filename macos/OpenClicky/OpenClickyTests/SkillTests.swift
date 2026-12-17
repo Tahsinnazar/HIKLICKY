@@ -1,13 +1,13 @@
 //
 //  SkillTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  SKILL.md parsing, frontmost-app matching, and prompt assembly for the talk lanes.
 //
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct SkillTests {
 
@@ -90,7 +90,7 @@ struct SkillTests {
         let terminal = SkillFile.parse(markdown(name: "Terminal", extra: "apps: [com.apple.Terminal]\nsurfaces: [talk]\n"), id: "terminal")!
         let ssh = FrontAppContext(bundleIdentifier: "com.apple.Terminal", appName: "Terminal", url: nil, windowTitle: "ssh — github.com", isBrowser: false)
         #expect(AppSkillMatcher.match(ssh, in: [github, terminal])?.id == "terminal")
-        let browserTitle = FrontAppContext(bundleIdentifier: "com.google.Chrome", appName: nil, url: nil, windowTitle: "openclicky - github.com", isBrowser: true)
+        let browserTitle = FrontAppContext(bundleIdentifier: "com.google.Chrome", appName: nil, url: nil, windowTitle: "HiKlickey - github.com", isBrowser: true)
         #expect(AppSkillMatcher.match(browserTitle, in: [github, terminal, chrome])?.id == "github")
     }
 

@@ -1,9 +1,9 @@
 // A question, or its answer, that the provider's own safety filter stopped. Asking again gets the same
 // block, so it is not "something went wrong, please ask again": the ask lane says plainly that a filter
 // stopped it and offers to explain the ideas behind it (AskLaneFailures.SafetyBlockSentence). Mirrors
-// macos/OpenClicky/OpenClicky/SafetyBlock.swift.
+// macos/HiKlickey/HiKlickey/SafetyBlock.swift.
 
-namespace OpenClicky.Core.Answers;
+namespace HiKlickey.Core.Answers;
 
 /// <summary>
 /// The provider's safety filter stopped the question or its answer. <see cref="Reason"/> is the

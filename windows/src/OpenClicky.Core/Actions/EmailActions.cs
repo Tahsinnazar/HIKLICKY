@@ -1,11 +1,11 @@
-// Port of macos/OpenClicky/OpenClicky/EmailActions.swift.
+// Port of macos/HiKlickey/HiKlickey/EmailActions.swift.
 //
 // "Check my email" and "draft an email to Ana saying…". Windows has no Apple Mail to script, so both
 // inboxes are web pages opened in the browser: Gmail (the Mac's fallback) or Outlook. A check opens
 // the inbox and the model reads it from a fresh screenshot; a draft opens a pre-filled compose
 // window. Nothing here sends: there is no send, and never will be by voice.
 
-namespace OpenClicky.Core.Actions;
+namespace HiKlickey.Core.Actions;
 
 public enum EmailApp
 {

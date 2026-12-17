@@ -5,14 +5,14 @@ import json
 
 import pytest
 
-from openclicky_linux import updater
-from openclicky_linux.updater import Update, expected_sha256, newest_update
+from HiKlickey_linux import updater
+from HiKlickey_linux.updater import Update, expected_sha256, newest_update
 
 
 def release(version, linux=True, prerelease=False):
-    assets = [{"name": "OpenClicky.dmg", "browser_download_url": "https://x/dmg"}]
+    assets = [{"name": "HiKlickey.dmg", "browser_download_url": "https://x/dmg"}]
     if linux:
-        assets += [{"name": f"openclicky_linux-{version}-py3-none-any.whl", "browser_download_url": f"https://x/{version}.whl"},
+        assets += [{"name": f"HiKlickey_linux-{version}-py3-none-any.whl", "browser_download_url": f"https://x/{version}.whl"},
                    {"name": "SHA256SUMS-linux.txt", "browser_download_url": f"https://x/{version}.sums"}]
     return {"tag_name": f"v{version}", "assets": assets, "prerelease": prerelease, "body": "notes"}
 
@@ -26,15 +26,15 @@ def test_the_newest_linux_package_newer_than_this_one_is_found():
 
 def test_a_package_is_installed_only_when_its_checksum_matches(monkeypatch, tmp_path):
     wheel = b"PK wheel bytes"
-    sums = f"{hashlib.sha256(wheel).hexdigest()}  ./openclicky_linux-1.0.0-py3-none-any.whl\n".encode()
-    assert expected_sha256(sums.decode(), "openclicky_linux-1.0.0-py3-none-any.whl") == hashlib.sha256(wheel).hexdigest()
-    update = Update("1.0.0", "https://x/w", "openclicky_linux-1.0.0-py3-none-any.whl", "https://x/s")
+    sums = f"{hashlib.sha256(wheel).hexdigest()}  ./HiKlickey_linux-1.0.0-py3-none-any.whl\n".encode()
+    assert expected_sha256(sums.decode(), "HiKlickey_linux-1.0.0-py3-none-any.whl") == hashlib.sha256(wheel).hexdigest()
+    update = Update("1.0.0", "https://x/w", "HiKlickey_linux-1.0.0-py3-none-any.whl", "https://x/s")
     monkeypatch.setattr(updater, "is_installed_copy", lambda: True)
     installed = []
     fetched = {"https://x/s": sums, "https://x/w": wheel}
     updater.install(update, fetch=lambda url, timeout=20: fetched[url],
                     run=lambda command, **options: installed.append(command) or type("Done", (), {"returncode": 0, "stderr": ""})())
-    assert installed[0][-1].endswith("openclicky_linux-1.0.0-py3-none-any.whl") and installed[0][1:4] == ["-m", "pip", "install"]
+    assert installed[0][-1].endswith("HiKlickey_linux-1.0.0-py3-none-any.whl") and installed[0][1:4] == ["-m", "pip", "install"]
     fetched["https://x/w"] = b"tampered"
     with pytest.raises(OSError, match="did not match"):
         updater.install(update, fetch=lambda url, timeout=20: fetched[url])
@@ -56,7 +56,7 @@ def test_a_check_is_due_once_a_day(monkeypatch):
 def test_the_tours_say_the_linux_keys():
     import gi
     gi.require_version("Gtk", "3.0")
-    from openclicky_linux.tour import cards, proves_dictation, seconds_to_say, settings_tour_stops, step_order
+    from HiKlickey_linux.tour import cards, proves_dictation, seconds_to_say, settings_tour_stops, step_order
     shown = cards("Left Ctrl", can_ask=True, on_free_account=True)
     assert shown["dictate"].title == "hold left ctrl and say something"
     assert "hold left ctrl and left alt" in shown["talk"].detail and shown["talk"].keys == ("Left Ctrl", "Left Alt")

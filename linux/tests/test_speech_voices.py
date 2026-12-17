@@ -5,9 +5,9 @@ import datetime
 import json
 import urllib.request
 
-from openclicky_linux import speech_voices
-from openclicky_linux.config import LinuxSettings
-from openclicky_linux.speech_voices import AWSCredentials, resolve, sign_aws_v4, speech_request
+from HiKlickey_linux import speech_voices
+from HiKlickey_linux.config import LinuxSettings
+from HiKlickey_linux.speech_voices import AWSCredentials, resolve, sign_aws_v4, speech_request
 
 
 def test_automatic_takes_own_keys_first_then_kokoro_then_the_free_voice():
@@ -72,7 +72,7 @@ def test_failures_find_their_recorded_notice():
 
 
 def test_a_cloud_voice_that_fails_hands_the_rest_to_the_next_voice(monkeypatch):
-    from openclicky_linux import voice as voice_module
+    from HiKlickey_linux import voice as voice_module
     played = []
     voice = voice_module.Voice(player=("true",))
     monkeypatch.setattr(speech_voices, "audio_for", lambda *arguments, **options: (_ for _ in ()).throw(speech_voices.VoiceError("refused (401)")))

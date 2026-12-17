@@ -1,6 +1,6 @@
 //
 //  DictationTakeController.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  One take at a time: the dictation key goes down, the microphone opens, words arrive, the key
 //  comes up, the words are formatted in the front app's style and pasted where the cursor was, and
@@ -28,7 +28,7 @@ enum DictationEngineResolver {
             return ParakeetTranscriptionProvider()
         case .sarvam:
             return SarvamTranscriptionProvider(language: { settings.language })
-        case .openclicky:
+        case .HiKlickey:
             // The styles page's language, read when a take starts; auto sends none so the model detects it.
             return OpenAIAudioTranscriptionProvider(language: { settings.language.bareCode })
         case .assemblyai:
@@ -38,12 +38,12 @@ enum DictationEngineResolver {
 
     /// Nil when the engine can be used; otherwise one line saying what is missing.
     static func unavailableReason(for choice: DictationEngineChoice) -> String? {
-        unavailableReason(for: choice, kind: AccountCapabilities.current().kind, isConfigured: OpenClickyConfiguration.isConfigured,
-                          signedIn: OpenClickyConfiguration.hasAccountToken, sarvamKey: OpenClickyConfiguration.settings.sarvamKey)
+        unavailableReason(for: choice, kind: AccountCapabilities.current().kind, isConfigured: HiKlickeyConfiguration.isConfigured,
+                          signedIn: HiKlickeyConfiguration.hasAccountToken, sarvamKey: HiKlickeyConfiguration.settings.sarvamKey)
     }
 
     /// The backend engines hear through OpenAI (/agent/transcribe, or OpenAI itself on an own key) and
-    /// AssemblyAI (/transcribe-token, minted on OpenClicky's key: account only), neither of which a
+    /// AssemblyAI (/transcribe-token, minted on HiKlickey's key: account only), neither of which a
     /// free account's grant covers.
     static func unavailableReason(for choice: DictationEngineChoice, kind: AccountKind, isConfigured: Bool, signedIn: Bool, sarvamKey: String?,
                                   parakeetInstalled: Bool = ParakeetDictation.isInstalled,
@@ -55,10 +55,10 @@ enum DictationEngineResolver {
             return parakeetUnavailableReason(isInstalled: parakeetInstalled, bareLanguageCode: bareLanguageCode)
         case .sarvam:
             return sarvamUnavailableReason(sarvamKey: sarvamKey)
-        case .openclicky, .assemblyai:
-            guard isConfigured else { return "needs an openclicky account or your openai key" }
+        case .HiKlickey, .assemblyai:
+            guard isConfigured else { return "needs an HiKlickey account or your openai key" }
             if kind == .account { return "needs your own key" }
-            if choice == .assemblyai && !signedIn { return "needs an openclicky account: assemblyai runs on openclicky's key" }
+            if choice == .assemblyai && !signedIn { return "needs an HiKlickey account: assemblyai runs on HiKlickey's key" }
             return nil
         }
     }
@@ -81,7 +81,7 @@ enum DictationEngineResolver {
 
     /// The ways to get a model, for a Hey Clicky edit or a history question asked with none set up.
     /// Apple's model comes first because it is free and needs nothing but the Mac.
-    static let howToGetAModelSentence = "apple intelligence on this mac, one of your own keys (settings → account), or an openclicky account"
+    static let howToGetAModelSentence = "apple intelligence on this mac, one of your own keys (settings → account), or an HiKlickey account"
 
     /// The model that polishes takes and answers Hey Clicky: Apple's on-device model where the Mac
     /// has it, else Sarvam with a key, else the person's
@@ -94,7 +94,7 @@ enum DictationEngineResolver {
             return AppleModelTakePolisher()
         }
         #endif
-        let sarvamKey = OpenClickyConfiguration.settings.sarvamKey?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let sarvamKey = HiKlickeyConfiguration.settings.sarvamKey?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         if !sarvamKey.isEmpty { return SarvamTakePolisher(client: SarvamSpeechClient(key: sarvamKey)) }
         // Own keys first: an OpenAI key polishes on OpenAI (BackendTakePolisher routes it there),
         // an Anthropic key alone polishes on Claude Haiku at Anthropic, any other answer key on its
@@ -945,7 +945,7 @@ final class DictationTakeController: ObservableObject {
     /// A take's words are typed as they settle only when: it is a dictation (not a Hey Clicky
     /// edit), no model will polish it (the same decision `TakeFormatter.format` makes), the focused
     /// element is a real text field (not a web page, where letters are shortcuts) and not a
-    /// password field, it is not a terminal or OpenClicky's own window (`LiveTypingExclusions`),
+    /// password field, it is not a terminal or HiKlickey's own window (`LiveTypingExclusions`),
     /// and secure input is off.
     private func makeLiveTypingSessionIfWanted(mode: TakeMode, focusedTarget: FocusedTextTarget?) -> LiveTypingSession? {
         guard mode == .dictate, !holdsTakesOnTheIsland, !fieldAtPress.isSecure, !host.isSecureInputOn(),
@@ -1179,7 +1179,7 @@ final class DictationTakeController: ObservableObject {
         return historyNote
     }
 
-    /// Writes to history. A failure (the file locked by another OpenClicky past the busy timeout,
+    /// Writes to history. A failure (the file locked by another HiKlickey past the busy timeout,
     /// a full disk, a damaged database) is logged every time; the first one this run also returns
     /// the words the orb adds to its line, so a take missing from history is never a surprise.
     /// Without a store at all (it could not be opened) the History page says so instead.

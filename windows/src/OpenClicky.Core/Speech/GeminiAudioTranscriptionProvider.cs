@@ -6,11 +6,11 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 public sealed class GeminiAudioTranscriptionProvider(Func<string?>? language = null, HttpClient? client = null) : IBuddyTranscriptionProvider
 {
@@ -21,7 +21,7 @@ public sealed class GeminiAudioTranscriptionProvider(Func<string?>? language = n
 
     public string DisplayName => "Gemini";
     public bool RequiresSpeechRecognitionPermission => false;
-    public bool IsConfigured => !string.IsNullOrWhiteSpace(OpenClickyConfiguration.Settings.GeminiApiKey);
+    public bool IsConfigured => !string.IsNullOrWhiteSpace(HiKlickeyConfiguration.Settings.GeminiApiKey);
     public string? UnavailableExplanation => IsConfigured ? null : "Add a Gemini key under Keys & Account to be heard in this language.";
 
     public Task<IBuddyStreamingTranscriptionSession> StartStreamingSessionAsync(
@@ -42,7 +42,7 @@ public sealed class GeminiAudioTranscriptionProvider(Func<string?>? language = n
 
     private async Task<string> TranscribeAsync(byte[] wav, string? languageCode, string? prompt, CancellationToken cancellationToken)
     {
-        var key = OpenClickyConfiguration.Settings.GeminiApiKey?.Trim() ?? throw new TranscriptionProviderException(UnavailableExplanation!);
+        var key = HiKlickeyConfiguration.Settings.GeminiApiKey?.Trim() ?? throw new TranscriptionProviderException(UnavailableExplanation!);
         var first = await AskAsync(Model, key, wav, languageCode, prompt, TimeSpan.FromSeconds(20), cancellationToken).ConfigureAwait(false);
         if (first.Text is { } heard) return heard;
         if (!IsBusy(first.Status)) throw Failure(first.Status);

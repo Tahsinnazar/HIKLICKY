@@ -1,10 +1,10 @@
 // New on Windows (no single Swift twin): every path the Mac app spelled out in place —
-// ~/.openclicky (shared with the CLI), ~/Library/Application Support/OpenClicky,
-// ~/Library/Logs/OpenClicky — in one class, so tests can move them all under a temp directory.
+// ~/.HiKlickey (shared with the CLI), ~/Library/Application Support/HiKlickey,
+// ~/Library/Logs/HiKlickey — in one class, so tests can move them all under a temp directory.
 
-namespace OpenClicky.Core.Configuration;
+namespace HiKlickey.Core.Configuration;
 
-public static class OpenClickyPaths
+public static class HiKlickeyPaths
 {
     private static readonly object OverrideLock = new();
     private static string? homeDirectoryOverride;
@@ -46,44 +46,44 @@ public static class OpenClickyPaths
 
     public static void ResetOverrides() => OverrideRoots(null, null);
 
-    // ~/.openclicky — the same folder and files as the CLI and the Mac app.
+    // ~/.HiKlickey — the same folder and files as the CLI and the Mac app.
 
-    /// <summary>%USERPROFILE%\.openclicky</summary>
-    public static string SettingsDirectory => Path.Combine(HomeDirectory, ".openclicky");
+    /// <summary>%USERPROFILE%\.HiKlickey</summary>
+    public static string SettingsDirectory => Path.Combine(HomeDirectory, ".HiKlickey");
 
-    /// <summary>%USERPROFILE%\.openclicky\shell.json</summary>
+    /// <summary>%USERPROFILE%\.HiKlickey\shell.json</summary>
     public static string ShellSettingsFile => Path.Combine(SettingsDirectory, "shell.json");
 
-    /// <summary>%USERPROFILE%\.openclicky\dictation (styles, dictionary, shortcuts JSON).</summary>
+    /// <summary>%USERPROFILE%\.HiKlickey\dictation (styles, dictionary, shortcuts JSON).</summary>
     public static string DictationDirectory => Path.Combine(SettingsDirectory, "dictation");
 
-    /// <summary>%USERPROFILE%\.openclicky\skills (the user's skill library, shared with the CLI).</summary>
+    /// <summary>%USERPROFILE%\.HiKlickey\skills (the user's skill library, shared with the CLI).</summary>
     public static string UserSkillsDirectory => Path.Combine(SettingsDirectory, "skills");
 
-    /// <summary>%USERPROFILE%\.openclicky\app-skills (the last fallback for app-teaching skills).</summary>
+    /// <summary>%USERPROFILE%\.HiKlickey\app-skills (the last fallback for app-teaching skills).</summary>
     public static string AppSkillsFallbackDirectory => Path.Combine(SettingsDirectory, "app-skills");
 
-    /// <summary>%USERPROFILE%\OpenClicky — the agent's default workspace.</summary>
-    public static string DefaultWorkspace => Path.Combine(HomeDirectory, "OpenClicky");
+    /// <summary>%USERPROFILE%\HiKlickey — the agent's default workspace.</summary>
+    public static string DefaultWorkspace => Path.Combine(HomeDirectory, "HiKlickey");
 
-    // %LOCALAPPDATA%\OpenClicky — the Mac's Application Support and Logs folders.
+    // %LOCALAPPDATA%\HiKlickey — the Mac's Application Support and Logs folders.
 
-    /// <summary>%LOCALAPPDATA%\OpenClicky</summary>
-    public static string AppDataDirectory => Path.Combine(LocalAppDataDirectory, "OpenClicky");
+    /// <summary>%LOCALAPPDATA%\HiKlickey</summary>
+    public static string AppDataDirectory => Path.Combine(LocalAppDataDirectory, "HiKlickey");
 
-    /// <summary>%LOCALAPPDATA%\OpenClicky\Logs</summary>
+    /// <summary>%LOCALAPPDATA%\HiKlickey\Logs</summary>
     public static string LogsDirectory => Path.Combine(AppDataDirectory, "Logs");
 
-    /// <summary>%LOCALAPPDATA%\OpenClicky\Logs\app.log</summary>
+    /// <summary>%LOCALAPPDATA%\HiKlickey\Logs\app.log</summary>
     public static string LogFile => Path.Combine(LogsDirectory, "app.log");
 
-    /// <summary>%LOCALAPPDATA%\OpenClicky\Models (Kokoro, Parakeet, …).</summary>
+    /// <summary>%LOCALAPPDATA%\HiKlickey\Models (Kokoro, Parakeet, …).</summary>
     public static string ModelsDirectory => Path.Combine(AppDataDirectory, "Models");
 
-    /// <summary>%LOCALAPPDATA%\OpenClicky\dictation.sqlite (the take history).</summary>
+    /// <summary>%LOCALAPPDATA%\HiKlickey\dictation.sqlite (the take history).</summary>
     public static string DictationDatabaseFile => Path.Combine(AppDataDirectory, "dictation.sqlite");
 
-    /// <summary>%LOCALAPPDATA%\OpenClicky\preferences.json (the UserDefaults replacement).</summary>
+    /// <summary>%LOCALAPPDATA%\HiKlickey\preferences.json (the UserDefaults replacement).</summary>
     public static string PreferencesFile => Path.Combine(AppDataDirectory, "preferences.json");
 
     /// <summary>

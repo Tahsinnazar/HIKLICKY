@@ -1,6 +1,6 @@
 //
 //  DrawStageController.cs
-//  OpenClicky (Windows; no Swift twin yet)
+//  HiKlickey (Windows; no Swift twin yet)
 //
 //  The drawing stage: a see-through page over one monitor where an answer is drawn while it is
 //  spoken. The model writes its answer as a small program (step(n), say("…") and drawing calls);
@@ -8,7 +8,7 @@
 //  complete and draws its marks with a pen, each beat's strokes in step with that beat's line.
 //
 //  This class decides what the page is told and when; the window and the browser that shows the
-//  page are the Windows side's (IDrawStageSurface: OpenClicky.Windows/Plugins/DrawStage). Messages
+//  page are the Windows side's (IDrawStageSurface: HiKlickey.Windows/Plugins/DrawStage). Messages
 //  sent before the page has loaded wait for its "ready".
 //
 //  A drawing that finished stays up and is remembered (Current): a new question holds it, so a
@@ -19,9 +19,9 @@
 //  Threading: called on the UI thread; page messages come back on it.
 //
 
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Plugins.DrawStage;
+namespace HiKlickey.Core.Plugins.DrawStage;
 
 /// <summary>Where a saved drawing went: a picture of it and a video of it being drawn, or why it could not be saved.</summary>
 public sealed record DrawingSaved(string? PicturePath, string? VideoPath, string? Failure = null);
@@ -173,7 +173,7 @@ public sealed class DrawStageController
         IsShowing = true;
         Current = null;
         Send(DrawStageMessages.BeginStream(canvasWidth, canvasHeight, pace, keepPlace,
-            Configuration.OpenClickyConfiguration.Settings.DrawingScriptFont?.Trim()));
+            Configuration.HiKlickeyConfiguration.Settings.DrawingScriptFont?.Trim()));
         Surface?.Present(frame, scale);
     }
 

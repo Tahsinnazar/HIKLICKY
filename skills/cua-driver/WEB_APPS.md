@@ -47,7 +47,7 @@ pixel-mode blocker:
    `hotkey({pid, keys: ["cmd", "k"], delivery_mode: "background"})`, etc.
    Posted per-pid, reaches the target regardless of AX state, no
    activation required. (Never `cmd`/`ctrl` + `l` — the address-bar
-   shortcut is refused by OpenClicky's runtime policy; see SKILL.md.)
+   shortcut is refused by HiKlickey's runtime policy; see SKILL.md.)
 3. For typing into web inputs, use `type_text` — it automatically
    falls back to CGEvent synthesis when the input doesn't implement
    `AXSelectedText`, reaching any focused keyboard receiver including
@@ -179,7 +179,7 @@ When the target window is **minimized** (genie'd into the Dock):
   navigation**: use
   `launch_app({bundle_id: <default_browser_bundle_id>, urls:
   ["https://..."]})` instead. URL-like `set_value`/`type_text`
-  fallbacks are blocked in OpenClicky's runtime because logs showed they
+  fallbacks are blocked in HiKlickey's runtime because logs showed they
   can foreground the browser or fail silently.
 - **Secondary workaround — find a clickable equivalent**: If
   `set_value` doesn't auto-commit a normal form value, find a button
@@ -355,11 +355,11 @@ those browsers.
 For Brave and Edge, pass `com.brave.Browser` or
 `com.microsoft.edgemac` as the `bundle_id`. Do not run the standalone
 shell/AppleScript preference-editing recipes from upstream Cua docs in
-OpenClicky's managed runtime.
+HiKlickey's managed runtime.
 
 ### Safari and Arc
 
-Do not use Safari or Arc AppleScript JavaScript bridges in OpenClicky's
+Do not use Safari or Arc AppleScript JavaScript bridges in HiKlickey's
 managed runtime. They require browser-specific Apple Events state,
 foreground assumptions, clipboard side channels, or security prompts
 that bypass `computer-use`. If a task genuinely needs in-page script
@@ -369,7 +369,7 @@ that this build does not ship a dedicated browser automation runtime.
 ### Firefox
 
 Firefox has no `execute javascript` capability. Bugzilla #287447
-(filed 2004) tracks this and remains unresolved. OpenClicky's current
+(filed 2004) tracks this and remains unresolved. HiKlickey's current
 curated runtime does not ship a Firefox-specific automation bridge; if
 AX interaction cannot complete the task, report the missing browser
 capability rather than inventing another route.

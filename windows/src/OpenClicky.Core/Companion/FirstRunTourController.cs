@@ -1,34 +1,34 @@
 //
 //  FirstRunTourController.cs
-//  OpenClicky (Windows port of FirstRunTour.swift's FirstRunTourController)
+//  HiKlickey (Windows port of FirstRunTour.swift's FirstRunTourController)
 //
 //  The first-run tour, told entirely from the island. Once the permission card is done the pointer
 //  flies out of the island to the mouse and introduces itself; then one card at a time shows the
-//  keys for each thing OpenClicky does (dictate, ask, hand over a task) and moves on only when it
+//  keys for each thing HiKlickey does (dictate, ask, hand over a task) and moves on only when it
 //  has seen that thing work: a take with words, a spoken answer, an agent task or quick action.
-//  A PC with no key and no account gets a guest account on OpenClicky's credits; only at the end
+//  A PC with no key and no account gets a guest account on HiKlickey's credits; only at the end
 //  may the person add an email, or skip it. The step is kept in the preferences.
 //
 //  Windows has no speech-recognition permission and no fn key to free, so the Mac's "allow" and
 //  "free fn" cards are gone. The cards' words are FirstRunTourCards (IslandCards.cs).
 //
 
-using OpenClicky.Core.Localization;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Settings;
-using OpenClicky.Core.Shortcuts;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Localization;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Settings;
+using HiKlickey.Core.Shortcuts;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Companion;
+namespace HiKlickey.Core.Companion;
 
 public sealed class FirstRunTourController
 {
-    public const string StepKey = "openclicky.firstRunTour.step";
-    public const string DoneKey = "openclicky.firstRunTour.done";
-    public const string UseCountKey = "openclicky.useCount";
-    public const string OpenAtLoginAskedKey = "openclicky.openAtLoginAsked";
+    public const string StepKey = "HiKlickey.firstRunTour.step";
+    public const string DoneKey = "HiKlickey.firstRunTour.done";
+    public const string UseCountKey = "HiKlickey.useCount";
+    public const string OpenAtLoginAskedKey = "HiKlickey.openAtLoginAsked";
     /// <summary>Uses (a dictation with words, a spoken answer) before the island asks about opening at sign-in.</summary>
     public const int UsesBeforeOpenAtLoginOffer = 5;
     /// <summary>Below this the orb's level is room noise, not a voice.</summary>
@@ -77,7 +77,7 @@ public sealed class FirstRunTourController
     {
         if (preferences.GetBool(DoneKey)) return;
         var storedStep = StepFromRaw(preferences.GetString(StepKey));
-        // Someone who used OpenClicky before the tour existed has been through the old welcome.
+        // Someone who used HiKlickey before the tour existed has been through the old welcome.
         if (storedStep is null && (companion.DictationSettings.HasCompletedDictationOnboarding || companion.HasCompletedOnboarding))
         {
             preferences.Set(DoneKey, true);
@@ -150,12 +150,12 @@ public sealed class FirstRunTourController
                 companion.Services.MainThread.Post(Publish);
             }
         };
-        OpenClickyAuthSession.Shared.PropertyChanged += (_, eventArgs) =>
+        HiKlickeyAuthSession.Shared.PropertyChanged += (_, eventArgs) =>
         {
-            if (eventArgs.PropertyName == nameof(OpenClickyAuthSession.EmailFlow)) companion.Services.MainThread.Post(() => EmailFlowChanged(OpenClickyAuthSession.Shared.EmailFlow));
+            if (eventArgs.PropertyName == nameof(HiKlickeyAuthSession.EmailFlow)) companion.Services.MainThread.Post(() => EmailFlowChanged(HiKlickeyAuthSession.Shared.EmailFlow));
         };
         // Whether new accounts are taken decides if the account step is offered at all.
-        _ = OpenClickyAuthSession.Shared.RefreshAccountsOpenAsync();
+        _ = HiKlickeyAuthSession.Shared.RefreshAccountsOpenAsync();
     }
 
     private void TakeFinished(TakeRecord take)
@@ -232,17 +232,17 @@ public sealed class FirstRunTourController
         previousVoiceState = voiceState;
     }
 
-    private void EmailFlowChanged(OpenClickyAuthSession.EmailFlowState flow)
+    private void EmailFlowChanged(HiKlickeyAuthSession.EmailFlowState flow)
     {
         if (step != FirstRunTourStep.Account) return;
         switch (flow)
         {
-            case OpenClickyAuthSession.EmailFlowState.SignedInState:
+            case HiKlickeyAuthSession.EmailFlowState.SignedInState:
                 FieldText = "";
                 companion.Island.TourFieldText = "";
                 Succeed(L.T("✓ saved. there’s a code in your inbox to confirm it whenever you like."));
                 break;
-            case OpenClickyAuthSession.EmailFlowState.NeedsCodeState needsCode:
+            case HiKlickeyAuthSession.EmailFlowState.NeedsCodeState needsCode:
                 FieldText = "";
                 companion.Island.TourFieldText = "";
                 status = L.F("that email has an account. type the 6-digit code i sent to {0}.", needsCode.Email);
@@ -250,13 +250,13 @@ public sealed class FirstRunTourController
                 Publish();
                 FocusField();
                 break;
-            case OpenClickyAuthSession.EmailFlowState.SendingState:
-            case OpenClickyAuthSession.EmailFlowState.CheckingCodeState:
+            case HiKlickeyAuthSession.EmailFlowState.SendingState:
+            case HiKlickeyAuthSession.EmailFlowState.CheckingCodeState:
                 status = L.T("one moment…");
                 statusIsGood = false;
                 Publish();
                 break;
-            case OpenClickyAuthSession.EmailFlowState.FailedState failed:
+            case HiKlickeyAuthSession.EmailFlowState.FailedState failed:
                 status = failed.Message;
                 statusIsGood = false;
                 Publish();
@@ -270,12 +270,12 @@ public sealed class FirstRunTourController
         Succeed(L.T("✓ on it. results show up in the island."), RecordedVoice.Line.TourActDone);
     }
 
-    /// <summary>The tour's last note before "all set", on a free account: questions are answered on OpenClicky's credits.</summary>
+    /// <summary>The tour's last note before "all set", on a free account: questions are answered on HiKlickey's credits.</summary>
     private static bool NeedsFreeAccountNote =>
         ProviderRouter.Route(ProviderCapability.Claude, ProviderRouter.CurrentCredentials()).Kind == ProviderRouteKind.Backend;
 
     /// <summary>No key and no account (the guest start did not work): the account card asks for an email.</summary>
-    private static bool AccountCardAsksForEmail => !OpenClickyConfiguration.IsConfigured;
+    private static bool AccountCardAsksForEmail => !HiKlickeyConfiguration.IsConfigured;
 
     /// <summary>Runs <paramref name="action"/> once the mouse has stayed put for 2 s, starting <paramref name="delay"/> from now.</summary>
     private void WatchForIdleMouse(TimeSpan delay, Action action)
@@ -386,13 +386,13 @@ public sealed class FirstRunTourController
                     if (step == FirstRunTourStep.Meet) companion.PointAtTourPrimaryButton("tap let’s go");
                 });
                 // Nothing to type to get going: a PC with no key and no account starts as a guest.
-                if (!OpenClickyConfiguration.IsConfigured) _ = StartGuestAsync();
+                if (!HiKlickeyConfiguration.IsConfigured) _ = StartGuestAsync();
                 break;
             case FirstRunTourStep.Dictate:
                 companion.RecordedVoice.Play(RecordedVoice.Line.TourDictate);
                 break;
             case FirstRunTourStep.Talk:
-                if (OpenClickyConfiguration.IsConfigured)
+                if (HiKlickeyConfiguration.IsConfigured)
                 {
                     // Watch first: Clicky points at something and says a few words, then it's your turn.
                     isShowingDemo = true;
@@ -406,14 +406,14 @@ public sealed class FirstRunTourController
                 }
                 break;
             case FirstRunTourStep.Act:
-                if (OpenClickyConfiguration.IsConfigured) companion.RecordedVoice.Play(RecordedVoice.Line.TourAct);
+                if (HiKlickeyConfiguration.IsConfigured) companion.RecordedVoice.Play(RecordedVoice.Line.TourAct);
                 break;
             case FirstRunTourStep.Account:
                 FieldText = "";
                 companion.Island.TourFieldText = "";
                 if (AccountCardAsksForEmail)
                 {
-                    OpenClickyAuthSession.Shared.ForgetSettledFlow();
+                    HiKlickeyAuthSession.Shared.ForgetSettledFlow();
                     FocusField();
                 }
                 else
@@ -430,7 +430,7 @@ public sealed class FirstRunTourController
 
     private async Task StartGuestAsync()
     {
-        await OpenClickyAuthSession.Shared.StartGuestWithoutEmailAsync();
+        await HiKlickeyAuthSession.Shared.StartGuestWithoutEmailAsync();
         companion.Services.MainThread.Post(Publish);
     }
 
@@ -513,12 +513,12 @@ public sealed class FirstRunTourController
             case FirstRunTourStep.Talk:
             case FirstRunTourStep.Act:
                 // Tried it (or would rather not): "next" moves on, as the success would.
-                if (OpenClickyConfiguration.IsConfigured)
+                if (HiKlickeyConfiguration.IsConfigured)
                 {
                     Advance();
                     return;
                 }
-                if (OpenClickyAuthSession.Shared.AccountsOpen != false)
+                if (HiKlickeyAuthSession.Shared.AccountsOpen != false)
                 {
                     stepAfterAccount = currentStep;
                     GoTo(FirstRunTourStep.Account);
@@ -563,9 +563,9 @@ public sealed class FirstRunTourController
     /// <summary>The account step's field: an email starts a free account (or asks for a code); a code finishes signing in.</summary>
     public void SubmitField()
     {
-        var auth = OpenClickyAuthSession.Shared;
+        var auth = HiKlickeyAuthSession.Shared;
         var typed = FieldText.Trim();
-        if (auth.EmailFlow is OpenClickyAuthSession.EmailFlowState.NeedsCodeState)
+        if (auth.EmailFlow is HiKlickeyAuthSession.EmailFlowState.NeedsCodeState)
         {
             if (!EmailAccountFormRules.CanSubmitCode(typed))
             {
@@ -636,10 +636,10 @@ public sealed class FirstRunTourController
 
     private FirstRunTourCard MakeCard(FirstRunTourStep currentStep)
     {
-        var needsCode = OpenClickyAuthSession.Shared.EmailFlow is OpenClickyAuthSession.EmailFlowState.NeedsCodeState;
+        var needsCode = HiKlickeyAuthSession.Shared.EmailFlow is HiKlickeyAuthSession.EmailFlowState.NeedsCodeState;
         var inputs = new FirstRunTourCardInputs(
             companion.DictationSettings.DictationKey,
-            CanAsk: OpenClickyConfiguration.IsConfigured,
+            CanAsk: HiKlickeyConfiguration.IsConfigured,
             UsesAgent: AccountCapabilities.Current().UsesAgent,
             IsShowingDemo: isShowingDemo,
             AccountCardAsksForEmail: AccountCardAsksForEmail,

@@ -1,17 +1,17 @@
 // The UserDefaults replacement (new on Windows): a JSON key/value file at
-// %LOCALAPPDATA%\OpenClicky\preferences.json, with the Mac's key names ("dictation.engine",
-// "openclicky.account.plan", …). Typed getters take the default the Mac's code used; a value of
+// %LOCALAPPDATA%\HiKlickey\preferences.json, with the Mac's key names ("dictation.engine",
+// "HiKlickey.account.plan", …). Typed getters take the default the Mac's code used; a value of
 // the wrong kind reads as missing. Thread-safe; every write lands atomically (temp file, then
 // rename); `Changed` names the key that changed.
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace OpenClicky.Core.Configuration;
+namespace HiKlickey.Core.Configuration;
 
 public sealed class Preferences
 {
-    private static readonly Lazy<Preferences> SharedInstance = new(() => new Preferences(OpenClickyPaths.PreferencesFile));
+    private static readonly Lazy<Preferences> SharedInstance = new(() => new Preferences(HiKlickeyPaths.PreferencesFile));
 
     /// <summary>The app's preferences (UserDefaults.standard).</summary>
     public static Preferences Shared => SharedInstance.Value;

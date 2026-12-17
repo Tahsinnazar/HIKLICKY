@@ -1,6 +1,6 @@
 //
 //  SettingsCatalog.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Every setting is a `SettingsItem` in `SettingsCatalog`: title, copy, page, section and the
 //  control itself, so a page and a search result in the window (SettingsPages.swift)
@@ -120,7 +120,7 @@ struct SettingsCatalog {
         return [
             item("words.takes", section: .words, title: "Your takes", detail: "Every take you dictated, with search and filters.",
                  keywords: ["history", "takes", "transcript", "past", "record", "recording", "retry", "dictated"]),
-            item("words.tryIt", section: .words, title: "Try it here", detail: "A box to dictate into and see what OpenClicky writes.",
+            item("words.tryIt", section: .words, title: "Try it here", detail: "A box to dictate into and see what HiKlickey writes.",
                  keywords: ["test", "practice", "try", "scratch"]),
             item("writing.dictionary", section: .writing, title: "Dictionary", detail: "Names and terms written exactly as you expect.",
                  keywords: ["dictionary", "terms", "names", "spelling", "vocabulary", "words", "misheard"]),
@@ -263,7 +263,7 @@ struct SettingsTag: View {
     }
 }
 
-/// A note under a section ("Keys are sent to the OpenClicky backend…").
+/// A note under a section ("Keys are sent to the HiKlickey backend…").
 struct SettingsFootnote: View {
     let text: String
     @Environment(\.settingsSearchQuery) private var searchQuery
@@ -290,12 +290,12 @@ final class ShellSettingsRevision: ObservableObject {
 
     private init() {
         credentialsObserver = NotificationCenter.default.addObserver(
-            forName: OpenClickyConfiguration.credentialsChangedNotification, object: nil, queue: .main
+            forName: HiKlickeyConfiguration.credentialsChangedNotification, object: nil, queue: .main
         ) { _ in
             Task { @MainActor in ShellSettingsRevision.shared.noteChanged() }
         }
     }
 
-    /// Call after writing shell.json through `OpenClickyConfiguration.update`.
+    /// Call after writing shell.json through `HiKlickeyConfiguration.update`.
     func noteChanged() { revision += 1 }
 }

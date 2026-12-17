@@ -193,11 +193,11 @@ def _fetch_token(settings: LinuxSettings) -> str:
     except urllib.error.HTTPError as refusal:
         if refusal.code == 402 and b"not_on_plan" in (refusal.read() or b""):
             raise TranscriptionError(FREE_ACCOUNT_DICTATES_HERE) from refusal
-        raise TranscriptionError(f"the openclicky backend gave no assemblyai token ({refusal.code})",
+        raise TranscriptionError(f"the HiKlickey backend gave no assemblyai token ({refusal.code})",
                                  account_refused=refusal.code == 401) from refusal
     except (urllib.error.URLError, OSError, ValueError) as failure:
-        raise TranscriptionError(f"couldn't reach the openclicky backend: {failure}") from failure
+        raise TranscriptionError(f"couldn't reach the HiKlickey backend: {failure}") from failure
     token = answer.get("token") if isinstance(answer, dict) else None
     if not isinstance(token, str) or not token:
-        raise TranscriptionError("the openclicky backend gave no assemblyai token")
+        raise TranscriptionError("the HiKlickey backend gave no assemblyai token")
     return token

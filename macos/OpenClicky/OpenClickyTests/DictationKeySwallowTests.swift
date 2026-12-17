@@ -1,13 +1,13 @@
 //
 //  DictationKeySwallowTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The active tap's one decision: drop only the recorded key's own key down/up.
 //
 
 import CoreGraphics
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct DictationKeySwallowTests {
     @Test func theRecordedKeyIsSwallowedDownAndUp() {
@@ -21,7 +21,7 @@ struct DictationKeySwallowTests {
         #expect(!DictationKeySwallow.shouldSwallow(eventType: .keyDown, keyCode: 105, swallowKeyCode: nil, isLiveTyping: false))
     }
 
-    @Test func openClickysOwnTypingIsNeverSwallowed() {
+    @Test func HiKlickeysOwnTypingIsNeverSwallowed() {
         #expect(!DictationKeySwallow.shouldSwallow(eventType: .keyDown, keyCode: 105, swallowKeyCode: 105, isLiveTyping: true))
     }
 }

@@ -7,15 +7,15 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Settings;
-using OpenClicky.Core.Shortcuts;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Settings;
+using HiKlickey.Core.Shortcuts;
 using WpfUi = Wpf.Ui.Controls;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Windows.AppWindow;
+namespace HiKlickey.Windows.AppWindow;
 
 internal sealed partial class SettingsRowFactory
 {

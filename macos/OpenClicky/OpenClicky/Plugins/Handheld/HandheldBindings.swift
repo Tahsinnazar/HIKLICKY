@@ -1,6 +1,6 @@
 //
 //  HandheldBindings.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  What each gesture of each control of a handheld does: the actions a gesture can be given, one
 //  device's bindings, and where a person's own choices are kept (UserDefaults, per device).
@@ -128,7 +128,7 @@ final class HandheldBindingsStore {
     }
 
     private func storageKey(for device: HandheldDevice) -> String {
-        "openclicky.handheld.bindings.\(device.id)"
+        "HiKlickey.handheld.bindings.\(device.id)"
     }
 
     func bindings(for device: HandheldDevice) -> HandheldBindings {

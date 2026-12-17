@@ -3,9 +3,9 @@
 // (so tests can fake the wire), and `SarvamSpeechClientWire` is the adapter over those statics that
 // `SarvamSpeechWire.Current` holds unless a test replaces it.
 
-using OpenClicky.Core.Dictation;
+using HiKlickey.Core.Dictation;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 /// <summary>Sarvam's realtime socket models: Saaras v4 first, v3-realtime as the fallback should v4 refuse the session.</summary>
 public enum SarvamRealtimeModel

@@ -1,6 +1,6 @@
 //
 //  DrawStageWindowTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The pure parts of the stage window: the URL scheme that serves the bundled page may never
 //  reach outside its folder, and the page's figure boxes become the screen points where the
@@ -10,7 +10,7 @@
 import CoreGraphics
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @Suite struct DrawStageWindowTests {
     @Test func requestPathsStayInsideTheFolder() {

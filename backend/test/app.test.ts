@@ -215,8 +215,8 @@ describe("app", () => {
     expect(r.status).toBe(200);
     const { skills } = (await r.json()) as { skills: { id: string; name: string; description: string; kind: string; files: string[] }[] };
     expect(skills.filter((s) => s.kind !== "app").length).toBe(15); // agent skills; app-teaching skills are extra
-    const artifacts = skills.find((s) => s.id === "openclicky-artifacts")!;
-    expect(artifacts.name).toBe("openclicky-artifacts");
+    const artifacts = skills.find((s) => s.id === "HiKlickey-artifacts")!;
+    expect(artifacts.name).toBe("HiKlickey-artifacts");
     expect(artifacts.kind).toBe("workflow");
     expect(artifacts.files).toContain("SKILL.md");
     expect(skills.find((s) => s.id === "pdf")!.kind).toBe("capability");
@@ -316,7 +316,7 @@ describe("app", () => {
   const byokHeaders = (token: string, extra: Record<string, string> = {}) => ({
     authorization: `Bearer ${token}`,
     "content-type": "application/json",
-    "x-openclicky-openai-key": "sk-user",
+    "x-HiKlickey-openai-key": "sk-user",
     ...extra,
   });
 
@@ -351,7 +351,7 @@ describe("app", () => {
 
     const withKey = await app.request(
       "/chat",
-      { method: "POST", headers: byokHeaders(token, { "x-openclicky-anthropic-key": "ak-user" }), body: JSON.stringify({ model: "default", messages: [] }) },
+      { method: "POST", headers: byokHeaders(token, { "x-HiKlickey-anthropic-key": "ak-user" }), body: JSON.stringify({ model: "default", messages: [] }) },
       { ...env, BYOK_ANTHROPIC_BASE_URL: upstreamUrl },
     );
     expect(withKey.status).toBe(200);
@@ -416,7 +416,7 @@ describe("app", () => {
         expect(urls[0].startsWith("http://eleven.test/v1/text-to-speech")).toBe(true);
 
         urls.length = 0;
-        const own = await billed.request("/tts", { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json", "x-openclicky-openai-key": "sk-own" }, body: JSON.stringify({ text: "Click Battery." }) }, tenv);
+        const own = await billed.request("/tts", { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json", "x-HiKlickey-openai-key": "sk-own" }, body: JSON.stringify({ text: "Click Battery." }) }, tenv);
         expect(own.status).toBe(200);
         expect(urls).toEqual(["http://openai.test/v1/audio/speech"]);
       } finally { vi.unstubAllGlobals(); }
@@ -614,8 +614,8 @@ describe("sign-up support", () => {
     const res = await createApp({ log: null }).request("/auth/confirmed");
     expect(res.headers.get("content-type")).toContain("text/html");
     const page = await res.text();
-    expect(page).toContain("your openclicky account is confirmed — you can close this tab.");
-    expect(page).toContain("this link has expired. open openclicky and press resend link in settings.");
+    expect(page).toContain("your HiKlickey account is confirmed — you can close this tab.");
+    expect(page).toContain("this link has expired. open HiKlickey and press resend link in settings.");
     expect(page).toContain(`history.replaceState(null, "", location.pathname)`);
   });
   it("the password routes are gone", async () => {

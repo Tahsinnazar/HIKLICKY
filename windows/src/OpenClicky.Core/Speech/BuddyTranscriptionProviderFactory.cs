@@ -3,10 +3,10 @@
 // but no preference, upload transcription through the router ("openai"), since that needs nothing
 // more. The Info.plist fallback of the Mac has no Windows twin (there is no bundle setting).
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 public static class BuddyTranscriptionProviderFactory
 {
@@ -30,8 +30,8 @@ public static class BuddyTranscriptionProviderFactory
     public static IBuddyTranscriptionProvider MakeDefaultProvider(IOfflineSpeechRecognizer offlineRecognizer)
     {
         var provider = ResolveProvider(
-            OpenClickyConfiguration.Settings.TranscriptionProvider,
-            OpenClickyConfiguration.IsConfigured,
+            HiKlickeyConfiguration.Settings.TranscriptionProvider,
+            HiKlickeyConfiguration.IsConfigured,
             new AssemblyAIStreamingTranscriptionProvider(),
             new OpenAIAudioTranscriptionProvider(),
             () => new OnDeviceHearingProvider(offlineRecognizer));

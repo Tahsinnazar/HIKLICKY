@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace OpenClicky.Windows.Platform;
+namespace HiKlickey.Windows.Platform;
 
 /// <summary>
 /// Every Win32 P/Invoke the platform layer uses, in one place. Structs are laid out for both x64

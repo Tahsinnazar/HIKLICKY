@@ -11,12 +11,12 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Settings;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Settings;
 using WpfUi = Wpf.Ui.Controls;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Windows.AppWindow;
+namespace HiKlickey.Windows.AppWindow;
 
 internal sealed class WritingPageView : ScrollViewer
 {
@@ -137,11 +137,11 @@ internal sealed class WritingPageView : ScrollViewer
     private void DictionarySection(DictationSpace space)
     {
         var dictionaryExample = Settings.Region == Core.Configuration.AppRegion.India
-            ? L.T("You say “aditya shatriya”, OpenClicky writes Aaditya Kshatriya.")
-            : L.T("You say “shivon”, OpenClicky writes Siobhán.");
+            ? L.T("You say “aditya shatriya”, HiKlickey writes Aaditya Kshatriya.")
+            : L.T("You say “shivon”, HiKlickey writes Siobhán.");
         column.Children.Add(SectionHeader(L.T("Dictionary"), space.Dictionary.Count, "term"));
         var terms = space.Dictionary.OrderBy(term => term.Written.ToLowerInvariant()).ToList();
-        if (terms.Count == 0) column.Children.Add(Ui.Card(EmptyLine(L.T("Nothing here yet. Teach OpenClicky its first term."))));
+        if (terms.Count == 0) column.Children.Add(Ui.Card(EmptyLine(L.T("Nothing here yet. Teach HiKlickey its first term."))));
         foreach (var term in terms)
         {
             var heardAs = term.HeardAs.Count == 0 ? "" : L.T("Heard as ") + string.Join(", ", term.HeardAs.Select(alias => $"“{alias}”"));
@@ -158,11 +158,11 @@ internal sealed class WritingPageView : ScrollViewer
     /// <summary>Teach or edit a dictionary term: the written form and the ways it tends to be heard.</summary>
     private void EditTerm(DictionaryTerm? term)
     {
-        var sheet = new SheetWindow(actions.OwnerWindow, Settings, term is null ? L.T("Teach OpenClicky a term") : L.T("Edit term"), 480);
+        var sheet = new SheetWindow(actions.OwnerWindow, Settings, term is null ? L.T("Teach HiKlickey a term") : L.T("Edit term"), 480);
         var written = new WpfUi.TextBox { PlaceholderText = "Aaditya Kshatriya", Text = term?.Written ?? "" };
         var heardAs = new WpfUi.TextBox { PlaceholderText = "aditya shatriya, aditya", Text = term is null ? "" : string.Join(", ", term.HeardAs) };
         sheet.SetBody(Ui.VStack(6,
-            Ui.Text(L.T("OpenClicky writes"), 13, SettingsLook.TextPrimary), written,
+            Ui.Text(L.T("HiKlickey writes"), 13, SettingsLook.TextPrimary), written,
             Spaced(Ui.Text(L.T("You say"), 13, SettingsLook.TextPrimary), 12), heardAs,
             Spaced(Ui.Text(L.T("“You say” is optional; separate several with commas. The written form is always matched too, in any casing."), SettingsLook.CaptionSize, SettingsLook.TextSecondary), 8)));
         sheet.AddFooterButton(L.T("Cancel"), sheet.Close, isCancel: true);
@@ -196,7 +196,7 @@ internal sealed class WritingPageView : ScrollViewer
     {
         column.Children.Add(SectionHeader(L.T("Snippets"), space.Shortcuts.Count, "snippet"));
         var snippets = space.Shortcuts.OrderBy(snippet => snippet.Trigger.ToLowerInvariant()).ToList();
-        if (snippets.Count == 0) column.Children.Add(Ui.Card(EmptyLine(L.T("Nothing here yet. Teach OpenClicky its first snippet."))));
+        if (snippets.Count == 0) column.Children.Add(Ui.Card(EmptyLine(L.T("Nothing here yet. Teach HiKlickey its first snippet."))));
         foreach (var snippet in snippets)
         {
             var replacement = Ui.Text(snippet.Replacement, SettingsLook.CaptionSize, SettingsLook.TextSecondary);
@@ -225,14 +225,14 @@ internal sealed class WritingPageView : ScrollViewer
     /// <summary>Teach or edit a snippet. A trigger another snippet already uses (compared the way takes are matched) cannot be saved.</summary>
     private void EditSnippet(SpokenShortcut? snippet, IReadOnlyList<SpokenShortcut> existingSnippets)
     {
-        var sheet = new SheetWindow(actions.OwnerWindow, Settings, snippet is null ? L.T("Teach OpenClicky a snippet") : L.T("Edit snippet"), 500);
+        var sheet = new SheetWindow(actions.OwnerWindow, Settings, snippet is null ? L.T("Teach HiKlickey a snippet") : L.T("Edit snippet"), 500);
         var trigger = new WpfUi.TextBox { PlaceholderText = L.T("my sign-off"), Text = snippet?.Trigger ?? "" };
         var inUse = Ui.Text(L.T("That spoken phrase is already in use."), SettingsLook.CaptionSize, SettingsLook.Danger);
         inUse.Visibility = Visibility.Collapsed;
         var replacement = new WpfUi.TextBox { Text = snippet?.Replacement ?? "", AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 120, VerticalContentAlignment = VerticalAlignment.Top };
         sheet.SetBody(Ui.VStack(6,
             Ui.Text(L.T("You say"), 13, SettingsLook.TextPrimary), trigger, inUse,
-            Spaced(Ui.Text(L.T("OpenClicky writes"), 13, SettingsLook.TextPrimary), 12), replacement,
+            Spaced(Ui.Text(L.T("HiKlickey writes"), 13, SettingsLook.TextPrimary), 12), replacement,
             Spaced(Ui.Text(L.T("The saved text is written only when the whole take is the trigger."), SettingsLook.CaptionSize, SettingsLook.TextSecondary), 8)));
         sheet.AddFooterButton(L.T("Cancel"), sheet.Close, isCancel: true);
         var save = sheet.AddFooterButton(L.T("Save"), () =>

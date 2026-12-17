@@ -1,8 +1,8 @@
 //
-//  OpenClickyAgentClient.swift
-//  OpenClicky
+//  HiKlickeyAgentClient.swift
+//  HiKlickey
 //
-//  Runs the `openclicky` CLI as a subprocess and turns its `--events` JSON Lines
+//  Runs the `HiKlickey` CLI as a subprocess and turns its `--events` JSON Lines
 //  output into a result the companion can speak. This is the shell side of
 //  HeyClicky's two-tier routing: the gate decides "ask" (the teacher lane below)
 //  versus "agent" (a Codex thread that does real work).
@@ -20,7 +20,7 @@ enum AgentAccess: String, Codable {
     case web
 }
 
-struct OpenClickyAgentRunResult {
+struct HiKlickeyAgentRunResult {
     var lane: String?
     var text: String = ""
     var artifacts: [String] = []
@@ -29,8 +29,8 @@ struct OpenClickyAgentRunResult {
     var errorMessage: String?
 }
 
-/// One Codex thread as reported by `openclicky threads list --json`.
-struct OpenClickyThreadSummary: Decodable, Identifiable, Equatable {
+/// One Codex thread as reported by `HiKlickey threads list --json`.
+struct HiKlickeyThreadSummary: Decodable, Identifiable, Equatable {
     let id: String
     let preview: String
     let cwd: String
@@ -42,7 +42,7 @@ struct OpenClickyThreadSummary: Decodable, Identifiable, Equatable {
     var updatedDate: Date { Date(timeIntervalSince1970: updatedAt) }
 }
 
-struct OpenClickyThreadTurn: Decodable, Identifiable {
+struct HiKlickeyThreadTurn: Decodable, Identifiable {
     let id: String
     let status: String
     let startedAt: Double?
@@ -52,10 +52,10 @@ struct OpenClickyThreadTurn: Decodable, Identifiable {
     let commands: [String]
 }
 
-/// `openclicky threads show <id> --json`.
-struct OpenClickyThreadDetail: Decodable {
-    let thread: OpenClickyThreadSummary
-    let turns: [OpenClickyThreadTurn]
+/// `HiKlickey threads show <id> --json`.
+struct HiKlickeyThreadDetail: Decodable {
+    let thread: HiKlickeyThreadSummary
+    let turns: [HiKlickeyThreadTurn]
 
     /// The last thing the agent said on this thread, for cards and the result panel.
     var lastAgentMessage: String? {
@@ -63,13 +63,13 @@ struct OpenClickyThreadDetail: Decodable {
     }
 }
 
-struct OpenClickyAgentError: LocalizedError {
+struct HiKlickeyAgentError: LocalizedError {
     let message: String
     var errorDescription: String? { message }
 
     /// Said instead of env's "No such file or directory" when the agent tool isn't on this Mac
     /// (the downloaded app doesn't carry it).
-    nonisolated static let toolMissingMessage = "agents run through the openclicky command-line tool, which isn't on this mac. questions, pointing and quick actions still work."
+    nonisolated static let toolMissingMessage = "agents run through the HiKlickey command-line tool, which isn't on this mac. questions, pointing and quick actions still work."
 
     /// Whether `name` runs: an executable path, or a name found on `path` (the CLI's PATH).
     nonisolated static func toolResolves(_ name: String, path: String?) -> Bool {
@@ -80,11 +80,11 @@ struct OpenClickyAgentError: LocalizedError {
 }
 
 @MainActor
-final class OpenClickyAgentClient {
-    /// Whether the openclicky tool the agent lane runs is on this Mac.
+final class HiKlickeyAgentClient {
+    /// Whether the HiKlickey tool the agent lane runs is on this Mac.
     static var isToolInstalled: Bool {
-        guard let executableName = OpenClickyConfiguration.cliCommand.first, !executableName.isEmpty else { return false }
-        return OpenClickyAgentError.toolResolves(executableName, path: OpenClickyConfiguration.cliProcessEnvironment["PATH"])
+        guard let executableName = HiKlickeyConfiguration.cliCommand.first, !executableName.isEmpty else { return false }
+        return HiKlickeyAgentError.toolResolves(executableName, path: HiKlickeyConfiguration.cliProcessEnvironment["PATH"])
     }
 
     private var runningProcess: Process?
@@ -96,7 +96,7 @@ final class OpenClickyAgentClient {
             let result = try await execute(arguments: ["do", transcript, "--gate-only", "--events"], onEvent: { _ in })
             return result.lane ?? "agent"
         } catch {
-            print("⚠️ OpenClicky gate failed (\(error.localizedDescription)); defaulting to the teacher lane")
+            print("⚠️ HiKlickey gate failed (\(error.localizedDescription)); defaulting to the teacher lane")
             return "ask"
         }
     }
@@ -108,14 +108,14 @@ final class OpenClickyAgentClient {
         threadId: String?,
         access: AgentAccess = .files,
         onEvent: @escaping @MainActor (String) -> Void
-    ) async throws -> OpenClickyAgentRunResult {
+    ) async throws -> HiKlickeyAgentRunResult {
         let arguments = Self.runArguments(
-            task: task, workspace: OpenClickyConfiguration.workspacePath, screenshotPath: screenshotPath,
-            threadId: threadId, model: OpenClickyConfiguration.agentModelOverride, access: access)
+            task: task, workspace: HiKlickeyConfiguration.workspacePath, screenshotPath: screenshotPath,
+            threadId: threadId, model: HiKlickeyConfiguration.agentModelOverride, access: access)
         return try await execute(arguments: arguments, onEvent: onEvent)
     }
 
-    /// What `openclicky run` is called with. `files` is the tool's own default and is not named, so
+    /// What `HiKlickey run` is called with. `files` is the tool's own default and is not named, so
     /// an older tool still runs those; `web` is named, and a tool too old to know it refuses the
     /// job instead of running it with the wrong access.
     nonisolated static func runArguments(task: String, workspace: String, screenshotPath: String?, threadId: String?, model: String?, access: AgentAccess) -> [String] {
@@ -128,21 +128,21 @@ final class OpenClickyAgentClient {
     }
 
     /// Recent Codex threads (newest first) for the Agents tab.
-    func listThreads(limit: Int = 30) async throws -> [OpenClickyThreadSummary] {
+    func listThreads(limit: Int = 30) async throws -> [HiKlickeyThreadSummary] {
         let data = try await captureStandardOutput(arguments: ["threads", "list", "--limit", String(limit), "--json"])
-        return try JSONDecoder().decode([OpenClickyThreadSummary].self, from: data)
+        return try JSONDecoder().decode([HiKlickeyThreadSummary].self, from: data)
     }
 
     /// Full turn history of one thread.
-    func readThread(_ threadId: String) async throws -> OpenClickyThreadDetail {
+    func readThread(_ threadId: String) async throws -> HiKlickeyThreadDetail {
         let data = try await captureStandardOutput(arguments: ["threads", "show", threadId, "--json"])
-        return try JSONDecoder().decode(OpenClickyThreadDetail.self, from: data)
+        return try JSONDecoder().decode(HiKlickeyThreadDetail.self, from: data)
     }
 
     /// Whether the agent's Composio MCP server is configured and Codex is logged into it.
-    func integrationsStatus() async throws -> OpenClickyIntegrationsStatus {
+    func integrationsStatus() async throws -> HiKlickeyIntegrationsStatus {
         let data = try await captureStandardOutput(arguments: ["integrations", "status", "--json"])
-        return try JSONDecoder().decode(OpenClickyIntegrationsStatus.self, from: data)
+        return try JSONDecoder().decode(HiKlickeyIntegrationsStatus.self, from: data)
     }
 
     /// Logs Codex into the Composio MCP server: opens Composio's authorization page in the browser and
@@ -153,14 +153,14 @@ final class OpenClickyAgentClient {
 
     /// Runs a CLI command that prints a single JSON document and returns its stdout.
     private func captureStandardOutput(arguments: [String]) async throws -> Data {
-        let cliCommand = OpenClickyConfiguration.cliCommand
+        let cliCommand = HiKlickeyConfiguration.cliCommand
         guard let executableName = cliCommand.first, !executableName.isEmpty else {
-            throw OpenClickyAgentError(message: "cliCommand is empty in \(OpenClickyConfiguration.settingsFileURL.path)")
+            throw HiKlickeyAgentError(message: "cliCommand is empty in \(HiKlickeyConfiguration.settingsFileURL.path)")
         }
-        let environment = OpenClickyConfiguration.cliProcessEnvironment
-        let workingDirectory = OpenClickyConfiguration.workspacePath
-        guard OpenClickyAgentError.toolResolves(executableName, path: environment["PATH"]) else {
-            throw OpenClickyAgentError(message: OpenClickyAgentError.toolMissingMessage)
+        let environment = HiKlickeyConfiguration.cliProcessEnvironment
+        let workingDirectory = HiKlickeyConfiguration.workspacePath
+        guard HiKlickeyAgentError.toolResolves(executableName, path: environment["PATH"]) else {
+            throw HiKlickeyAgentError(message: HiKlickeyAgentError.toolMissingMessage)
         }
         let fullArguments = [executableName] + Array(cliCommand.dropFirst()) + arguments
         try? FileManager.default.createDirectory(atPath: workingDirectory, withIntermediateDirectories: true)
@@ -180,7 +180,7 @@ final class OpenClickyAgentClient {
             process.waitUntilExit()
             guard process.terminationStatus == 0 else {
                 let errorText = String(decoding: errorData, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
-                throw OpenClickyAgentError(message: errorText.isEmpty ? "openclicky exited with status \(process.terminationStatus)" : errorText)
+                throw HiKlickeyAgentError(message: errorText.isEmpty ? "HiKlickey exited with status \(process.terminationStatus)" : errorText)
             }
             return outputData
         }.value
@@ -200,21 +200,21 @@ final class OpenClickyAgentClient {
     private func execute(
         arguments: [String],
         onEvent: @escaping @MainActor (String) -> Void
-    ) async throws -> OpenClickyAgentRunResult {
-        let cliCommand = OpenClickyConfiguration.cliCommand
+    ) async throws -> HiKlickeyAgentRunResult {
+        let cliCommand = HiKlickeyConfiguration.cliCommand
         guard let executableName = cliCommand.first, !executableName.isEmpty else {
-            throw OpenClickyAgentError(message: "cliCommand is empty in \(OpenClickyConfiguration.settingsFileURL.path)")
+            throw HiKlickeyAgentError(message: "cliCommand is empty in \(HiKlickeyConfiguration.settingsFileURL.path)")
         }
-        guard OpenClickyAgentError.toolResolves(executableName, path: OpenClickyConfiguration.cliProcessEnvironment["PATH"]) else {
-            throw OpenClickyAgentError(message: OpenClickyAgentError.toolMissingMessage)
+        guard HiKlickeyAgentError.toolResolves(executableName, path: HiKlickeyConfiguration.cliProcessEnvironment["PATH"]) else {
+            throw HiKlickeyAgentError(message: HiKlickeyAgentError.toolMissingMessage)
         }
-        try? FileManager.default.createDirectory(atPath: OpenClickyConfiguration.workspacePath, withIntermediateDirectories: true)
+        try? FileManager.default.createDirectory(atPath: HiKlickeyConfiguration.workspacePath, withIntermediateDirectories: true)
 
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
         process.arguments = [executableName] + Array(cliCommand.dropFirst()) + arguments
-        process.environment = OpenClickyConfiguration.cliProcessEnvironment
-        process.currentDirectoryURL = URL(fileURLWithPath: OpenClickyConfiguration.workspacePath)
+        process.environment = HiKlickeyConfiguration.cliProcessEnvironment
+        process.currentDirectoryURL = URL(fileURLWithPath: HiKlickeyConfiguration.workspacePath)
 
         let standardOutputPipe = Pipe()
         let standardErrorPipe = Pipe()
@@ -248,10 +248,10 @@ final class OpenClickyAgentClient {
                     self.runningProcess = nil
                     var result = collector.result
                     if terminationStatus != 0 && result.errorMessage == nil {
-                        result.errorMessage = collector.lastStderrLine ?? "openclicky exited with status \(terminationStatus)"
+                        result.errorMessage = collector.lastStderrLine ?? "HiKlickey exited with status \(terminationStatus)"
                     }
                     if let errorMessage = result.errorMessage, terminationStatus != 0 {
-                        continuation.resume(throwing: OpenClickyAgentError(message: errorMessage))
+                        continuation.resume(throwing: HiKlickeyAgentError(message: errorMessage))
                     } else {
                         continuation.resume(returning: result)
                     }
@@ -261,7 +261,7 @@ final class OpenClickyAgentClient {
                 try process.run()
                 runningProcess = process
             } catch {
-                continuation.resume(throwing: OpenClickyAgentError(message: "failed to launch \(cliCommand.joined(separator: " ")): \(error.localizedDescription)"))
+                continuation.resume(throwing: HiKlickeyAgentError(message: "failed to launch \(cliCommand.joined(separator: " ")): \(error.localizedDescription)"))
             }
         }
     }
@@ -270,7 +270,7 @@ final class OpenClickyAgentClient {
 /// Parses the CLI's `--events` JSON Lines (lane / event / delta / answer / result / error).
 @MainActor
 private final class EventCollector {
-    private(set) var result = OpenClickyAgentRunResult()
+    private(set) var result = HiKlickeyAgentRunResult()
     private(set) var lastStderrLine: String?
     private var stdoutBuffer = ""
     private var streamedText = ""
@@ -338,8 +338,8 @@ private final class EventCollector {
     }
 }
 
-/// `openclicky integrations status --json`.
-struct OpenClickyIntegrationsStatus: Decodable {
+/// `HiKlickey integrations status --json`.
+struct HiKlickeyIntegrationsStatus: Decodable {
     let configured: Bool
     let loggedIn: Bool
 }

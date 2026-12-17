@@ -1,17 +1,17 @@
 //
 //  SystemStats.cs
-//  OpenClicky (Windows port of Plugins/System/SystemStats.swift and SystemIslandView.swift's tiles)
+//  HiKlickey (Windows port of Plugins/System/SystemStats.swift and SystemIslandView.swift's tiles)
 //
 //  The System plugin's figures: one snapshot of CPU, memory, disk and battery, how each reads on a
 //  tile, when a ring warns, and a store that samples only while a tile row is on screen. The live
-//  sampler (Windows' own counters) is OpenClicky.Windows/Plugins/SystemStats.
+//  sampler (Windows' own counters) is HiKlickey.Windows/Plugins/SystemStats.
 //
 
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Core.Plugins.SystemStats;
+namespace HiKlickey.Core.Plugins.SystemStats;
 
 /// <summary>The plugin's component: a glance at the PC.</summary>
 public static class SystemStatsPlugin

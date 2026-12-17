@@ -5,9 +5,9 @@ Date: 2026-11-27. Status: design, awaiting approval. Mac only.
 ## Intent
 
 A few people own a handheld push-to-talk device (the WhisPrompt handheld is the first; others
-will follow). They should be able to use it to drive OpenClicky: press its main button and
+will follow). They should be able to use it to drive HiKlickey: press its main button and
 dictate, press another and ask Clicky, and so on, with every button's job theirs to choose.
-Like the device's own app, OpenClicky should also tell them when a coding agent in a terminal
+Like the device's own app, HiKlickey should also tell them when a coding agent in a terminal
 finished or needs them.
 
 99 % of users will never own such a device. The feature must be a plugin they never see and
@@ -16,7 +16,7 @@ switch folded away under Settings → Island › More.
 
 ## Goals
 
-1. With the plugin on and the device plugged in, its buttons run OpenClicky actions without the
+1. With the plugin on and the device plugged in, its buttons run HiKlickey actions without the
    device maker's app running.
 2. A bindings page: for every control and every gesture it supports, pick what it does. Reset all.
 3. Offer the device's own microphone for takes while it is connected.
@@ -78,19 +78,19 @@ recorded bytes above as test fixtures.
 ## Approaches
 
 1. **The plugin listens to the device directly (chosen).** A folder under `Plugins/` matches the
-   device by USB id, decodes report 4 and runs OpenClicky actions. Works without the maker's app;
+   device by USB id, decodes report 4 and runs HiKlickey actions. Works without the maker's app;
    touches the main program at one entry point, the registry and the settings table.
 2. **Keep the maker's app running and bind the F17–F20 keys it types.** Almost no code, but both
    apps act on every press and the owner must keep the other app open. Dropped.
-3. **A separate helper app that owns the device and drives OpenClicky from outside.** The
-   strongest separation, but OpenClicky has no outside control surface, so that would be built
+3. **A separate helper app that owns the device and drives HiKlickey from outside.** The
+   strongest separation, but HiKlickey has no outside control surface, so that would be built
    first. More work for the same result. Dropped.
 
 Prasanth picked 1 on 2026-11-27.
 
 ## Shape
 
-Everything lives in `macos/OpenClicky/OpenClicky/Plugins/Handheld/`.
+Everything lives in `macos/HiKlickey/HiKlickey/Plugins/Handheld/`.
 
 ### The device contract
 
@@ -138,7 +138,7 @@ starting at `down` would open the mic on every single press). Builder's call if 
 0.4 s costs the first word: start a take at `down` and cancel it silently when `single` or
 `double` follows.
 
-Bindings are stored per device id in UserDefaults (`openclicky.handheld.bindings.<device id>`),
+Bindings are stored per device id in UserDefaults (`HiKlickey.handheld.bindings.<device id>`),
 as control → gesture → action. "Reset all" returns the device's defaults:
 
 | Control | Single | Double | Long press |
@@ -147,7 +147,7 @@ as control → gesture → action. "Reset all" returns the device's defaults:
 | Key B | Enter | Go to the waiting terminal | |
 | Key C | Delete | ⌘Z | |
 
-(These follow the maker's defaults where OpenClicky has the same thing; they are the designer's
+(These follow the maker's defaults where HiKlickey has the same thing; they are the designer's
 call, not something Prasanth chose.)
 
 ### The one entry point into the main program
@@ -184,9 +184,9 @@ connect or disconnect during a take must be tried by hand.
 ### Settings
 
 The plugin is not an `IslandComponent` (it has no island view, and a registered component would
-show up in "Component order" for everyone). It has its own switch, `openclicky.handheld.enabled`,
+show up in "Component order" for everyone). It has its own switch, `HiKlickey.handheld.enabled`,
 off by default, as one row in Settings → Island's folded "More" group: "Handheld devices — use a
-supported push-to-talk handheld with OpenClicky". Search finds it. Nothing looks for USB devices
+supported push-to-talk handheld with HiKlickey". Search finds it. Nothing looks for USB devices
 until it is on. (Designer's call.)
 
 Switched on, a row "Handheld" appears under it and opens its page (as "Calendars" does):
@@ -212,8 +212,8 @@ Part of the Coding agents plugin, since it is useful with or without a device: a
 that plugin, "Tell me when a session finishes or needs me", off by default. On, the existing
 `AgentSessionWatcher` keeps its background polling going and posts through `IslandNoticeCenter`:
 
-- "Claude Code finished · openclicky" when a live session goes idle.
-- "Claude Code may be waiting for you · openclicky" when a session's last record has been an
+- "Claude Code finished · HiKlickey" when a live session goes idle.
+- "Claude Code may be waiting for you · HiKlickey" when a session's last record has been an
   unanswered tool request for 10 s or more (the logs do not record a permission prompt, so this is
   a guess; the wording says "may"). Designer's call; if it proves noisy by hand, the builder ships
   "finished" only and says so.
@@ -222,7 +222,7 @@ The watcher runs only while the Coding agents plugin is on (`NotchHUD.swift`, ab
 the switch needs that plugin on and says so. In the background it polls every 20 s, so a notice
 can be 10–30 s late; while the switch is on the background interval drops to 5 s.
 
-One notice per session per change, never for OpenClicky's own agent runs (today only Codex scratch
+One notice per session per change, never for HiKlickey's own agent runs (today only Codex scratch
 runs are filtered, `AgentSessions.swift` about line 316; Claude plan answers use the same scratch
 root, `PlanCLIs.swift` about line 297, and get the same filter), and the dictation
 sounds switch decides whether it makes a sound. The notice's button and the "Go to the waiting
@@ -278,7 +278,7 @@ line.
   turns the wheel's clicks into ⌃Tab and ⌃⇧Tab, 30 s idle limit). The one just asked for wins.
 - **The page is in the Settings sidebar** while the plugin is on, and shows a 3D picture of the
   device to pick buttons on (`HandheldDeviceView`, `Viewer/`). The maker's model was first
-  kept out of the repository and read only from `~/.openclicky/handheld/<device id>.glb`; on
+  kept out of the repository and read only from `~/.HiKlickey/handheld/<device id>.glb`; on
   2026-11-27 the owner decided to publish it so everyone with the device can see the picture,
   but not inside the app (13 MB that almost nobody would use). It is in `assets/handheld/` of
   the repository (its README says it is the maker's and not under the MIT licence), and the page

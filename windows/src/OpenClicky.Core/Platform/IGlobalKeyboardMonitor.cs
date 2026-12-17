@@ -1,4 +1,4 @@
-namespace OpenClicky.Core.Platform;
+namespace HiKlickey.Core.Platform;
 
 /// <summary>Windows virtual-key codes the app reasons about. The low-level hook reports the side-specific codes for Shift/Ctrl/Alt.</summary>
 public static class VirtualKeys
@@ -57,7 +57,7 @@ public enum KeySide
 }
 
 /// <summary>
-/// The marker stamped into <c>dwExtraInfo</c> of every keystroke OpenClicky injects itself (live
+/// The marker stamped into <c>dwExtraInfo</c> of every keystroke HiKlickey injects itself (live
 /// typing, the synthetic Ctrl+V, the menu-suppressing tap). The bytes spell "OCLT", as the Mac's
 /// <c>liveTypingEventMarker</c>. The keyboard monitor drops events carrying it.
 /// </summary>
@@ -94,7 +94,7 @@ public readonly record struct RawKeyEvent(
 /// </summary>
 public interface IGlobalKeyboardMonitor : IDisposable
 {
-    /// <summary>Every key transition except OpenClicky's own (marker) keystrokes.</summary>
+    /// <summary>Every key transition except HiKlickey's own (marker) keystrokes.</summary>
     event Action<RawKeyEvent>? KeyEvent;
 
     bool IsRunning { get; }

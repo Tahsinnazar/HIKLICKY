@@ -1,5 +1,5 @@
 // Ports ProviderRoute.swift. Own keys are the primary route (issue #4). A capability the person
-// has a key for goes straight to that vendor with their key; the OpenClicky backend is only for a
+// has a key for goes straight to that vendor with their key; the HiKlickey backend is only for a
 // capability they have no key for, on their account's token, and then without any own key: a key
 // never leaves this PC except to its own vendor. Every caller asks `ProviderRouter` the same
 // question, so there is one place that decides, and one log line per change of route.
@@ -12,9 +12,9 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using OpenClicky.Core.Configuration;
+using HiKlickey.Core.Configuration;
 
-namespace OpenClicky.Core.Providers;
+namespace HiKlickey.Core.Providers;
 
 /// <summary>What a call is for, by the key that can pay for it.</summary>
 public enum ProviderCapability
@@ -29,7 +29,7 @@ public enum ProviderCapability
     Transcription,
     /// <summary>Realtime voice: the client secret (/agent/realtime/session). OpenAI key.</summary>
     Realtime,
-    /// <summary>AssemblyAI streaming (/transcribe-token): minted on OpenClicky's AssemblyAI key, account only.</summary>
+    /// <summary>AssemblyAI streaming (/transcribe-token): minted on HiKlickey's AssemblyAI key, account only.</summary>
     AssemblyAIStreaming,
 }
 
@@ -39,7 +39,7 @@ public enum ProviderRouteKind
     AnthropicDirect,
     /// <summary>Questions answered by another source (an OpenAI-compatible key, Gemini, or a plan). Only for Claude.</summary>
     AnswerProvider,
-    /// <summary>The OpenClicky backend, on the account's token (no own keys sent).</summary>
+    /// <summary>The HiKlickey backend, on the account's token (no own keys sent).</summary>
     Backend,
     /// <summary>No key for this and no account: the sentence says what is missing.</summary>
     Unavailable,
@@ -72,7 +72,7 @@ public sealed record ProviderRoute
         ProviderRouteKind.OpenAIDirect => "openai, own key",
         ProviderRouteKind.AnthropicDirect => "anthropic, own key",
         ProviderRouteKind.AnswerProvider => Source!.Value.DisplayName(),
-        ProviderRouteKind.Backend => "openclicky backend, account",
+        ProviderRouteKind.Backend => "HiKlickey backend, account",
         _ => "unavailable",
     };
 
@@ -81,7 +81,7 @@ public sealed record ProviderRoute
     {
         ProviderRouteKind.AnthropicDirect => Providers.AnswerSource.Anthropic,
         ProviderRouteKind.AnswerProvider => Source,
-        ProviderRouteKind.Backend => Providers.AnswerSource.OpenClickyAccount,
+        ProviderRouteKind.Backend => Providers.AnswerSource.HiKlickeyAccount,
         _ => null,
     };
 
@@ -126,28 +126,28 @@ public sealed record ProviderCredentials
                                bool claudeCodePlanOn = false, bool codexPlanOn = false, AnswerSource? preferredAnswerSource = null,
                                string? ollamaUrl = null, string? lmStudioUrl = null, string? customOpenAIUrl = null, string? customOpenAIKey = null)
     {
-        OpenAIKey = OpenClickyConfiguration.Cleaned(openAIKey);
-        AnthropicKey = OpenClickyConfiguration.Cleaned(anthropicKey);
-        AccountToken = OpenClickyConfiguration.Cleaned(accountToken);
-        OpenRouterKey = OpenClickyConfiguration.Cleaned(openRouterKey);
-        GeminiKey = OpenClickyConfiguration.Cleaned(geminiKey);
-        GroqKey = OpenClickyConfiguration.Cleaned(groqKey);
-        MistralKey = OpenClickyConfiguration.Cleaned(mistralKey);
-        XaiKey = OpenClickyConfiguration.Cleaned(xaiKey);
-        OpenCodeKey = OpenClickyConfiguration.Cleaned(openCodeKey);
+        OpenAIKey = HiKlickeyConfiguration.Cleaned(openAIKey);
+        AnthropicKey = HiKlickeyConfiguration.Cleaned(anthropicKey);
+        AccountToken = HiKlickeyConfiguration.Cleaned(accountToken);
+        OpenRouterKey = HiKlickeyConfiguration.Cleaned(openRouterKey);
+        GeminiKey = HiKlickeyConfiguration.Cleaned(geminiKey);
+        GroqKey = HiKlickeyConfiguration.Cleaned(groqKey);
+        MistralKey = HiKlickeyConfiguration.Cleaned(mistralKey);
+        XaiKey = HiKlickeyConfiguration.Cleaned(xaiKey);
+        OpenCodeKey = HiKlickeyConfiguration.Cleaned(openCodeKey);
         ClaudeCodePlanOn = claudeCodePlanOn;
         CodexPlanOn = codexPlanOn;
         PreferredAnswerSource = preferredAnswerSource;
         OllamaUrl = BaseUrl(ollamaUrl);
         LMStudioUrl = BaseUrl(lmStudioUrl);
         CustomOpenAIUrl = BaseUrl(customOpenAIUrl);
-        CustomOpenAIKey = OpenClickyConfiguration.Cleaned(customOpenAIKey);
+        CustomOpenAIKey = HiKlickeyConfiguration.Cleaned(customOpenAIKey);
     }
 
     /// <summary>An http(s) address without a trailing slash or "/v1" (the requests add their own path); null when it isn't one.</summary>
     public static string? BaseUrl(string? url)
     {
-        var cleaned = OpenClickyConfiguration.Cleaned(url)?.TrimEnd('/');
+        var cleaned = HiKlickeyConfiguration.Cleaned(url)?.TrimEnd('/');
         if (cleaned is null) return null;
         if (cleaned.EndsWith("/v1", StringComparison.OrdinalIgnoreCase)) cleaned = cleaned[..^3];
         return Uri.TryCreate(cleaned, UriKind.Absolute, out var parsed) && (parsed.Scheme == Uri.UriSchemeHttp || parsed.Scheme == Uri.UriSchemeHttps)
@@ -164,7 +164,7 @@ public sealed record ProviderCredentials
         _ => null,
     };
 
-    public static ProviderCredentials FromSettings(OpenClickyShellSettings settings) =>
+    public static ProviderCredentials FromSettings(HiKlickeyShellSettings settings) =>
         new(settings.OpenaiApiKey, settings.AnthropicApiKey, settings.Token,
             openRouterKey: settings.OpenRouterApiKey, geminiKey: settings.GeminiApiKey, groqKey: settings.GroqApiKey,
             mistralKey: settings.MistralApiKey, xaiKey: settings.XaiApiKey, openCodeKey: settings.OpenCodeApiKey,
@@ -174,7 +174,7 @@ public sealed record ProviderCredentials
             customOpenAIUrl: settings.CustomOpenAIUrl, customOpenAIKey: settings.CustomOpenAIKey);
 
     /// <summary>The keys and token in shell.json now.</summary>
-    public static ProviderCredentials Current() => FromSettings(OpenClickyConfiguration.Settings);
+    public static ProviderCredentials Current() => FromSettings(HiKlickeyConfiguration.Settings);
 
     /// <summary>The key for an API source, null for the plans and the account.</summary>
     public string? Key(AnswerSource source) => source switch
@@ -196,7 +196,7 @@ public sealed record ProviderCredentials
     {
         AnswerSource.ClaudeCodePlan => ClaudeCodePlanOn,
         AnswerSource.CodexPlan => CodexPlanOn,
-        AnswerSource.OpenClickyAccount => AccountToken is not null,
+        AnswerSource.HiKlickeyAccount => AccountToken is not null,
         _ when source.IsSelfHosted() => SelfHostedUrl(source) is not null,
         _ => Key(source) is not null,
     };
@@ -204,7 +204,7 @@ public sealed record ProviderCredentials
     private static readonly AnswerSource[] AutomaticOrder =
     [
         AnswerSource.Anthropic, AnswerSource.OpenRouter, AnswerSource.OpenAI, AnswerSource.Gemini, AnswerSource.Xai,
-        AnswerSource.Mistral, AnswerSource.Groq, AnswerSource.OpenCode, AnswerSource.Ollama, AnswerSource.LMStudio, AnswerSource.CustomOpenAI, AnswerSource.ClaudeCodePlan, AnswerSource.CodexPlan, AnswerSource.OpenClickyAccount,
+        AnswerSource.Mistral, AnswerSource.Groq, AnswerSource.OpenCode, AnswerSource.Ollama, AnswerSource.LMStudio, AnswerSource.CustomOpenAI, AnswerSource.ClaudeCodePlan, AnswerSource.CodexPlan, AnswerSource.HiKlickeyAccount,
     ];
 
     /// <summary>
@@ -220,7 +220,7 @@ public static class ProviderRouter
     /// <summary>No key and no account: the free account is the way in for most people, so it comes first.</summary>
     public const string NeedsOpenAIKeySentence = "i can do that once you add your email for a free account, in settings, account. your own openai key works too.";
     public const string NeedsAnthropicKeySentence = "i can answer that once you add your email for a free account, in settings, account. a key from openai, anthropic, openrouter, gemini and others works too.";
-    public const string AssemblyAINeedsAccountSentence = "assemblyai runs on openclicky's own key, so it needs an openclicky account. pick openai or offline dictation instead.";
+    public const string AssemblyAINeedsAccountSentence = "assemblyai runs on HiKlickey's own key, so it needs an HiKlickey account. pick openai or offline dictation instead.";
 
     /// <summary>
     /// The route for `capability`: own key → that vendor; no key but an account → the backend;
@@ -238,7 +238,7 @@ public static class ProviderRouter
                 return source switch
                 {
                     AnswerSource.Anthropic => ProviderRoute.AnthropicDirect,
-                    AnswerSource.OpenClickyAccount => ProviderRoute.Backend,
+                    AnswerSource.HiKlickeyAccount => ProviderRoute.Backend,
                     { } other => ProviderRoute.AnswerProvider(other),
                     null => ProviderRoute.Unavailable(NeedsAnthropicKeySentence),
                 };
@@ -404,7 +404,7 @@ public static class DirectProviderRequests
     /// <summary>The multipart upload the backend builds for /agent/transcribe (transcribeAudio in proxy.ts).</summary>
     public static HttpRequestMessage OpenAITranscription(string key, byte[] wav, string? language, string? prompt, string? boundary = null)
     {
-        boundary ??= $"openclicky-{Guid.NewGuid().ToString().ToUpperInvariant()}";
+        boundary ??= $"HiKlickey-{Guid.NewGuid().ToString().ToUpperInvariant()}";
         var request = OpenAIRequest("/audio/transcriptions", key);
         using var body = new MemoryStream();
         void Append(string text)

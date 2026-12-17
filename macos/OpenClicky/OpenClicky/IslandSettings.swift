@@ -1,6 +1,6 @@
 //
 //  IslandSettings.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Settings as a drop-down from the island. The gear (and the menu bar's Settings…) unfolds the
 //  island into the same six pages the window has, built from the same `SettingsCatalog` and
@@ -122,7 +122,7 @@ struct IslandSettingsView: View {
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
             Spacer(minLength: 0)
-            Text("OpenClicky \(AppVersion.shortVersion)")
+            Text("HiKlickey \(AppVersion.shortVersion)")
                 .font(.system(size: 10.5))
                 .foregroundColor(DS.HUD.text3)
                 .padding(.leading, 7)

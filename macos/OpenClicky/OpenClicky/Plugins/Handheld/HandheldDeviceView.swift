@@ -1,13 +1,13 @@
 //
 //  HandheldDeviceView.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The handheld's 3D picture on its settings page: the device turns under the pointer, and a
 //  click on one of its buttons chooses that button, whose choices the page then shows.
 //
-//  OpenClicky carries no model of anyone's device: megabytes only an owner would use. The
+//  HiKlickey carries no model of anyone's device: megabytes only an owner would use. The
 //  picture is drawn from a model file in the person's own folder
-//  (`~/.openclicky/handheld/<device id>.glb`), which the page offers to download
+//  (`~/.HiKlickey/handheld/<device id>.glb`), which the page offers to download
 //  (`HandheldModelDownload`); without one the page shows the plain list of buttons. The page itself (`Viewer/`) is in the app and is
 //  served, with three.js from the drawing stage's folder, over a scheme of its own.
 //
@@ -19,7 +19,7 @@ import WebKit
 /// Where a device's model file is looked for.
 enum HandheldDeviceModelFile {
     static func url(for device: HandheldDevice, homeDirectory: URL = URL(fileURLWithPath: NSHomeDirectory())) -> URL {
-        homeDirectory.appendingPathComponent(".openclicky/handheld/\(device.id).glb")
+        homeDirectory.appendingPathComponent(".HiKlickey/handheld/\(device.id).glb")
     }
 
     static func isAvailable(for device: HandheldDevice) -> Bool {
@@ -29,7 +29,7 @@ enum HandheldDeviceModelFile {
 
 /// The few files the picture's page may ask for, and nothing else.
 enum HandheldViewerScheme {
-    static let scheme = "openclicky-handheld"
+    static let scheme = "HiKlickey-handheld"
     static let pageURL = URL(string: "\(scheme)://viewer/index.html")!
 
     /// The file for a request path, or nil for anything that is not one of the page's own files.

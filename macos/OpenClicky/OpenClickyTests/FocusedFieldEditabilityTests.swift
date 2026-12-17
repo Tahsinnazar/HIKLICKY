@@ -1,6 +1,6 @@
 //
 //  FocusedFieldEditabilityTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  Which focused element counts as a text box for a take. A Chrome page with nothing clicked
 //  reports the page itself (AXWebArea) as focused; counted as a box, a take sent ⌘V into the page
@@ -8,7 +8,7 @@
 //
 
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct FocusedFieldEditabilityTests {
     @Test func aPageWithNothingClickedIsNotATextBox() {

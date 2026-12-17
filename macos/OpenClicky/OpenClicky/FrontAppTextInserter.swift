@@ -1,10 +1,10 @@
 //
 //  FrontAppTextInserter.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Types dictated text into whatever app is in front (fn + control dictation): the text goes on
 //  the pasteboard, a ⌘V keystroke is posted to the front app, and the pasteboard is restored a
-//  moment later. Posting keystrokes needs the Accessibility permission OpenClicky already asks
+//  moment later. Posting keystrokes needs the Accessibility permission HiKlickey already asks
 //  for; without it the text is left on the pasteboard for a manual paste.
 //
 
@@ -68,7 +68,7 @@ enum FrontAppTextInserter {
     /// are cut off by the system, so text is posted in chunks of this size.
     static let maximumUTF16UnitsPerKeyboardEvent = 20
 
-    /// Stamped into `eventSourceUserData` of every keystroke live typing posts, so OpenClicky's own
+    /// Stamped into `eventSourceUserData` of every keystroke live typing posts, so HiKlickey's own
     /// shortcut tap can ignore them (a typed letter would otherwise read as a key pressed during the
     /// dictation key's hold and break tap / double-tap detection). The bytes spell "OCLT".
     static let liveTypingEventMarker: Int64 = 0x4F43_4C54

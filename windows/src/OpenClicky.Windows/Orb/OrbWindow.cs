@@ -1,6 +1,6 @@
 //
 //  OrbWindow.cs
-//  OpenClicky (Windows port of Dictation/OrbPanel.swift's OrbPanelManager and its SwiftUI views)
+//  HiKlickey (Windows port of Dictation/OrbPanel.swift's OrbPanelManager and its SwiftUI views)
 //
 //  The orb: a small floating pill at the bottom centre of the primary monitor, just above the
 //  taskbar, showing the take as it happens: resting as two dashes (or the mark, or the mark seen
@@ -21,14 +21,14 @@ using System.Windows.Media.Effects;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using Microsoft.Win32;
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Windows.Overlay;
-using OpenClicky.Windows.Theme;
-using static OpenClicky.Windows.Island.IslandUi;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Windows.Overlay;
+using HiKlickey.Windows.Theme;
+using static HiKlickey.Windows.Island.IslandUi;
 
-namespace OpenClicky.Windows.Orb;
+namespace HiKlickey.Windows.Orb;
 
 public sealed class OrbWindow : Window
 {
@@ -62,7 +62,7 @@ public sealed class OrbWindow : Window
         this.settings = settings;
         this.screens = screens;
         dispatcher = Dispatcher.CurrentDispatcher;
-        Title = $"{OpenClicky.Core.Configuration.ProductIdentity.Name} orb";
+        Title = $"{HiKlickey.Core.Configuration.ProductIdentity.Name} orb";
         FloatingWindowSupport.Configure(this, clickThrough: false);
         hintText = Text("", 10, Brushes.Gray, FontWeights.Medium);
         hintText.HorizontalAlignment = HorizontalAlignment.Center;

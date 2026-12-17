@@ -1,6 +1,6 @@
 //
 //  IslandHome.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The open island's home: what it shows when nothing else is going on. The columns that are on
 //  sit side by side under the band (now playing, the calendar, then the widget tiles), each a
@@ -26,8 +26,8 @@ enum IslandHomeColumn: String, Equatable, CaseIterable {
 
 /// The home row's columns and sizes, from the switches. Pure, so the sizes are tested.
 struct IslandHomeLayout: Equatable {
-    static let calendarEnabledKey = "openclicky.calendar.enabled"
-    static let weatherEnabledKey = "openclicky.weather.enabled"
+    static let calendarEnabledKey = "HiKlickey.calendar.enabled"
+    static let weatherEnabledKey = "HiKlickey.weather.enabled"
     static let calendarWidth: CGFloat = CalendarDashboardColumn.width
 
     let columns: [IslandHomeColumn]

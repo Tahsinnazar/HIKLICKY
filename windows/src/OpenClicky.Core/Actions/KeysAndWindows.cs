@@ -4,7 +4,7 @@
 // opens system UI), how a chord is
 // read ("ctrl+shift+t", "shift tab"), and the window commands. The Windows side sends them (DesktopActionExecutor.Keys).
 
-namespace OpenClicky.Core.Actions;
+namespace HiKlickey.Core.Actions;
 
 /// <summary>One key with the modifiers held for it, as virtual-key codes, and how it is said back ("ctrl+c").</summary>
 public sealed record KeyChord(IReadOnlyList<int> Modifiers, int Key, string Spoken);

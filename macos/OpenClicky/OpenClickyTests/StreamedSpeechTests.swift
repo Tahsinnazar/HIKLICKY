@@ -1,6 +1,6 @@
 //
 //  StreamedSpeechTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The free voice's streamed pieces: samples split across chunks come out whole, a piece that stops
 //  arriving while it plays is given up on, the first audio is waited for before a fetch returns,
@@ -9,7 +9,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct StreamedSpeechTests {
     /// Polls `condition` on the main actor for up to 20 s.

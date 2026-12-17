@@ -1,6 +1,6 @@
 //
 //  CustomDictationKey.cs
-//  OpenClicky (Windows port of Dictation/CustomDictationKey.swift)
+//  HiKlickey (Windows port of Dictation/CustomDictationKey.swift)
 //
 //  A dictation key the person recorded ("Record a key…" in Settings → Dictation), for keyboards whose
 //  keys never reach the usual choices. Only keys that don't type anything can be recorded: F1–F24 and
@@ -11,9 +11,9 @@
 //  the number pad's Home (Num Lock off): the Settings hint says so.
 //
 
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Core.Shortcuts;
+namespace HiKlickey.Core.Shortcuts;
 
 /// <param name="VirtualKey">The Win32 virtual-key code the low-level hook reports.</param>
 /// <param name="IsModifier">Always false for a key that can be recorded on Windows (the modifiers are presets);

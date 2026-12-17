@@ -1,6 +1,6 @@
 # More ways to bring your own AI (2026-10-11)
 
-The owner asked that people can use a wide range of providers and keys, and run OpenClicky off a
+The owner asked that people can use a wide range of providers and keys, and run HiKlickey off a
 Claude Code or Codex subscription they already pay for. Scope chosen: OpenRouter, Claude Code plan,
 Codex/ChatGPT plan, and Gemini, Groq, Mistral, xAI natively.
 
@@ -8,13 +8,13 @@ Codex/ChatGPT plan, and Gemini, Groq, Mistral, xAI natively.
 
 - Questions (the ⌃⌥ ask lane, screen grounding, the tour's "watch this" demo) can be answered by
   any of: Anthropic key, OpenAI key, OpenRouter, Google Gemini, Groq, Mistral, xAI, the Claude Code
-  CLI on a Claude plan, Codex on a ChatGPT plan, or OpenClicky's free credits.
+  CLI on a Claude plan, Codex on a ChatGPT plan, or HiKlickey's free credits.
 - Every question still goes through `ClaudeAPI.analyzeImageStreaming`; `ProviderRouter` decides the
   source and ClaudeAPI hands the request to an `AnswerProvider` (AnswerProvider.swift) for any
   source other than Anthropic or the backend.
 - Order when "automatic": an explicit `answerSource` in shell.json wins if usable; otherwise own keys
   (Anthropic, OpenRouter, OpenAI, Gemini, xAI, Mistral, Groq), then plans the person switched on
-  (Claude Code, Codex), then the OpenClicky account, else unavailable.
+  (Claude Code, Codex), then the HiKlickey account, else unavailable.
 - Quick actions (tool calls) work on the API providers through their function calling; the two CLI
   plans answer and point but do not run tools.
 - Clean-up of dictation, spoken answers, transcription and realtime voice stay as they are

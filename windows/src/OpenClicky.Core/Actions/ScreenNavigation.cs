@@ -1,4 +1,4 @@
-// Port of macos/OpenClicky/OpenClicky/ScreenNavigation.swift (the pure parts).
+// Port of macos/HiKlickey/HiKlickey/ScreenNavigation.swift (the pure parts).
 //
 // Moving around an app by voice: scroll the window in front, click what the person named, find
 // words on the page, find a file. Before this the fast lane could open a page but not move
@@ -7,7 +7,7 @@
 //
 // The pure parts (wheel steps, the SendInput coordinate, which clicks are refused, the Windows
 // Search query, the ranking, whether Ctrl+F really opened a find bar) are unit-tested; the input
-// itself is OpenClicky.Windows/Platform/DesktopActionExecutor.Navigation.cs.
+// itself is HiKlickey.Windows/Platform/DesktopActionExecutor.Navigation.cs.
 //
 // Windows differences: wheel events come in notches of 120, not pixels, so a distance becomes
 // notches at about 100 DIPs a notch (Chrome's and Edge's step at the default three lines); the
@@ -15,14 +15,14 @@
 // runs as administrator), so that is the "not allowed" case; Spotlight is the Windows Search index
 // (SystemIndex), with a bounded walk of the home folder when the index does not answer;
 // AppData stands in for ~/Library among the paths a person is never shown; Ctrl+F is left alone
-// in Outlook, where it forwards an email; OpenClicky's own window under a click is found by
+// in Outlook, where it forwards an email; HiKlickey's own window under a click is found by
 // WindowFromPoint (the hit test the click itself gets) rather than a window list; the Mac's
 // "under the Dock or menu bar" is outside the monitor's work area, except under a window that
 // fills the monitor (full screen hides the taskbar).
 
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Actions;
+namespace HiKlickey.Core.Actions;
 
 public enum ScrollDirection
 {
@@ -52,7 +52,7 @@ public enum ScrollAmount
 public enum ScrollResult
 {
     Scrolled,
-    /// <summary>No ordinary window in front (or OpenClicky itself is in front).</summary>
+    /// <summary>No ordinary window in front (or HiKlickey itself is in front).</summary>
     NoWindow,
     /// <summary>The window in front runs as administrator: Windows drops this app's input to it.</summary>
     NotAllowed,
@@ -77,7 +77,7 @@ public enum ScreenClickResult
     FollowedLink,
     /// <summary>A web link opened in a new tab, which is now the selected one (the click tool's new_tab).</summary>
     OpenedLinkInNewTab,
-    /// <summary>The spot is on one of OpenClicky's own windows.</summary>
+    /// <summary>The spot is on one of HiKlickey's own windows.</summary>
     OwnWindow,
     /// <summary>Under the taskbar (outside the monitor's work area): a click there lands on it, not on the page.</summary>
     UnderTaskbar,
@@ -189,7 +189,7 @@ public static class ScreenNavigation
 
     /// <summary>
     /// Whether a continuous scroll should end: another app came to the front, or the pointer moved
-    /// more than 40 px from where the scroll put it (the person took over with the mouse). OpenClicky
+    /// more than 40 px from where the scroll put it (the person took over with the mouse). HiKlickey
     /// itself coming forward (the island while they say "stop") does not end it.
     /// </summary>
     public static bool ContinuousScrollShouldStop(int frontProcessId, int scrollingProcessId, int ownProcessId, PixelPoint pointer, PixelPoint scrollPoint)

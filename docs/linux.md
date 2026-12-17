@@ -1,7 +1,7 @@
-# OpenClicky on Linux
+# HiKlickey on Linux
 
-The Linux client of OpenClicky. It runs against the same backend contract and reads the same
-`~/.openclicky` files as the Mac app, but is its own program: Python and GTK 3, under
+The Linux client of HiKlickey. It runs against the same backend contract and reads the same
+`~/.HiKlickey` files as the Mac app, but is its own program: Python and GTK 3, under
 [`linux/`](../linux). It works on **Wayland** (GNOME, KDE, Sway, Hyprland) and on **X11**.
 
 What it does: **ask about your screen** by typing or out loud (the pointer answers as it is written,
@@ -26,13 +26,13 @@ sh linux/install.sh
 It checks what your distribution must provide and prints the one line to install it if anything is
 missing (Debian and Ubuntu: `sudo apt install python3-venv python3-gi gir1.2-gtk-3.0
 pulseaudio-utils gstreamer1.0-pipewire gir1.2-gstreamer-1.0`; most desktops have all of it already),
-then installs OpenClicky for you alone (`~/.local/openclicky`, the command in `~/.local/bin`), and
+then installs HiKlickey for you alone (`~/.local/HiKlickey`, the command in `~/.local/bin`), and
 starts it. The setup opens:
 
 1. **your keys** (Wayland only): Wayland does not let an app notice a key held in another app or
    type into it, so Linux asks for your password once, in the desktop's own dialog. That is the
    Mac's Accessibility permission; see [Wayland](#wayland) for exactly what it allows.
-2. **your screen** (Wayland only): the desktop asks once whether OpenClicky may see your screens;
+2. **your screen** (Wayland only): the desktop asks once whether HiKlickey may see your screens;
    pick every screen and choose **Share**. After that, a question's picture is taken in about a
    tenth of a second without asking again.
 3. **microphone**: pick one, press **test** and say something.
@@ -40,9 +40,9 @@ starts it. The setup opens:
    6-digit code), or paste your own Anthropic, OpenAI or OpenRouter key.
 5. **offline**: dictation and spoken answers on this computer (Parakeet and Kokoro, about 1 GB on
    disk, downloaded once). Skip it to use a key or the account instead.
-6. **start when I log in**, and OpenClicky in your applications menu.
+6. **start when I log in**, and HiKlickey in your applications menu.
 
-`openclicky-linux setup` opens it again. Starting OpenClicky while it runs opens its Settings.
+`HiKlickey-linux setup` opens it again. Starting HiKlickey while it runs opens its Settings.
 
 ## Ask about your screen
 
@@ -87,7 +87,7 @@ holding left alt** for **hands-free**: just talk, no keys, until you do it again
 the app, the site, the folder, the volume (PipeWire or PulseAudio), the player (MPRIS). Only those,
 with typed arguments: nothing a model says can turn into a command.
 
-**The agent:** with the `openclicky` command-line tool and [Codex](https://github.com/openai/codex)
+**The agent:** with the `HiKlickey` command-line tool and [Codex](https://github.com/openai/codex)
 installed (`cd agent && npm ci && npm run build && npm link`, then `npm i -g @openai/codex`; see
 [Run the agent](setup.md#run-the-agent)), "make a folder of today's screenshots and zip it" goes to
 a Codex thread; the pointer shows what it is doing and says what it did. The next task continues
@@ -97,7 +97,7 @@ the same thread. Esc stops it. Settings → Agent switches it off.
 
 Ask how to do something that takes several steps ("how do i turn on dark mode?") and you get one
 step at a time: the pointer shows the first one and waits. Do it (a click, or Return or Tab after
-typing) and a moment later OpenClicky looks again and shows the next step:
+typing) and a moment later HiKlickey looks again and shows the next step:
 
 ![A Photos settings dialog opened by the first step, with the pointer on its Dark mode checkbox and a caption saying to tick it](media/linux/guided-step.png)
 
@@ -115,7 +115,7 @@ Your words are written the way the Mac app writes them: fillers out ("um"), spok
 digits ("twenty five" → "25"), your dictionary and spoken shortcuts, and, when a key or the account
 is set and **Clean up my words with AI** is on, one model pass in the **style of the app** you are
 in (developer apps and terminals terse, Slack and Discord like a chat, Telegram and Signal casual
-and lowercase, Thunderbird composed; your own rules from `~/.openclicky/dictation/styles.json`).
+and lowercase, Thunderbird composed; your own rules from `~/.HiKlickey/dictation/styles.json`).
 A clean-up that is slow (over 3 s) or answers instead of tidying is dropped for the local result.
 Takes heard by the offline engine are cleaned up only if you allow it (Settings): its promise is
 that nothing you say leaves the computer.
@@ -153,16 +153,16 @@ Tray icon → **Your words…** (a page of the main window): a box to **try it h
 words day by day, and every take with what was written, searchable, filterable (dictated, Hey
 Clicky edits, copied, couldn't finish), editable, copyable, deletable, retryable, and a box to
 **ask your takes** ("what did i say about the budget?"). Kept only on this computer, in
-`~/.local/share/openclicky/dictation.sqlite`, the Mac's format; **Incognito** keeps takes out of it,
+`~/.local/share/HiKlickey/dictation.sqlite`, the Mac's format; **Incognito** keeps takes out of it,
 and **Keep what I copy** adds your copies. **How it writes**: your **dictionary** ("you say aditya
 shatriya → it writes Aaditya Kshatriya"), **spoken shortcuts** ("my sign off" → your sign-off) and
 the **styles** (the rules the clean-up reads for each kind of app, and which apps use each), the Mac
-app's own files under `~/.openclicky/dictation`.
+app's own files under `~/.HiKlickey/dictation`.
 
 ## The island
 
 A small black handle at the top of the screen (Settings → General: or a drawer on the left or right
-edge, or hidden). Hover to peek at what the pointer is doing; while OpenClicky listens, thinks,
+edge, or hidden). Hover to peek at what the pointer is doing; while HiKlickey listens, thinks,
 speaks or guides, a strip says which, with a stop button; click it for the panel: the voice on or
 off, **dock** (the pointer waits up here until an answer needs it), Settings, quit, and the
 **Shortcuts**, **Transcript** and **Agent** views. Settings → Plugins adds **System** (CPU, memory,
@@ -181,11 +181,11 @@ downloaded, then the account's free voice, then this computer's voice), or OpenA
 Google Cloud, Google Gemini, Amazon Polly or Sarvam on your key, Kokoro, or this computer's own voice
 (speech-dispatcher). A voice that fails partway hands the rest to Kokoro or this computer's voice.
 **Test** says a sentence; on the free voice it says how many characters are left this month. A few
-failures ("i couldn't reach openclicky…") are said in OpenClicky's recorded voice.
+failures ("i couldn't reach HiKlickey…") are said in HiKlickey's recorded voice.
 
 ## Settings
 
-From the tray icon (**Settings…**), by starting OpenClicky again, or `openclicky-linux settings`.
+From the tray icon (**Settings…**), by starting HiKlickey again, or `HiKlickey-linux settings`.
 One window with a sidebar, as on the Mac (General, Dictation, Clicky, Voice, Your words, How it
 writes, The Orb, Plugins, Shortcuts, Keys & Plans, Account, Privacy & Security, About) and a search
 over every setting:
@@ -196,7 +196,7 @@ The shortcuts for the key you picked, on a sketch of the keyboard; the microphon
 whether it heard you); the dictation engine (Automatic: offline once downloaded, else your OpenAI
 key, else the account); the clean-up, incognito; the voice; the pointer; your **account** (sign
 in by email, confirm with the code, sign out); your own keys; the agent; start at login. **Save**
-writes into `~/.openclicky/shell.json`, the file the Mac app and the CLI read, and leaves everything
+writes into `~/.HiKlickey/shell.json`, the file the Mac app and the CLI read, and leaves everything
 else in it alone; the file stays readable by you only.
 
 | You add | Answers come from | Dictation goes to (when Engine is Automatic and offline is not downloaded) |
@@ -206,31 +206,31 @@ else in it alone; the file stays readable by you only.
 | an OpenAI key | OpenAI (GPT-4.1) | OpenAI (`gpt-4o-mini-transcribe`) |
 | a Gemini, xAI, Mistral or Groq key | that company's model | — |
 | Claude Code or Codex signed in (Settings → Clicky) | your Claude or ChatGPT plan | — |
-| a free account | the OpenClicky backend (`/chat`) | the OpenClicky backend (`/agent/transcribe`) |
+| a free account | the HiKlickey backend (`/chat`) | the HiKlickey backend (`/agent/transcribe`) |
 
 **Answers come from** (Settings → Clicky) picks one instead of the first that works, each with a
 **Test**; the **Claude model** is Sonnet or Opus.
 
-Your own keys go straight to their company and never to the OpenClicky backend. A key set in an
-environment variable (`OPENCLICKY_OPENROUTER_KEY` and the like) wins over Settings while it is set.
+Your own keys go straight to their company and never to the HiKlickey backend. A key set in an
+environment variable (`HiKlickey_OPENROUTER_KEY` and the like) wins over Settings while it is set.
 
 ## Wayland
 
 Wayland keeps apps apart on purpose: one app may not see the keys typed into another, type into
-it, read the screen, or know where the mouse is. OpenClicky gets each of those the sanctioned way:
+it, read the screen, or know where the mouse is. HiKlickey gets each of those the sanctioned way:
 
 | Needs | How on Wayland |
 |---|---|
 | the keys you hold, the clicks a guide waits for | the keyboard and mouse devices themselves (`/dev/input`), read-only, never grabbed |
-| typing the paste | a virtual keyboard of OpenClicky's own (`/dev/uinput`), pressing shift+insert |
+| typing the paste | a virtual keyboard of HiKlickey's own (`/dev/uinput`), pressing shift+insert |
 | the screen | a one-second screen cast through the desktop's portal (asked once; the "sharing" indicator shows while it looks) |
 | its windows over yours | X11 windows through XWayland (on by default everywhere), the only kind that may place itself |
 
-The first two need the **one-time permission**: a udev rule (`/etc/udev/rules.d/70-openclicky-input.rules`)
+The first two need the **one-time permission**: a udev rule (`/etc/udev/rules.d/70-HiKlickey-input.rules`)
 that gives the person sitting at this computer (never a remote login) access to keyboards, mice and
 `/dev/uinput`, the way Steam's rule does for game controllers. Honestly said: while you are at the
 computer, any program you run can then read the keyboard, as every program always could on X11.
-OpenClicky acts only on its own keys and never stores or sends a keystroke. `openclicky-linux setup
+HiKlickey acts only on its own keys and never stores or sends a keystroke. `HiKlickey-linux setup
 --remove` takes the rule away.
 
 Wayland never tells an app where the mouse is, so the pointer cannot follow it there: it rests out
@@ -244,7 +244,7 @@ handing over a task, waiting for each to work; the first time Settings opens aft
 one-minute **Settings tour** flies the pointer over the rows that matter. Both play again from
 Settings → General, and the welcome from the tray. Esc ends either.
 
-Once a day OpenClicky looks for a newer Linux package on the GitHub releases; Settings → General
+Once a day HiKlickey looks for a newer Linux package on the GitHub releases; Settings → General
 says when one is ready and **Install and restart** installs it (its checksum checked first). A copy
 run from a checkout updates with `git pull`. The offline models download by themselves once the
 setup is done, unless you skipped or removed them (never on a metered network).
@@ -258,20 +258,20 @@ setup is done, unless you skipped or removed them (never on a metered network).
 - Dictation with the offline engine sends nothing anywhere. With a key or an account, it sends only
   the audio recorded while you hold the key, and (with the clean-up on) its words.
 - The history and your words stay on this computer.
-- Nothing is recorded or sent otherwise: the key watcher only acts on OpenClicky's keys (and on
+- Nothing is recorded or sent otherwise: the key watcher only acts on HiKlickey's keys (and on
   clicks only while a guide waits), and the pointer only reads where your mouse is (X11).
-- Keys and the account's session live in `~/.openclicky/shell.json`, readable by your user only.
+- Keys and the account's session live in `~/.HiKlickey/shell.json`, readable by your user only.
 - Your own pointer and captions are hidden while a picture is taken.
-- **Read text boxes** is off until you switch it on; then OpenClicky reads the text box you are in
+- **Read text boxes** is off until you switch it on; then HiKlickey reads the text box you are in
   when you ask or dictate (never a password box), and only sends it with a question about it.
-- Settings → Privacy & Security lists every folder OpenClicky keeps things in, and deletes your
+- Settings → Privacy & Security lists every folder HiKlickey keeps things in, and deletes your
   history and kept recordings at once.
 
 ## When something does not work
 
 | You see | Try |
 |---|---|
-| "openclicky may not read the keyboard yet" | `openclicky-linux setup` (Wayland's one-time permission). If it says so again after the password, log out and in once. |
+| "HiKlickey may not read the keyboard yet" | `HiKlickey-linux setup` (Wayland's one-time permission). If it says so again after the password, log out and in once. |
 | "needs xwayland" | Your Wayland desktop runs without XWayland; turn it on (it is on by default in GNOME, KDE and Sway). |
 | "screen sharing was not allowed" | Ask again and choose **Share**, with every screen ticked. |
 | "asking needs an anthropic, openrouter or openai key…" | Settings → Account (your email), or add a key. |
@@ -279,12 +279,12 @@ setup is done, unless you skipped or removed them (never on a metered network).
 | "dictation needs an engine" | Settings → Dictation → Offline engine → Download, or add an OpenAI key, or sign in. |
 | "didn't catch that" every time | Settings → Microphone → **Test**. "Heard nothing at all": pick another microphone or unmute it. |
 | "couldn't paste. copied, press ctrl+v" | The desktop did not take the words in time: they are on the clipboard. |
-| Answers are shown but not heard | "your sound is muted" in the orb: unmute in the top bar's menu. Otherwise `openclicky-linux --check` says whether the voice is downloaded and a player found; Settings → Voice → **Speak answers** switches it on. |
-| The tray icon is missing | GNOME needs an AppIndicator extension (Ubuntu has one built in); start OpenClicky again to open Settings, or use the applications menu. |
+| Answers are shown but not heard | "your sound is muted" in the orb: unmute in the top bar's menu. Otherwise `HiKlickey-linux --check` says whether the voice is downloaded and a player found; Settings → Voice → **Speak answers** switches it on. |
+| The tray icon is missing | GNOME needs an AppIndicator extension (Ubuntu has one built in); start HiKlickey again to open Settings, or use the applications menu. |
 
-`openclicky-linux --check` prints what it found: the session, the permission, the recorder, where
+`HiKlickey-linux --check` prints what it found: the session, the permission, the recorder, where
 dictation and answers go. What happened, and how long it took, is in
-`~/.local/state/openclicky/app.log` (never your words, questions, answers or keys).
+`~/.local/state/HiKlickey/app.log` (never your words, questions, answers or keys).
 
 ## For developers
 

@@ -1,18 +1,18 @@
 //
 //  DS.cs
-//  OpenClicky (Windows port of DesignSystem.swift)
+//  HiKlickey (Windows port of DesignSystem.swift)
 //
 //  The shared tokens the companion UI draws with: the overlay pointer and agent card colours, the
 //  island's always-dark palette and sizes, and the fonts (Segoe UI Variable for SF Pro, a
 //  monospaced face for SF Mono, Segoe Fluent Icons for SF Symbols). The same tokens are in
-//  OpenClickyTheme.xaml for XAML; this class is what code-built views use.
+//  HiKlickeyTheme.xaml for XAML; this class is what code-built views use.
 //
 
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Localization;
 using System.Windows;
 using System.Windows.Media;
 
-namespace OpenClicky.Windows.Theme;
+namespace HiKlickey.Windows.Theme;
 
 public static class DS
 {
@@ -105,7 +105,7 @@ public static class DS
         {
             var noto = new Uri(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "Fonts") + System.IO.Path.DirectorySeparatorChar).AbsoluteUri + "#Noto Nastaliq Urdu";
             var family = new FontFamily { LineSpacing = 1.9, Baseline = 1.45 };
-            family.FamilyNames.Add(System.Windows.Markup.XmlLanguage.GetLanguage("en-us"), "OpenClicky Urdu");
+            family.FamilyNames.Add(System.Windows.Markup.XmlLanguage.GetLanguage("en-us"), "HiKlickey Urdu");
             family.FamilyMaps.Add(new FontFamilyMap { Unicode = "0600-06FF,0750-077F,08A0-08FF,FB50-FDFF,FE70-FEFF", Target = noto });
             family.FamilyMaps.Add(new FontFamilyMap { Unicode = "0000-FFFF", Target = latin });
             return family;
@@ -121,7 +121,7 @@ public static class DS
         public static readonly FontWeight Semibold = FontWeights.SemiBold;
     }
 
-    /// <summary>The shared resource dictionary (OpenClickyTheme.xaml), for windows that use XAML resources.</summary>
+    /// <summary>The shared resource dictionary (HiKlickeyTheme.xaml), for windows that use XAML resources.</summary>
     public static ResourceDictionary LoadResources() =>
-        new() { Source = new Uri("pack://application:,,,/OpenClicky;component/Theme/OpenClickyTheme.xaml", UriKind.Absolute) };
+        new() { Source = new Uri("pack://application:,,,/HiKlickey;component/Theme/HiKlickeyTheme.xaml", UriKind.Absolute) };
 }

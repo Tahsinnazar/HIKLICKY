@@ -1,6 +1,6 @@
 //
 //  WindowsMediaSource.cs
-//  OpenClicky (Windows port of Plugins/Media/AppleScriptMediaSource.swift)
+//  HiKlickey (Windows port of Plugins/Media/AppleScriptMediaSource.swift)
 //
 //  The live source behind the Now playing plugin: Windows' media sessions
 //  (GlobalSystemMediaTransportControlsSessionManager), the same ones the volume flyout shows, so
@@ -8,11 +8,11 @@
 //  permission to ask for, unlike the Mac's Automation prompt per player.
 //
 
-using OpenClicky.Core.Plugins.Media;
+using HiKlickey.Core.Plugins.Media;
 using Windows.Media.Control;
 using Windows.Storage.Streams;
 
-namespace OpenClicky.Windows.Plugins.Media;
+namespace HiKlickey.Windows.Plugins.Media;
 
 internal sealed class WindowsMediaSource : IMediaSource
 {

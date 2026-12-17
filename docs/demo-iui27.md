@@ -20,7 +20,7 @@ guide and no pause before sending. On the demo Macs, make sure the classic lane 
 - [ ] Do Not Disturb on, so no real notification lands in a screenshot.
 - [ ] Display text size and Dark Mode back to their defaults before each run (the tasks change them).
 - [ ] A rehearsal of every task below on that Mac, once, before the session opens.
-- [ ] `~/Library/Logs/OpenClicky/app.log` open in Console or `tail -f`, to read `ask:` and `guide:`
+- [ ] `~/Library/Logs/HiKlickey/app.log` open in Console or `tail -f`, to read `ask:` and `guide:`
       lines when something looks off.
 
 ## Rehearsed tasks

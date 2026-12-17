@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 /// What the ⌃⌥ ask lane says (or does not say) when an answer does not arrive normally.
 @MainActor
@@ -30,7 +30,7 @@ struct AskLaneFailureTests {
     @Test func theTokenSentenceIsKeptForARefusedToken() {
         let forbidden = BackendHTTPError(service: .answers, status: 403, body: Data())
         #expect(CompanionManager.askFailureSentence(for: forbidden, screenRecordingAllowed: true)
-                == "something went wrong talking to the openclicky backend. check the backend and your token in the settings file.")
+                == "something went wrong talking to the HiKlickey backend. check the backend and your token in the settings file.")
         let serverError = BackendHTTPError(service: .answers, status: 500, body: Data())
         #expect(CompanionManager.askFailureSentence(for: serverError, screenRecordingAllowed: true)
                 == "something went wrong getting your answer. please ask again.")

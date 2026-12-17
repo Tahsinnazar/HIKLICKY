@@ -3,13 +3,13 @@
 // session on the Windows client: the setup goes first, and binary frames are read.
 
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Settings;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Settings;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Tests.Speech;
+namespace HiKlickey.Core.Tests.Speech;
 
 public class RealtimeWireDialectTests
 {
@@ -62,7 +62,7 @@ public class RealtimeWireDialectTests
     {
         Assert.True(new AccountCapabilities(AccountKind.SignedOut, OwnRealtimeKey: true).UsesRealtime);
         Assert.False(new AccountCapabilities(AccountKind.SignedOut).UsesRealtime);
-        var geminiOnly = new OpenClickyShellSettings { GeminiApiKey = "g" };
+        var geminiOnly = new HiKlickeyShellSettings { GeminiApiKey = "g" };
         Assert.True(AccountCapabilities.Current(geminiOnly, Preferences.InMemory()).UsesRealtime);
     }
 
@@ -73,26 +73,26 @@ public class RealtimeWireDialectTests
         Assert.Equal("openai", SettingsCatalog.RealtimeProviderChoice("openai"));
         Assert.Equal("auto", SettingsCatalog.RealtimeProviderChoice(null));
         Assert.Equal("auto", SettingsCatalog.RealtimeProviderChoice("grok"));
-        var decoded = OpenClickyShellSettings.Decode("""{"realtimeProvider":"gemini"}""");
+        var decoded = HiKlickeyShellSettings.Decode("""{"realtimeProvider":"gemini"}""");
         Assert.Equal("gemini", decoded.RealtimeProvider);
         Assert.Equal(RealtimeVoiceProvider.Gemini, RawValues.FromRawValue<RealtimeVoiceProvider>(decoded.RealtimeProvider));
-        Assert.DoesNotContain("realtimeProvider", new OpenClickyShellSettings().Encode());
+        Assert.DoesNotContain("realtimeProvider", new HiKlickeyShellSettings().Encode());
     }
 
     [Fact]
     public void TheProviderPickerShowsOnlyWhenBothCanRun()
     {
-        static SettingsCatalog Catalog(OpenClickyShellSettings shell) =>
+        static SettingsCatalog Catalog(HiKlickeyShellSettings shell) =>
             new(new DictationSettings(Preferences.InMemory()), () => shell, () => AccountCapabilities.Current(shell, Preferences.InMemory()));
-        static bool ShowsPicker(OpenClickyShellSettings shell) =>
+        static bool ShowsPicker(HiKlickeyShellSettings shell) =>
             Catalog(shell).PageItems(DictationSettingsPage.Clicky).Any(item => item.Id == "clicky.realtimeProvider");
 
-        Assert.False(ShowsPicker(new OpenClickyShellSettings { GeminiApiKey = "g" }));
-        Assert.False(ShowsPicker(new OpenClickyShellSettings { OpenaiApiKey = "sk" }));
-        Assert.True(ShowsPicker(new OpenClickyShellSettings { GeminiApiKey = "g", OpenaiApiKey = "sk" }));
-        Assert.True(ShowsPicker(new OpenClickyShellSettings { GeminiApiKey = "g", Token = "t" }));
+        Assert.False(ShowsPicker(new HiKlickeyShellSettings { GeminiApiKey = "g" }));
+        Assert.False(ShowsPicker(new HiKlickeyShellSettings { OpenaiApiKey = "sk" }));
+        Assert.True(ShowsPicker(new HiKlickeyShellSettings { GeminiApiKey = "g", OpenaiApiKey = "sk" }));
+        Assert.True(ShowsPicker(new HiKlickeyShellSettings { GeminiApiKey = "g", Token = "t" }));
         // A Gemini key alone gets the fast voice switches instead of the way to a key.
-        var geminiOnly = Catalog(new OpenClickyShellSettings { GeminiApiKey = "g" }).PageItems(DictationSettingsPage.Clicky);
+        var geminiOnly = Catalog(new HiKlickeyShellSettings { GeminiApiKey = "g" }).PageItems(DictationSettingsPage.Clicky);
         Assert.Contains(geminiOnly, item => item.Id == "clicky.fastVoice");
         Assert.DoesNotContain(geminiOnly, item => item.Id == "clicky.fastVoiceNeedsKey");
     }

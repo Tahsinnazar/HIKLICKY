@@ -7,9 +7,9 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using OpenClicky.Core.Shortcuts;
+using HiKlickey.Core.Shortcuts;
 
-namespace OpenClicky.Windows.AppWindow;
+namespace HiKlickey.Windows.AppWindow;
 
 internal sealed class KeyboardSketch : FrameworkElement
 {

@@ -1,6 +1,6 @@
 //
 //  PermissionPrompt.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  HeyClicky's permission cards, drawn in the notch island: one permission at a time, a row
 //  of dashes for progress, a line of copy, grant and later. The menu bar panel used to
@@ -10,7 +10,7 @@
 //  Tapping the button once takes the macOS route for that permission (the system prompt, then
 //  System Settings on later taps) and the card moves to its `waiting` stage: for Accessibility
 //  and Screen Recording that stage also opens the drag helper, the little panel you drag
-//  OpenClicky out of and into the list, for when macOS doesn't add it there by itself.
+//  HiKlickey out of and into the list, for when macOS doesn't add it there by itself.
 //
 
 import AVFoundation
@@ -62,9 +62,9 @@ enum PermissionStep: String, CaseIterable, Identifiable {
     /// The line once the request is out and we're waiting on the user in System Settings.
     var waitingDetail: String {
         switch self {
-        case .microphone: return "switch openclicky on in the microphone list."
+        case .microphone: return "switch HiKlickey on in the microphone list."
         case .accessibility: return "drag me into the accessibility list."
-        case .screenRecording: return "switch openclicky on (or drag me into the list), then quit & reopen."
+        case .screenRecording: return "switch HiKlickey on (or drag me into the list), then quit & reopen."
         case .screenContent: return "waiting for the capture panel…"
         }
     }
@@ -150,7 +150,7 @@ struct PermissionPrompt: Equatable {
         PermissionStep.allCases.map { PermissionChecklistItem(step: $0, isGranted: status.isGranted($0)) }
     }
 
-    /// Whether to offer the escape hatch for a stale Accessibility row: the list shows OpenClicky
+    /// Whether to offer the escape hatch for a stale Accessibility row: the list shows HiKlickey
     /// switched on, but it was approved under a signature the running app no longer has (an update
     /// signed differently, or a development build of the same bundle id), so macOS keeps the row and
     /// keeps refusing the app. Only a delete-and-re-add fixes it, and only the user can do it from
@@ -160,7 +160,7 @@ struct PermissionPrompt: Equatable {
 
 // MARK: - Drag helper
 
-/// The "I'm OpenClicky — drag me into the list above" panel. A protocol so tests can watch it
+/// The "I'm HiKlickey — drag me into the list above" panel. A protocol so tests can watch it
 /// open and close without a window on screen.
 @MainActor
 protocol AccessibilityDragPresenting: AnyObject {
@@ -269,7 +269,7 @@ final class PermissionPromptController: ObservableObject {
 
     /// `tccutil reset Accessibility <bundle id>` removes this app's row entirely — the only way
     /// back from a row whose recorded signature no longer matches this build, and the same thing as
-    /// selecting OpenClicky in the list and pressing "−". The app then has to relaunch: the trust
+    /// selecting HiKlickey in the list and pressing "−". The app then has to relaunch: the trust
     /// answer it was given at launch is now stale either way.
     static func resetAccessibilityTrustInTCC() {
         guard let bundleIdentifier = Bundle.main.bundleIdentifier else { return }
@@ -368,7 +368,7 @@ struct PermissionPromptView: View {
                     }
                     .buttonStyle(.plain)
                     .pointerCursor()
-                    .help("hide these cards until openclicky next opens")
+                    .help("hide these cards until HiKlickey next opens")
                 }
                 .fixedSize()
             }
@@ -386,7 +386,7 @@ struct PermissionPromptView: View {
                 }
                 .buttonStyle(.plain)
                 .pointerCursor()
-                .help("removes openclicky from the accessibility list and relaunches, so it can be granted again")
+                .help("removes HiKlickey from the accessibility list and relaunches, so it can be granted again")
                 .padding(.leading, DS.HUD.tileSize + 14)
             }
         }

@@ -1,6 +1,6 @@
 //
 //  PointingTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  Screenshot pixel → AppKit global point mapping used by both the Claude teacher lane
 //  ([POINT:x,y] tags) and the Realtime `point_at` tool.
@@ -9,7 +9,7 @@
 import CoreGraphics
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct PointingTests {
     private func capture(origin: CGPoint = .zero) -> CompanionScreenCapture {

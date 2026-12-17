@@ -1,14 +1,14 @@
 //
 //  FirstRunTour.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The first-run tour, told entirely from the island. Once the permission cards are done the
 //  pointer flies out of the notch to the mouse and introduces itself; then one card at a time
-//  shows the keys (animated, pressed and held) for each thing OpenClicky does (dictate, ask, hand
+//  shows the keys (animated, pressed and held) for each thing HiKlickey does (dictate, ask, hand
 //  over a task) and moves on only when it has seen that thing work: a take with words, a spoken
 //  answer, an agent task or quick action. Speech recognition is asked for before the first take.
 //  Nobody types anything to start: a Mac with no key and no account gets a guest account on
-//  OpenClicky's credits (no email), and only at the end may the person add an email, or skip it.
+//  HiKlickey's credits (no email), and only at the end may the person add an email, or skip it.
 //  Before asking, Clicky shows how: it points at something on the screen and says a few words.
 //  Each card's line is narrated from a bundled recording (RecordedVoice). The step is kept in
 //  UserDefaults, so the Screen Recording relaunch picks the tour up where it was.
@@ -64,8 +64,8 @@ final class FirstRunTourController: ObservableObject {
     /// What is typed in the account step's field.
     @Published var fieldText = ""
 
-    private static let stepKey = "openclicky.firstRunTour.step"
-    private static let doneKey = "openclicky.firstRunTour.done"
+    private static let stepKey = "HiKlickey.firstRunTour.step"
+    private static let doneKey = "HiKlickey.firstRunTour.done"
 
     fileprivate weak var companionManager: CompanionManager?
     fileprivate var step: FirstRunTourStep?
@@ -88,7 +88,7 @@ final class FirstRunTourController: ObservableObject {
         let defaults = UserDefaults.standard
         if defaults.bool(forKey: Self.doneKey) { return }
         let storedStep = defaults.string(forKey: Self.stepKey).flatMap(FirstRunTourStep.init(rawValue:))
-        // Someone who used OpenClicky before the tour existed has been through the old welcome.
+        // Someone who used HiKlickey before the tour existed has been through the old welcome.
         if storedStep == nil && (companionManager.dictationSettings.hasCompletedDictationOnboarding || companionManager.hasCompletedOnboarding) {
             defaults.set(true, forKey: Self.doneKey)
             return
@@ -168,12 +168,12 @@ final class FirstRunTourController: ObservableObject {
             .dropFirst()
             .sink { [weak self] _ in DispatchQueue.main.async { self?.publish() } }
             .store(in: &cancellables)
-        OpenClickyAuthSession.shared.$emailFlow
+        HiKlickeyAuthSession.shared.$emailFlow
             .removeDuplicates()
             .sink { [weak self] flow in DispatchQueue.main.async { self?.emailFlowChanged(flow) } }
             .store(in: &cancellables)
         // Whether new accounts are taken decides if the account step is offered at all.
-        Task { await OpenClickyAuthSession.shared.refreshAccountsOpen() }
+        Task { await HiKlickeyAuthSession.shared.refreshAccountsOpen() }
     }
 
     private func takeFinished(_ take: TakeRecord) {
@@ -269,7 +269,7 @@ final class FirstRunTourController: ObservableObject {
         }
     }
 
-    private func emailFlowChanged(_ flow: OpenClickyAuthSession.EmailFlowState) {
+    private func emailFlowChanged(_ flow: HiKlickeyAuthSession.EmailFlowState) {
         guard step == .account else { return }
         switch flow {
         case .signedIn:
@@ -298,13 +298,13 @@ final class FirstRunTourController: ObservableObject {
     /// The tour's last note before "all set", on a free account: it has limited credits, and an
     /// AI subscription the person already pays for can be used instead by adding its key.
     private var needsFreeAccountNote: Bool {
-        // Questions are answered on OpenClicky's credits (no key or plan of their own answers).
+        // Questions are answered on HiKlickey's credits (no key or plan of their own answers).
         ProviderRouter.route(for: .claude, credentials: ProviderRouter.currentCredentials()) == .backend
     }
 
     /// No key and no account (the guest start did not work): the account card asks for an email
     /// instead, which is how asking gets switched on.
-    private var accountCardAsksForEmail: Bool { !OpenClickyConfiguration.isConfigured }
+    private var accountCardAsksForEmail: Bool { !HiKlickeyConfiguration.isConfigured }
 
     private var idleWatchTimer: Timer?
 
@@ -400,10 +400,10 @@ final class FirstRunTourController: ObservableObject {
                 self.companionManager?.pointAtTourPrimaryButton(saying: "tap let’s go")
             }
             // Nothing to type to get going: a Mac with no key and no account starts as a guest on
-            // OpenClicky's credits, so asking and tasks work in this very tour.
-            if !OpenClickyConfiguration.isConfigured {
+            // HiKlickey's credits, so asking and tasks work in this very tour.
+            if !HiKlickeyConfiguration.isConfigured {
                 Task { [weak self] in
-                    await OpenClickyAuthSession.shared.startGuestWithoutEmail()
+                    await HiKlickeyAuthSession.shared.startGuestWithoutEmail()
                     self?.publish()
                 }
             }
@@ -412,7 +412,7 @@ final class FirstRunTourController: ObservableObject {
                 companionManager?.recordedVoice.play(.tourDictate)
             }
         case .talk:
-            if OpenClickyConfiguration.isConfigured, let companionManager {
+            if HiKlickeyConfiguration.isConfigured, let companionManager {
                 // Watch first: Clicky points at something and says a few words, then it's your turn.
                 isShowingDemo = true
                 companionManager.performTourDemo { [weak self] in
@@ -423,11 +423,11 @@ final class FirstRunTourController: ObservableObject {
                 }
             }
         case .act:
-            if OpenClickyConfiguration.isConfigured { companionManager?.recordedVoice.play(.tourAct) }
+            if HiKlickeyConfiguration.isConfigured { companionManager?.recordedVoice.play(.tourAct) }
         case .account:
             fieldText = ""
             if accountCardAsksForEmail {
-                OpenClickyAuthSession.shared.forgetSettledFlow()
+                HiKlickeyAuthSession.shared.forgetSettledFlow()
                 focusField()
             } else {
                 companionManager?.recordedVoice.play(.tourAccount)
@@ -442,8 +442,8 @@ final class FirstRunTourController: ObservableObject {
 
     // MARK: Open at login
 
-    nonisolated static let useCountKey = "openclicky.useCount"
-    nonisolated static let openAtLoginAskedKey = "openclicky.openAtLoginAsked"
+    nonisolated static let useCountKey = "HiKlickey.useCount"
+    nonisolated static let openAtLoginAskedKey = "HiKlickey.openAtLoginAsked"
     /// Uses (a dictation with words, a spoken answer) before the island asks about opening at login.
     nonisolated static let usesBeforeOpenAtLoginOffer = 5
 
@@ -453,7 +453,7 @@ final class FirstRunTourController: ObservableObject {
     }
 
     /// Counts one use; on the fifth, once the take or answer is over, the island asks (once) whether
-    /// OpenClicky should open when the Mac starts, so the dictation key always works.
+    /// HiKlickey should open when the Mac starts, so the dictation key always works.
     func noteUse() {
         let defaults = UserDefaults.standard
         let useCount = defaults.integer(forKey: Self.useCountKey) + 1
@@ -529,8 +529,8 @@ final class FirstRunTourController: ObservableObject {
             }
         case .talk, .act:
             // Tried it (or would rather not): "next" moves on, as the success would.
-            guard !OpenClickyConfiguration.isConfigured else { advance(); return }
-            if OpenClickyAuthSession.shared.accountsOpen != false {
+            guard !HiKlickeyConfiguration.isConfigured else { advance(); return }
+            if HiKlickeyAuthSession.shared.accountsOpen != false {
                 stepAfterAccount = step
                 go(to: .account)
             } else {
@@ -562,7 +562,7 @@ final class FirstRunTourController: ObservableObject {
     /// The account step's field: an email starts a free account (or asks for a code when that
     /// email has one); a code finishes signing in.
     func submitField() {
-        let auth = OpenClickyAuthSession.shared
+        let auth = HiKlickeyAuthSession.shared
         let typed = fieldText.trimmingCharacters(in: .whitespacesAndNewlines)
         if case .needsCode = auth.emailFlow {
             guard EmailAccountForm.canSubmitCode(typed) else {
@@ -621,7 +621,7 @@ final class FirstRunTourController: ObservableObject {
 
     private func makeCard(for step: FirstRunTourStep) -> FirstRunTourCard {
         let key = companionManager?.dictationSettings.dictationKey.keycapLabel ?? "fn"
-        let canAsk = OpenClickyConfiguration.isConfigured
+        let canAsk = HiKlickeyConfiguration.isConfigured
         switch step {
         case .meet:
             return FirstRunTourCard(
@@ -639,13 +639,13 @@ final class FirstRunTourController: ObservableObject {
             let fnNote = needsFnFreed ? "macOS opens emoji on fn. let me switch that off first." : nil
             return FirstRunTourCard(
                 step: .dictate, title: "hold \(key) and say something",
-                detail: "try “hello openclicky, this is my first take”, then let go.",
+                detail: "try “hello HiKlickey, this is my first take”, then let go.",
                 keys: [key], status: status ?? fnNote, statusIsGood: statusIsGood,
                 microphoneName: companionManager.map { MicrophoneMenu.deviceName(settings: $0.dictationSettings) },
                 microphoneNeedsAttention: offersMicrophoneChange,
                 primaryTitle: needsFnFreed ? "free fn" : (suggestsBuiltInMicrophone ? "use built-in mic" : nil), secondaryTitle: "skip")
         case .account where accountCardAsksForEmail:
-            let needsCode: Bool = { if case .needsCode = OpenClickyAuthSession.shared.emailFlow { return true } else { return false } }()
+            let needsCode: Bool = { if case .needsCode = HiKlickeyAuthSession.shared.emailFlow { return true } else { return false } }()
             return FirstRunTourCard(
                 step: .account, title: "switch on asking",
                 detail: "add your email for a free account and i’ll answer questions and do things for you. no password.",

@@ -40,13 +40,13 @@ through unchanged.
 <?xml version="1.0" encoding="utf-8"?>
 <artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
   <zip-file>
-    <pe-file path="OpenClicky.exe">
+    <pe-file path="HiKlickey.exe">
       <authenticode-sign />
     </pe-file>
-    <pe-file path="OpenClicky.dll">
+    <pe-file path="HiKlickey.dll">
       <authenticode-sign />
     </pe-file>
-    <pe-file path="OpenClicky.Core.dll">
+    <pe-file path="HiKlickey.Core.dll">
       <authenticode-sign />
     </pe-file>
   </zip-file>
@@ -80,7 +80,7 @@ With a manual-approval signing policy, each run waits in SignPath until an appro
 ## What stays unsigned
 
 Velopack's own `Update.exe` inside the packages, and the native and third-party DLLs, keep whatever
-signature their publishers gave them. SmartScreen judges the installer and `OpenClicky.exe`, which are
+signature their publishers gave them. SmartScreen judges the installer and `HiKlickey.exe`, which are
 signed. A new certificate still has to build reputation over a few releases before the "Windows
 protected your PC" prompt stops appearing.
 

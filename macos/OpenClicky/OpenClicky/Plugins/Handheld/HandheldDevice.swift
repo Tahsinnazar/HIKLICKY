@@ -1,6 +1,6 @@
 //
 //  HandheldDevice.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  A supported handheld push-to-talk device, described as data: how to recognise it on USB, what
 //  its controls are called, which gestures each control reports, and how one of its input reports

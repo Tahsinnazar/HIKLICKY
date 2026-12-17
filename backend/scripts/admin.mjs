@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Accounts and budget for OpenClicky's hosted backend. Talks to Supabase directly (Auth admin API +
+// Accounts and budget for HiKlickey's hosted backend. Talks to Supabase directly (Auth admin API +
 // the oc_* tables) with the service key from backend/.dev.vars; nothing here goes through the backend.
 // People sign up in the app, which creates their oc_accounts row. The Supabase project is dedicated to
-// OpenClicky, but the only auth users this script deletes are anonymous guest logins (prune), each
+// HiKlickey, but the only auth users this script deletes are anonymous guest logins (prune), each
 // re-checked just before it goes.
 //
 //   npm run admin -w backend -- list                          everyone with an oc_accounts row
@@ -220,7 +220,7 @@ const commands = {
     const email = needEmail("remove <email> (add --yes to skip the confirmation)");
     const user = await requireUser(email);
     if (!flag("yes")) {
-      const typed = await promptLine(`remove the OpenClicky account row for ${email}? the login itself stays. type the email to confirm: `);
+      const typed = await promptLine(`remove the HiKlickey account row for ${email}? the login itself stays. type the email to confirm: `);
       if (typed.trim() !== email) {
         console.log("not confirmed; nothing was changed");
         return;
@@ -228,10 +228,10 @@ const commands = {
     }
     const deleted = await api("DELETE", rest("oc_accounts", `user_id=eq.${encodeURIComponent(user.id)}`), undefined, { prefer: "return=representation" });
     if (!deleted?.length) {
-      console.log(`${email} had no OpenClicky account row — nothing removed`);
+      console.log(`${email} had no HiKlickey account row — nothing removed`);
       return;
     }
-    console.log(`${email}: OpenClicky account row deleted. The auth login was NOT deleted (this command only removes the row) and usage history is kept.`);
+    console.log(`${email}: HiKlickey account row deleted. The auth login was NOT deleted (this command only removes the row) and usage history is kept.`);
   },
 
   async "max-accounts"() {

@@ -1,6 +1,6 @@
 //
 //  DrawingAnswer.cs
-//  OpenClicky (Windows; no Swift twin yet)
+//  HiKlickey (Windows; no Swift twin yet)
 //
 //  One answer drawn on the stage while it is spoken (DrawStageLesson): the model's reply streams
 //  in, its program is fed to the stage as it grows, each say() line goes to the voice the moment
@@ -20,11 +20,11 @@
 //
 
 using System.Diagnostics;
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Plugins.DrawStage;
+namespace HiKlickey.Core.Plugins.DrawStage;
 
 /// <param name="Drew">False when nothing was drawn or said: the question is the caller's to answer.</param>
 /// <param name="SpokenLines">Every say() line of the program, in order.</param>

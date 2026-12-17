@@ -1,4 +1,4 @@
-// Port of macos/OpenClicky/OpenClicky/OpenAIChatAnswerProvider.swift
+// Port of macos/HiKlickey/HiKlickey/OpenAIChatAnswerProvider.swift
 //
 // Answers through an OpenAI-compatible Chat Completions endpoint: OpenAI, OpenRouter, Groq,
 // Mistral and xAI all accept the same streamed request, so one provider serves the five of them
@@ -11,10 +11,10 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Answers;
+namespace HiKlickey.Core.Answers;
 
 // MARK: - The HTTP seam both HTTP providers share
 
@@ -375,9 +375,9 @@ public sealed class OpenAIChatAnswerProvider(AnswerSource source, string apiKey,
         if (source == AnswerSource.OpenRouter)
         {
             // OpenRouter's app attribution: optional, but it is how the requests show up as
-            // OpenClicky's on their side instead of as an unnamed client.
-            httpRequest.SetHeader("HTTP-Referer", "https://github.com/prasanthsasikumar/openclicky");
-            httpRequest.SetHeader("X-Title", "OpenClicky");
+            // HiKlickey's on their side instead of as an unnamed client.
+            httpRequest.SetHeader("HTTP-Referer", "https://github.com/prasanthsasikumar/HiKlickey");
+            httpRequest.SetHeader("X-Title", "HiKlickey");
         }
         return httpRequest;
     }

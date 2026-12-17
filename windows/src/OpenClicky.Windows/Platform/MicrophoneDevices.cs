@@ -1,8 +1,8 @@
 using NAudio.CoreAudioApi;
 using NAudio.CoreAudioApi.Interfaces;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Windows.Platform;
+namespace HiKlickey.Windows.Platform;
 
 /// <summary>Capture endpoints through the MMDevice API (CoreAudio's device list on the Mac).</summary>
 public sealed class MicrophoneDevices : IMicrophoneDevices

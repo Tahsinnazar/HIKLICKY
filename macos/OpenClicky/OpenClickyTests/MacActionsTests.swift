@@ -1,6 +1,6 @@
 //
 //  MacActionsTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The fast lane's pure core: which folder a spoken location means, which names and URLs are
 //  allowed through, and the one sentence the assistant says for every outcome.
@@ -8,7 +8,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct MacActionsTests {
 
@@ -20,7 +20,7 @@ struct MacActionsTests {
     }
 
     private let homeDirectory = URL(fileURLWithPath: "/Users/tester")
-    private let workspaceDirectory = URL(fileURLWithPath: "/Users/tester/OpenClicky")
+    private let workspaceDirectory = URL(fileURLWithPath: "/Users/tester/HiKlickey")
 
     @Test func locationsResolveToTheFoldersTheyName() {
         let resolve = { (location: MacActionLocation) in
@@ -29,7 +29,7 @@ struct MacActionsTests {
         #expect(resolve(.desktop) == "/Users/tester/Desktop")
         #expect(resolve(.downloads) == "/Users/tester/Downloads")
         #expect(resolve(.documents) == "/Users/tester/Documents")
-        #expect(resolve(.workspace) == "/Users/tester/OpenClicky")
+        #expect(resolve(.workspace) == "/Users/tester/HiKlickey")
         #expect(resolve(.home) == "/Users/tester")
     }
 
@@ -105,7 +105,7 @@ struct MacActionsTests {
 
     @Test func theSpokenLocationNameReadsNaturally() {
         #expect(MacActionLocation.desktop.spokenName == "your Desktop")
-        #expect(MacActionLocation.workspace.spokenName == "your OpenClicky folder")
+        #expect(MacActionLocation.workspace.spokenName == "your HiKlickey folder")
         #expect(MacActionLocation.home.spokenName == "your home folder")
     }
 }
@@ -153,7 +153,7 @@ struct MacActionRunnerTests {
     private func makeRunner(root: URL, recorder: Recorder) -> MacActionRunner {
         MacActionRunner(
             homeDirectory: root,
-            workspaceDirectory: root.appendingPathComponent("OpenClicky"),
+            workspaceDirectory: root.appendingPathComponent("HiKlickey"),
             findApplication: { name in recorder.installedApplications[name.lowercased()] },
             launchApplication: { url in recorder.launchedApplications.append(url) },
             openURL: { url in recorder.openedURLs.append(url) },

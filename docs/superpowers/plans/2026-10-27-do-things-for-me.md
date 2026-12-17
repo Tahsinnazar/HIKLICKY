@@ -14,20 +14,20 @@
 
 - Own keys first: a person's own Spotify credentials go straight to Spotify; the backend route carries only the search words; nothing of the person's goes to the backend otherwise.
 - Tool calls must not wait on the Realtime receive loop: anything slow runs on `actionChain` (Task 9).
-- Fast-lane acceptance: p95 under 2 s per action (`macos/OpenClicky/scripts/measure-actions.sh`), except `check_email` in Apple Mail (AppleScript capped at 5 s) and any action that ends with a look at the screen (+ about 2 s, 4 s cap).
+- Fast-lane acceptance: p95 under 2 s per action (`macos/HiKlickey/scripts/measure-actions.sh`), except `check_email` in Apple Mail (AppleScript capped at 5 s) and any action that ends with a look at the screen (+ about 2 s, 4 s cap).
 - Every argument typed and capped: query 1–200 characters, no control characters; `to` ≤ 80 characters, no `<` or `>`; `body` truncated at 2,000 characters; `subject` ≤ 200.
 - No tool sends email, deletes, runs a command or pays. There is no send tool.
 - Log lines never carry an email body or recipient, only sizes.
 - `MacActionRunner` stays testable without AppKit: every system call is an injected closure.
-- Naming: clarity over concision, no single-character names (`macos/OpenClicky/AGENTS.md` conventions). Comments say why.
+- Naming: clarity over concision, no single-character names (`macos/HiKlickey/AGENTS.md` conventions). Comments say why.
 - Apple Events entitlement and `NSAppleEventsUsageDescription` already exist; no Contacts permission is ever requested.
-- Debug builds carry their own bundle id; `xcodebuild test` is safe. Quit the installed app before running tests (`pkill -x OpenClicky`); reinstall for live checks with `scripts/release.sh --no-notarize`.
+- Debug builds carry their own bundle id; `xcodebuild test` is safe. Quit the installed app before running tests (`pkill -x HiKlickey`); reinstall for live checks with `scripts/release.sh --no-notarize`.
 - Windows and Linux clients untouched.
 
 ## Review Focus
 
 1. "Stop that song" with nothing playing and no player running: must not start playback (media key `playpause` would). Pinned in Task 3.
-2. "Minimize everything" while OpenClicky's island or orb is up, or with a window on another Space: OpenClicky's own windows and other Spaces are never touched. Pinned in Task 4.
+2. "Minimize everything" while HiKlickey's island or orb is up, or with a window on another Space: HiKlickey's own windows and other Spaces are never touched. Pinned in Task 4.
 3. A recipient like `ana+work@example.com` or a body with `&`, `#`, a newline: the Gmail compose URL must carry them intact (`+` must be `%2B`, newline `%0A`). Pinned in Task 5.
 4. A `draft_email` with `to` set to a name ("Ana") rather than an address: Mail gets `{name:…}`, Gmail gets the name in `to`, nothing is looked up. Pinned in Task 5.
 5. A sign-off or barge-in while an action waits (page settling, Mail script running): the chain's late output must not send `response.create` after a cancel. Pinned in Task 9.
@@ -37,8 +37,8 @@
 ### Task 1: Outcomes grow a note for the model, a log line and "then look"
 
 **Files:**
-- Modify: `macos/OpenClicky/OpenClicky/MacActions.swift` (`MacActionOutcome`, ~line 60)
-- Test: `macos/OpenClicky/OpenClickyTests/MacActionsTests.swift` (`MacActionsTests`)
+- Modify: `macos/HiKlickey/HiKlickey/MacActions.swift` (`MacActionOutcome`, ~line 60)
+- Test: `macos/HiKlickey/HiKlickeyTests/MacActionsTests.swift` (`MacActionsTests`)
 
 **Interfaces:**
 - Produces: on `MacActionOutcome`: `var toolOutput: String` (what the Realtime model is told; defaults to `spokenSentence`), `var logDescription: String` (what `app.log` gets; defaults to `spokenSentence`), `var thenLooksAtScreen: Bool` (false for every existing case except `.openedURL`, which is true).
@@ -63,7 +63,7 @@
 
 - [ ] **Step 2: Run the tests to verify they fail**
 
-Run: `cd macos/OpenClicky && pkill -x OpenClicky; xcodebuild test -project OpenClicky.xcodeproj -scheme OpenClicky -destination 'platform=macOS' -only-testing:OpenClickyTests/MacActionsTests 2>&1 | grep -E "error:|failed|TEST"`
+Run: `cd macos/HiKlickey && pkill -x HiKlickey; xcodebuild test -project HiKlickey.xcodeproj -scheme HiKlickey -destination 'platform=macOS' -only-testing:HiKlickeyTests/MacActionsTests 2>&1 | grep -E "error:|failed|TEST"`
 Expected: compile error, `toolOutput` not found.
 
 - [ ] **Step 3: Add the three properties to `MacActionOutcome`**
@@ -77,7 +77,7 @@ Run: the Step 2 command. Expected: `TEST SUCCEEDED`.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add macos/OpenClicky/OpenClicky/MacActions.swift macos/OpenClicky/OpenClicky/RealtimeVoiceClient.swift macos/OpenClicky/OpenClickyTests/MacActionsTests.swift
+git add macos/HiKlickey/HiKlickey/MacActions.swift macos/HiKlickey/HiKlickey/RealtimeVoiceClient.swift macos/HiKlickey/HiKlickeyTests/MacActionsTests.swift
 git commit -m "Fast-lane outcomes say one thing to the person and another to the model"
 ```
 
@@ -86,9 +86,9 @@ git commit -m "Fast-lane outcomes say one thing to the person and another to the
 ### Task 2: `web_search`
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/WebSearchURL.swift`
-- Modify: `macos/OpenClicky/OpenClicky/MacActions.swift` (`MacAction`, `MacActionOutcome`, `MacActionValidation`, `realtimeToolDefinitions`, `parse`, `MacActionRunner.perform`)
-- Test: `macos/OpenClicky/OpenClickyTests/WebSearchURLTests.swift` (new), `MacActionsTests.swift`
+- Create: `macos/HiKlickey/HiKlickey/WebSearchURL.swift`
+- Modify: `macos/HiKlickey/HiKlickey/MacActions.swift` (`MacAction`, `MacActionOutcome`, `MacActionValidation`, `realtimeToolDefinitions`, `parse`, `MacActionRunner.perform`)
+- Test: `macos/HiKlickey/HiKlickeyTests/WebSearchURLTests.swift` (new), `MacActionsTests.swift`
 
 **Interfaces:**
 - Produces: `enum WebSearchSite: String, CaseIterable { case web, youtube, wikipedia, maps, amazon }` with `static func url(for site: WebSearchSite, query: String) -> URL` (Google `https://www.google.com/search?q=`, YouTube `/results?search_query=`, Wikipedia `https://en.wikipedia.org/w/index.php?search=`, Maps `https://www.google.com/maps/search/`, Amazon `https://www.amazon.com/s?k=`).
@@ -130,7 +130,7 @@ git commit -m "Fast-lane outcomes say one thing to the person and another to the
 
 Also update `everyFastActionIsOfferedToTheModel` to the new name list (`web_search` after `media_control`).
 
-- [ ] **Step 2: Run the tests to verify they fail** (Step 2 command of Task 1, plus `-only-testing:OpenClickyTests/WebSearchURLTests`). Expected: compile errors.
+- [ ] **Step 2: Run the tests to verify they fail** (Step 2 command of Task 1, plus `-only-testing:HiKlickeyTests/WebSearchURLTests`). Expected: compile errors.
 
 - [ ] **Step 3: Implement `WebSearchURL.swift` and the `MacActions.swift` additions**
 
@@ -145,10 +145,10 @@ Also update `everyFastActionIsOfferedToTheModel` to the new name list (`web_sear
 ### Task 3: `media_control` gains `pause` and `play` that go to the player itself
 
 **Files:**
-- Modify: `macos/OpenClicky/OpenClicky/Plugins/Media/MediaStore.swift` (`MediaCommand`: add `case pause`, `case play`)
-- Modify: `macos/OpenClicky/OpenClicky/Plugins/Media/AppleScriptMediaSource.swift` (`commandScript`: `pause` → `tell application "<app>" to pause`, `play` → `… to play`)
-- Modify: `macos/OpenClicky/OpenClicky/MacActions.swift` (tool enum, runner)
-- Test: `macos/OpenClicky/OpenClickyTests/MacActionsTests.swift`, `MediaSnapshotTests.swift` or wherever `commandScript` is tested (`grep -rn commandScript OpenClickyTests`)
+- Modify: `macos/HiKlickey/HiKlickey/Plugins/Media/MediaStore.swift` (`MediaCommand`: add `case pause`, `case play`)
+- Modify: `macos/HiKlickey/HiKlickey/Plugins/Media/AppleScriptMediaSource.swift` (`commandScript`: `pause` → `tell application "<app>" to pause`, `play` → `… to play`)
+- Modify: `macos/HiKlickey/HiKlickey/MacActions.swift` (tool enum, runner)
+- Test: `macos/HiKlickey/HiKlickeyTests/MacActionsTests.swift`, `MediaSnapshotTests.swift` or wherever `commandScript` is tested (`grep -rn commandScript HiKlickeyTests`)
 
 **Interfaces:**
 - Produces: `MacActionRunner.Extras` — a struct holding every closure the new actions need, with `static let inert: Extras` (each closure a no-op returning the "nothing happened" value) for tests; `MacActionRunner.init` gains `extras: Extras` (callers in tests pass `.inert`, `live` builds the real one). This task adds the first member: `controlPlayer: (MediaCommand) async -> Bool` (true when a running player took the command).
@@ -186,7 +186,7 @@ The `Recorder` gains `playerCommands: [MediaCommand]` and `playerTakesCommands: 
 
 `live`'s `controlPlayer`: `let players = AppleScriptMediaSource.runningPlayers(); guard let player = players.first else { return false }; await AppleScriptMediaSource().perform(command, on: player); return true` (Spotify first if both run — `runningPlayers()`' order; builder checks and pins the preference to Spotify when both run).
 
-- [ ] **Step 4: Run the tests to verify they pass.** Also the Media plugin tests (`-only-testing:OpenClickyTests/MediaStoreTests` and the snapshot tests) still pass with the new enum cases.
+- [ ] **Step 4: Run the tests to verify they pass.** Also the Media plugin tests (`-only-testing:HiKlickeyTests/MediaStoreTests` and the snapshot tests) still pass with the new enum cases.
 
 - [ ] **Step 5: Commit** — `git commit -m "Stop that song: pause and play go to the player, never the play/pause key"`
 
@@ -195,10 +195,10 @@ The `Recorder` gains `playerCommands: [MediaCommand]` and `playerTakesCommands: 
 ### Task 4: `minimize_all` and `restore_windows`
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/OnScreenWindows.swift` — `OnScreenWindow` (moved from `BrowserTabLocator.swift`, gaining `let layer: Int`) and `enum OnScreenWindows { static func current() -> [OnScreenWindow] }` (the body of `BrowserTabLocator.onScreenWindows()`, which then calls this)
-- Create: `macos/OpenClicky/OpenClicky/WindowMinimizer.swift`
-- Modify: `macos/OpenClicky/OpenClicky/BrowserTabLocator.swift` (use `OnScreenWindows.current()`), `MacActions.swift`
-- Test: `macos/OpenClicky/OpenClickyTests/WindowMinimizerTests.swift` (new), `MacActionsTests.swift`, `BrowserTabLocatorTests.swift` (compiles with the moved type)
+- Create: `macos/HiKlickey/HiKlickey/OnScreenWindows.swift` — `OnScreenWindow` (moved from `BrowserTabLocator.swift`, gaining `let layer: Int`) and `enum OnScreenWindows { static func current() -> [OnScreenWindow] }` (the body of `BrowserTabLocator.onScreenWindows()`, which then calls this)
+- Create: `macos/HiKlickey/HiKlickey/WindowMinimizer.swift`
+- Modify: `macos/HiKlickey/HiKlickey/BrowserTabLocator.swift` (use `OnScreenWindows.current()`), `MacActions.swift`
+- Test: `macos/HiKlickey/HiKlickeyTests/WindowMinimizerTests.swift` (new), `MacActionsTests.swift`, `BrowserTabLocatorTests.swift` (compiles with the moved type)
 
 **Interfaces:**
 - Produces: `struct MinimizableWindow: Equatable { let ownerPID: pid_t; let bounds: CGRect }`.
@@ -214,10 +214,10 @@ The `Recorder` gains `playerCommands: [MediaCommand]` and `playerTakesCommands: 
 
 ```swift
 // WindowMinimizerTests.swift
-@Test func onlyOrdinaryWindowsOfRegularAppsAreMinimizedNeverOpenClickysOwn() {   // Review Focus 2
+@Test func onlyOrdinaryWindowsOfRegularAppsAreMinimizedNeverHiKlickeysOwn() {   // Review Focus 2
     let onScreen = [
         OnScreenWindow(ownerPID: 10, bounds: CGRect(x: 0, y: 40, width: 1200, height: 800), layer: 0),
-        OnScreenWindow(ownerPID: 99, bounds: CGRect(x: 0, y: 0, width: 1710, height: 1112), layer: 0),      // OpenClicky overlay
+        OnScreenWindow(ownerPID: 99, bounds: CGRect(x: 0, y: 0, width: 1710, height: 1112), layer: 0),      // HiKlickey overlay
         OnScreenWindow(ownerPID: 10, bounds: CGRect(x: 300, y: 300, width: 40, height: 20), layer: 0),     // a tooltip
         OnScreenWindow(ownerPID: 10, bounds: CGRect(x: 0, y: 0, width: 400, height: 300), layer: 25),      // a menu
         OnScreenWindow(ownerPID: 20, bounds: CGRect(x: 0, y: 40, width: 800, height: 600), layer: 0),      // a background-only app
@@ -248,21 +248,21 @@ The `Recorder` gains `playerCommands: [MediaCommand]` and `playerTakesCommands: 
 
 `current()` reads `kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements`, keeps `kCGWindowAlpha > 0`, and records `kCGWindowLayer`. `regularAppPIDs` in `live` is `NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular }`; `ownPID` is `ProcessInfo.processInfo.processIdentifier`. Windows on other Spaces are never listed by `OnScreenOnly`, which is the spec's rule.
 
-- [ ] **Step 4: Run the tests to verify they pass** (add `-only-testing:OpenClickyTests/WindowMinimizerTests -only-testing:OpenClickyTests/BrowserTabLocatorTests`).
+- [ ] **Step 4: Run the tests to verify they pass** (add `-only-testing:HiKlickeyTests/WindowMinimizerTests -only-testing:HiKlickeyTests/BrowserTabLocatorTests`).
 
 - [ ] **Step 5: Live check on this Mac** — build with `scripts/release.sh --no-notarize`, open the installed app, say "minimize everything" with hands-free on and two apps open: both go to the Dock, the island stays, `app.log` has `mac action: minimize_all Minimized 2 windows.`; "bring them back" restores them. Record the p95 from `scripts/measure-actions.sh` in the commit message.
 
-- [ ] **Step 6: Commit** — `git commit -m "Minimize everything, and bring it back: every on-screen window, never OpenClicky's own"`
+- [ ] **Step 6: Commit** — `git commit -m "Minimize everything, and bring it back: every on-screen window, never HiKlickey's own"`
 
 ---
 
 ### Task 5: Email: which app, Mail scripts, Gmail URLs, the two actions
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/EmailActions.swift`
-- Modify: `macos/OpenClicky/OpenClicky/OpenClickyConfiguration.swift` (`OpenClickyShellSettings`: `var emailApp: String? = nil`)
-- Modify: `macos/OpenClicky/OpenClicky/MacActions.swift`
-- Test: `macos/OpenClicky/OpenClickyTests/EmailActionsTests.swift` (new), `MacActionsTests.swift`
+- Create: `macos/HiKlickey/HiKlickey/EmailActions.swift`
+- Modify: `macos/HiKlickey/HiKlickey/HiKlickeyConfiguration.swift` (`HiKlickeyShellSettings`: `var emailApp: String? = nil`)
+- Modify: `macos/HiKlickey/HiKlickey/MacActions.swift`
+- Test: `macos/HiKlickey/HiKlickeyTests/EmailActionsTests.swift` (new), `MacActionsTests.swift`
 
 **Interfaces:**
 - Produces: `enum EmailApp: String { case mail, gmail }` with `static func choose(requested: String?, setting: String?, mailHasAccounts: Bool) -> EmailApp` (requested wins when it parses; else setting when it parses; else `mailHasAccounts ? .mail : .gmail`) and `static func mailHasAccounts(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> Bool` (any `~/Library/Mail/V*/MailData/Accounts.plist` exists).
@@ -278,7 +278,7 @@ The `Recorder` gains `playerCommands: [MediaCommand]` and `playerTakesCommands: 
 - Outcomes:
   - `.unreadMail([UnreadMail])` — spoken: empty → "No unread email in Mail."; else "N unread: <sender> about <subject>, …" for the first three, "and N more" if more. `toolOutput`: the full list (≤10) as lines "sender — subject" followed by "Read out sender and subject briefly, newest first, at most five. Never invent what the emails say." `logDescription`: "check_email: N unread in Mail".
   - `.openedGmailInbox` — spoken "Here's your inbox."; `toolOutput` "Gmail's inbox is open and attached as the latest screenshot. Unread rows are in bold. Read out sender and subject of the unread ones briefly, newest first, at most five, then stop."; `thenLooksAtScreen` true.
-  - `.mailUnavailable(MailScriptError)` — spoken: `.notAllowed` → "macOS didn't let me control Mail. Allow OpenClicky under System Settings, Privacy & Security, Automation. I opened Mail instead."; others → "I couldn't read Mail in time, so I opened it instead."; `thenLooksAtScreen` true.
+  - `.mailUnavailable(MailScriptError)` — spoken: `.notAllowed` → "macOS didn't let me control Mail. Allow HiKlickey under System Settings, Privacy & Security, Automation. I opened Mail instead."; others → "I couldn't read Mail in time, so I opened it instead."; `thenLooksAtScreen` true.
   - `.draftedEmail(app: EmailApp, to: String)` — spoken "Drafted an email to <to>; it's open for you to check. I don't send email — you do."; `toolOutput` the same plus "If they ask you to send it, say you never send email and that it is open in front of them."; `logDescription` "draft_email: <app>, <body length>-character body, <address|name> given"; `thenLooksAtScreen` true only for `.gmail`.
   - `.invalidRecipient` ("I didn't catch who it's for."), `.mailDraftFailed(MailScriptError)` (the Automation sentence for `.notAllowed`, "Mail couldn't make the draft: …" otherwise).
 - Tools: `check_email` (`app` optional enum `["mail", "gmail"]`; description "Show the user's unread email. Use when they say check my email, any new mail, what's in my inbox."), `draft_email` (`to` required, `subject` optional, `body` required, `app` optional; description "Start a new email with the recipient and a short body written from what the user said, and leave it open for them to read and send themselves. Never sends.").
@@ -357,9 +357,9 @@ The `Recorder` gains `playerCommands: [MediaCommand]` and `playerTakesCommands: 
 
 - [ ] **Step 3: Implement `EmailActions.swift`, the settings field, the `MacActions.swift` additions, and `live`'s closures**
 
-`live`: `chooseEmailApp` reads `OpenClickyConfiguration.settings.emailApp` and `EmailApp.mailHasAccounts()`; `readUnreadMail` and `runMailDraft` run `NSAppleScript` on a utility queue the way `AppleScriptMediaSource.run` does (copy that pattern into `MailAppleScriptRunner` in `EmailActions.swift`; map error -1743 to `.notAllowed`, -1712 (timeout) to `.timedOut`); `activateMail` opens Mail by bundle id `com.apple.mail` with `activates = true`. The compose URL is built with `URLComponents.percentEncodedQuery` from a custom allowed set (`urlQueryAllowed` minus `+&#=`).
+`live`: `chooseEmailApp` reads `HiKlickeyConfiguration.settings.emailApp` and `EmailApp.mailHasAccounts()`; `readUnreadMail` and `runMailDraft` run `NSAppleScript` on a utility queue the way `AppleScriptMediaSource.run` does (copy that pattern into `MailAppleScriptRunner` in `EmailActions.swift`; map error -1743 to `.notAllowed`, -1712 (timeout) to `.timedOut`); `activateMail` opens Mail by bundle id `com.apple.mail` with `activates = true`. The compose URL is built with `URLComponents.percentEncodedQuery` from a custom allowed set (`urlQueryAllowed` minus `+&#=`).
 
-- [ ] **Step 4: Run the tests to verify they pass** (`-only-testing:OpenClickyTests/EmailActionsTests` too).
+- [ ] **Step 4: Run the tests to verify they pass** (`-only-testing:HiKlickeyTests/EmailActionsTests` too).
 
 - [ ] **Step 5: Live check** — install; with hands-free on: "check my email" (Mail has accounts on this Mac → the list, the first time macOS asks to allow controlling Mail); "check Gmail" opens the inbox (reading it is Task 9's concern); "draft an email to <a real address> saying I'll be late" → a Mail window with the body, unsent; "send it" → the decline sentence (the prompt line lands in Task 10; note what the model said now). Confirm `app.log` has no address or body.
 
@@ -407,16 +407,16 @@ Expected: all pass.
 
 - [ ] **Step 5: Commit** — `git commit -m "Backend: /music/search looks a song up on Spotify's catalogue for play_music"`
 
-Prasanth's step (not the builder's): register the Spotify app, put `SPOTIFY_CLIENT_ID`/`SPOTIFY_CLIENT_SECRET` in `backend/.dev.vars` and on the VPS (per `flowsxr-hq/infra` runbooks), restart the local backend service (`launchctl` per `openclicky-local-setup` memory).
+Prasanth's step (not the builder's): register the Spotify app, put `SPOTIFY_CLIENT_ID`/`SPOTIFY_CLIENT_SECRET` in `backend/.dev.vars` and on the VPS (per `flowsxr-hq/infra` runbooks), restart the local backend service (`launchctl` per `HiKlickey-local-setup` memory).
 
 ---
 
 ### Task 7: Spotify: lookup routes, track picking, playing
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/MusicLookup.swift`
-- Modify: `macos/OpenClicky/OpenClicky/OpenClickyConfiguration.swift` (`var spotifyCredentials: String? = nil`, "clientId:clientSecret"), `macos/OpenClicky/OpenClicky/ProviderRoute.swift` (a `musicLookup` capability so the route is logged `route: music lookup → spotify|backend`), `MacActions.swift`
-- Test: `macos/OpenClicky/OpenClickyTests/MusicLookupTests.swift` (new), `MacActionsTests.swift`, `ProviderRouteTests.swift`
+- Create: `macos/HiKlickey/HiKlickey/MusicLookup.swift`
+- Modify: `macos/HiKlickey/HiKlickey/HiKlickeyConfiguration.swift` (`var spotifyCredentials: String? = nil`, "clientId:clientSecret"), `macos/HiKlickey/HiKlickey/ProviderRoute.swift` (a `musicLookup` capability so the route is logged `route: music lookup → spotify|backend`), `MacActions.swift`
+- Test: `macos/HiKlickey/HiKlickeyTests/MusicLookupTests.swift` (new), `MacActionsTests.swift`, `ProviderRouteTests.swift`
 
 **Interfaces:**
 - Produces: `struct MusicTrack: Equatable, Decodable { let uri: String; let name: String; let artists: [String] }` (decoded from both the backend's `{tracks:[…]}` and Spotify's `{tracks:{items:[{uri,name,artists:[{name}]}]}}` through two small decoders in `MusicLookup.swift`).
@@ -470,7 +470,7 @@ Plus a `ProviderRouteTests` case asserting the `musicLookup` capability logs `ro
 
 - [ ] **Step 3: Implement `MusicLookup.swift`, the settings field, the route logging, the `MacActions.swift` additions, `live`'s closures**
 
-- [ ] **Step 4: Run the tests to verify they pass** (`-only-testing:OpenClickyTests/MusicLookupTests -only-testing:OpenClickyTests/ProviderRouteTests`).
+- [ ] **Step 4: Run the tests to verify they pass** (`-only-testing:HiKlickeyTests/MusicLookupTests -only-testing:HiKlickeyTests/ProviderRouteTests`).
 
 - [ ] **Step 5: Live check** — with the backend credentials in place (Task 6's note) or own credentials in shell.json: "play Blinding Lights" with Spotify closed → Spotify opens and plays it, "Playing Blinding Lights by The Weeknd." within ~3 s; "stop that song" pauses (Task 3); with the backend stopped, "play xyz" opens Spotify's search. `scripts/measure-actions.sh` p95 for `play_music` in the commit message.
 
@@ -481,14 +481,14 @@ Plus a `ProviderRouteTests` case asserting the `musicLookup` capability logs `ro
 ### Task 8: Settings: Email on Voice, Spotify on Keys & Plans
 
 **Files:**
-- Modify: `macos/OpenClicky/OpenClicky/Dictation/UI/SettingsClickyPage.swift` (the Voice page items, after the "Fast voice" section)
-- Modify: `macos/OpenClicky/OpenClicky/Dictation/UI/SettingsAccountPage.swift` (the key provider enum: `case spotify`)
-- Modify: `macos/OpenClicky/OpenClicky/AnswerSourceCheck.swift` or the key row's `test(provider)` path so the Spotify Test runs a lookup
-- Test: `macos/OpenClicky/OpenClickyTests/SettingsCatalogTests.swift` (if present; else the catalog test file `grep -rln "SettingsCatalog" OpenClickyTests`)
+- Modify: `macos/HiKlickey/HiKlickey/Dictation/UI/SettingsClickyPage.swift` (the Voice page items, after the "Fast voice" section)
+- Modify: `macos/HiKlickey/HiKlickey/Dictation/UI/SettingsAccountPage.swift` (the key provider enum: `case spotify`)
+- Modify: `macos/HiKlickey/HiKlickey/AnswerSourceCheck.swift` or the key row's `test(provider)` path so the Spotify Test runs a lookup
+- Test: `macos/HiKlickey/HiKlickeyTests/SettingsCatalogTests.swift` (if present; else the catalog test file `grep -rln "SettingsCatalog" HiKlickeyTests`)
 
 **Interfaces:**
-- Voice page, section "Doing things": one `SettingsItem` id `clicky.emailApp`, title "Email", detail "Which inbox 'check my email' and 'draft an email' use.", a `Picker` with Automatic / Apple Mail / Gmail writing `emailApp` (nil / "mail" / "gmail") through `OpenClickyConfiguration.update`; keywords `["email", "mail", "gmail", "inbox", "draft"]`; footer text "Nothing is ever sent by voice." as the section's `footer` (the way other sections carry one — follow `SettingsFormView`).
-- Keys & Plans: provider `.spotify` — title "Spotify", detail "Finds the song you asked for. Paste client id:client secret from developer.spotify.com; without it OpenClicky's own lookup is used.", placeholder "id:secret", keyPath `\.spotifyCredentials`, `answerSource` nil, `speechVoice` nil; its Test button runs `MusicLookup(route: .spotify(…)).search("test")` and reports "✓ Works. Found <name>." or "✗ Spotify refused the credentials."
+- Voice page, section "Doing things": one `SettingsItem` id `clicky.emailApp`, title "Email", detail "Which inbox 'check my email' and 'draft an email' use.", a `Picker` with Automatic / Apple Mail / Gmail writing `emailApp` (nil / "mail" / "gmail") through `HiKlickeyConfiguration.update`; keywords `["email", "mail", "gmail", "inbox", "draft"]`; footer text "Nothing is ever sent by voice." as the section's `footer` (the way other sections carry one — follow `SettingsFormView`).
+- Keys & Plans: provider `.spotify` — title "Spotify", detail "Finds the song you asked for. Paste client id:client secret from developer.spotify.com; without it HiKlickey's own lookup is used.", placeholder "id:secret", keyPath `\.spotifyCredentials`, `answerSource` nil, `speechVoice` nil; its Test button runs `MusicLookup(route: .spotify(…)).search("test")` and reports "✓ Works. Found <name>." or "✗ Spotify refused the credentials."
 
 - [ ] **Step 1: Write the failing test** — the catalog test asserting an item with id `clicky.emailApp` exists on `.voice` in section "Doing things" and that the keys page lists "Spotify" (follow the file's existing assertions).
 
@@ -505,8 +505,8 @@ Plus a `ProviderRouteTests` case asserting the `musicLookup` capability logs `ro
 ### Task 9: Act, then look — the action chain in `RealtimeVoiceClient`
 
 **Files:**
-- Modify: `macos/OpenClicky/OpenClicky/RealtimeVoiceClient.swift` (`handleToolCall` `.action`/`.badArguments` branches ~line 1050; new `actionChain: Task<Void, Never>?`; `closeConnection` cancels it)
-- Test: `macos/OpenClicky/OpenClickyTests/RealtimeVoiceClientTests.swift` (`RealtimeSessionHandshakeOrderTests`, the fake socket)
+- Modify: `macos/HiKlickey/HiKlickey/RealtimeVoiceClient.swift` (`handleToolCall` `.action`/`.badArguments` branches ~line 1050; new `actionChain: Task<Void, Never>?`; `closeConnection` cancels it)
+- Test: `macos/HiKlickey/HiKlickeyTests/RealtimeVoiceClientTests.swift` (`RealtimeSessionHandshakeOrderTests`, the fake socket)
 
 **Interfaces:**
 - Produces: `var frontAppProvider: (() -> pid_t?)?` on `RealtimeVoiceClient` (the companion sets it to `NSWorkspace.shared.frontmostApplication?.processIdentifier`), `static func settleDelay(frontChanged: Bool, elapsed: TimeInterval) -> TimeInterval?` — pure: nil (stop waiting) when `frontChanged && elapsed >= 1.0`, or `elapsed >= 4.0`; else 0.25.
@@ -558,9 +558,9 @@ Plus a `ProviderRouteTests` case asserting the `musicLookup` capability logs `ro
 ### Task 10: Command or question, in both prompts
 
 **Files:**
-- Modify: `macos/OpenClicky/OpenClicky/RealtimeVoiceClient.swift` (`defaultInstructions`, ~line 206: the fast-tools sentence lists the new tools; add the command/question block from the spec §5)
-- Modify: `macos/OpenClicky/OpenClicky/CompanionManager.swift` (`companionVoiceResponseSystemPrompt` ~line 1649, or the `toolsLine` at ~1830: the same block where the quick actions are offered)
-- Test: `macos/OpenClicky/OpenClickyTests/MacActionsTests.swift` (`FastActionToolDefinitionTests.theInstructionsPointSimpleActionsAtTheFastToolsAndRealWorkAtTheAgent`)
+- Modify: `macos/HiKlickey/HiKlickey/RealtimeVoiceClient.swift` (`defaultInstructions`, ~line 206: the fast-tools sentence lists the new tools; add the command/question block from the spec §5)
+- Modify: `macos/HiKlickey/HiKlickey/CompanionManager.swift` (`companionVoiceResponseSystemPrompt` ~line 1649, or the `toolsLine` at ~1830: the same block where the quick actions are offered)
+- Test: `macos/HiKlickey/HiKlickeyTests/MacActionsTests.swift` (`FastActionToolDefinitionTests.theInstructionsPointSimpleActionsAtTheFastToolsAndRealWorkAtTheAgent`)
 
 - [ ] **Step 1: Extend the failing test**
 
@@ -589,12 +589,12 @@ Plus a `ProviderRouteTests` case asserting the `musicLookup` capability logs `ro
 ### Task 11: Docs, changelog, the live checklist
 
 **Files:**
-- Modify: `macos/OpenClicky/AGENTS.md` (the `MacActions.swift` row: the new actions, `Extras`, act-then-look with the measured settle times, the Spotify routes; new rows for `WebSearchURL.swift`, `WindowMinimizer.swift`/`OnScreenWindows.swift`, `EmailActions.swift`, `MusicLookup.swift`; the Settings rows), `CHANGELOG.md` (a `## 0.10.0` section above 0.9.4, one bold-gist bullet per thing the person can now say; Prasanth may rename the version), `backend/README.md` (done in Task 6; check), `macos/OpenClicky/VERSION` untouched (the release bumps it).
+- Modify: `macos/HiKlickey/AGENTS.md` (the `MacActions.swift` row: the new actions, `Extras`, act-then-look with the measured settle times, the Spotify routes; new rows for `WebSearchURL.swift`, `WindowMinimizer.swift`/`OnScreenWindows.swift`, `EmailActions.swift`, `MusicLookup.swift`; the Settings rows), `CHANGELOG.md` (a `## 0.10.0` section above 0.9.4, one bold-gist bullet per thing the person can now say; Prasanth may rename the version), `backend/README.md` (done in Task 6; check), `macos/HiKlickey/VERSION` untouched (the release bumps it).
 - Test: none; `npm run check:skills` is unaffected.
 
 - [ ] **Step 1: Write the rows and the changelog section.**
 
-- [ ] **Step 2: Run the whole macOS unit suite once** — `xcodebuild test … -only-testing:OpenClickyTests` → `TEST SUCCEEDED`; `cd backend && npx vitest run && npm run typecheck`.
+- [ ] **Step 2: Run the whole macOS unit suite once** — `xcodebuild test … -only-testing:HiKlickeyTests` → `TEST SUCCEEDED`; `cd backend && npx vitest run && npm run typecheck`.
 
 - [ ] **Step 3: The live checklist, with Prasanth, hands-free on, each ticked in the PR description:**
   - "minimize everything" / "bring them back"

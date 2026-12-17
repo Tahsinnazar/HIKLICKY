@@ -5,12 +5,12 @@ using System.Collections.Concurrent;
 using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Plugins.DrawStage;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Plugins.DrawStage;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Tests.Plugins;
+namespace HiKlickey.Core.Tests.Plugins;
 
 public partial class DrawingAnswerTests
 {

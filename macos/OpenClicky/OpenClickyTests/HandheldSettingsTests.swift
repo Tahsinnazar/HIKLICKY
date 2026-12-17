@@ -1,6 +1,6 @@
 //
 //  HandheldSettingsTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The handheld plugin in Settings: one folded switch for everyone, and a page of bindings only
 //  for someone who switched it on.
@@ -9,7 +9,7 @@
 import AppKit
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 struct HandheldSettingsTests {

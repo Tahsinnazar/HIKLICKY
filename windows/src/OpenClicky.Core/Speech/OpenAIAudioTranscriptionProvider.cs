@@ -1,21 +1,21 @@
 // Ports OpenAIAudioTranscriptionProvider.swift: upload transcription on OpenAI's audio
 // transcription API. The take is buffered and sent as one WAV on release, straight to OpenAI on
-// the person's own key or through the OpenClicky backend (POST /agent/transcribe) on the account.
+// the person's own key or through the HiKlickey backend (POST /agent/transcribe) on the account.
 
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 public sealed class OpenAIAudioTranscriptionProvider : IBuddyTranscriptionProvider
 {
     // ProviderRouter decides where each upload goes: with the person's own OpenAI key, straight to
     // OpenAI's /audio/transcriptions; otherwise through the backend on the account's token.
-    public string DisplayName => "OpenClicky";
+    public string DisplayName => "HiKlickey";
     public bool RequiresSpeechRecognitionPermission => false;
 
     /// <summary>The language to transcribe in (a bare code such as "hi"); null lets the model detect
@@ -41,7 +41,7 @@ public sealed class OpenAIAudioTranscriptionProvider : IBuddyTranscriptionProvid
         CancellationToken cancellationToken = default)
     {
         if (!IsConfigured)
-            throw new TranscriptionProviderException(UnavailableExplanation ?? "OpenClicky transcription is not configured.");
+            throw new TranscriptionProviderException(UnavailableExplanation ?? "HiKlickey transcription is not configured.");
         IBuddyStreamingTranscriptionSession session = new OpenAIAudioTranscriptionSession(
             keyterms, language(), onTranscriptUpdate, onFinalTranscriptReady, onError);
         return Task.FromResult(session);
@@ -134,7 +134,7 @@ internal sealed class OpenAIAudioTranscriptionSession(
     private bool hasDeliveredFinalTranscript;
     private bool isCancelled;
 
-    private static string TranscriptionUrl => $"{OpenClickyConfiguration.BackendBaseUrl}/agent/transcribe";
+    private static string TranscriptionUrl => $"{HiKlickeyConfiguration.BackendBaseUrl}/agent/transcribe";
 
     public void AppendAudio(AudioFrame frame)
     {
@@ -164,7 +164,7 @@ internal sealed class OpenAIAudioTranscriptionSession(
         System.Diagnostics.Debug.WriteLine($"[OpenAI Transcription] recorded {recordedSeconds:0.0} s, peak {peak}/32767");
         if (PCM16SilenceGate.IsSilent(peak))
         {
-            AppLog.Write($"transcription (openclicky): audio is silent (peak {peak}/32767); not uploading");
+            AppLog.Write($"transcription (HiKlickey): audio is silent (peak {peak}/32767); not uploading");
             _ = Task.Run(() => DeliverFinalTranscript(""));
             return;
         }
@@ -203,7 +203,7 @@ internal sealed class OpenAIAudioTranscriptionSession(
             if (IsCancelled) return;
             if (OpenAIAudioTranscriptionProvider.LooksLikeEchoedPrompt(transcriptText, OpenAIAudioTranscriptionProvider.TranscriptionPromptText(keyterms, language)))
             {
-                AppLog.Write("transcription (openclicky): the model echoed its prompt instead of transcribing; treating as silence");
+                AppLog.Write("transcription (HiKlickey): the model echoed its prompt instead of transcribing; treating as silence");
                 transcriptText = "";
             }
             if (transcriptText.Length > 0) onTranscriptUpdate(transcriptText);
@@ -212,7 +212,7 @@ internal sealed class OpenAIAudioTranscriptionSession(
         catch (Exception error)
         {
             if (IsCancelled) return;
-            AppLog.Write($"transcription (openclicky): upload failed ({wavAudioData.Length} bytes): {error.Message}");
+            AppLog.Write($"transcription (HiKlickey): upload failed ({wavAudioData.Length} bytes): {error.Message}");
             onError(error);
         }
     }
@@ -241,12 +241,12 @@ internal sealed class OpenAIAudioTranscriptionSession(
             default:
             {
                 if (!Uri.TryCreate(TranscriptionUrl, UriKind.Absolute, out var transcriptionUri))
-                    throw new TranscriptionProviderException("OpenClicky backend URL is invalid.");
+                    throw new TranscriptionProviderException("HiKlickey backend URL is invalid.");
                 var request = new HttpRequestMessage(HttpMethod.Post, transcriptionUri)
                 {
                     Content = DirectProviderRequests.JsonContent(OpenAIAudioTranscriptionProvider.BackendRequestBody(wavAudioData, language, prompt)),
                 };
-                OpenClickyConfiguration.Authorize(request);
+                HiKlickeyConfiguration.Authorize(request);
                 response = await BackendSignIn.SendAsync(request, sent => HttpClients.Shared.SendAsync(sent, timeout.Token)).ConfigureAwait(false);
                 break;
             }
@@ -258,10 +258,10 @@ internal sealed class OpenAIAudioTranscriptionSession(
             if (statusCode is < 200 or > 299)
             {
                 var responseText = Encoding.UTF8.GetString(responseData);
-                throw new TranscriptionProviderException($"OpenClicky transcription failed (HTTP {statusCode}): {responseText}");
+                throw new TranscriptionProviderException($"HiKlickey transcription failed (HTTP {statusCode}): {responseText}");
             }
             return OpenAIAudioTranscriptionProvider.ParseTranscript(responseData)
-                ?? throw new TranscriptionProviderException("OpenClicky transcription returned an empty transcript.");
+                ?? throw new TranscriptionProviderException("HiKlickey transcription returned an empty transcript.");
         }
     }
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Port HeyClicky's bundled skills + model instructions into skills/, rebranded for OpenClicky.
+// Port HeyClicky's bundled skills + model instructions into skills/, rebranded for HiKlickey.
 // Reproducible: re-run with `npm run port-skills` after editing the reference material.
 import fs from "node:fs";
 import path from "node:path";
@@ -17,15 +17,15 @@ const CLICKY_SKILLS =
 
 export function rebrand(text) {
   return text
-    .replace(/HeyClicky/g, "OpenClicky")
-    .replace(/\bClicky\b/g, "OpenClicky")
-    .replace(new RegExp(`\\bclicky-(${CLICKY_SKILLS})\\b`, "g"), "openclicky-$1")
-    .replace(/\.clicky-preview\.log/g, ".openclicky-preview.log")
-    .replace(/\bclicky\.codex\b/g, "openclicky.codex");
+    .replace(/HeyClicky/g, "HiKlickey")
+    .replace(/\bClicky\b/g, "HiKlickey")
+    .replace(new RegExp(`\\bclicky-(${CLICKY_SKILLS})\\b`, "g"), "HiKlickey-$1")
+    .replace(/\.clicky-preview\.log/g, ".HiKlickey-preview.log")
+    .replace(/\bclicky\.codex\b/g, "HiKlickey.codex");
 }
 
 function renameSkillDir(name) {
-  return name.startsWith("clicky-") ? `openclicky-${name.slice("clicky-".length)}` : name;
+  return name.startsWith("clicky-") ? `HiKlickey-${name.slice("clicky-".length)}` : name;
 }
 
 function copyTree(from, to) {

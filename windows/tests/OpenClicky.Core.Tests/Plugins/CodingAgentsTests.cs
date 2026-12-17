@@ -3,10 +3,10 @@
 // reset reads, and the store's states). Logs are fixture strings written to a temporary folder.
 
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Plugins.CodingAgents;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Plugins.CodingAgents;
 
-namespace OpenClicky.Core.Tests.Plugins;
+namespace HiKlickey.Core.Tests.Plugins;
 
 public class CodingAgentsTests
 {
@@ -83,7 +83,7 @@ public class CodingAgentsTests
         Assert.Equal(new AgentActivity.Writing("Here is the plan"), AgentSessionParser.ParseCodexTail(message).Activity);
         var firstPrompt = Line(new JsonObject { ["type"] = "response_item", ["payload"] = new JsonObject { ["type"] = "message", ["role"] = "user", ["content"] = new JsonArray(new JsonObject { ["type"] = "input_text", ["text"] = "make the site faster please" }) } });
         Assert.Equal("make the site faster please", AgentSessionParser.ParseCodexTail(string.Join("\n", meta, firstPrompt, call)).Title);
-        Assert.True(AgentSessionParser.IsOwnScratchRollout(Path.Combine(Path.GetTempPath(), "openclicky-plan-answers", "abc")));
+        Assert.True(AgentSessionParser.IsOwnScratchRollout(Path.Combine(Path.GetTempPath(), "HiKlickey-plan-answers", "abc")));
         Assert.False(AgentSessionParser.IsOwnScratchRollout("C:\\Users\\me\\Code\\site"));
     }
 
@@ -116,7 +116,7 @@ public class CodingAgentsTests
             var codex = Path.Combine(root, "codex", "sessions", now.Year.ToString("D4"), now.Month.ToString("D2"), now.Day.ToString("D2"));
             WriteLog(Path.Combine(claude, "done.jsonl"), Assistant([Block("text", ("text", "done"))], "end_turn"), now.AddSeconds(-30));
             WriteLog(Path.Combine(claude, "stale.jsonl"), Assistant([Block("thinking", ("thinking", "x"))], null), now.AddSeconds(-900));
-            var scratch = Path.Combine(Path.GetTempPath(), "openclicky-plan-answers", "x");
+            var scratch = Path.Combine(Path.GetTempPath(), "HiKlickey-plan-answers", "x");
             WriteLog(Path.Combine(codex, "rollout-own.jsonl"), Line(new JsonObject { ["type"] = "session_meta", ["payload"] = new JsonObject { ["cwd"] = scratch } }), now);
             WriteLog(Path.Combine(codex, "rollout-site.jsonl"), Line(new JsonObject { ["type"] = "session_meta", ["payload"] = new JsonObject { ["cwd"] = "C:\\Users\\me\\site" } }), now.AddSeconds(-10));
             WriteLog(Path.Combine(claude, "live.jsonl"), Assistant([Block("tool_use", ("name", "Read"), ("input", new JsonObject { ["file_path"] = "C:\\Users\\me\\app\\README.md" }))], "tool_use"), now);

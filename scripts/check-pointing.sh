@@ -8,11 +8,11 @@
 #
 set -uo pipefail
 
-LOG="$HOME/Library/Logs/OpenClicky/app.log"
+LOG="$HOME/Library/Logs/HiKlickey/app.log"
 BOLD=$'\033[1m'; DIM=$'\033[2m'; GREEN=$'\033[32m'; YELLOW=$'\033[33m'; RED=$'\033[31m'; OFF=$'\033[0m'
 
-if ! pgrep -x OpenClicky >/dev/null 2>&1; then
-    echo "${RED}OpenClicky is not running.${OFF} Build and run it from Xcode first, then re-run this."
+if ! pgrep -x HiKlickey >/dev/null 2>&1; then
+    echo "${RED}HiKlickey is not running.${OFF} Build and run it from Xcode first, then re-run this."
     exit 1
 fi
 [ -f "$LOG" ] || { echo "${RED}No log at $LOG${OFF} (the app writes it on the first Realtime turn)."; exit 1; }

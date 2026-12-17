@@ -1,9 +1,9 @@
 //
 //  HandheldPlugin.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Handheld devices as a plugin: for the few people who own a supported push-to-talk handheld,
-//  its buttons drive OpenClicky. Off unless switched on in Settings → Island › More, and while it
+//  its buttons drive HiKlickey. Off unless switched on in Settings → Island › More, and while it
 //  is off nothing of it exists: no HID manager, no timer, no prompt. Everything it needs lives in
 //  this folder; the rest of the app knows it through `HandheldActionHost` and one line in
 //  `CompanionManager.start`.
@@ -15,8 +15,8 @@ import Foundation
 
 @MainActor
 final class HandheldPlugin: ObservableObject {
-    static let enabledKey = "openclicky.handheld.enabled"
-    private static let lastSeenDeviceKey = "openclicky.handheld.lastDevice"
+    static let enabledKey = "HiKlickey.handheld.enabled"
+    private static let lastSeenDeviceKey = "HiKlickey.handheld.lastDevice"
     /// The handheld's own app. With it running too, each press is acted on twice.
     static let makerAppBundleIdentifier = "ai.whisprompt.desktop"
 

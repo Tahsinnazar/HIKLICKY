@@ -1,6 +1,6 @@
 //
 //  SystemStats.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The System component's figures: one snapshot of CPU, memory, disk and battery, how each reads
 //  on a tile, when a ring warns, and a store that samples only while a tile row is on screen.

@@ -2,12 +2,12 @@
 //   WriteInPlaceHost  — IWriteInPlaceHost over UI Automation (IFocusedElementReader) and the text inserter
 //   BrowserTabSource  — IBrowserTabSource (BrowserTabLocator's view) over IBrowserTabEnumerator + IWindowList
 
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Windows.Platform;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Windows.Platform;
 
-namespace OpenClicky.Windows.Companion;
+namespace HiKlickey.Windows.Companion;
 
 public sealed class WriteInPlaceHost(IFocusedElementReader reader, ITextInserter inserter) : IWriteInPlaceHost
 {

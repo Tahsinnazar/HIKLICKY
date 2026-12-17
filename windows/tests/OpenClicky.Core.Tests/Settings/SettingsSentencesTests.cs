@@ -2,12 +2,12 @@
 // the account rows, and the Your words page's sentences (the Mac's CleanUpSwitchReadersTests /
 // RecordPage sentence tests for what moved out of the views).
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Settings;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Settings;
 
-namespace OpenClicky.Core.Tests.Settings;
+namespace HiKlickey.Core.Tests.Settings;
 
 public sealed class SettingsSentencesTests
 {
@@ -47,7 +47,7 @@ public sealed class SettingsSentencesTests
     public void KeysAreMaskedAndSarvamIsOfferedOnlyInIndia()
     {
         Assert.Equal("••••wxyz", ProviderKeys.Masked("sk-abcdwxyz"));
-        var shell = new OpenClickyShellSettings { OpenaiApiKey = " sk-1 ", AnthropicApiKey = "  " };
+        var shell = new HiKlickeyShellSettings { OpenaiApiKey = " sk-1 ", AnthropicApiKey = "  " };
         Assert.Equal([ProviderKey.OpenAI], ProviderKeys.Saved(shell));
         Assert.DoesNotContain(ProviderKey.Sarvam, ProviderKeys.Unsaved(shell, AppRegion.World));
         Assert.Contains(ProviderKey.Sarvam, ProviderKeys.Unsaved(shell, AppRegion.India));
@@ -62,7 +62,7 @@ public sealed class SettingsSentencesTests
     [Fact]
     public void TheOpenCodeZenKeyRowStoresItsKeyAndAnswersAsOpenCode()
     {
-        var shell = new OpenClickyShellSettings();
+        var shell = new HiKlickeyShellSettings();
         Assert.Contains(ProviderKey.OpenCode, ProviderKeys.Unsaved(shell, AppRegion.World));
         Assert.Equal("OpenCode Zen", ProviderKey.OpenCode.Title());
         Assert.Equal("Your OpenCode Zen key: Kimi, GLM, DeepSeek and more. From opencode.ai/zen.", ProviderKey.OpenCode.Detail());
@@ -117,7 +117,7 @@ public sealed class SettingsSentencesTests
     public void ReasonsBecomeSentencesWithTheirCapitals()
     {
         Assert.Equal("Needs your Sarvam key", WordsPageSentences.SentenceCased("needs your sarvam key"));
-        Assert.Equal("Sign in to OpenClicky or add an OpenAI key", WordsPageSentences.SentenceCased("sign in to openclicky or add an openai key"));
+        Assert.Equal("Sign in to HiKlickey or add an OpenAI key", WordsPageSentences.SentenceCased("sign in to HiKlickey or add an openai key"));
     }
 
     [Fact]
@@ -142,6 +142,6 @@ public sealed class SettingsSentencesTests
         Assert.True(DictationCleanUp.SwitchShowsOn(settings));
         DictationCleanUp.SetSwitch(settings, false);
         Assert.False(DictationCleanUp.SwitchShowsOn(settings));
-        Assert.EndsWith("free OpenClicky account.", DictationCleanUp.Detail(hasModel: false), StringComparison.Ordinal);
+        Assert.EndsWith("free HiKlickey account.", DictationCleanUp.Detail(hasModel: false), StringComparison.Ordinal);
     }
 }

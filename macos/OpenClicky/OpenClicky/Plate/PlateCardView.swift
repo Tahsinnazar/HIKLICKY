@@ -1,6 +1,6 @@
 //
 //  PlateCardView.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  One offer as a paper card: a grey strip, the sentence, a pen doodle for its kind, and three
 //  buttons. Under the pointer it straightens and a slip with the plan slides out from beneath

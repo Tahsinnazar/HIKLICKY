@@ -1,8 +1,8 @@
 //
 //  GlobalPushToTalkShortcutMonitor.swift
-//  OpenClicky
+//  HiKlickey
 //
-//  Captures push-to-talk keyboard shortcuts while OpenClicky is running in the
+//  Captures push-to-talk keyboard shortcuts while HiKlickey is running in the
 //  background. Uses a listen-only CGEvent tap so modifier-only shortcuts like
 //  ctrl + option behave more like a real system-wide voice tool.
 //
@@ -176,7 +176,7 @@ final class GlobalPushToTalkShortcutMonitor: ObservableObject {
         default: recognizerEventKind = nil
         }
         guard let recognizerEventKind else { return Unmanaged.passUnretained(event) }
-        // Keystrokes OpenClicky typed itself (live dictation) are not the person pressing keys.
+        // Keystrokes HiKlickey typed itself (live dictation) are not the person pressing keys.
         if event.getIntegerValueField(.eventSourceUserData) == FrontAppTextInserter.liveTypingEventMarker {
             return Unmanaged.passUnretained(event)
         }

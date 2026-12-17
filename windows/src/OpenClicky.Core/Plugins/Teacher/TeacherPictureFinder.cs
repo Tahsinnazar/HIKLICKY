@@ -1,6 +1,6 @@
 //
 //  TeacherPictureFinder.cs
-//  OpenClicky (Windows port of Plugins/Teacher/TeacherPictureFinder.swift)
+//  HiKlickey (Windows port of Plugins/Teacher/TeacherPictureFinder.swift)
 //
 //  When a lesson cannot be drawn (a neuron, the Taj Mahal, a real prism's rainbow), the Teacher
 //  shows a real picture: Wikimedia Commons first (diagrams and photos, freely licensed, no key),
@@ -11,10 +11,10 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Plugins.Teacher;
+namespace HiKlickey.Core.Plugins.Teacher;
 
 /// <summary>A downloaded picture: its bytes and pixel size, the words under it and where it came from.</summary>
 /// <param name="Credit">"Wikimedia Commons" or "Wikipedia", shown under the picture.</param>
@@ -24,7 +24,7 @@ public static class TeacherPictureFinder
 {
     /// <summary>Wikimedia asks every client to name itself, with a way to reach its makers.</summary>
     public static string UserAgent =>
-        $"OpenClicky-Windows/{AppBundleConfiguration.ShortVersionString.Replace(' ', '-')} (https://openclicky.org)";
+        $"HiKlickey-Windows/{AppBundleConfiguration.ShortVersionString.Replace(' ', '-')} (https://HiKlickey.org)";
 
     public const int ThumbnailWidth = 900;
 

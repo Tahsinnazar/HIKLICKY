@@ -1,6 +1,6 @@
 //
 //  IslandToolsPluginTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The Timer, Notes and Clipboard plugins: the focus cycle's phases and rounds, pausing with a
 //  fixed clock, the notes file, and the clipboard list.
@@ -9,7 +9,7 @@
 import AppKit
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct FocusTimerTests {
     let start = Date(timeIntervalSince1970: 1_000_000)

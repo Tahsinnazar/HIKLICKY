@@ -1,23 +1,23 @@
-// The headless checks (OpenClickyApp.swift's launch flags), each printing to the console it was
+// The headless checks (HiKlickeyApp.swift's launch flags), each printing to the console it was
 // started from and exiting with a code:
 //
-//   --openclicky-platform-smoke                    the OS layer on this PC (Platform/PlatformSmoke)
-//   --openclicky-smoke-run "<text>"                gate + agent run through the openclicky CLI
-//   --openclicky-smoke-transcribe <wav> [engine]   one dictation engine on a recording (moonshine, offline, parakeet, sarvam, openclicky, assemblyai)
-//   --openclicky-voice-smoke <voice> [--play]      two sentences rendered in one voice (SpeechVoiceChoice raw value); --play plays them
-//   --openclicky-mic-smoke <seconds> [engine]      records the microphone, prints its level, saves a WAV and transcribes it
-//   --openclicky-check-source <source>             Settings' Test button for one answer source
-//   --openclicky-answer-smoke                      one real question (a red square) through ClaudeAPI
-//   --openclicky-free-voice-smoke [--stop-after <s>] [--record <wav>] [--out <txt>]
+//   --HiKlickey-platform-smoke                    the OS layer on this PC (Platform/PlatformSmoke)
+//   --HiKlickey-smoke-run "<text>"                gate + agent run through the HiKlickey CLI
+//   --HiKlickey-smoke-transcribe <wav> [engine]   one dictation engine on a recording (moonshine, offline, parakeet, sarvam, HiKlickey, assemblyai)
+//   --HiKlickey-voice-smoke <voice> [--play]      two sentences rendered in one voice (SpeechVoiceChoice raw value); --play plays them
+//   --HiKlickey-mic-smoke <seconds> [engine]      records the microphone, prints its level, saves a WAV and transcribes it
+//   --HiKlickey-check-source <source>             Settings' Test button for one answer source
+//   --HiKlickey-answer-smoke                      one real question (a red square) through ClaudeAPI
+//   --HiKlickey-free-voice-smoke [--stop-after <s>] [--record <wav>] [--out <txt>]
 //                                                  a three-sentence answer in the account's free voice, streamed and
 //                                                  played as the app plays it; times the first sound, optionally stops
 //                                                  mid-answer and records what the PC played (WASAPI loopback)
-//   --openclicky-reveal-smoke <file> [<file>…]     selects each file in Explorer in turn, in the window already on its folder
-//   --openclicky-teacher-smoke [sketch | picture:<words> | lesson:<question>] [--shot <png>]
+//   --HiKlickey-reveal-smoke <file> [<file>…]     selects each file in Explorer in turn, in the window already on its folder
+//   --HiKlickey-teacher-smoke [sketch | picture:<words> | lesson:<question>] [--shot <png>]
 //                                                  draws a Teacher lesson on the cursor's screen (Plugins/Teacher/TeacherSmoke)
-//   --openclicky-drawstage-smoke [program.js | reply:<file> | lesson:<question>] [--speech] [--voice] [--shot <png>]
+//   --HiKlickey-drawstage-smoke [program.js | reply:<file> | lesson:<question>] [--speech] [--voice] [--shot <png>]
 //                                                  streams a drawing program onto the drawing stage (Plugins/DrawStage/DrawStageSmoke)
-//   --openclicky-action-smoke <tool> [<json>] [--after <seconds>]
+//   --HiKlickey-action-smoke <tool> [<json>] [--after <seconds>]
 //                                                  one fast action through the real executor, e.g. scroll {"direction":"down"}
 
 using System.Diagnostics;
@@ -25,16 +25,16 @@ using System.IO;
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
-using OpenClicky.Core.Agent;
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Speech;
-using OpenClicky.Windows.Platform;
+using HiKlickey.Core.Agent;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Speech;
+using HiKlickey.Windows.Platform;
 
-namespace OpenClicky.Windows;
+namespace HiKlickey.Windows;
 
 internal static class SmokeCommands
 {
@@ -51,47 +51,47 @@ internal static class SmokeCommands
             ConsoleAttachment.Attach();
             return PlatformSmoke.RunAsync(Console.Out).GetAwaiter().GetResult();
         }
-        if (Argument("--openclicky-smoke-run") is { } transcript)
+        if (Argument("--HiKlickey-smoke-run") is { } transcript)
         {
             ConsoleAttachment.Attach();
             return Task.Run(() => SmokeRunAsync(transcript)).GetAwaiter().GetResult();
         }
-        if (Argument("--openclicky-smoke-transcribe") is { } wavPath)
+        if (Argument("--HiKlickey-smoke-transcribe") is { } wavPath)
         {
             ConsoleAttachment.Attach();
-            var engineName = Argument("--openclicky-smoke-transcribe", 2) ?? "offline";
+            var engineName = Argument("--HiKlickey-smoke-transcribe", 2) ?? "offline";
             return Task.Run(() => TranscribeAsync(wavPath, engineName)).GetAwaiter().GetResult();
         }
-        if (Argument("--openclicky-smoke-handsfree-file") is { } handsFreeWavPath)
+        if (Argument("--HiKlickey-smoke-handsfree-file") is { } handsFreeWavPath)
         {
             ConsoleAttachment.Attach();
             // Optional: a volume to scale the recording by (a quiet microphone), and --as-recorded to skip raising quiet turns.
-            var volume = double.TryParse(Argument("--openclicky-smoke-handsfree-file", 2), System.Globalization.NumberStyles.Float,
+            var volume = double.TryParse(Argument("--HiKlickey-smoke-handsfree-file", 2), System.Globalization.NumberStyles.Float,
                 System.Globalization.CultureInfo.InvariantCulture, out var parsed) ? parsed : 1;
             return Task.Run(() => HandsFreeFileAsync(handsFreeWavPath, volume, !args.Contains("--as-recorded"))).GetAwaiter().GetResult();
         }
-        if (Argument("--openclicky-voice-smoke") is { } voiceName)
+        if (Argument("--HiKlickey-voice-smoke") is { } voiceName)
         {
             ConsoleAttachment.Attach();
             var play = args.Contains("--play");
             return Task.Run(() => VoiceSmokeAsync(voiceName, play)).GetAwaiter().GetResult();
         }
-        if (Argument("--openclicky-mic-smoke") is { } secondsText)
+        if (Argument("--HiKlickey-mic-smoke") is { } secondsText)
         {
             ConsoleAttachment.Attach();
-            var engineName = Argument("--openclicky-mic-smoke", 2) ?? "parakeet";
+            var engineName = Argument("--HiKlickey-mic-smoke", 2) ?? "parakeet";
             return Task.Run(() => MicSmokeAsync(double.Parse(secondsText, System.Globalization.CultureInfo.InvariantCulture), engineName)).GetAwaiter().GetResult();
         }
-        if (Argument("--openclicky-check-source") is { } sourceName)
+        if (Argument("--HiKlickey-check-source") is { } sourceName)
         {
             ConsoleAttachment.Attach();
             return Task.Run(() => CheckSourceAsync(sourceName)).GetAwaiter().GetResult();
         }
-        if (Argument("--openclicky-reveal-smoke") is not null)
+        if (Argument("--HiKlickey-reveal-smoke") is not null)
         {
             ConsoleAttachment.Attach();
             // Each file in turn, from a pool thread like a save: files in one folder share one Explorer window.
-            var paths = args.SkipWhile(argument => argument != "--openclicky-reveal-smoke").Skip(1).ToList();
+            var paths = args.SkipWhile(argument => argument != "--HiKlickey-reveal-smoke").Skip(1).ToList();
             return Task.Run(async () =>
             {
                 var failed = 0;
@@ -105,14 +105,14 @@ internal static class SmokeCommands
                 return failed == 0 ? 0 : 1;
             }).GetAwaiter().GetResult();
         }
-        if (args.Contains("--openclicky-free-voice-smoke"))
+        if (args.Contains("--HiKlickey-free-voice-smoke"))
         {
             ConsoleAttachment.Attach();
             var stopAfter = double.TryParse(Argument("--stop-after"), System.Globalization.NumberStyles.Float,
                 System.Globalization.CultureInfo.InvariantCulture, out var stopSeconds) ? stopSeconds : (double?)null;
             return Task.Run(() => FreeVoiceSmokeAsync(stopAfter, Argument("--record"), Argument("--out"))).GetAwaiter().GetResult();
         }
-        if (args.Contains("--openclicky-answer-smoke"))
+        if (args.Contains("--HiKlickey-answer-smoke"))
         {
             ConsoleAttachment.Attach();
             return Task.Run(AnswerSmokeAsync).GetAwaiter().GetResult();
@@ -122,24 +122,24 @@ internal static class SmokeCommands
         if (args.Contains(Overlay.ScreenMarkerSmoke.Flag)) return Overlay.ScreenMarkerSmoke.Run();
         if (args.Contains(Overlay.CaptionLooksSmoke.Flag)) return Overlay.CaptionLooksSmoke.Run(args);
         // The update flow's cards (ready, the update window's steps, updated), drawn offscreen to PNGs: no update needed.
-        if (Argument("--openclicky-update-demo") is { } updateDemoFolder)
+        if (Argument("--HiKlickey-update-demo") is { } updateDemoFolder)
         {
             ConsoleAttachment.Attach();
-            foreach (var path in Companion.UpdateCards.SaveDemo(updateDemoFolder, Argument("--openclicky-update-demo", 2) ?? "0.12.3")) Console.WriteLine($"smoke: {path}");
+            foreach (var path in Companion.UpdateCards.SaveDemo(updateDemoFolder, Argument("--HiKlickey-update-demo", 2) ?? "0.12.3")) Console.WriteLine($"smoke: {path}");
             return 0;
         }
         // The next-questions card, drawn offscreen to a PNG.
-        if (Argument("--openclicky-next-questions-demo") is { } nextQuestionsPng)
+        if (Argument("--HiKlickey-next-questions-demo") is { } nextQuestionsPng)
         {
             ConsoleAttachment.Attach();
             Console.WriteLine("smoke: " + Companion.NextQuestionsWindow.SaveDemo(nextQuestionsPng,
                 ["Why is the sky red at sunset?", "What color is the sky on Mars?", "Why are clouds white?"]));
             return 0;
         }
-        if (Argument("--openclicky-action-smoke") is { } toolName)
+        if (Argument("--HiKlickey-action-smoke") is { } toolName)
         {
             ConsoleAttachment.Attach();
-            var argumentsJson = Argument("--openclicky-action-smoke", 2) ?? "{}";
+            var argumentsJson = Argument("--HiKlickey-action-smoke", 2) ?? "{}";
             var delaySeconds = double.TryParse(Argument("--after"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var after) ? after : 0;
             return Task.Run(() => ActionSmokeAsync(toolName, argumentsJson, delaySeconds)).GetAwaiter().GetResult();
         }
@@ -174,7 +174,7 @@ internal static class SmokeCommands
 
     private static async Task<int> SmokeRunAsync(string transcript)
     {
-        var agentClient = new OpenClickyAgentClient(new ProcessRunner());
+        var agentClient = new HiKlickeyAgentClient(new ProcessRunner());
         var lane = await agentClient.ClassifyLaneAsync(transcript);
         Console.WriteLine($"smoke: lane={lane}");
         if (lane != "agent") return 0;
@@ -208,7 +208,7 @@ internal static class SmokeCommands
     }
 
     /// <summary>A recording through standard hands-free's own detector and the on-device hearing a free account uses,
-    /// the way CompanionManager.StandardHandsFree asks each turn (the Mac's --openclicky-smoke-handsfree-file).</summary>
+    /// the way CompanionManager.StandardHandsFree asks each turn (the Mac's --HiKlickey-smoke-handsfree-file).</summary>
     private static async Task<int> HandsFreeFileAsync(string wavPath, double volume, bool raisesQuietTurns)
     {
         var platform = new HeadlessPlatform();
@@ -324,7 +324,7 @@ internal static class SmokeCommands
             if (outPath is not null) File.AppendAllText(outPath, $"{line}{Environment.NewLine}");
         }
         _ = new HeadlessPlatform();
-        var player = new AnswerVoicePlayer(new AudioPlayer(), () => $"{OpenClickyConfiguration.BackendBaseUrl}/tts")
+        var player = new AnswerVoicePlayer(new AudioPlayer(), () => $"{HiKlickeyConfiguration.BackendBaseUrl}/tts")
         {
             CurrentVoice = () => SpeechVoiceChoice.Account,
         };
@@ -456,7 +456,7 @@ internal static class SmokeCommands
         capture.Stop();
         float[] recorded;
         lock (samples) recorded = samples.ToArray();
-        var wavPath = Path.Combine(Path.GetTempPath(), "openclicky-mic-smoke.wav");
+        var wavPath = Path.Combine(Path.GetTempPath(), "HiKlickey-mic-smoke.wav");
         using (var writer = new WaveFileWriter(wavPath, WaveFormat.CreateIeeeFloatWaveFormat(16_000, 1))) writer.WriteSamples(recorded, 0, recorded.Length);
         var rootMeanSquare = recorded.Length == 0 ? 0 : Math.Sqrt(recorded.Average(sample => (double)sample * sample));
         Console.WriteLine($"mic-smoke: {recorded.Length / 16_000.0:0.0} s recorded, peak level {peakLevel:0.000}, rms {rootMeanSquare:0.0000}, saved {wavPath}");
@@ -485,7 +485,7 @@ internal static class SmokeCommands
             Console.WriteLine("check-source: unknown source");
             return 1;
         }
-        var outcome = await AnswerSourceCheck.RunAsync(source, ProviderRouter.CurrentCredentials(), OpenClickyConfiguration.Settings.AnswerModels ?? new Dictionary<string, string>());
+        var outcome = await AnswerSourceCheck.RunAsync(source, ProviderRouter.CurrentCredentials(), HiKlickeyConfiguration.Settings.AnswerModels ?? new Dictionary<string, string>());
         Console.WriteLine($"check-source: {sourceName}: {outcome.Sentence}");
         return outcome is AnswerSourceCheck.Outcome.Works ? 0 : 1;
     }
@@ -494,7 +494,7 @@ internal static class SmokeCommands
     {
         var route = ProviderRouter.Current(ProviderCapability.Claude);
         Console.WriteLine($"answer-smoke: route {route.LogName}");
-        var api = new ClaudeAPI(() => $"{OpenClickyConfiguration.BackendBaseUrl}/chat");
+        var api = new ClaudeAPI(() => $"{HiKlickeyConfiguration.BackendBaseUrl}/chat");
         var chunks = 0;
         try
         {

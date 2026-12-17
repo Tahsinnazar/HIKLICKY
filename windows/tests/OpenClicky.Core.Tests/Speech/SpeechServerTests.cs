@@ -5,19 +5,19 @@
 using System.Net;
 using System.Text;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Settings;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Settings;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Tests.Speech;
+namespace HiKlickey.Core.Tests.Speech;
 
 public class SpeechServerTests
 {
-    private static OpenClickyShellSettings Settings(Action<OpenClickyShellSettings>? edit = null)
+    private static HiKlickeyShellSettings Settings(Action<HiKlickeyShellSettings>? edit = null)
     {
-        var settings = new OpenClickyShellSettings();
+        var settings = new HiKlickeyShellSettings();
         edit?.Invoke(settings);
         return settings;
     }
@@ -177,7 +177,7 @@ public class SpeechServerTests
     [Fact]
     public void ASpeechServerThatSpeaksIsAutomaticsFirstVoice()
     {
-        static SpeechVoiceChoice Resolve(OpenClickyShellSettings shell) => SpeechVoiceChoices.Resolve(shell, hasAccount: true, kokoroInstalled: true, "en");
+        static SpeechVoiceChoice Resolve(HiKlickeyShellSettings shell) => SpeechVoiceChoices.Resolve(shell, hasAccount: true, kokoroInstalled: true, "en");
         var withVoice = Settings(s => { s.SpeechServerUrl = "http://ai-pc:8000"; s.SpeechServerVoiceModel = "kokoro"; s.OpenaiApiKey = "k"; });
         Assert.Equal(SpeechVoiceChoice.Server, Resolve(withVoice));
         Assert.Contains(SpeechVoiceChoice.Server, SpeechVoiceChoices.Offered(withVoice, hasAccount: false, "en"));

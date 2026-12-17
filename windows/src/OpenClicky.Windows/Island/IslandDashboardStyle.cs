@@ -1,10 +1,10 @@
 //
 //  IslandDashboardStyle.cs
-//  OpenClicky (Windows port of IslandDashboardStyle.swift)
+//  HiKlickey (Windows port of IslandDashboardStyle.swift)
 //
 //  The open island's dashboard look, shared by every column and tile on it: white at low opacity
 //  on the black or see-through island, soft corners, small semibold type. The sizes are Core's
-//  (OpenClicky.Core.Companion.IslandDash); the brushes and the controls are here: a tile's chrome,
+//  (HiKlickey.Core.Companion.IslandDash); the brushes and the controls are here: a tile's chrome,
 //  a round icon button that lights up under the pointer, and a small pill button.
 //
 
@@ -13,10 +13,10 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using OpenClicky.Core.Companion;
-using OpenClicky.Windows.Theme;
+using HiKlickey.Core.Companion;
+using HiKlickey.Windows.Theme;
 
-namespace OpenClicky.Windows.Island;
+namespace HiKlickey.Windows.Island;
 
 internal static class IslandDashUi
 {

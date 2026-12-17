@@ -1,6 +1,6 @@
 //
 //  IslandPlugins.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The island's plugins: optional extras, built for the Mac, each off until the user turns it on
 //  in Settings → Plugins. Everything a plugin needs lives in its own folder under

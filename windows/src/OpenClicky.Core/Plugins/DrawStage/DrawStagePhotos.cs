@@ -2,9 +2,9 @@
 // found by the Teacher's Wikimedia Commons search (TeacherPictureFinder) and handed to the page as a data URL, since
 // the page itself has no network.
 
-using OpenClicky.Core.Plugins.Teacher;
+using HiKlickey.Core.Plugins.Teacher;
 
-namespace OpenClicky.Core.Plugins.DrawStage;
+namespace HiKlickey.Core.Plugins.DrawStage;
 
 public static class DrawStagePhotos
 {

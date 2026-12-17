@@ -1,10 +1,10 @@
 //
 //  MusicLookup.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  "Play Blinding Lights" in Spotify's desktop app. Spotify plays a track by URI but offers no
 //  search of its own, so the song is looked up first: on the person's own Spotify client
-//  credentials straight to Spotify, else through the OpenClicky backend's catalogue search (the
+//  credentials straight to Spotify, else through the HiKlickey backend's catalogue search (the
 //  words only), and when neither answers, Spotify's own search page opens for them to pick.
 //
 

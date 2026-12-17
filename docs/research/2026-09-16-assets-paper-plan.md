@@ -1,4 +1,4 @@
-# OpenClicky → ASSETS 2027: routes, decision, review, method, outline
+# HiKlickey → ASSETS 2027: routes, decision, review, method, outline
 
 Written 2026-09-16. Five parallel literature sweeps (four completed, one lost to a rate limit),
 plus direct Crossref / arXiv / ACL / ISCA verification. Every citation below carries a DOI or URL.
@@ -227,13 +227,13 @@ Recruitment: SAVH (employment arm), iC2 PrepHouse, SIT / Guide Dogs Singapore.
 
 ### 4.4 Tasks
 
-8–10 realistic desktop tasks spanning the verbs OpenClicky actually supports — `open_app`,
+8–10 realistic desktop tasks spanning the verbs HiKlickey actually supports — `open_app`,
 `open_url`, `create_folder`, `reveal_in_finder`, `set_volume`, `media_control`, plus agent-lane file
 and application work. Mix of **reversible** (open an app) and **consequential** (send, delete,
 purchase, change a setting) so that irreversibility is a real variable, not a hypothetical.
 
 Ambiguity is designed in: repeated captions such as "Edit" on every row of a list — the exact case
-OpenClicky's `AccessibleElementLocator` exists to disambiguate, and where the model's 30–100 px
+HiKlickey's `AccessibleElementLocator` exists to disambiguate, and where the model's 30–100 px
 grounding error bites.
 
 ### 4.5 The novel measure: seeded misgrounding
@@ -296,7 +296,7 @@ for Blind Computer Users*
    implications for confirmation and repair in a non-visual, multilingual channel.
 2. **Related work** — §3.1–3.5 condensed: CUA evaluation without users; agents for BLV users;
    verification of descriptions; multilingual voice interaction; ICTD voice work.
-3. **System** — OpenClicky: three lanes (ask / guide / act), AX-tree grounding with OCR fallback,
+3. **System** — HiKlickey: three lanes (ask / guide / act), AX-tree grounding with OCR fallback,
    cross-platform. Brief; this is not a systems paper.
 4. **Method** — §4.
 5. **Findings** — organised by RQ. Expect: a language penalty that is larger in the delegated mode

@@ -1,6 +1,6 @@
 //
 //  DrawStageTurnTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  What a question does to the stage: a new drawing, a follow-up to the open one, an interruption
 //  of one still playing, or nothing at all (the setting off, a guide's own step, a bubble).
@@ -8,7 +8,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct DrawStageTurnTests {
     private func decide(_ question: String, _ state: DrawStageTurn.StageState, drawToExplain: Bool = true, guide: Bool = false) -> DrawStageTurn.Decision {

@@ -17,37 +17,37 @@
 			containerPortal = 28F22CB72F56440300A0FC59 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 28F22CBE2F56440300A0FC59;
-			remoteInfo = OpenClicky;
+			remoteInfo = HiKlickey;
 		};
 		28F22CD72F56440300A0FC59 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 28F22CB72F56440300A0FC59 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 28F22CBE2F56440300A0FC59;
-			remoteInfo = OpenClicky;
+			remoteInfo = HiKlickey;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		28F22CBF2F56440300A0FC59 /* OpenClicky.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OpenClicky.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		28F22CCC2F56440300A0FC59 /* OpenClickyTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = OpenClickyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		28F22CD62F56440300A0FC59 /* OpenClickyUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = OpenClickyUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		28F22CBF2F56440300A0FC59 /* HiKlickey.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HiKlickey.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		28F22CCC2F56440300A0FC59 /* HiKlickeyTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HiKlickeyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		28F22CD62F56440300A0FC59 /* HiKlickeyUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HiKlickeyUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		28F22CC12F56440300A0FC59 /* OpenClicky */ = {
+		28F22CC12F56440300A0FC59 /* HiKlickey */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = OpenClicky;
+			path = HiKlickey;
 			sourceTree = "<group>";
 		};
-		28F22CCF2F56440300A0FC59 /* OpenClickyTests */ = {
+		28F22CCF2F56440300A0FC59 /* HiKlickeyTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = OpenClickyTests;
+			path = HiKlickeyTests;
 			sourceTree = "<group>";
 		};
-		28F22CD92F56440300A0FC59 /* OpenClickyUITests */ = {
+		28F22CD92F56440300A0FC59 /* HiKlickeyUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = OpenClickyUITests;
+			path = HiKlickeyUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -82,9 +82,9 @@
 		28F22CB62F56440300A0FC59 = {
 			isa = PBXGroup;
 			children = (
-				28F22CC12F56440300A0FC59 /* OpenClicky */,
-				28F22CCF2F56440300A0FC59 /* OpenClickyTests */,
-				28F22CD92F56440300A0FC59 /* OpenClickyUITests */,
+				28F22CC12F56440300A0FC59 /* HiKlickey */,
+				28F22CCF2F56440300A0FC59 /* HiKlickeyTests */,
+				28F22CD92F56440300A0FC59 /* HiKlickeyUITests */,
 				28F22CC02F56440300A0FC59 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -92,9 +92,9 @@
 		28F22CC02F56440300A0FC59 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				28F22CBF2F56440300A0FC59 /* OpenClicky.app */,
-				28F22CCC2F56440300A0FC59 /* OpenClickyTests.xctest */,
-				28F22CD62F56440300A0FC59 /* OpenClickyUITests.xctest */,
+				28F22CBF2F56440300A0FC59 /* HiKlickey.app */,
+				28F22CCC2F56440300A0FC59 /* HiKlickeyTests.xctest */,
+				28F22CD62F56440300A0FC59 /* HiKlickeyUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -102,9 +102,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		28F22CBE2F56440300A0FC59 /* OpenClicky */ = {
+		28F22CBE2F56440300A0FC59 /* HiKlickey */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 28F22CE02F56440300A0FC59 /* Build configuration list for PBXNativeTarget "OpenClicky" */;
+			buildConfigurationList = 28F22CE02F56440300A0FC59 /* Build configuration list for PBXNativeTarget "HiKlickey" */;
 			buildPhases = (
 				28F22CBB2F56440300A0FC59 /* Sources */,
 				28F22CBC2F56440300A0FC59 /* Frameworks */,
@@ -118,20 +118,20 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				28F22CC12F56440300A0FC59 /* OpenClicky */,
+				28F22CC12F56440300A0FC59 /* HiKlickey */,
 			);
-			name = OpenClicky;
+			name = HiKlickey;
 			packageProductDependencies = (
 				AA00BB022F6500020039DA55 /* Sparkle */,
 				AA00BB052F6500050039DA55 /* PostHog */,
 			);
-			productName = OpenClicky;
-			productReference = 28F22CBF2F56440300A0FC59 /* OpenClicky.app */;
+			productName = HiKlickey;
+			productReference = 28F22CBF2F56440300A0FC59 /* HiKlickey.app */;
 			productType = "com.apple.product-type.application";
 		};
-		28F22CCB2F56440300A0FC59 /* OpenClickyTests */ = {
+		28F22CCB2F56440300A0FC59 /* HiKlickeyTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 28F22CE32F56440300A0FC59 /* Build configuration list for PBXNativeTarget "OpenClickyTests" */;
+			buildConfigurationList = 28F22CE32F56440300A0FC59 /* Build configuration list for PBXNativeTarget "HiKlickeyTests" */;
 			buildPhases = (
 				28F22CC82F56440300A0FC59 /* Sources */,
 				28F22CC92F56440300A0FC59 /* Frameworks */,
@@ -143,18 +143,18 @@
 				28F22CCE2F56440300A0FC59 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				28F22CCF2F56440300A0FC59 /* OpenClickyTests */,
+				28F22CCF2F56440300A0FC59 /* HiKlickeyTests */,
 			);
-			name = OpenClickyTests;
+			name = HiKlickeyTests;
 			packageProductDependencies = (
 			);
-			productName = OpenClickyTests;
-			productReference = 28F22CCC2F56440300A0FC59 /* OpenClickyTests.xctest */;
+			productName = HiKlickeyTests;
+			productReference = 28F22CCC2F56440300A0FC59 /* HiKlickeyTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
-		28F22CD52F56440300A0FC59 /* OpenClickyUITests */ = {
+		28F22CD52F56440300A0FC59 /* HiKlickeyUITests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 28F22CE62F56440300A0FC59 /* Build configuration list for PBXNativeTarget "OpenClickyUITests" */;
+			buildConfigurationList = 28F22CE62F56440300A0FC59 /* Build configuration list for PBXNativeTarget "HiKlickeyUITests" */;
 			buildPhases = (
 				28F22CD22F56440300A0FC59 /* Sources */,
 				28F22CD32F56440300A0FC59 /* Frameworks */,
@@ -166,13 +166,13 @@
 				28F22CD82F56440300A0FC59 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				28F22CD92F56440300A0FC59 /* OpenClickyUITests */,
+				28F22CD92F56440300A0FC59 /* HiKlickeyUITests */,
 			);
-			name = OpenClickyUITests;
+			name = HiKlickeyUITests;
 			packageProductDependencies = (
 			);
-			productName = OpenClickyUITests;
-			productReference = 28F22CD62F56440300A0FC59 /* OpenClickyUITests.xctest */;
+			productName = HiKlickeyUITests;
+			productReference = 28F22CD62F56440300A0FC59 /* HiKlickeyUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
@@ -198,7 +198,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 28F22CBA2F56440300A0FC59 /* Build configuration list for PBXProject "OpenClicky" */;
+			buildConfigurationList = 28F22CBA2F56440300A0FC59 /* Build configuration list for PBXProject "HiKlickey" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -216,9 +216,9 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				28F22CBE2F56440300A0FC59 /* OpenClicky */,
-				28F22CCB2F56440300A0FC59 /* OpenClickyTests */,
-				28F22CD52F56440300A0FC59 /* OpenClickyUITests */,
+				28F22CBE2F56440300A0FC59 /* HiKlickey */,
+				28F22CCB2F56440300A0FC59 /* HiKlickeyTests */,
+				28F22CD52F56440300A0FC59 /* HiKlickeyUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -334,12 +334,12 @@
 /* Begin PBXTargetDependency section */
 		28F22CCE2F56440300A0FC59 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 28F22CBE2F56440300A0FC59 /* OpenClicky */;
+			target = 28F22CBE2F56440300A0FC59 /* HiKlickey */;
 			targetProxy = 28F22CCD2F56440300A0FC59 /* PBXContainerItemProxy */;
 		};
 		28F22CD82F56440300A0FC59 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 28F22CBE2F56440300A0FC59 /* OpenClicky */;
+			target = 28F22CBE2F56440300A0FC59 /* HiKlickey */;
 			targetProxy = 28F22CD72F56440300A0FC59 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -470,9 +470,9 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = OpenClicky/OpenClicky.entitlements;
+				CODE_SIGN_ENTITLEMENTS = HiKlickey/HiKlickey.entitlements;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
-				SWIFT_OBJC_BRIDGING_HEADER = "OpenClicky/OpenClicky-Bridging-Header.h";
+				SWIFT_OBJC_BRIDGING_HEADER = "HiKlickey/HiKlickey-Bridging-Header.h";
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
@@ -484,18 +484,18 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = OpenClicky/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "OpenClicky Debug";
-				INFOPLIST_KEY_CFBundleName = OpenClicky;
+				INFOPLIST_FILE = HiKlickey/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "HiKlickey Debug";
+				INFOPLIST_KEY_CFBundleName = HiKlickey;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				INFOPLIST_KEY_NSScreenCaptureUsageDescription = "OpenClicky needs screen recording access to see your screen and help you.";
+				INFOPLIST_KEY_NSScreenCaptureUsageDescription = "HiKlickey needs screen recording access to see your screen and help you.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.openclicky.app.debug;
-				PRODUCT_NAME = OpenClicky;
+				PRODUCT_BUNDLE_IDENTIFIER = org.HiKlickey.app.debug;
+				PRODUCT_NAME = HiKlickey;
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -511,9 +511,9 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = OpenClicky/OpenClicky.entitlements;
+				CODE_SIGN_ENTITLEMENTS = HiKlickey/HiKlickey.entitlements;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
-				SWIFT_OBJC_BRIDGING_HEADER = "OpenClicky/OpenClicky-Bridging-Header.h";
+				SWIFT_OBJC_BRIDGING_HEADER = "HiKlickey/HiKlickey-Bridging-Header.h";
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
@@ -525,18 +525,18 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = OpenClicky/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = OpenClicky;
-				INFOPLIST_KEY_CFBundleName = OpenClicky;
+				INFOPLIST_FILE = HiKlickey/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = HiKlickey;
+				INFOPLIST_KEY_CFBundleName = HiKlickey;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				INFOPLIST_KEY_NSScreenCaptureUsageDescription = "OpenClicky needs screen recording access to see your screen and help you.";
+				INFOPLIST_KEY_NSScreenCaptureUsageDescription = "HiKlickey needs screen recording access to see your screen and help you.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.openclicky.app;
-				PRODUCT_NAME = OpenClicky;
+				PRODUCT_BUNDLE_IDENTIFIER = org.HiKlickey.app;
+				PRODUCT_NAME = HiKlickey;
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -557,14 +557,14 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.2;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.openclicky.app.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = org.HiKlickey.app.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/OpenClicky.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/OpenClicky";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/HiKlickey.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/HiKlickey";
 			};
 			name = Debug;
 		};
@@ -578,14 +578,14 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.2;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.openclicky.app.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = org.HiKlickey.app.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/OpenClicky.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/OpenClicky";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/HiKlickey.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/HiKlickey";
 			};
 			name = Release;
 		};
@@ -597,14 +597,14 @@
 				DEVELOPMENT_TEAM = 3U4384584Z;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.openclicky.app.uitests;
+				PRODUCT_BUNDLE_IDENTIFIER = org.HiKlickey.app.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TEST_TARGET_NAME = OpenClicky;
+				TEST_TARGET_NAME = HiKlickey;
 			};
 			name = Debug;
 		};
@@ -616,21 +616,21 @@
 				DEVELOPMENT_TEAM = 3U4384584Z;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = org.openclicky.app.uitests;
+				PRODUCT_BUNDLE_IDENTIFIER = org.HiKlickey.app.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TEST_TARGET_NAME = OpenClicky;
+				TEST_TARGET_NAME = HiKlickey;
 			};
 			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		28F22CBA2F56440300A0FC59 /* Build configuration list for PBXProject "OpenClicky" */ = {
+		28F22CBA2F56440300A0FC59 /* Build configuration list for PBXProject "HiKlickey" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				28F22CDE2F56440300A0FC59 /* Debug */,
@@ -639,7 +639,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		28F22CE02F56440300A0FC59 /* Build configuration list for PBXNativeTarget "OpenClicky" */ = {
+		28F22CE02F56440300A0FC59 /* Build configuration list for PBXNativeTarget "HiKlickey" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				28F22CE12F56440300A0FC59 /* Debug */,
@@ -648,7 +648,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		28F22CE32F56440300A0FC59 /* Build configuration list for PBXNativeTarget "OpenClickyTests" */ = {
+		28F22CE32F56440300A0FC59 /* Build configuration list for PBXNativeTarget "HiKlickeyTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				28F22CE42F56440300A0FC59 /* Debug */,
@@ -657,7 +657,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		28F22CE62F56440300A0FC59 /* Build configuration list for PBXNativeTarget "OpenClickyUITests" */ = {
+		28F22CE62F56440300A0FC59 /* Build configuration list for PBXNativeTarget "HiKlickeyUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				28F22CE72F56440300A0FC59 /* Debug */,

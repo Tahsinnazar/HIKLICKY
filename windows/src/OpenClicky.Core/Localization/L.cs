@@ -5,14 +5,14 @@
 // string in the sources has a translation, and that the placeholders match.
 //
 // The language is set once at launch from Settings (AppLanguage); the windows read it as they are built, so a change
-// shows the next time OpenClicky starts.
+// shows the next time HiKlickey starts.
 
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Reflection;
 using System.Text.Json;
 
-namespace OpenClicky.Core.Localization;
+namespace HiKlickey.Core.Localization;
 
 public static class L
 {

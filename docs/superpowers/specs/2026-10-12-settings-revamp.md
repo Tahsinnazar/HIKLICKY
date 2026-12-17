@@ -34,14 +34,14 @@ The problems, roughly in order of how often someone would hit them:
 
 ## The map
 
-The pages follow how a person thinks: what OpenClicky is (General), the two things it does
+The pages follow how a person thinks: what HiKlickey is (General), the two things it does
 (Dictation, Clicky) and how Clicky sounds (Voice), what you've said and how it's written (your
 two pages), then what it looks like, the keys you press, the AI keys you pay with, your account,
 privacy and about.
 
 | # | Page | Sections (← where a row came from) |
 |---|------|------------------------------------|
-| 1 | General | **Region** (new) · Appearance, where OpenClicky lives, menu bar · Startup · Motion · **Updates** ← About |
+| 1 | General | **Region** (new) · Appearance, where HiKlickey lives, menu bar · Startup · Motion · **Updates** ← About |
 | 2 | Dictation | **Key** ← Keyboard (key, where it is, the fn rows) · Who hears you (engines, Parakeet) · **Language** ← How it writes (language, script) · **Clean-up** ← How it writes · Microphone · Takes (quiet timeout, **paste last take** ← Keyboard) · **Sounds** ← The Orb (sounds, haptics) |
 | 3 | Clicky | **Answers** (answers come from, **Claude model** ← Agent) · Pointer · Agent (mode, workspace) |
 | 4 | **Voice** (new) | Language (Clicky speaks and listens in) · Voice (picker, Kokoro, Mac voice, more voices) · Fast voice and hands-free |

@@ -5,9 +5,9 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Configuration;
+using HiKlickey.Core.Configuration;
 
-namespace OpenClicky.Core.Providers;
+namespace HiKlickey.Core.Providers;
 
 /// <summary>Why a backend request the sign-in was refused for could not be saved by one refresh.</summary>
 public enum BackendSignInError
@@ -20,8 +20,8 @@ public enum BackendSignInError
 
 public sealed class BackendSignInException(BackendSignInError error) : Exception(error switch
 {
-    BackendSignInError.Expired => OpenClickyAuthSession.SessionExpiredMessage,
-    _ => OpenClickyAuthSession.UnreachableMessage,
+    BackendSignInError.Expired => HiKlickeyAuthSession.SessionExpiredMessage,
+    _ => HiKlickeyAuthSession.UnreachableMessage,
 })
 {
     public BackendSignInError Error { get; } = error;
@@ -79,14 +79,14 @@ public static class BackendSignIn
     /// The session side of `Send`, injectable so tests never touch the real shell.json.
     /// </summary>
     public sealed record SignInRejectionHandling(
-        Func<string?, Task<OpenClickyAuthSession.RejectionOutcome>> HandleRejection,
+        Func<string?, Task<HiKlickeyAuthSession.RejectionOutcome>> HandleRejection,
         Func<Task<string?>> CurrentToken,
         Func<Task> SignOutExpired)
     {
         public static SignInRejectionHandling Live { get; } = new(
-            sentToken => OpenClickyAuthSession.Shared.HandleBackendRejectionAsync(sentToken),
-            () => Task.FromResult(OpenClickyConfiguration.Token),
-            () => { OpenClickyAuthSession.Shared.SignOut(becauseSignInExpired: true); return Task.CompletedTask; });
+            sentToken => HiKlickeyAuthSession.Shared.HandleBackendRejectionAsync(sentToken),
+            () => Task.FromResult(HiKlickeyConfiguration.Token),
+            () => { HiKlickeyAuthSession.Shared.SignOut(becauseSignInExpired: true); return Task.CompletedTask; });
     }
 
     /// <summary>
@@ -136,9 +136,9 @@ public static class BackendSignIn
         }
         switch (await signIn.HandleRejection(sentToken).ConfigureAwait(false))
         {
-            case OpenClickyAuthSession.RejectionOutcome.SignedOut:
+            case HiKlickeyAuthSession.RejectionOutcome.SignedOut:
                 throw new BackendSignInException(BackendSignInError.Expired);
-            case OpenClickyAuthSession.RejectionOutcome.CouldNotCheck:
+            case HiKlickeyAuthSession.RejectionOutcome.CouldNotCheck:
                 throw new BackendSignInException(BackendSignInError.CouldNotRenew);
         }
         var renewedToken = await signIn.CurrentToken().ConfigureAwait(false);

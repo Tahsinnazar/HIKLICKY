@@ -1,6 +1,6 @@
 //
 //  TakeFormatterTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The local formatting pass: spoken shortcuts, dictionary terms, fillers, sentence case, and the
 //  guards around a model's answer.
@@ -8,7 +8,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct TakeFormatterTests {
     private func context(style: DictationStyle? = nil, dictionary: [DictionaryTerm] = [], shortcuts: [SpokenShortcut] = []) -> TakeFormattingContext {

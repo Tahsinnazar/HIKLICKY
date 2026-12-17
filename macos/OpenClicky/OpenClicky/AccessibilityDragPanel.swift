@@ -1,12 +1,12 @@
 //
 //  AccessibilityDragPanel.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  HeyClicky's "I'm HeyClicky — drag me into the list above" panel. macOS does not always add an
 //  app to System Settings → Privacy & Security → Accessibility by itself (an unsigned or
 //  freshly-rebuilt bundle often never appears), and the officially supported fix is to drag the
 //  app bundle into the list from Finder. This panel is that drag, without the trip to Finder: it
-//  floats under the Settings window and its icon row is a drag source for OpenClicky.app.
+//  floats under the Settings window and its icon row is a drag source for HiKlickey.app.
 //
 //  Unlike HeyClicky's, the panel does not close when the drag ends — a drop that the list quietly
 //  refuses would otherwise leave nothing on screen to try again with. It closes when
@@ -179,7 +179,7 @@ struct AccessibilityDragCardView: View {
                     .frame(width: 22, height: 22)
                     .background(Circle().fill(Color.white.opacity(0.14)))
 
-                Text("I'm OpenClicky. Drag me into the list above.")
+                Text("I'm HiKlickey. Drag me into the list above.")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundColor(.white)
             }
@@ -201,7 +201,7 @@ struct AccessibilityDragCardView: View {
                 .aspectRatio(contentMode: .fit)
                 .frame(width: 26, height: 26)
 
-            Text("OpenClicky")
+            Text("HiKlickey")
                 .font(.system(size: 13, weight: .medium))
                 .foregroundColor(.white)
 

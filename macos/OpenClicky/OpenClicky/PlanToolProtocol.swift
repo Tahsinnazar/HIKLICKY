@@ -1,6 +1,6 @@
 //
 //  PlanToolProtocol.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Quick actions for the plan CLIs. `claude -p --tools ""` and `codex exec` run with no tools of
 //  their own, so the request's quick-action tools cannot be offered the way an API offers them.

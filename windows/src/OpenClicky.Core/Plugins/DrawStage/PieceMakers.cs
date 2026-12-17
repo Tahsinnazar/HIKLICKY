@@ -1,6 +1,6 @@
 //
 //  PieceMakers.cs
-//  OpenClicky (Windows; no Swift twin yet)
+//  HiKlickey (Windows; no Swift twin yet)
 //
 //  A detailed 3D thing is built in pieces (f.piece in the drawing language): the drawing model plans
 //  it as a few pieces (a wing, an engine, a cockpit), each with what it is and the box it fills, and
@@ -24,12 +24,12 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Core.Plugins.DrawStage;
+namespace HiKlickey.Core.Plugins.DrawStage;
 
 /// <summary>What a piece came back as: a GLB file, a mesh as OBJ text, or parts of the figure language (a JSON array).</summary>
 public enum DrawStagePieceKind
@@ -137,7 +137,7 @@ public static partial class PieceMakers
 
     /// <summary>The maker shell.json picks (`pieceMaker`, `pieceMakerUrl`, `pieceMakerModel`), falling back to the drawing
     /// model (<paramref name="drawingModel"/>) when it fails.</summary>
-    public static IPieceMaker For(OpenClickyShellSettings settings, ClaudeAPI drawingModel, Func<string?> openAIKey, HttpClient? client = null)
+    public static IPieceMaker For(HiKlickeyShellSettings settings, ClaudeAPI drawingModel, Func<string?> openAIKey, HttpClient? client = null)
     {
         var fallback = new DrawingModelPieceMaker(drawingModel);
         var kind = KindFrom(settings.PieceMaker);
@@ -148,7 +148,7 @@ public static partial class PieceMakers
         IPieceMaker? primary = kind switch
         {
             PieceMakerKind.LlamaMeshOllama or PieceMakerKind.LlamaMeshLMStudio =>
-                new LlamaMeshPieceMaker(url, OpenClickyConfiguration.Cleaned(settings.PieceMakerModel) ?? (kind == PieceMakerKind.LlamaMeshOllama ? DefaultLlamaMeshModel : "llama-mesh"),
+                new LlamaMeshPieceMaker(url, HiKlickeyConfiguration.Cleaned(settings.PieceMakerModel) ?? (kind == PieceMakerKind.LlamaMeshOllama ? DefaultLlamaMeshModel : "llama-mesh"),
                     kind == PieceMakerKind.LlamaMeshOllama, client),
             PieceMakerKind.Hunyuan3D => new Hunyuan3DPieceMaker(url, openAIKey, client),
             _ => null,

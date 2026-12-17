@@ -1,13 +1,13 @@
 //
 //  CursorFlightPlannerTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  Cross-display flights: back to a mouse that moved from the external monitor to the built-in one.
 //
 
 import CoreGraphics
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct CursorFlightPlannerTests {
     /// This Mac's layout: the external 1920 × 1080 sits above the built-in 1512 × 982 (notch screen).

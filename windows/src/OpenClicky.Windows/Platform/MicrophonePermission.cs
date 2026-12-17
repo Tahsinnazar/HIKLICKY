@@ -1,9 +1,9 @@
 using System.IO;
 using System.Diagnostics;
 using Microsoft.Win32;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Windows.Platform;
+namespace HiKlickey.Windows.Platform;
 
 /// <summary>
 /// Microphone privacy on Windows: the ConsentStore registry values Settings → Privacy &amp; security →

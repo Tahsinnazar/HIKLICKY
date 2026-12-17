@@ -1,6 +1,6 @@
 //
 //  DrawStageBundleTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The shared drawing stage (draw-stage/ at the repository root) is copied into the app by the
 //  "Embed draw stage" build phase; these tests fail when the phase or a file is missing, and when
@@ -9,7 +9,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @Suite struct DrawStageBundleTests {
     private var appBundle: Bundle { Bundle(for: CompanionManager.self) }

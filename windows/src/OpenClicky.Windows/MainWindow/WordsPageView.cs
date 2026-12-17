@@ -6,20 +6,20 @@
 // double-click opens it, a failed take offers retry · delete, and every action is also on the
 // row's context menu.
 
-using OpenClicky.Core.Shortcuts;
+using HiKlickey.Core.Shortcuts;
 using System.Diagnostics;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Settings;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Settings;
 using WpfUi = Wpf.Ui.Controls;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Windows.AppWindow;
+namespace HiKlickey.Windows.AppWindow;
 
 internal sealed class WordsPageView : ScrollViewer
 {
@@ -657,7 +657,7 @@ internal static class TakeDetailSheet
             };
             timer.Start();
         }, alignLeft: true);
-        pasteAgain.ToolTip = L.T("Minimizes OpenClicky, then pastes into the app behind it");
+        pasteAgain.ToolTip = L.T("Minimizes HiKlickey, then pastes into the app behind it");
         sheet.AddFooterButton(L.T("Delete"), () =>
         {
             WordsPageView.HistoryWrite("delete", take.Id, () => services.TakeStore?.Delete(take.Id));

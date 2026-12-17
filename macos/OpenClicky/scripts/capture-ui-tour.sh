@@ -1,25 +1,25 @@
 #!/usr/bin/env bash
 # Captures every screen of a Debug build for a design review.
 #
-#   scripts/capture-ui-tour.sh <path/to/OpenClicky.app> <output-dir>
+#   scripts/capture-ui-tour.sh <path/to/HiKlickey.app> <output-dir>
 #
-# Launches the app with --openclicky-ui-tour (UITour.swift, Debug builds only), which steps through
+# Launches the app with --HiKlickey-ui-tour (UITour.swift, Debug builds only), which steps through
 # the window's pages, the onboarding, the island's placements and states, the menu bar panel and
 # the orb, announcing each shot by window number. Each window is captured on its own
 # (`screencapture -l`), so nothing else on the desktop lands in the pictures. The app runs under a
 # throwaway home (CFFIXED_USER_HOME): signed out, no real history, made-up demo takes instead, so
-# the shots can be shared. Quit any running OpenClicky first: two copies fight over the shortcuts
+# the shots can be shared. Quit any running HiKlickey first: two copies fight over the shortcuts
 # and the island.
 set -euo pipefail
 
-app="${1:?usage: capture-ui-tour.sh <OpenClicky.app> <output-dir>}"
-out="${2:?usage: capture-ui-tour.sh <OpenClicky.app> <output-dir>}"
+app="${1:?usage: capture-ui-tour.sh <HiKlickey.app> <output-dir>}"
+out="${2:?usage: capture-ui-tour.sh <HiKlickey.app> <output-dir>}"
 mkdir -p "$out"
 log="$out/tour.log"
 rm -f "$log"
 
-demo_home=$(mktemp -d -t openclicky-tour-home)
-CFFIXED_USER_HOME="$demo_home" "$app/Contents/MacOS/OpenClicky" --openclicky-ui-tour "$log" >"$out/app-stdout.log" 2>&1 &
+demo_home=$(mktemp -d -t HiKlickey-tour-home)
+CFFIXED_USER_HOME="$demo_home" "$app/Contents/MacOS/HiKlickey" --HiKlickey-ui-tour "$log" >"$out/app-stdout.log" 2>&1 &
 app_pid=$!
 trap 'kill $app_pid 2>/dev/null || true; rm -rf "$demo_home"' EXIT
 

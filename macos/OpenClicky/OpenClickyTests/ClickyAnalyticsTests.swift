@@ -1,6 +1,6 @@
 //
 //  ClickyAnalyticsTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  Verbatim user speech and AI replies must never reach PostHog — only non-content signals like
 //  character counts. These tests pin down the exact property dictionaries the tracking calls send,
@@ -9,7 +9,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct ClickyAnalyticsTests {
     @Test func userMessageSentPropertiesCarryOnlyTheCharacterCount() {

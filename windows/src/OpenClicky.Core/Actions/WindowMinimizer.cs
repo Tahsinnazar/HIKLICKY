@@ -1,14 +1,14 @@
-// Port of the pure half of macos/OpenClicky/OpenClicky/WindowMinimizer.swift.
+// Port of the pure half of macos/HiKlickey/HiKlickey/WindowMinimizer.swift.
 //
 // "Minimize everything": every ordinary window on screen is minimized, and "bring them back"
 // restores exactly those. "Minimize everything but Terminal" keeps one app up, and "show just the
-// terminal" brings back that app's windows alone. OpenClicky's own windows (the overlay, the island,
+// terminal" brings back that app's windows alone. HiKlickey's own windows (the overlay, the island,
 // the orb), the taskbar and the desktop, and windows on other virtual desktops are never touched.
-// The Win32 half is OpenClicky.Windows/Platform/DesktopActionExecutor.Windows.cs.
+// The Win32 half is HiKlickey.Windows/Platform/DesktopActionExecutor.Windows.cs.
 
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Actions;
+namespace HiKlickey.Core.Actions;
 
 /// <summary>A running app as the name matching sees it: its window's process, the name Windows shows for it
 /// (the executable's description, "Windows Terminal") and its image name ("WindowsTerminal.exe").</summary>
@@ -27,7 +27,7 @@ public static class WindowMinimizer
 
     /// <summary>
     /// Ordinary windows (not always-on-top, not a tool window, big enough, with a title) of apps other
-    /// than OpenClicky and the apps asked to stay up. Cloaked windows (another virtual desktop) are left
+    /// than HiKlickey and the apps asked to stay up. Cloaked windows (another virtual desktop) are left
     /// alone: minimizing one would not clear this screen and restoring it would pull it across.
     /// </summary>
     public static IReadOnlyList<OnScreenWindowInfo> WindowsToMinimize(IReadOnlyList<OnScreenWindowInfo> onScreen, int ownProcessId,

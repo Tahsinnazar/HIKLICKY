@@ -1,6 +1,6 @@
 //
 //  WeatherSettings.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The Weather plugin's rows in Settings: the switch, the unit, and where the weather is for.
 //

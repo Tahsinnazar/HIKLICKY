@@ -1,6 +1,6 @@
 //
 //  ClipboardHistoryMonitor.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Opt-in clipboard history: what you copy shows up in history beside what you dictated. The
 //  pasteboard has no change notification, so its change count is polled; only plain text is

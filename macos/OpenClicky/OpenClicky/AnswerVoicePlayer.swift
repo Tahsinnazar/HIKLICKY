@@ -1,10 +1,10 @@
 //
 //  AnswerVoicePlayer.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Fetches the audio for one piece of a spoken answer and plays it. The voice is the one picked in
 //  Settings → Clicky → Voice (`SpeechVoiceChoice`): a key's voice straight from its vendor, Kokoro
-//  or this Mac through `CloudVoiceSpeaker`, and only the account's free voice from the OpenClicky
+//  or this Mac through `CloudVoiceSpeaker`, and only the account's free voice from the HiKlickey
 //  backend's /tts (ElevenLabs). Each piece is fetched whole, not streamed; `SpeechQueue` overlaps
 //  fetching the next piece with playing the current one, which is what makes the voice start early.
 //
@@ -36,7 +36,7 @@ final class AnswerVoicePlayer {
     /// built from a known-good constant, so force-unwrapping it is safe. Pulled out as a pure static
     /// function so the fallback behavior can be unit tested without constructing a full client.
     nonisolated static func resolvedProxyURL(fromProxyURL proxyURL: String) -> URL {
-        URL(string: proxyURL) ?? URL(string: "\(OpenClickyConfiguration.hostedBackendURL)/tts")!
+        URL(string: proxyURL) ?? URL(string: "\(HiKlickeyConfiguration.hostedBackendURL)/tts")!
     }
 
     init(currentProxyURL: @escaping () -> String) {
@@ -109,11 +109,11 @@ final class AnswerVoicePlayer {
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("audio/pcm, audio/mpeg", forHTTPHeaderField: "Accept")
-        OpenClickyConfiguration.authorize(&request)
+        HiKlickeyConfiguration.authorize(&request)
         // The gallery voice and the reply language; the backend picks the model and keeps the voice on its list.
         request.httpBody = try CloudVoiceRequests.accountSpeechBody(
             text: text,
-            voiceID: AccountVoices.resolved(OpenClickyConfiguration.settings.accountVoiceID).id,
+            voiceID: AccountVoices.resolved(HiKlickeyConfiguration.settings.accountVoiceID).id,
             languageCode: ReplyLanguage.currentCode,
             stream: true)
 

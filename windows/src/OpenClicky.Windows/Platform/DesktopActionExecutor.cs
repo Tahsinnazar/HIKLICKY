@@ -2,10 +2,10 @@ using System.Diagnostics;
 using System.IO;
 using Microsoft.Win32;
 using NAudio.CoreAudioApi;
-using OpenClicky.Core.Platform;
-using static OpenClicky.Windows.Platform.NativeMethods;
+using HiKlickey.Core.Platform;
+using static HiKlickey.Windows.Platform.NativeMethods;
 
-namespace OpenClicky.Windows.Platform;
+namespace HiKlickey.Windows.Platform;
 
 /// <summary>The OS side of the fast-lane actions (MacActionRunner.live's closures).</summary>
 public sealed partial class DesktopActionExecutor : IDesktopActionExecutor
@@ -178,7 +178,7 @@ public sealed partial class DesktopActionExecutor : IDesktopActionExecutor
                 Debug.WriteLine($"apps folder: {exception.Message}");
             }
         })
-        { IsBackground = true, Name = "OpenClicky apps folder" };
+        { IsBackground = true, Name = "HiKlickey apps folder" };
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
         thread.Join(TimeSpan.FromSeconds(3));

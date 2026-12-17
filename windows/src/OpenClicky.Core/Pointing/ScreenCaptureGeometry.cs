@@ -1,6 +1,6 @@
 //
 //  ScreenCaptureGeometry.cs
-//  OpenClicky (Windows port of the pointing-coordinate mapping in CompanionManager.swift,
+//  HiKlickey (Windows port of the pointing-coordinate mapping in CompanionManager.swift,
 //  BrowserTabLocator.swift's CompanionScreenCapture extension and OverlayWindow.screensChanged)
 //
 //  A screenshot of one display and where that display sits: the bridge between screenshot pixels
@@ -10,7 +10,7 @@
 //  clamp → scale → add the display origin.
 //
 
-namespace OpenClicky.Core.Pointing;
+namespace HiKlickey.Core.Pointing;
 
 /// <summary>The geometry half of a screen capture (the Mac's CompanionScreenCapture without the JPEG).</summary>
 /// <param name="DisplayFrame">The captured display in global coordinates (y down).</param>

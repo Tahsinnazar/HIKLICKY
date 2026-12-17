@@ -1,12 +1,12 @@
-using OpenClicky.Core.Platform;
-using static OpenClicky.Windows.Platform.NativeMethods;
+using HiKlickey.Core.Platform;
+using static HiKlickey.Windows.Platform.NativeMethods;
 
-namespace OpenClicky.Windows.Platform;
+namespace HiKlickey.Windows.Platform;
 
 /// <summary>
 /// Types text into the app in front: clipboard + Ctrl+V with the clipboard restored 0.6 s later,
 /// or live typing as KEYEVENTF_UNICODE keystrokes. Every injected event carries
-/// <see cref="LiveTypingMarker"/> in dwExtraInfo so OpenClicky's own keyboard hook ignores it.
+/// <see cref="LiveTypingMarker"/> in dwExtraInfo so HiKlickey's own keyboard hook ignores it.
 /// </summary>
 public sealed class FrontAppTextInserter : ITextInserter
 {

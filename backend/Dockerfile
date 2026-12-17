@@ -1,6 +1,6 @@
-# OpenClicky backend as a container (the VPS has Docker but no Node).
+# HiKlickey backend as a container (the VPS has Docker but no Node).
 # Build context is the repo root (the backend is an npm workspace and reads skills/ + app-skills/):
-#   docker build -f backend/Dockerfile -t openclicky-backend .
+#   docker build -f backend/Dockerfile -t HiKlickey-backend .
 FROM node:22-alpine AS build
 WORKDIR /repo
 COPY package.json package-lock.json tsconfig.base.json ./

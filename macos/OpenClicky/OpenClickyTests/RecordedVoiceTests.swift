@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 /// The recorded notices are found by their exact sentence, so a sentence changed in the code would
 /// quietly go back to the system voice. These fail instead: record the line again with
@@ -11,10 +11,10 @@ struct RecordedVoiceTests {
         let expected: [(sentence: String, line: RecordedVoice.Line)] = [
             (ProviderRouter.needsAnthropicKeySentence, .noticeNeedsKeyAnswer),
             (ProviderRouter.needsOpenAIKeySentence, .noticeNeedsKeyOpenAI),
-            (OpenClickyAuthSession.spokenSignInExpiredSentence, .noticeSignInExpired),
-            (OpenClickyAuthSession.ownKeyRefusedSentence, .noticeOwnKeyRefused),
-            (OpenClickyAuthSession.askAgainSentence, .noticeAskAgain),
-            (OpenClickyAuthSession.unreachableMessage, .noticeUnreachableRetry),
+            (HiKlickeyAuthSession.spokenSignInExpiredSentence, .noticeSignInExpired),
+            (HiKlickeyAuthSession.ownKeyRefusedSentence, .noticeOwnKeyRefused),
+            (HiKlickeyAuthSession.askAgainSentence, .noticeAskAgain),
+            (HiKlickeyAuthSession.unreachableMessage, .noticeUnreachableRetry),
             (AccountLimitError.personalLimit.message, .noticeMonthAllowanceUsed),
             (AccountLimitError.dailyLimit.message, .noticeDayAllowanceUsed),
             (AccountLimitError.monthlyBudget.message, .noticeFreeBudgetUsed),

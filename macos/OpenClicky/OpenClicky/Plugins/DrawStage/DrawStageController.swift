@@ -1,6 +1,6 @@
 //
 //  DrawStageController.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The drawing stage from the app's side: a model-written program is fed to the page as it
 //  streams, the page's events (each spoken line, the end of the program, a clicked part, a photo

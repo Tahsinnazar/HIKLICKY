@@ -15,7 +15,7 @@ export const SKILLS_MANIFEST: SkillManifestEntry[] = [
   {
     "id": "cua-driver",
     "name": "cua-driver",
-    "description": "Drive native macOS apps and browser UI through OpenClicky's local computer-use MCP server, backed by Cua Driver. Snapshot AX state, act by element_token with delivery_mode \"background\", keep work backgrounded, prefer the user's default browser, and verify via the action's effect field plus re-snapshot. Use when the user asks you to operate, drive, automate, or perform a GUI task in a real macOS application on the host.",
+    "description": "Drive native macOS apps and browser UI through HiKlickey's local computer-use MCP server, backed by Cua Driver. Snapshot AX state, act by element_token with delivery_mode \"background\", keep work backgrounded, prefer the user's default browser, and verify via the action's effect field plus re-snapshot. Use when the user asks you to operate, drive, automate, or perform a GUI task in a real macOS application on the host.",
     "kind": "capability",
     "files": [
       "README.md",
@@ -201,17 +201,17 @@ export const SKILLS_MANIFEST: SkillManifestEntry[] = [
     ]
   },
   {
-    "id": "openclicky-artifacts",
-    "name": "openclicky-artifacts",
-    "description": "Open, reveal, find, export, rename, move, organize, or explain existing OpenClicky-generated files and local artifacts. Use when the user asks where a PDF, CSV, DOCX, PPTX, XLSX, HTML page, report, deck, video, image, or generated file went, asks to open it again, show it in Finder, export it, or organize it. Do not use for creating the content from scratch unless another workflow already produced the artifact.",
+    "id": "HiKlickey-artifacts",
+    "name": "HiKlickey-artifacts",
+    "description": "Open, reveal, find, export, rename, move, organize, or explain existing HiKlickey-generated files and local artifacts. Use when the user asks where a PDF, CSV, DOCX, PPTX, XLSX, HTML page, report, deck, video, image, or generated file went, asks to open it again, show it in Finder, export it, or organize it. Do not use for creating the content from scratch unless another workflow already produced the artifact.",
     "kind": "workflow",
     "files": [
       "SKILL.md"
     ]
   },
   {
-    "id": "openclicky-build-preview",
-    "name": "openclicky-build-preview",
+    "id": "HiKlickey-build-preview",
+    "name": "HiKlickey-build-preview",
     "description": "Build, modify, launch, preview, and iterate websites, web apps, dashboards, landing pages, HTML files, React/Next apps, and frontend UI. Use when the user wants a visible working thing, not only code.",
     "kind": "workflow",
     "files": [
@@ -219,17 +219,17 @@ export const SKILLS_MANIFEST: SkillManifestEntry[] = [
     ]
   },
   {
-    "id": "openclicky-creative-studio",
-    "name": "openclicky-creative-studio",
-    "description": "Route broad creative work to available OpenClicky capabilities: frontend polish, design critique, brand/social planning, document/PDF outputs, spreadsheet/table outputs, and existing visual artifact handling. Provider-backed image, video, motion, and new slide/deck generation are not shipped unless the runtime explicitly exposes those capabilities.",
+    "id": "HiKlickey-creative-studio",
+    "name": "HiKlickey-creative-studio",
+    "description": "Route broad creative work to available HiKlickey capabilities: frontend polish, design critique, brand/social planning, document/PDF outputs, spreadsheet/table outputs, and existing visual artifact handling. Provider-backed image, video, motion, and new slide/deck generation are not shipped unless the runtime explicitly exposes those capabilities.",
     "kind": "workflow",
     "files": [
       "SKILL.md"
     ]
   },
   {
-    "id": "openclicky-dev-setup-doctor",
-    "name": "openclicky-dev-setup-doctor",
+    "id": "HiKlickey-dev-setup-doctor",
+    "name": "HiKlickey-dev-setup-doctor",
     "description": "Diagnose and fix developer environment, agent runtime, MCP, API key, package manager, localhost, Node/npm/Python, Supabase, Cloudflare/Wrangler, Codex, Claude Code, and terminal setup problems.",
     "kind": "workflow",
     "files": [
@@ -237,8 +237,8 @@ export const SKILLS_MANIFEST: SkillManifestEntry[] = [
     ]
   },
   {
-    "id": "openclicky-email-assistant",
-    "name": "openclicky-email-assistant",
+    "id": "HiKlickey-email-assistant",
+    "name": "HiKlickey-email-assistant",
     "description": "Draft, rewrite, summarize, triage, and prepare replies or outreach emails. Use for Gmail/Outlook/Mail tasks, email thread summaries, outbound sequences, follow-ups, humanizing drafts, and Gmail sends that require upgraded send permission plus explicit approval.",
     "kind": "workflow",
     "files": [
@@ -246,17 +246,17 @@ export const SKILLS_MANIFEST: SkillManifestEntry[] = [
     ]
   },
   {
-    "id": "openclicky-google-workspace",
-    "name": "openclicky-google-workspace",
-    "description": "Use OpenClicky's Composio-backed Google Workspace integration for Gmail read/search, Gmail drafts and approved sends, Calendar events, Drive, Docs, Sheets, unread mail, files in Google Drive, and day-planning tasks.",
+    "id": "HiKlickey-google-workspace",
+    "name": "HiKlickey-google-workspace",
+    "description": "Use HiKlickey's Composio-backed Google Workspace integration for Gmail read/search, Gmail drafts and approved sends, Calendar events, Drive, Docs, Sheets, unread mail, files in Google Drive, and day-planning tasks.",
     "kind": "workflow",
     "files": [
       "SKILL.md"
     ]
   },
   {
-    "id": "openclicky-repo-operator",
-    "name": "openclicky-repo-operator",
+    "id": "HiKlickey-repo-operator",
+    "name": "HiKlickey-repo-operator",
     "description": "Operate on software repositories and GitHub work: clone/open repos, inspect codebases, explain structure, create branches, commit, push, open PRs, review diffs, respond to review comments, and debug CI or GitHub Actions failures.",
     "kind": "workflow",
     "files": [
@@ -264,8 +264,8 @@ export const SKILLS_MANIFEST: SkillManifestEntry[] = [
     ]
   },
   {
-    "id": "openclicky-research-report",
-    "name": "openclicky-research-report",
+    "id": "HiKlickey-research-report",
+    "name": "HiKlickey-research-report",
     "description": "Research a topic, market, competitor set, product, person, or question and turn findings into a useful Markdown, PDF, DOCX, CSV, or brief artifact. Use for competitor research, market intel, source-backed summaries, web research, research briefs, and shareable reports.",
     "kind": "workflow",
     "files": [

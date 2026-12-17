@@ -2,17 +2,17 @@
 
 What to try with the WhisPrompt handheld plugged in, in order. Written 2026-11-27 when the plugin
 was built: the unit tests are green and the real listener connected to the device outside the
-app, but no button has been pressed through OpenClicky, the Settings page has not been seen on a
+app, but no button has been pressed through HiKlickey, the Settings page has not been seen on a
 screen, and no terminal notice has been seen. Tick each line the first time it is seen working and
 note the build.
 
 Use a build from `scripts/release.sh --no-notarize` (in the worktree, first
-`ln -s <main checkout>/macos/OpenClicky/scripts/release.env scripts/release.env`, and check the
+`ln -s <main checkout>/macos/HiKlickey/scripts/release.env scripts/release.env`, and check the
 script's first line says "Developer ID Application"). A Debug build started from a shell cannot
 post keystrokes, so Enter, Delete, ⌘Z and a pasted take can only be checked on the installed
 build. Quit the WhisPrompt app first, except in section 6.
 
-Read `~/Library/Logs/OpenClicky/app.log` alongside: every step logs a `handheld:` or
+Read `~/Library/Logs/HiKlickey/app.log` alongside: every step logs a `handheld:` or
 `external shortcut:` line.
 
 ## 1. Off means off
@@ -73,7 +73,7 @@ Open TextEdit with a scratch document and click into it before each step.
       two things. Quit it again.
 - [ ] Sleep the Mac with the device plugged in, wake it: the keys still work.
 - [ ] Bind a key to ⌃⌥ or esc as a recorded shortcut: pressing it does not start a question or
-      stop a take through OpenClicky's own shortcuts.
+      stop a take through HiKlickey's own shortcuts.
 
 ## 7. Its microphone
 
@@ -108,7 +108,7 @@ The device has a fourth key, the wheel's own button (`wheelButton`), and every k
 
 - [x] *(2026-11-27)* With the plugin on, "Handheld" is in the Settings sidebar after Island.
 - [ ] A device with no model (none yet) lists every button's pickers.
-- [ ] With no file at `~/.openclicky/handheld/whisprompt.glb` (move it aside), the page lists the
+- [ ] With no file at `~/.HiKlickey/handheld/whisprompt.glb` (move it aside), the page lists the
       buttons with "See the device in 3D" above them. "Download (13 MB)" fetches it and the page
       changes to the picture without closing Settings. Offline, it says it could not be downloaded.
 - [x] *(2026-11-27, "this is great", from a copy placed by hand)* The page shows the

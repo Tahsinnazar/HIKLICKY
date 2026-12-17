@@ -1,16 +1,16 @@
-// What OpenClicky's one window works with: the Core objects it shows (the dictation settings, the
+// What HiKlickey's one window works with: the Core objects it shows (the dictation settings, the
 // writing space, the take history, the account), the OS services (PlatformServices) and the seams
-// to the parts being ported alongside it (OpenClicky.Core.Settings.SettingsServices). The Mac's
+// to the parts being ported alongside it (HiKlickey.Core.Settings.SettingsServices). The Mac's
 // pages reached all of these through CompanionManager; here the composition root hands them in.
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Settings;
-using OpenClicky.Windows.Platform;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Settings;
+using HiKlickey.Windows.Platform;
 
-namespace OpenClicky.Windows.AppWindow;
+namespace HiKlickey.Windows.AppWindow;
 
 public sealed class MainWindowServices
 {
@@ -20,7 +20,7 @@ public sealed class MainWindowServices
     public TakeStore? TakeStore { get; init; }
     public required TakeAudioStore AudioStore { get; init; }
     public required Preferences Preferences { get; init; }
-    public OpenClickyAuthSession Auth { get; init; } = OpenClickyAuthSession.Shared;
+    public HiKlickeyAuthSession Auth { get; init; } = HiKlickeyAuthSession.Shared;
 
     public required ICompanionSettings Companion { get; init; }
     public required IDictationHistoryActions History { get; init; }
@@ -39,7 +39,7 @@ public sealed class MainWindowServices
     public required IClipboard Clipboard { get; init; }
     public required ITextInserter TextInserter { get; init; }
     /// <summary>The keyboard hook's shortcuts, for "Record a key…" (null in a detached window: recording is unavailable).</summary>
-    public global::OpenClicky.Windows.Companion.GlobalShortcutMonitor? Shortcuts { get; init; }
+    public global::HiKlickey.Windows.Companion.GlobalShortcutMonitor? Shortcuts { get; init; }
 
     /// <summary>
     /// The window over real Core objects and this PC's services, with the stand-ins for what isn't

@@ -1,6 +1,6 @@
 //
 //  GraphicsCards.cs
-//  OpenClicky (Windows)
+//  HiKlickey (Windows)
 //
 //  The PC's graphics card with the most memory of its own, read from the display adapters'
 //  registry keys (HardwareInformation.qwMemorySize, which unlike WMI's AdapterRAM isn't capped at
@@ -10,7 +10,7 @@
 using System.IO;
 using Microsoft.Win32;
 
-namespace OpenClicky.Windows.Platform;
+namespace HiKlickey.Windows.Platform;
 
 internal static class GraphicsCards
 {

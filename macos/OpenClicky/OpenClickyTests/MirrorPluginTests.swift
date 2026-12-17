@@ -1,6 +1,6 @@
 //
 //  MirrorPluginTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The Mirror tool: a plugin with a button in the band, the words it shows when the camera is
 //  not allowed, and the one place a plugin is switched on or off (shared by Settings and the
@@ -10,7 +10,7 @@
 import AVFoundation
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 struct MirrorPluginTests {

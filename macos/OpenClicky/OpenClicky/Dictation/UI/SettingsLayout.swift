@@ -1,10 +1,10 @@
 //
 //  SettingsLayout.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Where every setting lives, in one table: six pages in the sidebar (Dictation, Clicky, Island,
 //  Keys & Account, Privacy, General) and the pages they open (The orb, Calendars, Your words,
-//  How it writes). From the Claude Design "OpenClicky settings — redesign mockups" (its
+//  How it writes). From the Claude Design "HiKlickey settings — redesign mockups" (its
 //  settings-data.js is the same table). The rows themselves are built in the Settings*Page.swift
 //  files and the plugin folders; this file only decides their page, their group and their order.
 //

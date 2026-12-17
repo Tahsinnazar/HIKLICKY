@@ -6,12 +6,12 @@
 
 using System.Diagnostics;
 using System.IO;
-using OpenClicky.Core.Actions;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using static OpenClicky.Windows.Platform.NativeMethods;
+using HiKlickey.Core.Actions;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using static HiKlickey.Windows.Platform.NativeMethods;
 
-namespace OpenClicky.Windows.Platform;
+namespace HiKlickey.Windows.Platform;
 
 public sealed partial class DesktopActionExecutor
 {
@@ -127,7 +127,7 @@ public sealed partial class DesktopActionExecutor
             }
             cancellation.Dispose();
         })
-        { IsBackground = true, Name = "OpenClicky continuous scroll" };
+        { IsBackground = true, Name = "HiKlickey continuous scroll" };
         thread.Start();
     }
 
@@ -211,7 +211,7 @@ public sealed partial class DesktopActionExecutor
                 try { connection?.Close(); } catch (Exception) { }
             }
         })
-        { IsBackground = true, Name = "OpenClicky file search" };
+        { IsBackground = true, Name = "HiKlickey file search" };
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
         return thread.Join(IndexTimeout) ? paths : null;
@@ -277,7 +277,7 @@ public sealed partial class DesktopActionExecutor
     /// One left click at a physical virtual-desktop pixel: an absolute move, then the button down and
     /// up, in one SendInput so nothing can come between them. WindowFromPoint is the hit test the click
     /// itself gets (the click-through overlay is not hit, the island and the panel are), so a spot on
-    /// OpenClicky's own window is refused, and so is one on an app that runs as administrator or one
+    /// HiKlickey's own window is refused, and so is one on an app that runs as administrator or one
     /// under the taskbar. A web link in the browser in front is followed in its own tab instead
     /// (FollowLinkAsync, DesktopActionExecutor.Browser.cs); <paramref name="inNewTab"/> asks for a new
     /// selected tab: Ctrl+Shift+click on a link, Ctrl+click on anything else (the Mac's ⌘-click).

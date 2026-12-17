@@ -1,6 +1,6 @@
 //
 //  WindowSwitcherPanel.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The window switcher on screen: a see-through panel over the display the pointer is on, with
 //  the stack of window cards in its middle. It covers the display so that the wheel's scroll

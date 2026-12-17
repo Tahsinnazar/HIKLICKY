@@ -1,4 +1,4 @@
-// OpenClicky drawing stage: the program worker.
+// HiKlickey drawing stage: the program worker.
 //
 // Runs the model's program one complete statement at a time (stage.js finds the statements as the answer streams)
 // and sends back what each one drew, as plain data ("marks"). The page never runs model code itself; this worker has

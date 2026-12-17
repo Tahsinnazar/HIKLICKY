@@ -4,13 +4,13 @@ import stat
 
 import pytest
 
-from openclicky_linux import answers
-from openclicky_linux.ask import (
+from HiKlickey_linux import answers
+from HiKlickey_linux.ask import (
     ANTHROPIC_MODEL, OPENAI_MODEL, AskError, Conversation, Screenshot, request_for,
 )
-from openclicky_linux.config import LinuxSettings, load_settings, save_settings
-from openclicky_linux.gestures import DictationGestureRecognizer, TextComposerRequested
-from openclicky_linux.pointing import flight_position, flight_seconds, parse_pointing, screenshot_point_to_screen
+from HiKlickey_linux.config import LinuxSettings, load_settings, save_settings
+from HiKlickey_linux.gestures import DictationGestureRecognizer, TextComposerRequested
+from HiKlickey_linux.pointing import flight_position, flight_seconds, parse_pointing, screenshot_point_to_screen
 
 SCREENSHOT = Screenshot(png_bytes=b"\x89PNG", width=1280, height=800, scale=1.0)
 
@@ -142,7 +142,7 @@ def test_saving_keeps_every_other_key_and_is_private(tmp_path):
     shell_json = tmp_path / "shell.json"
     shell_json.write_text(json.dumps({"refreshToken": "keep-me", "speechVoice": "kokoro", "openaiApiKey": "old"}))
     save_settings({"openai_api_key": " sk-new ", "anthropic_api_key": "", "dictation_key": "Alt_R",
-                   "pointer_presence": "whenAnswering", "backend_url": "https://api.openclicky.org/"}, shell_json)
+                   "pointer_presence": "whenAnswering", "backend_url": "https://api.HiKlickey.org/"}, shell_json)
     saved = json.loads(shell_json.read_text())
     assert saved == {"refreshToken": "keep-me", "speechVoice": "kokoro", "openaiApiKey": "sk-new",
                      "linuxDictationKey": "Alt_R", "linuxPointer": "whenAnswering"}
@@ -194,8 +194,8 @@ def test_a_held_ctrl_is_not_a_tap():
 
 
 def test_the_pointer_outline_as_pixel_rows():
-    from openclicky_linux.pointer_view import POINTER_HEIGHT, POINTER_OUTLINE, POINTER_WIDTH
-    from openclicky_linux.x11 import polygon_rows
+    from HiKlickey_linux.pointer_view import POINTER_HEIGHT, POINTER_OUTLINE, POINTER_WIDTH
+    from HiKlickey_linux.x11 import polygon_rows
 
     rows = polygon_rows(POINTER_OUTLINE, POINTER_WIDTH, POINTER_HEIGHT)
     widths = {y: width for _x, y, width, _height in rows}
@@ -208,8 +208,8 @@ def test_the_pointer_outline_as_pixel_rows():
 
 
 def test_settings_name_the_fields_the_environment_overrides_never_their_values():
-    from openclicky_linux.config import environment_overrides
-    assert environment_overrides({"OPENCLICKY_OPENROUTER_KEY": "sk-or-secret", "BACKEND_URL": " "}) == ["OpenRouter key"]
+    from HiKlickey_linux.config import environment_overrides
+    assert environment_overrides({"HiKlickey_OPENROUTER_KEY": "sk-or-secret", "BACKEND_URL": " "}) == ["OpenRouter key"]
     assert environment_overrides({}) == []
 
 
@@ -235,7 +235,7 @@ def test_a_linked_shell_json_stays_a_link(tmp_path):
 def test_settings_say_which_keys_do_what_for_the_key_picked():
     import gi
     gi.require_version("Gtk", "3.0")
-    from openclicky_linux.windows import shortcut_rows
+    from HiKlickey_linux.windows import shortcut_rows
     left = shortcut_rows("Control_L")
     assert ("Hold", ("Left Ctrl",), "Dictate: speak, then let go. Your words are typed where the cursor is.") in left
     assert ("Hold", ("Left Ctrl", "Left Alt"), "Ask out loud: the pointer answers, shows you where, and guides you step by step.") in left

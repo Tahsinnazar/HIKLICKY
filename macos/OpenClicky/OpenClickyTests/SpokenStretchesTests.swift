@@ -1,11 +1,11 @@
 //
 //  SpokenStretchesTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  SFSpeechRecognizer starts each stretch after a pause from nothing; the take keeps them all.
 //
 
-@testable import OpenClicky
+@testable import HiKlickey
 import Testing
 
 struct SpokenStretchesTests {

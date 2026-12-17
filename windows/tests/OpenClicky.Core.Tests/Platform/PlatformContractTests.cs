@@ -1,6 +1,6 @@
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Tests.Platform;
+namespace HiKlickey.Core.Tests.Platform;
 
 /// <summary>How a paste is judged after the field is read back (PasteLandingTests in LiveTypingTests.swift).</summary>
 public class PasteLandingTests

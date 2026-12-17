@@ -1,6 +1,6 @@
 //
 //  SpokenNumbers.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Spoken English numbers written as digits, without a model: "three hundred and twenty five" →
 //  "325", "fifty percent" → "50%". Some engines spell numbers out (Apple's recogniser writes digits

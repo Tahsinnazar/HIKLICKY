@@ -4,11 +4,11 @@
 // every other mouse event passes straight on. Injected events (another app replaying clicks) are ignored.
 
 using System.Runtime.InteropServices;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Shortcuts;
-using static OpenClicky.Windows.Platform.NativeMethods;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Shortcuts;
+using static HiKlickey.Windows.Platform.NativeMethods;
 
-namespace OpenClicky.Windows.Platform;
+namespace HiKlickey.Windows.Platform;
 
 public sealed class MouseTalkMonitor : IDisposable
 {
@@ -50,7 +50,7 @@ public sealed class MouseTalkMonitor : IDisposable
     private void StartLocked()
     {
         if (hookHandle != 0) return;
-        hookThread = new MessageLoopThread("OpenClicky mouse talk hook", priority: ThreadPriority.Highest);
+        hookThread = new MessageLoopThread("HiKlickey mouse talk hook", priority: ThreadPriority.Highest);
         hookProcedure = HookCallback;
         hookHandle = hookThread.Invoke(() => SetMouseHook(WH_MOUSE_LL, hookProcedure!, GetModuleHandle(null), 0));
         if (hookHandle == 0)

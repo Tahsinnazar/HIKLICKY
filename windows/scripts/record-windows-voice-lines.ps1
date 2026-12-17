@@ -4,7 +4,7 @@
 # plays the Windows recording for the person's dictation key (RecordedVoice.WindowsFileName) and, with
 # none, says the sentence (RecordedVoice.WindowsSentence) in this PC's voice, which sounds like someone
 # else. So every key has its recordings, in the same voice as every other recorded line (OpenAI speech,
-# marin; see macos/OpenClicky/scripts/record-voice-lines.py). Keep the texts in step with
+# marin; see macos/HiKlickey/scripts/record-voice-lines.py). Keep the texts in step with
 # RecordedVoice.WindowsSentence.
 #
 #     $env:OPENAI_API_KEY = "..."; windows\scripts\record-windows-voice-lines.ps1
@@ -36,7 +36,7 @@ $lines = [ordered]@{
 }
 
 $instructions = "Warm, friendly and unhurried, like showing a parent around a new app. Clear and calm."
-$outputFolder = Join-Path $PSScriptRoot "..\src\OpenClicky.Windows\Assets\RecordedVoice"
+$outputFolder = Join-Path $PSScriptRoot "..\src\HiKlickey.Windows\Assets\RecordedVoice"
 
 $apiKey = "$env:OPENAI_API_KEY".Trim()
 if (-not $apiKey) { throw "OPENAI_API_KEY is not set" }

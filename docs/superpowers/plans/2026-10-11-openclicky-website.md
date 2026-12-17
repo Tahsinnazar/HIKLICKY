@@ -1,28 +1,28 @@
-# openclicky.flowsxr.com Implementation Plan
+# HiKlickey.flowsxr.com Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** A one-page site at openclicky.flowsxr.com whose hero shows, inside ten seconds, a pointer flying out of a laptop's notch and marking the answer on screen.
+**Goal:** A one-page site at HiKlickey.flowsxr.com whose hero shows, inside ten seconds, a pointer flying out of a laptop's notch and marking the answer on screen.
 
-**Architecture:** A new public repo `prasanthsasikumar/openclicky-site` of plain HTML, CSS and one ES module (`assets/demo.js`) with no build step, deployed by Netlify from `main` with deploy previews per pull request. The demo's maths (easing, arc, mark geometry) are pure exported functions unit-tested with `node --test`; the page behaviour (reduced motion, phones, play-when-visible, links) is tested with Playwright against a local static server.
+**Architecture:** A new public repo `prasanthsasikumar/HiKlickey-site` of plain HTML, CSS and one ES module (`assets/demo.js`) with no build step, deployed by Netlify from `main` with deploy previews per pull request. The demo's maths (easing, arc, mark geometry) are pure exported functions unit-tested with `node --test`; the page behaviour (reduced motion, phones, play-when-visible, links) is tested with Playwright against a local static server.
 
 **Tech Stack:** HTML, CSS, JavaScript (ES2022 module), Node 20+ `node:test`, `@playwright/test` (dev only), `netlify-cli` (logged in on this Mac, personal account, manages the flowsxr.com DNS zone), `gh` (logged in as prasanthsasikumar).
 
-**Spec:** `docs/superpowers/specs/2026-10-11-openclicky-website-design.md` (in the openclicky repo)
+**Spec:** `docs/superpowers/specs/2026-10-11-HiKlickey-website-design.md` (in the HiKlickey repo)
 
 ## Global Constraints
 
-- Site repo: `~/Documents/GitHub/openclicky-site`, public, MIT, remote `prasanthsasikumar/openclicky-site`.
+- Site repo: `~/Documents/GitHub/HiKlickey-site`, public, MIT, remote `prasanthsasikumar/HiKlickey-site`.
 - No framework, no build step, no runtime npm dependencies. Dev dependencies only for tests.
 - Palette: paper `#F4F1EA`, ink `#22201C`, ink-2 `#5E5A52`, ink-3 `#736E64`, pointer `#F0452B`. System font stack, no web fonts.
 - Pointer orange is never used for small body text on paper (contrast); only the large headline line and graphics.
-- Every Download button links to `/download`; `/download` 302-redirects to `https://github.com/prasanthsasikumar/openclicky/releases/latest`.
+- Every Download button links to `/download`; `/download` 302-redirects to `https://github.com/prasanthsasikumar/HiKlickey/releases/latest`.
 - Discord buttons and links are absent from the page until the invite exists; then `/discord` 302-redirects to it.
 - HTML + CSS + JS under 60 KB gzipped; first screen under 300 KB; clips `preload="none"`, lazy, under 1 MB each.
 - Headline copy, verbatim: "Ask your Mac." / "It shows you where."
 - Hero line, verbatim: "Hold ⌃⌥ and ask out loud. A pointer flies out of the notch and marks the answer on your screen. Hold fn and talk, and it types for you. Free and open source."
 - Requirements line, verbatim: "macOS 14.2 or later · Apple Silicon and Intel · notarized"
-- `openclicky.flowsxr.com` is attached to the Netlify site only after an OpenClicky release draws the mark (Task 9 is gated on that).
+- `HiKlickey.flowsxr.com` is attached to the Netlify site only after an HiKlickey release draws the mark (Task 9 is gated on that).
 
 ## Review Focus
 
@@ -37,7 +37,7 @@
 ### Task 1: Repository, page skeleton, test harness, Netlify config
 
 **Files:**
-- Create: `~/Documents/GitHub/openclicky-site/index.html`
+- Create: `~/Documents/GitHub/HiKlickey-site/index.html`
 - Create: `assets/site.css`
 - Create: `netlify.toml`
 - Create: `package.json`, `playwright.config.mjs`, `.gitignore`, `LICENSE`, `README.md`
@@ -49,8 +49,8 @@
 - [ ] **Step 1: Create the repo folder and git**
 
 ```bash
-mkdir -p ~/Documents/GitHub/openclicky-site/{assets/media,tests/unit}
-cd ~/Documents/GitHub/openclicky-site
+mkdir -p ~/Documents/GitHub/HiKlickey-site/{assets/media,tests/unit}
+cd ~/Documents/GitHub/HiKlickey-site
 git init -b main
 ```
 
@@ -59,7 +59,7 @@ git init -b main
 `package.json`:
 ```json
 {
-  "name": "openclicky-site",
+  "name": "HiKlickey-site",
   "private": true,
   "type": "module",
   "scripts": {
@@ -111,7 +111,7 @@ test("page loads without console errors and every Download goes to /download", a
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
   await page.goto("/");
-  await expect(page).toHaveTitle("OpenClicky: ask your Mac, it shows you where");
+  await expect(page).toHaveTitle("HiKlickey: ask your Mac, it shows you where");
   await expect(page.locator("h1")).toContainText("Ask your Mac.");
   await expect(page.locator("h1")).toContainText("It shows you where.");
   const downloadLinks = page.getByRole("link", { name: /Download for (macOS|Mac)/ });
@@ -139,7 +139,7 @@ Expected: FAIL (no index.html, 404 title).
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>OpenClicky: ask your Mac, it shows you where</title>
+  <title>HiKlickey: ask your Mac, it shows you where</title>
   <meta name="description" content="Hold ⌃⌥ and ask out loud. A pointer flies out of the notch and marks the answer on your screen. Hold fn and talk, and it types for you. Free and open source for macOS.">
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/site.css">
@@ -147,13 +147,13 @@ Expected: FAIL (no index.html, 404 title).
 </head>
 <body>
   <header class="site-nav">
-    <a class="brand" href="/" aria-label="OpenClicky home">
+    <a class="brand" href="/" aria-label="HiKlickey home">
       <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3h9v9a9 9 0 1 1-9-9z" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M10 9l7 3.5-3.4 1-1.6 3.5z" fill="currentColor"/></svg>
-      openclicky
+      HiKlickey
     </a>
     <nav class="nav-links">
       <a href="#what">How it works</a>
-      <a href="https://github.com/prasanthsasikumar/openclicky">GitHub</a>
+      <a href="https://github.com/prasanthsasikumar/HiKlickey">GitHub</a>
     </nav>
   </header>
 
@@ -179,9 +179,9 @@ Expected: FAIL (no index.html, 404 title).
   </main>
 
   <footer class="site-footer">
-    <a href="https://github.com/prasanthsasikumar/openclicky">GitHub</a>
-    <a href="https://github.com/prasanthsasikumar/openclicky/releases">Releases</a>
-    <a href="https://github.com/prasanthsasikumar/openclicky#privacy">Privacy</a>
+    <a href="https://github.com/prasanthsasikumar/HiKlickey">GitHub</a>
+    <a href="https://github.com/prasanthsasikumar/HiKlickey/releases">Releases</a>
+    <a href="https://github.com/prasanthsasikumar/HiKlickey#privacy">Privacy</a>
     <a href="https://flowsxr.com">Made by FlowsXR</a>
   </footer>
 </body>
@@ -238,7 +238,7 @@ h1 em { font-style: normal; color: var(--pointer); }
 
 [[redirects]]
   from = "/download"
-  to = "https://github.com/prasanthsasikumar/openclicky/releases/latest"
+  to = "https://github.com/prasanthsasikumar/HiKlickey/releases/latest"
   status = 302
 
 [[headers]]
@@ -258,20 +258,20 @@ h1 em { font-style: normal; color: var(--pointer); }
 
 (Assets get a one-day cache rather than immutable because file names do not carry a hash; that keeps the no-build-step rule.)
 
-`LICENSE`: the MIT text with `Copyright (c) 2026 Prasanth Sasikumar` (copy from `~/Documents/GitHub/openclicky/LICENSE`).
+`LICENSE`: the MIT text with `Copyright (c) 2026 Prasanth Sasikumar` (copy from `~/Documents/GitHub/HiKlickey/LICENSE`).
 
 `README.md`:
 ```markdown
-# openclicky-site
+# HiKlickey-site
 
-The website at https://openclicky.flowsxr.com for [OpenClicky](https://github.com/prasanthsasikumar/openclicky).
+The website at https://HiKlickey.flowsxr.com for [HiKlickey](https://github.com/prasanthsasikumar/HiKlickey).
 Plain HTML, CSS and one ES module; no build step. Netlify deploys `main`; pull requests get previews.
 
     npm install && npx playwright install chromium webkit
     npm run serve      # http://127.0.0.1:4173
     npm test           # unit tests for the demo maths, then Playwright page tests
 
-Design: `docs/superpowers/specs/2026-10-11-openclicky-website-design.md` in the OpenClicky repo.
+Design: `docs/superpowers/specs/2026-10-11-HiKlickey-website-design.md` in the HiKlickey repo.
 ```
 
 - [ ] **Step 7: Run the tests**
@@ -283,8 +283,8 @@ Expected: PASS on chromium and webkit (2 tests × 2 browsers).
 
 ```bash
 git add -A
-git commit -m "Page skeleton, test harness and Netlify config for openclicky.flowsxr.com"
-gh repo create prasanthsasikumar/openclicky-site --public --source . --push --description "The website for OpenClicky"
+git commit -m "Page skeleton, test harness and Netlify config for HiKlickey.flowsxr.com"
+gh repo create prasanthsasikumar/HiKlickey-site --public --source . --push --description "The website for HiKlickey"
 ```
 
 ---
@@ -998,7 +998,7 @@ test("the open-source section reads fine when the GitHub API fails", async ({ pa
 });
 
 test("the star count shows when GitHub answers", async ({ page }) => {
-  await page.route("https://api.github.com/repos/prasanthsasikumar/openclicky", (route) =>
+  await page.route("https://api.github.com/repos/prasanthsasikumar/HiKlickey", (route) =>
     route.fulfill({ json: { stargazers_count: 1234 } }));
   await page.goto("/");
   await expect(page.locator("#star-count")).toHaveText("★ 1.2k");
@@ -1018,10 +1018,10 @@ Expected: FAIL (no `stars.js`, no cards).
 - [ ] **Step 2: Stills**
 
 ```bash
-cd ~/Documents/GitHub/openclicky-site
-sips -Z 1200 -s format jpeg -s formatOptions 78 ../openclicky/docs/media/point-at.jpg --out assets/media/point.jpg
-sips -Z 1200 -s format jpeg -s formatOptions 78 ../openclicky/docs/media/dictation-record.jpg --out assets/media/dictate.jpg
-sips -Z 1200 -s format jpeg -s formatOptions 78 ../openclicky/docs/media/hud-home.jpg --out assets/media/agent.jpg
+cd ~/Documents/GitHub/HiKlickey-site
+sips -Z 1200 -s format jpeg -s formatOptions 78 ../HiKlickey/docs/media/point-at.jpg --out assets/media/point.jpg
+sips -Z 1200 -s format jpeg -s formatOptions 78 ../HiKlickey/docs/media/dictation-record.jpg --out assets/media/dictate.jpg
+sips -Z 1200 -s format jpeg -s formatOptions 78 ../HiKlickey/docs/media/hud-home.jpg --out assets/media/agent.jpg
 ls -la assets/media   # each under 250 KB; if not, drop formatOptions to 65
 ```
 
@@ -1035,7 +1035,7 @@ Replace the three section bodies in `index.html`:
   <h2>What it does</h2>
   <div class="cards">
     <article class="card">
-      <img src="/assets/media/point.jpg" alt="OpenClicky's orange pointer resting beside a control it was asked to find, with a 'right here!' bubble" loading="lazy" width="1200" height="750">
+      <img src="/assets/media/point.jpg" alt="HiKlickey's orange pointer resting beside a control it was asked to find, with a 'right here!' bubble" loading="lazy" width="1200" height="750">
       <h3>Point</h3>
       <p>Hold ⌃⌥ and ask about anything on your screen. The pointer flies there and marks it, then says what to do.</p>
     </article>
@@ -1065,8 +1065,8 @@ Replace the three section bodies in `index.html`:
   <h2>Open source</h2>
   <p class="open-source-line">MIT licensed. Read every line, change what you like.</p>
   <div class="ctas ctas-left">
-    <a class="btn btn-ghost" href="https://github.com/prasanthsasikumar/openclicky">View on GitHub <span id="star-count" hidden></span></a>
-    <a class="btn btn-ghost" href="https://github.com/prasanthsasikumar/openclicky/blob/main/CONTRIBUTING.md">Contributions welcome</a>
+    <a class="btn btn-ghost" href="https://github.com/prasanthsasikumar/HiKlickey">View on GitHub <span id="star-count" hidden></span></a>
+    <a class="btn btn-ghost" href="https://github.com/prasanthsasikumar/HiKlickey/blob/main/CONTRIBUTING.md">Contributions welcome</a>
   </div>
 </section>
 ```
@@ -1087,7 +1087,7 @@ async function showStarCount() {
   const starCount = document.getElementById("star-count");
   if (!starCount) return;
   try {
-    const response = await fetch("https://api.github.com/repos/prasanthsasikumar/openclicky");
+    const response = await fetch("https://api.github.com/repos/prasanthsasikumar/HiKlickey");
     if (!response.ok) return;
     const formatted = formatStarCount((await response.json()).stargazers_count);
     if (!formatted) return;
@@ -1326,8 +1326,8 @@ Append to `tests/page.spec.mjs`:
 ```js
 test("link previews have a title, description and image", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "OpenClicky: ask your Mac, it shows you where");
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", "https://openclicky.flowsxr.com/assets/og-image.png");
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "HiKlickey: ask your Mac, it shows you where");
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", "https://HiKlickey.flowsxr.com/assets/og-image.png");
   await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
 });
 ```
@@ -1358,13 +1358,13 @@ Open `assets/og-image.png` and check: headline readable, laptop with Battery Hea
 
 Add to `<head>` in `index.html`:
 ```html
-<link rel="canonical" href="https://openclicky.flowsxr.com/">
+<link rel="canonical" href="https://HiKlickey.flowsxr.com/">
 <meta name="theme-color" content="#F4F1EA">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://openclicky.flowsxr.com/">
-<meta property="og:title" content="OpenClicky: ask your Mac, it shows you where">
+<meta property="og:url" content="https://HiKlickey.flowsxr.com/">
+<meta property="og:title" content="HiKlickey: ask your Mac, it shows you where">
 <meta property="og:description" content="Ask out loud and a pointer flies out of the notch to the answer on your screen. Free and open source for macOS.">
-<meta property="og:image" content="https://openclicky.flowsxr.com/assets/og-image.png">
+<meta property="og:image" content="https://HiKlickey.flowsxr.com/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -1392,21 +1392,21 @@ git commit -m "Social card from the still frame, link-preview tags, weight budge
 - [ ] **Step 1: Create the site and link the repo**
 
 ```bash
-cd ~/Documents/GitHub/openclicky-site
-npx netlify-cli sites:create --name openclicky --account-slug "$(npx netlify-cli api listAccountsForUser | python3 -c 'import json,sys;print(json.load(sys.stdin)[0]["slug"])')"
-npx netlify-cli link --name openclicky
+cd ~/Documents/GitHub/HiKlickey-site
+npx netlify-cli sites:create --name HiKlickey --account-slug "$(npx netlify-cli api listAccountsForUser | python3 -c 'import json,sys;print(json.load(sys.stdin)[0]["slug"])')"
+npx netlify-cli link --name HiKlickey
 npx netlify-cli deploy --prod --dir .
 ```
-If the name `openclicky` is taken on netlify.app, use `openclicky-site`.
+If the name `HiKlickey` is taken on netlify.app, use `HiKlickey-site`.
 
 Continuous deployment from GitHub (deploys on push, previews on pull requests) needs the Netlify GitHub app on the repo: run `npx netlify-cli init` and choose "Connect this directory to an existing Netlify site"; if it asks to authorise GitHub in the browser, Prasanth clicks Authorize. Then push an empty commit and check `npx netlify-cli api listSiteDeploys --data '{"site_id":"<id>"}'` shows a deploy from `main`.
 
 - [ ] **Step 2: Check the live preview**
 
 ```bash
-URL=https://openclicky.netlify.app
+URL=https://HiKlickey.netlify.app
 curl -sI $URL/ | head -1                              # HTTP/2 200
-curl -sI $URL/download | grep -i '^location'          # .../openclicky/releases/latest
+curl -sI $URL/download | grep -i '^location'          # .../HiKlickey/releases/latest
 curl -sI $URL/ | grep -iE 'content-security-policy|x-content-type-options'
 npx -y lighthouse $URL --quiet --chrome-flags="--headless=new" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=./lighthouse.json
 python3 -c "import json;d=json.load(open('lighthouse.json'));print({k:round(v['score']*100) for k,v in d['categories'].items()})"
@@ -1422,42 +1422,42 @@ Open the preview in Safari and Chrome; watch the hero twice round; scroll to the
 
 ```bash
 git add README.md
-git commit -m "Netlify site linked; preview at openclicky.netlify.app"
+git commit -m "Netlify site linked; preview at HiKlickey.netlify.app"
 git push
 ```
 
 ---
 
-### Task 9 (gated): openclicky.flowsxr.com goes live
+### Task 9 (gated): HiKlickey.flowsxr.com goes live
 
-**Gate:** an OpenClicky release that draws the mark (points, outline, gradient fill) is on GitHub releases. Until then, stop after Task 8 and tell Prasanth the preview URL.
+**Gate:** an HiKlickey release that draws the mark (points, outline, gradient fill) is on GitHub releases. Until then, stop after Task 8 and tell Prasanth the preview URL.
 
 - [ ] **Step 1: Attach the domain**
 
 ```bash
-cd ~/Documents/GitHub/openclicky-site
+cd ~/Documents/GitHub/HiKlickey-site
 SITE_ID=$(python3 -c "import json;print(json.load(open('.netlify/state.json'))['siteId'])")
-npx netlify-cli api updateSite --data "{\"site_id\":\"$SITE_ID\",\"body\":{\"custom_domain\":\"openclicky.flowsxr.com\"}}"
+npx netlify-cli api updateSite --data "{\"site_id\":\"$SITE_ID\",\"body\":{\"custom_domain\":\"HiKlickey.flowsxr.com\"}}"
 ```
-Netlify DNS hosts flowsxr.com, so the record is created with the domain. Check: `dig +short openclicky.flowsxr.com` returns Netlify's load balancer, and `curl -sI https://openclicky.flowsxr.com | head -1` returns `HTTP/2 200` once the certificate is issued (can take a few minutes; `npx netlify-cli api provisionSiteTLSCertificate --data "{\"site_id\":\"$SITE_ID\"}"` if it has not after 10).
+Netlify DNS hosts flowsxr.com, so the record is created with the domain. Check: `dig +short HiKlickey.flowsxr.com` returns Netlify's load balancer, and `curl -sI https://HiKlickey.flowsxr.com | head -1` returns `HTTP/2 200` once the certificate is issued (can take a few minutes; `npx netlify-cli api provisionSiteTLSCertificate --data "{\"site_id\":\"$SITE_ID\"}"` if it has not after 10).
 
-- [ ] **Step 2: Re-run Task 8 Step 2 against https://openclicky.flowsxr.com**
+- [ ] **Step 2: Re-run Task 8 Step 2 against https://HiKlickey.flowsxr.com**
 
 - [ ] **Step 3: Record it**
 
-Add `openclicky.flowsxr.com → Netlify site openclicky (repo prasanthsasikumar/openclicky-site)` to `~/Documents/GitHub/flowsxr-hq/projects/index.md` and commit there.
+Add `HiKlickey.flowsxr.com → Netlify site HiKlickey (repo prasanthsasikumar/HiKlickey-site)` to `~/Documents/GitHub/flowsxr-hq/projects/index.md` and commit there.
 
 ---
 
-### Task 10: README leads with pointing (openclicky repo)
+### Task 10: README leads with pointing (HiKlickey repo)
 
 **Files:**
-- Modify: `~/Documents/GitHub/openclicky/README.md` (the opening paragraph, the demo caption, and the order of the first sections)
+- Modify: `~/Documents/GitHub/HiKlickey/README.md` (the opening paragraph, the demo caption, and the order of the first sections)
 
 - [ ] **Step 1: Branch**
 
 ```bash
-cd ~/Documents/GitHub/openclicky
+cd ~/Documents/GitHub/HiKlickey
 git switch -c docs/readme-pointing-first
 ```
 
@@ -1471,7 +1471,7 @@ fn and talk, and your words are typed where your cursor is, cleaned up in the st
 offline by default with Apple's on-device recogniser, eleven Indian languages with your Sarvam key. And
 when it is more than a question, hand the task to a Codex agent. MIT licensed.
 ```
-Add `· [Website](https://openclicky.flowsxr.com)` to the links line after "Download OpenClicky for macOS" (only once Task 9 is live; until then leave the link out).
+Add `· [Website](https://HiKlickey.flowsxr.com)` to the links line after "Download HiKlickey for macOS" (only once Task 9 is live; until then leave the link out).
 
 Move the companion paragraph that starts `The companion features are unchanged:` up so it comes straight after "Try it in three steps", under a heading `### Ask and get pointed at it`, reworded from "The companion features are unchanged:" to "Hold **⌃ control + ⌥ option** and ask about anything on screen…" (keep the rest of its sentences). Step 2 of "Try it in three steps" becomes the ⌃⌥ question; the fn step becomes step 3; the window step is folded into the end of step 3.
 
@@ -1482,26 +1482,26 @@ Run: `grep -n "Dictation for your Mac that never has to leave it" README.md` —
 - [ ] **Step 4: Commit (do not push without asking)**
 
 ```bash
-git add README.md docs/superpowers/specs/2026-10-11-openclicky-website-design.md docs/superpowers/plans/2026-10-11-openclicky-website.md
+git add README.md docs/superpowers/specs/2026-10-11-HiKlickey-website-design.md docs/superpowers/plans/2026-10-11-HiKlickey-website.md
 git commit -m "README leads with pointing, like the website; website spec and plan"
 ```
 
 ---
 
-### Task 11: Discord setup doc (openclicky repo)
+### Task 11: Discord setup doc (HiKlickey repo)
 
 **Files:**
-- Create: `~/Documents/GitHub/openclicky/docs/launch/discord-setup.md`
+- Create: `~/Documents/GitHub/HiKlickey/docs/launch/discord-setup.md`
 
 - [ ] **Step 1: Write the doc**
 
 ```markdown
-# The OpenClicky Discord
+# The HiKlickey Discord
 
 Prasanth creates the server (Discord → + → Create My Own → For a club or community) and pastes the
 text below. Then: Server Settings → Enable Community (gives #rules and an announcement channel type).
 
-**Name:** OpenClicky · **Icon:** `macos/OpenClicky/OpenClicky/Assets.xcassets/AppIcon.appiconset` 512 px
+**Name:** HiKlickey · **Icon:** `macos/HiKlickey/HiKlickey/Assets.xcassets/AppIcon.appiconset` 512 px
 
 ## Channels
 
@@ -1516,7 +1516,7 @@ COMMUNITY
 
 SUPPORT
 - #help (forum channel; tags: install, permissions, keys-and-account, dictation, pointing; post template below)
-- #bugs (forum channel; asks for the version and `~/Library/Logs/OpenClicky/app.log` lines, never keys)
+- #bugs (forum channel; asks for the version and `~/Library/Logs/HiKlickey/app.log` lines, never keys)
 
 BUILDING
 - #contributors (for people working on the code; links CONTRIBUTING.md)
@@ -1529,14 +1529,14 @@ BUILDING
 
 ## Welcome message (Server Settings → Onboarding → Welcome)
 
-> Welcome to OpenClicky. It is the Mac helper that points: hold ⌃⌥, ask out loud, and a pointer flies
+> Welcome to HiKlickey. It is the Mac helper that points: hold ⌃⌥, ask out loud, and a pointer flies
 > to the answer on your screen. Stuck? Post in #help with your macOS version and what you asked.
-> Made something with it? #show-and-tell. Download: https://openclicky.flowsxr.com/download
+> Made something with it? #show-and-tell. Download: https://HiKlickey.flowsxr.com/download
 
 ## Rules
 
 1. Be kind. People here range from first-time Mac users to people writing Swift.
-2. Never post API keys, account tokens or `~/.openclicky/shell.json`. Redact them in logs.
+2. Never post API keys, account tokens or `~/.HiKlickey/shell.json`. Redact them in logs.
 3. Screenshots of your screen can show more than you mean to: crop to what matters.
 4. Bugs with steps to reproduce go in #bugs; questions in #help.
 5. English or any language you like; say which so others can help.
@@ -1546,7 +1546,7 @@ BUILDING
 > **What I asked or did:**
 > **What happened:**
 > **What I expected:**
-> **macOS version / OpenClicky version (menu bar → about):**
+> **macOS version / HiKlickey version (menu bar → about):**
 
 ## Invite
 

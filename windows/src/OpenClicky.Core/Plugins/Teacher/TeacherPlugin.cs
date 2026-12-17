@@ -1,6 +1,6 @@
 //
 //  TeacherPlugin.cs
-//  OpenClicky (Windows port of Plugins/Teacher/TeacherBoard.swift's TeacherPlugin, and TeacherIslandView.swift's component)
+//  HiKlickey (Windows port of Plugins/Teacher/TeacherBoard.swift's TeacherPlugin, and TeacherIslandView.swift's component)
 //
 //  The Teacher, a built-in with one switch (its island row and Settings), on unless switched off:
 //  "teach me how Pythagoras works" draws the lesson on the screen, in the
@@ -12,13 +12,13 @@
 //
 
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Core.Plugins.Teacher;
+namespace HiKlickey.Core.Plugins.Teacher;
 
 /// <summary>What the rest of the app knows of the Teacher: whether it is on, its tools and prompt, and how to run a
 /// tool call or clear the board.</summary>
@@ -38,7 +38,7 @@ public static class TeacherPlugin
     public static Func<Preferences> Preferences { get; set; } = () => Configuration.Preferences.Shared;
 
     /// <summary>One switch, in two places: the Teacher's island row and its Settings row.</summary>
-    public const string LessonsKey = "openclicky.teacher.lessonsOn";
+    public const string LessonsKey = "HiKlickey.teacher.lessonsOn";
 
     public static bool IsEnabled => LessonsAreOn(Preferences());
 

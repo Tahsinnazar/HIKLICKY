@@ -1,6 +1,6 @@
 //
 //  ShelfDataObjects.cs
-//  OpenClicky (Windows port of the pasteboard half of Plugins/Shelf/ShelfStore.swift and
+//  HiKlickey (Windows port of the pasteboard half of Plugins/Shelf/ShelfStore.swift and
 //  ShelfStore.finderIcon in IslandDrop.swift)
 //
 //  The shelf and Windows' drag data: what a drop on the island carries (files, a browser's link, text,
@@ -14,9 +14,9 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows;
 using System.Windows.Media.Imaging;
-using OpenClicky.Core.Plugins.Shelf;
+using HiKlickey.Core.Plugins.Shelf;
 
-namespace OpenClicky.Windows.Plugins.Shelf;
+namespace HiKlickey.Windows.Plugins.Shelf;
 
 internal static class ShelfDataObjects
 {

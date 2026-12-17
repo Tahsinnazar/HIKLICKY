@@ -8,10 +8,10 @@
 // question, muted sound or a low volume. "Always" and "Off" are the other two. Saved in shell.json's
 // `answerCaptions` (absent for the default).
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Plugins.Teacher;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Plugins.Teacher;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 public enum AnswerCaptionsChoice
 {
@@ -52,12 +52,12 @@ public static class AnswerCaptions
     };
 
     /// <summary>The saved choice; anything unknown is the default.</summary>
-    public static AnswerCaptionsChoice Current => FromRawValue(OpenClickyConfiguration.Settings.AnswerCaptions) ?? AnswerCaptionsChoice.WhenItCannotBeHeard;
+    public static AnswerCaptionsChoice Current => FromRawValue(HiKlickeyConfiguration.Settings.AnswerCaptions) ?? AnswerCaptionsChoice.WhenItCannotBeHeard;
 
     /// <summary>The value shell.json keeps: none for the default.</summary>
     public static string? Stored(AnswerCaptionsChoice choice) => choice == AnswerCaptionsChoice.WhenItCannotBeHeard ? null : choice.RawValue();
 
-    public static void Set(AnswerCaptionsChoice choice) => OpenClickyConfiguration.Update(shell => shell.AnswerCaptions = Stored(choice));
+    public static void Set(AnswerCaptionsChoice choice) => HiKlickeyConfiguration.Update(shell => shell.AnswerCaptions = Stored(choice));
 
     /// <summary>Whether this answer is captioned; decided once, as it starts.</summary>
     public static bool AreShown(AnswerCaptionsChoice choice, bool questionWasTyped, TeacherListening.Output output) => choice switch

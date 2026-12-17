@@ -4,9 +4,9 @@
 // the language, else the built-in Moonshine when it hears it (English), and Windows speech only
 // otherwise. Decided per take, because Parakeet usually finishes downloading after the provider is built.
 
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 public sealed class OnDeviceHearingProvider(IOfflineSpeechRecognizer offlineRecognizer) : IBuddyTranscriptionProvider
 {

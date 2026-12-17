@@ -1,8 +1,8 @@
 // Port of PointerPresenceTests.swift.
 
-using OpenClicky.Core.Pointing;
+using HiKlickey.Core.Pointing;
 
-namespace OpenClicky.Core.Tests.Pointing;
+namespace HiKlickey.Core.Tests.Pointing;
 
 public class PointerPresenceTests
 {

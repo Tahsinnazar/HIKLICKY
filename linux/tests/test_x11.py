@@ -39,22 +39,22 @@ def private_display():
     server.wait(timeout=5)
 
 
-def run_scenario(name: str, display: str, openclicky_home: Path | None = None, extra_environment: dict | None = None) -> dict:
+def run_scenario(name: str, display: str, HiKlickey_home: Path | None = None, extra_environment: dict | None = None) -> dict:
     environment = {key: value for key, value in os.environ.items() if key not in ("WAYLAND_DISPLAY", "XAUTHORITY")}
     environment.update(DISPLAY=display, PYTHONPATH=str(LINUX_DIRECTORY), GDK_BACKEND="x11", NO_AT_BRIDGE="1",
-                       OPENCLICKY_HOME=str(openclicky_home or LINUX_DIRECTORY / "tests" / "no-such-openclicky-home"),
+                       HiKlickey_HOME=str(HiKlickey_home or LINUX_DIRECTORY / "tests" / "no-such-HiKlickey-home"),
                        # Never the person's own autostart folder or log.
-                       XDG_CONFIG_HOME=tempfile.mkdtemp(prefix="openclicky-test-config-"),
-                       XDG_STATE_HOME=tempfile.mkdtemp(prefix="openclicky-test-state-"),
-                       XDG_DATA_HOME=tempfile.mkdtemp(prefix="openclicky-test-data-"),
+                       XDG_CONFIG_HOME=tempfile.mkdtemp(prefix="HiKlickey-test-config-"),
+                       XDG_STATE_HOME=tempfile.mkdtemp(prefix="HiKlickey-test-state-"),
+                       XDG_DATA_HOME=tempfile.mkdtemp(prefix="HiKlickey-test-data-"),
                        # The history goes to that private folder; the models downloaded on this
                        # computer are still found (the real-engine tests use them).
-                       OPENCLICKY_MODELS_DIR=str(__import__("openclicky_linux.offline", fromlist=["models_directory"]).models_directory()))
+                       HiKlickey_MODELS_DIR=str(__import__("HiKlickey_linux.offline", fromlist=["models_directory"]).models_directory()))
     environment.update(extra_environment or {})
     if "XDG_DATA_HOME" in (extra_environment or {}):
         # A scenario with a data folder of its own downloads and removes models there, never in the
         # computer's own models folder.
-        environment["OPENCLICKY_MODELS_DIR"] = str(Path(extra_environment["XDG_DATA_HOME"]) / "openclicky" / "models")
+        environment["HiKlickey_MODELS_DIR"] = str(Path(extra_environment["XDG_DATA_HOME"]) / "HiKlickey" / "models")
     finished = subprocess.run([sys.executable, str(LINUX_DIRECTORY / "tests" / "x11_scenarios.py"), name],
                               env=environment, capture_output=True, text=True, timeout=60)
     assert finished.returncode == 0, finished.stderr
@@ -72,7 +72,7 @@ def test_the_window_in_front_and_whether_it_is_a_terminal(private_display):
 
 def test_holding_the_key_types_the_words_into_the_text_box_and_puts_the_clipboard_back(private_display):
     outcome = run_scenario("dictate_into_text_box", private_display)
-    # No dictionary in this test's OpenClicky home: fillers out, sentence case, nothing else.
+    # No dictionary in this test's HiKlickey home: fillers out, sentence case, nothing else.
     assert outcome["text_box"] == "Hello from open clicky"
     assert outcome["clipboard"] == "what was on the clipboard before"
     assert ["done", "moved to text box"] in outcome["orb_history"]
@@ -113,7 +113,7 @@ def test_left_ctrl_twice_asks_and_the_pointer_flies_to_the_answer(private_displa
 
 def test_settings_show_the_routes_and_save_into_shell_json(private_display, tmp_path):
     (tmp_path / "shell.json").write_text(json.dumps({"refreshToken": "keep-me"}))
-    outcome = run_scenario("settings_window", private_display, openclicky_home=tmp_path)
+    outcome = run_scenario("settings_window", private_display, HiKlickey_home=tmp_path)
     assert "Hold Left Ctrl + Left Alt: Ask out loud: the pointer answers, shows you where, and guides you step by step." in outcome["shortcuts_shown"]
     assert "Tap twice Left Ctrl: Ask by typing." in outcome["shortcuts_shown"]
     # The list follows the key picked, at once (the scenario picks right alt, which can also be tapped).
@@ -135,13 +135,13 @@ def test_shake_to_appear_with_the_real_mouse(private_display):
         "while_moving_after_rest": True, "while_moving_after_a_nudge": True}
 
 
-@pytest.mark.skipif(os.environ.get("OPENCLICKY_LIVE") != "1", reason="live: spends the person's own key; set OPENCLICKY_LIVE=1")
+@pytest.mark.skipif(os.environ.get("HiKlickey_LIVE") != "1", reason="live: spends the person's own key; set HiKlickey_LIVE=1")
 def test_live_a_real_model_points_at_the_right_button(private_display):
-    """Real questions through the key in ~/.openclicky/shell.json, about a test window on the private
+    """Real questions through the key in ~/.HiKlickey/shell.json, about a test window on the private
     display (only that display's screenshot is sent). Three requests."""
     environment_questions = ["where do i save this?", "how do i get rid of this note?", "what is the capital of france?"]
-    os.environ["OPENCLICKY_LIVE_QUESTIONS"] = json.dumps(environment_questions)
-    outcome = run_scenario("live_questions", private_display, openclicky_home=Path.home() / ".openclicky")
+    os.environ["HiKlickey_LIVE_QUESTIONS"] = json.dumps(environment_questions)
+    outcome = run_scenario("live_questions", private_display, HiKlickey_home=Path.home() / ".HiKlickey")
     boxes, results = outcome["boxes"], outcome["results"]
 
     def lands_on(pointer, box, margin=12):
@@ -168,11 +168,11 @@ def test_a_guide_waits_for_each_click_on_the_real_screen(private_display):
                for question in outcome["questions"][1:])
 
 
-@pytest.mark.skipif(os.environ.get("OPENCLICKY_LIVE") != "1", reason="live: spends the person's own key; set OPENCLICKY_LIVE=1")
+@pytest.mark.skipif(os.environ.get("HiKlickey_LIVE") != "1", reason="live: spends the person's own key; set HiKlickey_LIVE=1")
 def test_live_a_real_model_guides_step_by_step(private_display):
     """A real model guides through opening a dialog and ticking a box; the test clicks wherever the
     pointer points. About three requests."""
-    outcome = run_scenario("guided_steps", private_display, openclicky_home=Path.home() / ".openclicky")
+    outcome = run_scenario("guided_steps", private_display, HiKlickey_home=Path.home() / ".HiKlickey")
     assert outcome["dark_mode_on"], outcome
     assert outcome["steps"][-1]["waiting"] is False, outcome
 
@@ -210,7 +210,7 @@ def test_the_esc_that_closes_the_ask_box_does_not_also_end_a_guide(private_displ
 
 
 def test_settings_picks_and_tests_the_microphone(private_display, tmp_path):
-    outcome = run_scenario("microphone_settings", private_display, openclicky_home=tmp_path)
+    outcome = run_scenario("microphone_settings", private_display, HiKlickey_home=tmp_path)
     assert outcome["menu"] == ["System default (Built-in Audio)", "Yeti Stereo Microphone", "Built-in Audio"]
     assert outcome["results"]["alsa_input.usb-yeti"] == {"verdict": "✓ Heard you. This microphone works.", "meter_moved": True}
     assert outcome["results"]["default"]["verdict"].startswith("✕ Heard nothing at all")
@@ -221,7 +221,7 @@ def test_settings_picks_and_tests_the_microphone(private_display, tmp_path):
     assert outcome["recorder_stopped_on_close"]
 
 
-@pytest.mark.skipif(not __import__("openclicky_linux.offline", fromlist=["is_ready"]).is_ready(),
+@pytest.mark.skipif(not __import__("HiKlickey_linux.offline", fromlist=["is_ready"]).is_ready(),
                     reason="the offline model is not downloaded (Settings → Dictation → Download)")
 def test_a_whole_take_with_the_real_offline_engine(private_display):
     outcome = run_scenario("offline_dictation", private_display)
@@ -233,12 +233,12 @@ def test_a_whole_take_with_the_real_offline_engine(private_display):
     assert outcome["preloaded"]
 
 
-@pytest.mark.skipif(not __import__("openclicky_linux.offline", fromlist=["is_engine_available"]).is_engine_available(),
+@pytest.mark.skipif(not __import__("HiKlickey_linux.offline", fromlist=["is_engine_available"]).is_engine_available(),
                     reason="needs sherpa-onnx (pip install -e '.[offline]'): without it the row says so instead")
 def test_settings_downloads_and_removes_the_offline_engine(private_display):
     # Its own data folder: the real model, if downloaded, is never touched.
     outcome = run_scenario("offline_settings", private_display,
-                           extra_environment={"XDG_DATA_HOME": tempfile.mkdtemp(prefix="openclicky-test-data-")})
+                           extra_environment={"XDG_DATA_HOME": tempfile.mkdtemp(prefix="HiKlickey-test-data-")})
     assert outcome["states"][0][0].startswith("Not downloaded") and outcome["states"][0][1] == "Download"
     assert outcome["states"][1] == ["downloading", "Cancel"]
     assert outcome["states"][2] == ["Downloaded", "Remove"]
@@ -280,10 +280,10 @@ def display_with_a_window_manager():
     server.wait(timeout=5)
 
 
-@pytest.mark.skipif(os.environ.get("OPENCLICKY_LIVE") != "1", reason="live: spends the person's own key; set OPENCLICKY_LIVE=1")
+@pytest.mark.skipif(os.environ.get("HiKlickey_LIVE") != "1", reason="live: spends the person's own key; set HiKlickey_LIVE=1")
 def test_live_the_pointer_lands_on_the_minimize_button(display_with_a_window_manager):
     """One request. With 1568 px screenshots this landed ~150 px left of the button, above the window."""
-    outcome = run_scenario("live_minimize", display_with_a_window_manager, openclicky_home=Path.home() / ".openclicky")
+    outcome = run_scenario("live_minimize", display_with_a_window_manager, HiKlickey_home=Path.home() / ".HiKlickey")
     x, y, width, _height = outcome["frame"]
     pointer_x, pointer_y = outcome["pointer"]
     assert outcome["mode"] == "pointing"
@@ -309,9 +309,9 @@ def test_on_wayland_a_take_from_the_input_device_is_pasted_with_shift_insert_and
 
 
 def test_the_first_run_setup_walks_through_every_page_and_installs_the_launcher(private_display, tmp_path):
-    home = tmp_path / "openclicky-home"
+    home = tmp_path / "HiKlickey-home"
     home.mkdir()
-    outcome = run_scenario("setup_window_walkthrough", private_display, openclicky_home=home)
+    outcome = run_scenario("setup_window_walkthrough", private_display, HiKlickey_home=home)
     pages = [entry[0] for entry in outcome["seen"] if not entry[0].endswith("status")]
     # X11 needs no permission pages.
     assert pages == ["hello", "microphone", "answers", "offline", "startup", "done"]
@@ -323,9 +323,9 @@ def test_the_first_run_setup_walks_through_every_page_and_installs_the_launcher(
 
 
 def test_the_words_window_shows_and_searches_the_history_and_saves_words_the_mac_way(private_display, tmp_path):
-    home = tmp_path / "openclicky-home"
+    home = tmp_path / "HiKlickey-home"
     home.mkdir()
-    outcome = run_scenario("words_window", private_display, openclicky_home=home)
+    outcome = run_scenario("words_window", private_display, HiKlickey_home=home)
     assert outcome["shown"] == ["See you at five", "Hello from the test", "couldn't finish: couldn't reach openai"]
     assert outcome["searched"] == ["Hello from the test"]
     assert outcome["failed"] == ["couldn't finish: couldn't reach openai"]

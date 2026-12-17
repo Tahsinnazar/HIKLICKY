@@ -1,6 +1,6 @@
 # Windows reference clones
 
-Shallow clones (`--depth 1`) of the Windows projects that overlap OpenClicky, pulled 2026-09-13.
+Shallow clones (`--depth 1`) of the Windows projects that overlap HiKlickey, pulled 2026-09-13.
 The directories themselves are git-ignored (41 MB); this file is the tracked index. Re-fetch any of
 them with `git clone --depth 1 <url> <dir>`.
 
@@ -66,4 +66,4 @@ per-action receipts (`background_safe`, `cursor_moved`, `foreground_changed`). R
   for macOS/Linux/Windows.
 - [Fluent](https://fluentforall.com/) — closed-source commercial Windows voice agent on the
   accessibility tree ($20–99/mo, agent runs metered, speech/dictation/navigation free). The nearest
-  direct competitor to the Windows OpenClicky idea.
+  direct competitor to the Windows HiKlickey idea.

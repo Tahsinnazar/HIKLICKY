@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from openclicky_linux import actions, agent, lanes
-from openclicky_linux.ask import Conversation, Screenshot, ToolCall
-from openclicky_linux.config import LinuxSettings
+from HiKlickey_linux import actions, agent, lanes
+from HiKlickey_linux.ask import Conversation, Screenshot, ToolCall
+from HiKlickey_linux.config import LinuxSettings
 
 # MARK: the CLI's events
 
@@ -36,26 +36,26 @@ def test_a_run_with_no_final_message_says_what_streamed_or_that_it_stopped():
     assert agent.spoken_result(agent.AgentRunResult(status="completed")) == "done."
 
 
-def test_own_keys_reach_the_cli_under_openclickys_names_never_the_vendors(monkeypatch):
+def test_own_keys_reach_the_cli_under_HiKlickeys_names_never_the_vendors(monkeypatch):
     settings = LinuxSettings(openai_api_key="sk-own", anthropic_api_key="sk-ant-own", account_token="account", backend_url="https://b")
     environment = agent.cli_environment(settings, raw={"workspace": "/tmp/oc-work"}, base={"OPENAI_API_KEY": "leak", "PATH": "/usr/bin"})
-    assert environment["OPENCLICKY_OPENAI_KEY"] == "sk-own" and environment["OPENCLICKY_ANTHROPIC_KEY"] == "sk-ant-own"
+    assert environment["HiKlickey_OPENAI_KEY"] == "sk-own" and environment["HiKlickey_ANTHROPIC_KEY"] == "sk-ant-own"
     assert "OPENAI_API_KEY" not in environment and "ANTHROPIC_API_KEY" not in environment
-    assert environment["OPENCLICKY_TOKEN"] == "account" and environment["BACKEND_URL"] == "https://b"
-    assert environment["OPENCLICKY_WORKSPACE"] == "/tmp/oc-work"
+    assert environment["HiKlickey_TOKEN"] == "account" and environment["BACKEND_URL"] == "https://b"
+    assert environment["HiKlickey_WORKSPACE"] == "/tmp/oc-work"
     assert environment["PATH"].endswith(":/usr/bin") and "/.local/bin" in environment["PATH"]
 
 
 def test_the_cli_command_comes_from_the_environment_then_shell_json():
-    assert agent.cli_command(raw={}, environment={}) == ["openclicky"]
+    assert agent.cli_command(raw={}, environment={}) == ["HiKlickey"]
     assert agent.cli_command(raw={"cliCommand": ["node", "/r/agent/dist/cli.js"]}, environment={}) == ["node", "/r/agent/dist/cli.js"]
-    assert agent.cli_command(raw={"cliCommand": ["x"]}, environment={"OPENCLICKY_SHELL_CLI": "node cli.js"}) == ["node", "cli.js"]
+    assert agent.cli_command(raw={"cliCommand": ["x"]}, environment={"HiKlickey_SHELL_CLI": "node cli.js"}) == ["node", "cli.js"]
 
 
 @pytest.fixture
 def stand_in_cli(tmp_path, monkeypatch):
-    """An `openclicky` that prints the events a real run prints, and remembers its arguments."""
-    script = tmp_path / "openclicky"
+    """An `HiKlickey` that prints the events a real run prints, and remembers its arguments."""
+    script = tmp_path / "HiKlickey"
     script.write_text("""#!/usr/bin/env python3
 import json, sys, time, os
 open(os.environ["ARGUMENTS_LOG"], "a").write(json.dumps(sys.argv[1:]) + "\\n")
@@ -70,10 +70,10 @@ print(json.dumps({"type": "result", "threadId": "thread-1", "artifacts": [], "st
 """)
     script.chmod(script.stat().st_mode | stat.S_IEXEC)
     log = tmp_path / "arguments.jsonl"
-    monkeypatch.setenv("OPENCLICKY_SHELL_CLI", str(script))
+    monkeypatch.setenv("HiKlickey_SHELL_CLI", str(script))
     monkeypatch.setenv("ARGUMENTS_LOG", str(log))
-    monkeypatch.setenv("OPENCLICKY_WORKSPACE", str(tmp_path / "workspace"))
-    monkeypatch.setenv("OPENCLICKY_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("HiKlickey_WORKSPACE", str(tmp_path / "workspace"))
+    monkeypatch.setenv("HiKlickey_HOME", str(tmp_path / "home"))
     return log
 
 
@@ -137,7 +137,7 @@ def test_esc_ends_an_agent_run(stand_in_cli):
 
 
 def test_without_the_cli_the_agent_lane_never_runs_and_says_why(tmp_path, monkeypatch):
-    monkeypatch.setenv("OPENCLICKY_SHELL_CLI", str(tmp_path / "no-such-openclicky"))
+    monkeypatch.setenv("HiKlickey_SHELL_CLI", str(tmp_path / "no-such-HiKlickey"))
     settings = LinuxSettings(anthropic_api_key="sk-ant-own")
     assert agent.is_tool_installed(settings) is False
     with pytest.raises(agent.AgentError, match="isn't on this computer"):
@@ -153,7 +153,7 @@ class StandInDesktop:
         self.done: list[tuple] = []
         self.applications = {"firefox": "Firefox Web Browser"}
         self.desktop = actions.Desktop(
-            home=home, workspace=home / "OpenClicky", special_folder=lambda location: home / location.capitalize(),
+            home=home, workspace=home / "HiKlickey", special_folder=lambda location: home / location.capitalize(),
             find_application=lambda name: self.applications.get(name.lower()), launch_application=lambda app: self.done.append(("launched", app)),
             application_name=lambda app: app, open_url=lambda url: self.done.append(("url", url)),
             reveal=lambda path: self.done.append(("revealed", path)), set_volume=lambda level: self.done.append(("volume", level)) or True,
@@ -168,9 +168,9 @@ def test_quick_actions_do_what_was_asked_and_say_so(tmp_path):
     assert actions.perform("create_folder", {"name": "hello", "location": "desktop"}, desktop).sentence == "Created hello on your Desktop."
     assert (tmp_path / "Desktop" / "hello").is_dir()
     assert actions.perform("create_folder", {"name": "hello", "location": "desktop"}, desktop).sentence == "hello is already on your Desktop."
-    # No location: OpenClicky's own folder, never somewhere the person did not name.
-    assert actions.perform("create_folder", {"name": "notes"}, desktop).sentence == "Created notes on your OpenClicky folder."
-    assert (tmp_path / "OpenClicky" / "notes").is_dir()
+    # No location: HiKlickey's own folder, never somewhere the person did not name.
+    assert actions.perform("create_folder", {"name": "notes"}, desktop).sentence == "Created notes on your HiKlickey folder."
+    assert (tmp_path / "HiKlickey" / "notes").is_dir()
     assert actions.perform("reveal_in_files", {"name": "hello", "location": "desktop"}, desktop).did_something
     assert actions.perform("set_volume", {"level": "140"}, desktop).sentence == "Volume set to 100 percent."
     assert actions.perform("media_control", {"action": "next"}, desktop).sentence == "Done."
@@ -237,7 +237,7 @@ def test_what_a_quick_action_did_goes_before_the_answers_trailing_tags():
 
 
 def test_tool_calls_are_read_from_each_vendors_stream():
-    from openclicky_linux import answers
+    from HiKlickey_linux import answers
 
     anthropic = answers.AnthropicStream()
     for event in ({"type": "content_block_start", "index": 1, "content_block": {"type": "tool_use", "name": "open_app"}},
@@ -256,7 +256,7 @@ def test_tool_calls_are_read_from_each_vendors_stream():
 
 
 def test_tools_go_to_each_vendor_in_its_own_shape():
-    from openclicky_linux.ask import request_for
+    from HiKlickey_linux.ask import request_for
 
     screen = Screenshot(b"png", 10, 10, 1.0)
     tools = actions.tool_definitions()
@@ -272,11 +272,11 @@ def test_tools_go_to_each_vendor_in_its_own_shape():
 
 
 def test_the_rewrite_tool_writes_in_place_and_its_sentence_follows_the_answer():
-    from openclicky_linux.ask import AskExtras
-    from openclicky_linux.answers import ToolCall
-    from openclicky_linux.config import LinuxSettings
-    from openclicky_linux.lanes import Lanes
-    from openclicky_linux.ask import Conversation, Screenshot
+    from HiKlickey_linux.ask import AskExtras
+    from HiKlickey_linux.answers import ToolCall
+    from HiKlickey_linux.config import LinuxSettings
+    from HiKlickey_linux.lanes import Lanes
+    from HiKlickey_linux.ask import Conversation, Screenshot
     offered = []
 
     def ask_model(question, screenshot, conversation, settings, tools=None, extra_instructions="", **_streaming):

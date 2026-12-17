@@ -1,6 +1,6 @@
 //
 //  CompanionManager.Pointing.cs
-//  OpenClicky (Windows port of CompanionManager.swift: pointing)
+//  HiKlickey (Windows port of CompanionManager.swift: pointing)
 //
 //  One shared path for every point: the ask lane's [POINT] tag, the onboarding and tour demos,
 //  the Realtime point_at tool and the Settings tour. A screenshot point is mapped onto the screen
@@ -8,13 +8,13 @@
 //  it is on a system prompt (SystemPromptGuard), and handed to the overlay.
 //
 
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Core.Settings;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Core.Settings;
 
-namespace OpenClicky.Core.Companion;
+namespace HiKlickey.Core.Companion;
 
 public sealed partial class CompanionManager
 {
@@ -145,7 +145,7 @@ public sealed partial class CompanionManager
     }
 
     /// <summary>
-    /// The Mac played an intro video here; OpenClicky runs the pointing demo once after the welcome
+    /// The Mac played an intro video here; HiKlickey runs the pointing demo once after the welcome
     /// bubble, then types the "press ctrl + win" prompt (kept under the Mac's name).
     /// </summary>
     public void SetupOnboardingVideo()

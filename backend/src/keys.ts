@@ -1,7 +1,7 @@
 import type { Env } from "./env.js";
 
-export const OPENAI_KEY_HEADER = "x-openclicky-openai-key";
-export const ANTHROPIC_KEY_HEADER = "x-openclicky-anthropic-key";
+export const OPENAI_KEY_HEADER = "x-HiKlickey-openai-key";
+export const ANTHROPIC_KEY_HEADER = "x-HiKlickey-anthropic-key";
 
 export interface ProviderKeys {
   /** True when the request brought its own OpenAI key: use it, meter nothing. */

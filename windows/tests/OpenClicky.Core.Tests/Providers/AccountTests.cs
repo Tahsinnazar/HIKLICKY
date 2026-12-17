@@ -4,12 +4,12 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Providers;
-using static OpenClicky.Core.Providers.OpenClickyAuthSession;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Providers;
+using static HiKlickey.Core.Providers.HiKlickeyAuthSession;
 
-namespace OpenClicky.Core.Tests.Providers;
+namespace HiKlickey.Core.Tests.Providers;
 
 public sealed class AccountAuthTests
 {
@@ -226,7 +226,7 @@ public sealed class AccountProfileTests
     public void CurrentReadsThePersistedPlan()
     {
         var preferences = Preferences.InMemory();
-        var settings = new OpenClickyShellSettings { Token = "jwt" };
+        var settings = new HiKlickeyShellSettings { Token = "jwt" };
         Assert.Equal(AccountKind.OwnKeys, AccountCapabilities.Current(settings, preferences).Kind);
         preferences.Set(AccountProfileStore.PlanKey, "grant");
         Assert.Equal(AccountKind.Account, AccountCapabilities.Current(settings, preferences).Kind);
@@ -265,7 +265,7 @@ public sealed class AccountProfileTests
         Assert.False(Summary("grant", onPlan: true).IsSwitchedOff);
         Assert.False(Summary("grant", onPlan: false, blocked: true).IsSwitchedOff);
         Assert.False(Summary("unmetered", onPlan: true).IsSwitchedOff);
-        Assert.Equal("this login isn't switched on for openclicky yet. write to hello@flowsxr.com, or use your own key.", BillingSummary.SwitchedOffMessage);
+        Assert.Equal("this login isn't switched on for HiKlickey yet. write to hello@flowsxr.com, or use your own key.", BillingSummary.SwitchedOffMessage);
     }
 
     [Fact]

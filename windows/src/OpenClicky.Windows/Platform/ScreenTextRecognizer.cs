@@ -1,11 +1,11 @@
 using System.Runtime.InteropServices.WindowsRuntime;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Platform;
 using Windows.Globalization;
 using Windows.Graphics.Imaging;
 using Windows.Media.Ocr;
 using Windows.Storage.Streams;
 
-namespace OpenClicky.Windows.Platform;
+namespace HiKlickey.Windows.Platform;
 
 /// <summary>
 /// Windows.Media.Ocr on a capture upscaled 2× (UI captions are ~11 px tall at 1280 px), boxes mapped

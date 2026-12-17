@@ -1,6 +1,6 @@
 //
 //  SarvamTranscriptionProviders.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Sarvam as a transcription engine behind the shared provider protocol. Streaming first: the
 //  socket hears 16 kHz audio as it is captured and answers with transcript pieces, so words show
@@ -21,7 +21,7 @@ final class SarvamTranscriptionProvider: BuddyTranscriptionProvider {
     private let key: () -> String?
     private let language: () -> DictationLanguage
 
-    init(key: @escaping () -> String? = { OpenClickyConfiguration.settings.sarvamKey },
+    init(key: @escaping () -> String? = { HiKlickeyConfiguration.settings.sarvamKey },
          language: @escaping () -> DictationLanguage) {
         self.key = key
         self.language = language
@@ -95,7 +95,7 @@ final class SarvamStreamingSession: NSObject, BuddyStreamingTranscriptionSession
 
     private let state = OSAllocatedUnfairLock(initialState: State())
     private let converter = BuddyPCM16AudioConverter(targetSampleRate: Double(SarvamSpeechClient.sampleRate))
-    private let sendQueue = DispatchQueue(label: "org.openclicky.sarvam.stream")
+    private let sendQueue = DispatchQueue(label: "org.HiKlickey.sarvam.stream")
     private let onTranscriptUpdate: (String) -> Void
     private let onFinalTranscriptReady: (String) -> Void
     private let onError: (Error) -> Void

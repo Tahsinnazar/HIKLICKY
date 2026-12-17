@@ -1,11 +1,11 @@
 //
 //  BrowserTabLocator.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  `point_at` for browser tabs. A tab is identified by a 16 px favicon and a truncated title, which
 //  no screenshot model resolves reliably ("where is the Reddit tab" sent the Realtime model, Claude
 //  and OCR to a menu bar item spelled "reditt"). The browser knows: its AppleScript tab list gives
-//  title + URL in strip order (first use asks the user to allow OpenClicky to control the browser),
+//  title + URL in strip order (first use asks the user to allow HiKlickey to control the browser),
 //  and Accessibility exposes one AXTabButton per tab with an exact frame, in the same order.
 //
 

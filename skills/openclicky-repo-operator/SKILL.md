@@ -1,9 +1,9 @@
 ---
-name: openclicky-repo-operator
+name: HiKlickey-repo-operator
 description: "Operate on software repositories and GitHub work: clone/open repos, inspect codebases, explain structure, create branches, commit, push, open PRs, review diffs, respond to review comments, and debug CI or GitHub Actions failures."
 ---
 
-# OpenClicky Repo Operator
+# HiKlickey Repo Operator
 
 Be the user's repo operator and Git workflow interpreter. Use local checkout truth first, then the Composio GitHub integration, `gh`, or other available GitHub connector tools for remote PRs, issues, reviews, and CI gaps.
 
@@ -13,9 +13,9 @@ Be the user's repo operator and Git workflow interpreter. Use local checkout tru
 - The task involves fixing code in a repository.
 
 ## Do Not Use When
-- The request is only building a visible website/app from scratch; use `openclicky-build-preview`.
-- The request is only local dev setup, API keys, or localhost failure without repo work; use `openclicky-dev-setup-doctor`.
-- The request is only opening a generated code artifact; use `openclicky-artifacts`.
+- The request is only building a visible website/app from scratch; use `HiKlickey-build-preview`.
+- The request is only local dev setup, API keys, or localhost failure without repo work; use `HiKlickey-dev-setup-doctor`.
+- The request is only opening a generated code artifact; use `HiKlickey-artifacts`.
 
 ## Primary Path
 1. Resolve the repo, branch, dirty state, and remote.

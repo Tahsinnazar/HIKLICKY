@@ -31,7 +31,7 @@ describe("requireAccount", () => {
   });
 
   it("lets BYOK requests reach any route", async () => {
-    const res = await appWith(new MemorySpendLedger()).request("/v1/responses", { method: "POST", headers: { "x-openclicky-openai-key": "sk-own" } });
+    const res = await appWith(new MemorySpendLedger()).request("/v1/responses", { method: "POST", headers: { "x-HiKlickey-openai-key": "sk-own" } });
     expect(res.status).toBe(200);
   });
 

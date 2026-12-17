@@ -1,5 +1,5 @@
-// Ports the OpenClickyShellSettings struct of OpenClickyConfiguration.swift: the fields of
-// %USERPROFILE%\.openclicky\shell.json, the file the `openclicky` CLI and the Mac app share. Same
+// Ports the HiKlickeyShellSettings struct of HiKlickeyConfiguration.swift: the fields of
+// %USERPROFILE%\.HiKlickey\shell.json, the file the `HiKlickey` CLI and the Mac app share. Same
 // keys, same defaults; an optional that is null is left out of the file, as Swift's encoder does.
 // A field missing from the file takes its default (a short, hand-written shell.json is normal);
 // a field of the wrong type fails the read, so a mistake is reported instead of quietly replaced.
@@ -7,20 +7,20 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace OpenClicky.Core.Configuration;
+namespace HiKlickey.Core.Configuration;
 
-public sealed class OpenClickyShellSettings
+public sealed class HiKlickeyShellSettings
 {
-    /// <summary>Command used to run the CLI, e.g. ["openclicky"] or ["node", "C:\\path\\agent\\dist\\cli.js"].</summary>
-    [JsonPropertyName("cliCommand")] public List<string> CliCommand { get; set; } = ["openclicky"];
+    /// <summary>Command used to run the CLI, e.g. ["HiKlickey"] or ["node", "C:\\path\\agent\\dist\\cli.js"].</summary>
+    [JsonPropertyName("cliCommand")] public List<string> CliCommand { get; set; } = ["HiKlickey"];
 
     /// <summary>The hosted backend by default; a self-hosted backend is one line (`http://localhost:8787`).</summary>
-    [JsonPropertyName("backendUrl")] public string BackendUrl { get; set; } = OpenClickyConfiguration.HostedBackendUrl;
+    [JsonPropertyName("backendUrl")] public string BackendUrl { get; set; } = HiKlickeyConfiguration.HostedBackendUrl;
 
     [JsonPropertyName("token")] public string Token { get; set; } = "";
 
     /// <summary>Working directory for agent runs (created on demand).</summary>
-    [JsonPropertyName("workspace")] public string Workspace { get; set; } = OpenClickyPaths.DefaultWorkspace;
+    [JsonPropertyName("workspace")] public string Workspace { get; set; } = HiKlickeyPaths.DefaultWorkspace;
 
     [JsonPropertyName("model")] public string Model { get; set; } = "";
     [JsonPropertyName("voiceSeconds")] public int VoiceSeconds { get; set; } = 5;
@@ -28,7 +28,7 @@ public sealed class OpenClickyShellSettings
     /// <summary>"openai" (via the backend, default), "assemblyai", or "apple" (the offline engine).</summary>
     [JsonPropertyName("transcriptionProvider")] public string? TranscriptionProvider { get; set; }
 
-    /// <summary>The language OpenClicky speaks and transcribes ("en", "hi"). Unset is English.</summary>
+    /// <summary>The language HiKlickey speaks and transcribes ("en", "hi"). Unset is English.</summary>
     [JsonPropertyName("language")] public string? Language { get; set; }
 
     /// <summary>Opt in to launching at login.</summary>
@@ -115,7 +115,7 @@ public sealed class OpenClickyShellSettings
     /// "yesOrNoFirst"; null for none.</summary>
     [JsonPropertyName("answerStyle")] public List<string>? AnswerStyle { get; set; }
 
-    /// <summary>What the assistant is called ("Dyna"); null is OpenClicky (AssistantName).</summary>
+    /// <summary>What the assistant is called ("Dyna"); null is HiKlickey (AssistantName).</summary>
     [JsonPropertyName("assistantName")] public string? AssistantName { get; set; }
 
     /// <summary>Who answers questions: null or "auto" picks in ProviderRouter's order; else an AnswerSource raw value.</summary>
@@ -170,9 +170,9 @@ public sealed class OpenClickyShellSettings
     [JsonPropertyName("accountEmail")] public string? AccountEmail { get; set; }
 
     /// <summary>A deep copy (Swift's struct value semantics).</summary>
-    public OpenClickyShellSettings Clone()
+    public HiKlickeyShellSettings Clone()
     {
-        var copy = (OpenClickyShellSettings)MemberwiseClone();
+        var copy = (HiKlickeyShellSettings)MemberwiseClone();
         copy.CliCommand = [.. CliCommand];
         copy.WritableRoots = WritableRoots is null ? null : [.. WritableRoots];
         copy.AnswerStyle = AnswerStyle is null ? null : [.. AnswerStyle];
@@ -190,11 +190,11 @@ public sealed class OpenClickyShellSettings
     };
 
     /// <summary>Decodes shell.json's text. Throws JsonException for a field of the wrong kind.</summary>
-    public static OpenClickyShellSettings Decode(string json)
+    public static HiKlickeyShellSettings Decode(string json)
     {
-        var decoded = JsonSerializer.Deserialize<OpenClickyShellSettings>(json, JsonOptions) ?? new OpenClickyShellSettings();
+        var decoded = JsonSerializer.Deserialize<HiKlickeyShellSettings>(json, JsonOptions) ?? new HiKlickeyShellSettings();
         // An explicit null takes the default too (Swift's decodeIfPresent).
-        var defaults = new OpenClickyShellSettings();
+        var defaults = new HiKlickeyShellSettings();
         decoded.CliCommand ??= defaults.CliCommand;
         decoded.BackendUrl ??= defaults.BackendUrl;
         decoded.Token ??= defaults.Token;

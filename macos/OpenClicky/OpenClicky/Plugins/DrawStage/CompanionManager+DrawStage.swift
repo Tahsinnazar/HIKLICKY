@@ -1,6 +1,6 @@
 //
 //  CompanionManager+DrawStage.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Draw to explain, in the ask lane: a question a picture answers ("how does a jet engine
 //  work?") goes to the person's answer model with the drawing prompt, and the reply is drawn on

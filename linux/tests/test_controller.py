@@ -1,9 +1,9 @@
 """The take state machine with a fake desktop: background work and timers run when the test says."""
 
-from openclicky_linux.controller import DictationHost, DictationTakeController, FocusedWindow, OrbModel, TakeState
-from openclicky_linux.gestures import DictationDoubleTapped, DictationPressed, DictationReleased, EscapePressed
-from openclicky_linux.recorder import SAMPLE_RATE
-from openclicky_linux.space import DictationSpace, DictionaryTerm
+from HiKlickey_linux.controller import DictationHost, DictationTakeController, FocusedWindow, OrbModel, TakeState
+from HiKlickey_linux.gestures import DictationDoubleTapped, DictationPressed, DictationReleased, EscapePressed
+from HiKlickey_linux.recorder import SAMPLE_RATE
+from HiKlickey_linux.space import DictationSpace, DictionaryTerm
 
 ONE_SECOND_OF_AUDIO = b"\x01\x00" * SAMPLE_RATE
 
@@ -84,7 +84,7 @@ def make() -> tuple[FakeDesktop, DictationTakeController, OrbModel]:
 
 def test_holding_the_key_pastes_the_formatted_words_into_the_window_from_the_press():
     desktop, controller, orb = make()
-    desktop.space = DictationSpace(dictionary=(DictionaryTerm(written="OpenClicky", heard_as=("open clicky",)),))
+    desktop.space = DictationSpace(dictionary=(DictionaryTerm(written="HiKlickey", heard_as=("open clicky",)),))
     desktop.transcript = "um, try open clicky"
     controller.handle(DictationPressed())
     assert controller.state is TakeState.LISTENING
@@ -92,7 +92,7 @@ def test_holding_the_key_pastes_the_formatted_words_into_the_window_from_the_pre
     controller.handle(DictationReleased(was_tap=False))
     assert controller.state is TakeState.FINISHING
     desktop.finish_background_work()
-    assert desktop.pasted == [("Try OpenClicky", desktop.window)]
+    assert desktop.pasted == [("Try HiKlickey", desktop.window)]
     assert controller.state is TakeState.IDLE
     assert (orb.phase, orb.message) == ("done", "moved to text box")
     for rest in desktop.pending_timers:
@@ -269,7 +269,7 @@ def test_esc_handled_while_the_words_are_delivered_wins():
 
 # MARK: a spoken question (left ctrl + left alt)
 
-from openclicky_linux.gestures import AskJoined  # noqa: E402
+from HiKlickey_linux.gestures import AskJoined  # noqa: E402
 
 
 def test_a_take_held_with_alt_goes_to_the_pointer_and_types_nothing():
@@ -328,7 +328,7 @@ def test_the_next_take_is_dictation_again():
 # MARK: Hey Clicky, tones, quiet takes, failed takes, paste last (the Mac's, ported)
 
 def test_a_take_held_with_shift_edits_the_selection_read_at_the_press():
-    from openclicky_linux.gestures import EditJoined
+    from HiKlickey_linux.gestures import EditJoined
     desktop, controller, orb = make()
     edits = []
     controller.host.read_selection = lambda done: done("hey can u send it")
@@ -376,7 +376,7 @@ def test_tones_mark_a_takes_start_stop_and_end():
 
 
 def test_a_tapped_take_ends_after_minutes_of_quiet():
-    import openclicky_linux.controller as controller_module
+    import HiKlickey_linux.controller as controller_module
     desktop, controller, orb = make()
     controller.host.quiet_minutes = lambda: 3
     clock = [1000.0]
@@ -422,7 +422,7 @@ def test_the_last_take_can_be_pasted_again():
 
 
 def test_with_accessibility_a_password_box_is_never_typed_into_and_no_box_waits_for_one():
-    from openclicky_linux.accessibility import FocusedField
+    from HiKlickey_linux.accessibility import FocusedField
     desktop, controller, orb = make()
     password = FocusedField("firefox", None, True, True, None, None, None)
     controller.host.focused_field = lambda: password

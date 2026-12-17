@@ -1,11 +1,11 @@
 //
 //  SafetyBlock.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  A question, or its answer, that the provider's own safety filter stopped. Asking again gets the
 //  same block, so it is not "something went wrong, please ask again": the ask lane says plainly that
 //  a filter stopped it and offers to explain the ideas behind it (`safetyBlockSentence`). Mirrored on
-//  Windows in OpenClicky.Core/Answers/SafetyBlock.cs.
+//  Windows in HiKlickey.Core/Answers/SafetyBlock.cs.
 //
 
 import Foundation

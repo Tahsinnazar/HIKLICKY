@@ -6,13 +6,13 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Settings;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Settings;
 using WpfUi = Wpf.Ui.Controls;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Windows.AppWindow;
+namespace HiKlickey.Windows.AppWindow;
 
 internal sealed partial class SettingsRowFactory
 {
@@ -52,7 +52,7 @@ internal sealed partial class SettingsRowFactory
     /// </summary>
     private StackPanel ProviderKeysList(string query, Action redraw)
     {
-        var shell = OpenClickyConfiguration.Settings;
+        var shell = HiKlickeyConfiguration.Settings;
         var saved = ProviderKeys.Saved(shell);
         var unsaved = ProviderKeys.Unsaved(shell, Settings.Region);
         var stack = new StackPanel();
@@ -65,7 +65,7 @@ internal sealed partial class SettingsRowFactory
             var removeButton = Ui.Button(L.T("Remove"), () =>
             {
                 if (!SheetWindow.Confirm(actions.OwnerWindow, Settings, L.F("Remove the {0} key?", provider.Title()),
-                        L.T("It’s deleted from %USERPROFILE%\\.openclicky\\shell.json. Keep a copy if you’ll need it again."), L.T("Remove"))) return;
+                        L.T("It’s deleted from %USERPROFILE%\\.HiKlickey\\shell.json. Keep a copy if you’ll need it again."), L.T("Remove"))) return;
                 SaveKey(provider, null);
                 keysState.RowStatus.Remove(provider);
                 keysState.AddStatus = L.F("{0} key removed.", provider.Title());
@@ -97,7 +97,7 @@ internal sealed partial class SettingsRowFactory
             var provider = keysState.NewProvider;
             SaveKey(provider, trimmed);
             keysState.AddStatus = null;
-            if (ProviderKeys.Unsaved(OpenClickyConfiguration.Settings, Settings.Region).FirstOrDefault() is var next) keysState.NewProvider = next;
+            if (ProviderKeys.Unsaved(HiKlickeyConfiguration.Settings, Settings.Region).FirstOrDefault() is var next) keysState.NewProvider = next;
             // Find out straight away whether it works.
             TestKey(provider, redraw);
         }
@@ -116,19 +116,19 @@ internal sealed partial class SettingsRowFactory
         var field = new WpfUi.TextBox
         {
             Width = 230, VerticalAlignment = VerticalAlignment.Center,
-            Text = Core.Answers.AnswerModelOverrides.Model(AnswerSource.OpenRouter, OpenClickyConfiguration.Settings.AnswerModels) ?? "",
+            Text = Core.Answers.AnswerModelOverrides.Model(AnswerSource.OpenRouter, HiKlickeyConfiguration.Settings.AnswerModels) ?? "",
             PlaceholderText = AnswerSource.OpenRouter.DefaultModel() ?? "",
         };
         Ui.AutomationProperties(field, "OpenRouter model");
         void Save()
         {
-            var current = OpenClickyConfiguration.Settings.AnswerModels;
+            var current = HiKlickeyConfiguration.Settings.AnswerModels;
             var updated = Core.Answers.AnswerModelOverrides.Setting(field.Text, AnswerSource.OpenRouter, current);
             var before = Core.Answers.AnswerModelOverrides.Model(AnswerSource.OpenRouter, current);
             var after = Core.Answers.AnswerModelOverrides.Model(AnswerSource.OpenRouter, updated);
             field.Text = after ?? "";
             if (before == after) return;
-            OpenClickyConfiguration.Update(shell => shell.AnswerModels = updated);
+            HiKlickeyConfiguration.Update(shell => shell.AnswerModels = updated);
             ShellSettingsRevision.NoteChanged();
         }
         field.KeyDown += (_, arguments) => { if (arguments.Key == System.Windows.Input.Key.Enter) Save(); };
@@ -140,16 +140,16 @@ internal sealed partial class SettingsRowFactory
 
     private static void SaveKey(ProviderKey provider, string? key)
     {
-        OpenClickyConfiguration.Update(shell => provider.Store(shell, key));
+        HiKlickeyConfiguration.Update(shell => provider.Store(shell, key));
         // A changed key is a changed credential: a live realtime session reconnects with it.
         // (Wired: the Mac posted credentialsChangedNotification here; the settings-file
-        // watcher raises OpenClickyConfiguration.CredentialsChanged once it sees the write, and CompanionManager reconnects.)
+        // watcher raises HiKlickeyConfiguration.CredentialsChanged once it sees the write, and CompanionManager reconnects.)
         ShellSettingsRevision.NoteChanged();
     }
 
     private void TestKey(ProviderKey provider, Action redraw)
     {
-        if (provider.SavedKey(OpenClickyConfiguration.Settings) is null) return;
+        if (provider.SavedKey(HiKlickeyConfiguration.Settings) is null) return;
         keysState.Checking.Add(provider);
         keysState.RowStatus[provider] = L.T("Checking…");
         redraw();
@@ -164,7 +164,7 @@ internal sealed partial class SettingsRowFactory
                 // A voice key is checked by having it say one word.
                 else if (provider.SpeechVoiceId() is { } voiceId) sentence = await services.Services.TestVoiceKeyAsync(voiceId);
                 // Spotify credentials are checked by looking one song up.
-                else if (provider == ProviderKey.Spotify) sentence = await Core.Actions.MusicLookup.TestCredentialsAsync(provider.SavedKey(OpenClickyConfiguration.Settings));
+                else if (provider == ProviderKey.Spotify) sentence = await Core.Actions.MusicLookup.TestCredentialsAsync(provider.SavedKey(HiKlickeyConfiguration.Settings));
                 else sentence = L.T("Saved.");
             }
             catch (Exception error)
@@ -206,14 +206,14 @@ internal sealed partial class SettingsRowFactory
 
         private void Render()
         {
-            var isOn = PlanSubscription.IsOn(plan, OpenClickyConfiguration.Settings);
+            var isOn = PlanSubscription.IsOn(plan, HiKlickeyConfiguration.Settings);
             var detail = checkSentence ?? PlanSubscription.Detail(plan, status, isOn);
             var controls = Ui.HStack(8,
                 status == PlanCliStatus.Ready ? Ui.Button(isChecking ? L.T("Testing…") : L.T("Test"), Test, isEnabled: !isChecking, toolTip: L.T("Ask it what colour a red square is")) : null,
                 status == PlanCliStatus.NotInstalled ? Ui.Button(L.T("Get It ↗"), () => Ui.OpenExternal(PlanSubscription.GetItUrl(plan))) : null,
                 Ui.Toggle(isOn, newValue =>
                 {
-                    OpenClickyConfiguration.Update(shell =>
+                    HiKlickeyConfiguration.Update(shell =>
                     {
                         if (plan == AnswerSource.ClaudeCodePlan) shell.UseClaudeCodePlan = newValue;
                         else shell.UseCodexPlan = newValue;
@@ -253,7 +253,7 @@ internal sealed partial class SettingsRowFactory
             case "account.usage.backend":
                 return new LiveContent(() =>
                 {
-                    var (detail, badge) = AccountRows.BackendEngineUsage(OpenClickyConfiguration.UsesOwnKeys, OpenClickyConfiguration.HasAccountToken);
+                    var (detail, badge) = AccountRows.BackendEngineUsage(HiKlickeyConfiguration.UsesOwnKeys, HiKlickeyConfiguration.HasAccountToken);
                     var badgeText = Ui.Text(badge, 12, SettingsLook.TextSecondary, wrap: false);
                     badgeText.FontFamily = new FontFamily("Cascadia Mono, Consolas");
                     return Ui.Card(Ui.Row(item.Title, detail, query, badgeText));
@@ -261,13 +261,13 @@ internal sealed partial class SettingsRowFactory
             case "account.backendHost":
                 return new LiveContent(() =>
                 {
-                    var button = Ui.Button(L.T("Show shell.json"), () => Ui.RevealInExplorer(OpenClickyConfiguration.SettingsFilePath), toolTip: OpenClickyConfiguration.BackendBaseUrl);
-                    return Ui.Card(Ui.Row(item.Title, OpenClickyConfiguration.BackendHostDescription, query, button));
+                    var button = Ui.Button(L.T("Show shell.json"), () => Ui.RevealInExplorer(HiKlickeyConfiguration.SettingsFilePath), toolTip: HiKlickeyConfiguration.BackendBaseUrl);
+                    return Ui.Card(Ui.Row(item.Title, HiKlickeyConfiguration.BackendHostDescription, query, button));
                 }, Changes.Shell);
             case "account.backendToken":
                 return new LiveContent(() =>
                 {
-                    var token = Ui.Text(AccountRows.MaskedToken(OpenClickyConfiguration.Token), 12, SettingsLook.TextSecondary, wrap: false);
+                    var token = Ui.Text(AccountRows.MaskedToken(HiKlickeyConfiguration.Token), 12, SettingsLook.TextSecondary, wrap: false);
                     token.FontFamily = new FontFamily("Cascadia Mono, Consolas");
                     return Ui.Card(Ui.Row(item.Title, item.Detail, query, token));
                 }, Changes.Shell);
@@ -303,7 +303,7 @@ internal sealed partial class SettingsRowFactory
 
         private void Render()
         {
-            var state = AccountRows.PlanSummary(billing.Summary, billing.ErrorText, OpenClickyConfiguration.UsesOwnKeys, OpenClickyConfiguration.HasAccountToken);
+            var state = AccountRows.PlanSummary(billing.Summary, billing.ErrorText, HiKlickeyConfiguration.UsesOwnKeys, HiKlickeyConfiguration.HasAccountToken);
             var header = new DockPanel();
             var trailing = Ui.Text(state.Trailing, 12, SettingsLook.TextSecondary, wrap: false);
             DockPanel.SetDock(trailing, Dock.Right);

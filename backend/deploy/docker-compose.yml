@@ -1,11 +1,11 @@
-# Runs on the VPS in /opt/openclicky (see scripts/deploy-backend.sh). Binds to localhost only;
-# Caddy terminates TLS for api.openclicky.org and proxies to 127.0.0.1:8787.
+# Runs on the VPS in /opt/HiKlickey (see scripts/deploy-backend.sh). Binds to localhost only;
+# Caddy terminates TLS for api.HiKlickey.org and proxies to 127.0.0.1:8787.
 services:
   backend:
-    image: openclicky-backend:latest
-    container_name: openclicky-backend
+    image: HiKlickey-backend:latest
+    container_name: HiKlickey-backend
     restart: unless-stopped
-    env_file: /opt/openclicky/backend.env
+    env_file: /opt/HiKlickey/backend.env
     ports:
       - "127.0.0.1:8787:8787"
     mem_limit: 256m

@@ -1,6 +1,6 @@
 //
 //  CustomDictationKey.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  A dictation key the person recorded ("Record a key…" in Settings → Dictation), for keyboards
 //  whose fn never reaches the Mac (many external keyboards keep fn in their own firmware). Only

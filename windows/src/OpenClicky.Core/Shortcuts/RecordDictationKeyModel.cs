@@ -1,15 +1,15 @@
 //
 //  RecordDictationKeyModel.cs
-//  OpenClicky (Windows port of Dictation/RecordDictationKeyModel.swift)
+//  HiKlickey (Windows port of Dictation/RecordDictationKeyModel.swift)
 //
 //  "Record a key…" in Settings → Dictation: takes the next key from the keyboard hook (so keys that
 //  never reach a window still record), refuses keys that type, picks a preset when the key is one,
 //  and says so when nothing has arrived after 10 s. The page runs the timer and calls TimedOut.
 //
 
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Core.Shortcuts;
+namespace HiKlickey.Core.Shortcuts;
 
 public sealed class RecordDictationKeyModel
 {

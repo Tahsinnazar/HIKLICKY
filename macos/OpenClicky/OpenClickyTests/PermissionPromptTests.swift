@@ -1,6 +1,6 @@
 //
 //  PermissionPromptTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The permission cards the notch island shows one at a time ("I need accessibility
 //  permissions." → Grant → "Drag me into the Accessibility list."): which step is asked
@@ -9,7 +9,7 @@
 
 import CoreGraphics
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 struct PermissionPromptTests {
@@ -178,7 +178,7 @@ struct PermissionPromptTests {
         #expect(spy.isDragHelperShown, "screen recording's list takes the drag too")
     }
 
-    /// The escape hatch for a stale TCC row: the list shows OpenClicky switched on, but the
+    /// The escape hatch for a stale TCC row: the list shows HiKlickey switched on, but the
     /// signature it was approved under no longer matches, so the app is still untrusted.
     @Test func resetAndRegrantIsOfferedOnlyOnAStuckAccessibilityCard() {
         let spy = Spy()

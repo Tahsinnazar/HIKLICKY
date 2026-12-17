@@ -35,7 +35,7 @@ export const DEFAULT_RUN_TIMEOUT_MS = 10 * 60 * 1000;
 
 /**
  * Interactive-shell and runtime variables Codex's own tooling expects to find set, independent of
- * anything OpenClicky configures. Derived by reading what the app-server actually shells out for:
+ * anything HiKlickey configures. Derived by reading what the app-server actually shells out for:
  * PATH/SHELL to run commands, HOME/USER for path expansion and ownership checks, TMPDIR for scratch
  * files, LANG/LC_ALL/TERM for locale-aware and interactive-looking subprocess output.
  */
@@ -64,12 +64,12 @@ const WINDOWS_ENV_ALLOWLIST = [
  * GitHub tokens, whatever else lives in the operator's shell — would otherwise be readable by every
  * command that agent runs. This carries: the shell/runtime variables above; any `NODE_*` variable
  * (NODE_OPTIONS, NODE_EXTRA_CA_CERTS, etc. — Node's own tooling, including Codex's, reads these);
- * proxy configuration; and the OpenClicky variables config.toml actually references — set explicitly
- * from `cfg` rather than trusted from the shell: `CODEX_HOME`, `OPENCLICKY_SESSION_TOKEN` (env_key
- * for model_providers.openclicky), `OPENCLICKY_OPENAI_KEY` / `OPENCLICKY_ANTHROPIC_KEY`
+ * proxy configuration; and the HiKlickey variables config.toml actually references — set explicitly
+ * from `cfg` rather than trusted from the shell: `CODEX_HOME`, `HiKlickey_SESSION_TOKEN` (env_key
+ * for model_providers.HiKlickey), `HiKlickey_OPENAI_KEY` / `HiKlickey_ANTHROPIC_KEY`
  * (env_http_headers, bring-your-own-key), and `COMPOSIO_API_KEY` (mcp_servers.composio's consumer
  * key — see codexHome.ts). Provider keys (OPENAI_API_KEY, ANTHROPIC_API_KEY, …) are never on this
- * list: Codex must always go through the OpenClicky backend, never see them directly.
+ * list: Codex must always go through the HiKlickey backend, never see them directly.
  */
 export function buildChildEnv(cfg: AgentConfig, sourceEnv: NodeJS.ProcessEnv = process.env, platform: NodeJS.Platform = process.platform): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {};
@@ -80,10 +80,10 @@ export function buildChildEnv(cfg: AgentConfig, sourceEnv: NodeJS.ProcessEnv = p
     if (key.startsWith("NODE_") && value !== undefined) env[key] = value;
   }
   env.CODEX_HOME = cfg.codexHome;
-  env.OPENCLICKY_SESSION_TOKEN = cfg.token ?? "";
+  env.HiKlickey_SESSION_TOKEN = cfg.token ?? "";
   // Bring your own key: the Codex config forwards these as headers (env_http_headers); unset = not sent.
-  if (cfg.openaiApiKey) env.OPENCLICKY_OPENAI_KEY = cfg.openaiApiKey;
-  if (cfg.anthropicApiKey) env.OPENCLICKY_ANTHROPIC_KEY = cfg.anthropicApiKey;
+  if (cfg.openaiApiKey) env.HiKlickey_OPENAI_KEY = cfg.openaiApiKey;
+  if (cfg.anthropicApiKey) env.HiKlickey_ANTHROPIC_KEY = cfg.anthropicApiKey;
   if (cfg.composioApiKey) env.COMPOSIO_API_KEY = cfg.composioApiKey;
   return env;
 }
@@ -189,7 +189,7 @@ export class CodexAgent {
 
     await this.race(
       rpc.request("initialize", {
-        clientInfo: { name: "openclicky", title: "OpenClicky", version: readVersion() },
+        clientInfo: { name: "HiKlickey", title: "HiKlickey", version: readVersion() },
         capabilities: { experimentalApi: true },
       }),
     );
@@ -246,7 +246,7 @@ export class CodexAgent {
     const rpc = this.rpc;
     if (!rpc) throw new Error("CodexAgent.start() must be called first");
     const cwd = this.cfg.workspace;
-    if (this.configRefusal) throw new Error(`Codex refused OpenClicky's configuration, so nothing was run (${this.configRefusal})`);
+    if (this.configRefusal) throw new Error(`Codex refused HiKlickey's configuration, so nothing was run (${this.configRefusal})`);
 
     // A thread that has read the web is resumed as a web thread, whatever this run asked for.
     const access = effectiveAccess(this.cfg.access, this.cfg.codexHome, opts.threadId);

@@ -1,9 +1,9 @@
 using System.Runtime.InteropServices;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Pointing;
-using static OpenClicky.Windows.Platform.NativeMethods;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Pointing;
+using static HiKlickey.Windows.Platform.NativeMethods;
 
-namespace OpenClicky.Windows.Platform;
+namespace HiKlickey.Windows.Platform;
 
 /// <summary>EnumWindows (which walks the z-order top to bottom) + DWM frame bounds + the cloaked flag.</summary>
 public sealed class WindowList : IWindowList

@@ -1,13 +1,13 @@
 //
 //  WebSearchURLTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  `web_search`: the search page each site gets, and what counts as a query.
 //
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct WebSearchURLTests {
     @Test func eachSiteBuildsItsOwnSearchURLWithTheQueryEncoded() {

@@ -1,4 +1,4 @@
-// Port of macos/OpenClicky/OpenClicky/Dictation/SpokenNumbers.swift
+// Port of macos/HiKlickey/HiKlickey/Dictation/SpokenNumbers.swift
 //
 // Spoken English numbers written as digits, without a model: "three hundred and twenty five" →
 // "325", "fifty percent" → "50%". Some engines spell numbers out. The usual style rule decides:
@@ -6,7 +6,7 @@
 // or more become digits. A run of numbers that can't be one number ("two three four", a phone
 // number read out) is left as it was said.
 
-namespace OpenClicky.Core.Dictation;
+namespace HiKlickey.Core.Dictation;
 
 public static class SpokenNumbers
 {

@@ -1,6 +1,6 @@
 //
 //  SkillLibraryStore.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The user's skill library as the notch HUD and the talk lanes see it. Reads and writes the same
 //  files as the CLI (`agent/src/skillsLibrary.ts`):
@@ -11,7 +11,7 @@
 //
 //  App-teaching skills are read-only here and matched by frontmost app: the ones inside the app
 //  (`Contents/Resources/app-skills`), plus a local folder (a checkout's `app-skills/` or
-//  `~/.openclicky/app-skills`) whose skills add to them and win over a bundled one with the same id.
+//  `~/.HiKlickey/app-skills`) whose skills add to them and win over a bundled one with the same id.
 //
 
 import Combine
@@ -42,9 +42,9 @@ final class SkillLibraryStore: ObservableObject {
     }
 
     convenience init() {
-        self.init(userSkillsDirectory: OpenClickyConfiguration.userSkillsDirectory,
-                  appSkillsDirectory: OpenClickyConfiguration.appSkillsDirectory,
-                  bundledAppSkillsDirectory: OpenClickyConfiguration.bundledAppSkillsDirectory)
+        self.init(userSkillsDirectory: HiKlickeyConfiguration.userSkillsDirectory,
+                  appSkillsDirectory: HiKlickeyConfiguration.appSkillsDirectory,
+                  bundledAppSkillsDirectory: HiKlickeyConfiguration.bundledAppSkillsDirectory)
     }
 
     init(userSkillsDirectory: URL, appSkillsDirectory: URL, bundledAppSkillsDirectory: URL? = nil, watch: Bool = true) {
@@ -228,7 +228,7 @@ final class SkillLibraryStore: ObservableObject {
 
     private func startWatching() {
         // library/ for skills added or removed; the root for activations.json rewritten by the CLI
-        // (`openclicky skills activate|deactivate`) so the HUD toggles follow.
+        // (`HiKlickey skills activate|deactivate`) so the HUD toggles follow.
         for directory in [libraryDirectory, userSkillsDirectory] {
             let descriptor = open(directory.path, O_EVTONLY)
             guard descriptor >= 0 else { continue }

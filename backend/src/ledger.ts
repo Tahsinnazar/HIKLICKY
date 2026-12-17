@@ -12,7 +12,7 @@ export interface SpendSummary {
   spentMonthMicro: number; spentTodayMicro: number; monthlyLimitMicro: number; dailyLimitMicro: number;
   globalSpentMicro: number; globalLimitMicro: number; ttsCharsMonth: number; ttsCharsLimit: number;
   monthEnd: string; dayEnd: string; blocked: boolean;
-  /** Whether the user has an OpenClicky account row (grant spending needs one). */
+  /** Whether the user has an HiKlickey account row (grant spending needs one). */
   onPlan: boolean;
   /** The email is confirmed (Supabase no longer calls the user anonymous). */
   confirmed: boolean;

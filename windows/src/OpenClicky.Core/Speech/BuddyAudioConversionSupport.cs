@@ -3,9 +3,9 @@
 // silence gate the upload engines check before they send a take.
 
 using System.Buffers.Binary;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 /// <summary>
 /// Captured audio → PCM16 mono little-endian at <c>targetSampleRate</c> (AVAudioConverter on the Mac).

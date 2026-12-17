@@ -1,10 +1,10 @@
 //
 //  WindowMinimizer.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  "Minimize everything": every ordinary window on screen goes to the Dock through Accessibility,
 //  and "bring them back" restores exactly those. "Minimize everything but Terminal" keeps one app
-//  up, and "show just the terminal" brings back that app's windows alone. OpenClicky's own windows
+//  up, and "show just the terminal" brings back that app's windows alone. HiKlickey's own windows
 //  (the overlay, the island, the orb) and windows on other Spaces are never touched.
 //
 
@@ -41,7 +41,7 @@ nonisolated enum WindowMinimizer {
 
     // MARK: - Pure part (unit-tested)
 
-    /// Ordinary windows (layer 0, big enough to be a window) of regular apps other than OpenClicky
+    /// Ordinary windows (layer 0, big enough to be a window) of regular apps other than HiKlickey
     /// and the apps asked to stay up.
     static func windowsToMinimize(onScreen: [OnScreenWindow], regularAppPIDs: Set<pid_t>, ownPID: pid_t, keptAppPIDs: Set<pid_t> = []) -> [MinimizableWindow] {
         onScreen
@@ -107,7 +107,7 @@ nonisolated enum WindowMinimizer {
     }
 
     /// Un-minimizes every minimized window of these apps, for "show me Terminal" when it was not
-    /// OpenClicky that put Terminal in the Dock. The person named the app, so they are all wanted.
+    /// HiKlickey that put Terminal in the Dock. The person named the app, so they are all wanted.
     @MainActor
     static func restoreEveryMinimizedWindow(ofProcesses processIdentifiers: Set<pid_t>) -> Int {
         guard AXIsProcessTrusted() else { return 0 }

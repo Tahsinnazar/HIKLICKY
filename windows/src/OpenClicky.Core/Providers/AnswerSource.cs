@@ -1,11 +1,11 @@
 // Ports the AnswerSource enum of AnswerProvider.swift: the services that can answer a question,
 // as the router and Settings name them. It lives here because ProviderRouter decides on it; the
-// providers themselves (OpenClicky.Core.Answers) use this type.
+// providers themselves (HiKlickey.Core.Answers) use this type.
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Core.Providers;
+namespace HiKlickey.Core.Providers;
 
 public enum AnswerSource
 {
@@ -26,14 +26,14 @@ public enum AnswerSource
     [RawValue("customOpenAI")] CustomOpenAI,
     ClaudeCodePlan,
     CodexPlan,
-    OpenClickyAccount,
+    HiKlickeyAccount,
 }
 
 public static class AnswerSources
 {
     public static IReadOnlyList<AnswerSource> AllCases { get; } = Enum.GetValues<AnswerSource>();
 
-    /// <summary>shell.json's `answerSource` value: "anthropic", "openAI", … "openClickyAccount".</summary>
+    /// <summary>shell.json's `answerSource` value: "anthropic", "openAI", … "HiKlickeyAccount".</summary>
     public static string Id(this AnswerSource source) => source.RawValue();
 
     /// <summary>Swift's `AnswerSource(rawValue:)`.</summary>
@@ -55,7 +55,7 @@ public static class AnswerSources
         AnswerSource.CustomOpenAI => "your server",
         AnswerSource.ClaudeCodePlan => "Claude Code",
         AnswerSource.CodexPlan => "Codex",
-        AnswerSource.OpenClickyAccount => "free credits",
+        AnswerSource.HiKlickeyAccount => "free credits",
         _ => source.ToString(),
     };
 
@@ -74,7 +74,7 @@ public static class AnswerSources
         AnswerSource.CustomOpenAI => L.T("Your OpenAI-compatible server"),
         AnswerSource.ClaudeCodePlan => L.T("Claude Code (your Claude plan)"),
         AnswerSource.CodexPlan => L.T("Codex (your ChatGPT plan)"),
-        AnswerSource.OpenClickyAccount => L.T("OpenClicky free credits"),
+        AnswerSource.HiKlickeyAccount => L.T("HiKlickey free credits"),
         _ => source.ToString(),
     };
 

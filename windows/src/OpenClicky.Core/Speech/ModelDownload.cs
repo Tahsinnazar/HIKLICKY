@@ -1,6 +1,6 @@
 // Ports Sherpa/ModelDownload.swift: fetching a sherpa-onnx model archive (Kokoro's voice,
 // Parakeet's hearing): download, check against a pinned SHA-256, unpack into
-// %LOCALAPPDATA%\OpenClicky\Models. A resumable download is not worth it: a failed one is retried
+// %LOCALAPPDATA%\HiKlickey\Models. A resumable download is not worth it: a failed one is retried
 // whole, and GitHub serves both quickly. Also the conditions an automatic download waits for.
 //
 // The archives are .tar.bz2; .NET reads tar but not bzip2, so Windows' own tar.exe (bsdtar, in
@@ -12,11 +12,11 @@
 using System.Formats.Tar;
 using System.Security.Cryptography;
 using ICSharpCode.SharpZipLib.BZip2;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 public sealed record ModelDownload(Uri Url, string Sha256, long Bytes)
 {
@@ -212,7 +212,7 @@ public sealed record ModelDownload(Uri Url, string Sha256, long Bytes)
     {
         try
         {
-            var root = Path.GetPathRoot(Path.GetFullPath(path ?? Configuration.OpenClickyPaths.AppDataDirectory));
+            var root = Path.GetPathRoot(Path.GetFullPath(path ?? Configuration.HiKlickeyPaths.AppDataDirectory));
             return string.IsNullOrEmpty(root) ? 0 : new DriveInfo(root).AvailableFreeSpace;
         }
         catch (Exception error) when (error is IOException or ArgumentException or UnauthorizedAccessException)

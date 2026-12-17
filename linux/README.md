@@ -1,4 +1,4 @@
-# OpenClicky for Linux
+# HiKlickey for Linux
 
 - **Dictate:** hold **left ctrl** (where fn is on a Mac), speak, let go: your words are typed where
   your cursor is, written the way the Mac app writes them (fillers out, spoken numbers as digits,
@@ -7,7 +7,7 @@
 - **Ask:** tap **left ctrl twice** and type, or hold **left ctrl + left alt** and say it. The orange
   pointer answers in a caption (and out loud) and flies to what it is talking about; a how-to is
   guided **one step at a time**. Quick actions ("open firefox", "make a folder…") happen at once;
-  bigger tasks go to the **agent** (a Codex thread through the `openclicky` CLI) when it is installed.
+  bigger tasks go to the **agent** (a Codex thread through the `HiKlickey` CLI) when it is installed.
 - **Hey Clicky** (left ctrl + shift: "make it formal" rewrites the selection), words **typed as you
   speak** on a streaming engine, and **"rephrase this" written in place** (with Read text boxes on).
 - **Fast voice** (OpenAI Realtime) and **hands-free**, the pointer flying to each step as it is said.
@@ -29,7 +29,7 @@ testing and reviewing it.
   - Fedora: `sudo dnf install python3-gobject gtk3 pulseaudio-utils pipewire-gstreamer`
 - On **Wayland**: XWayland (on by default), and the one-time permission the setup asks for
   (`inputaccess.py`: a udev rule, installed with `pkexec`).
-- Keys or an account, set in the setup or **Settings**. They are saved in `~/.openclicky/shell.json`,
+- Keys or an account, set in the setup or **Settings**. They are saved in `~/.HiKlickey/shell.json`,
   the file the Mac app and the CLI read, and every other key in it is left alone:
   - dictation: the **offline engine** (Parakeet, downloaded in Settings), an **OpenAI key**, or the account
   - answers: the source picked in Settings → Clicky, else the first that works: an **Anthropic**,
@@ -40,13 +40,13 @@ testing and reviewing it.
 ## Run
 
 ```bash
-sh install.sh                                    # for using it: ~/.local/openclicky, then the setup
+sh install.sh                                    # for using it: ~/.local/HiKlickey, then the setup
 # or, for working on it:
 python3 -m venv --system-site-packages .venv     # system site packages: GTK comes from the distro
 .venv/bin/pip install -U pip                     # Ubuntu 22.04's pip cannot install this in place
 .venv/bin/pip install -e '.[test,offline]'
-.venv/bin/openclicky-linux --check               # what it found: session, permission, recorder, routes
-.venv/bin/openclicky-linux                       # setup on the first run; `setup` opens it again
+.venv/bin/HiKlickey-linux --check               # what it found: session, permission, recorder, routes
+.venv/bin/HiKlickey-linux                       # setup on the first run; `setup` opens it again
 ```
 
 Use the distribution's Python (`/usr/bin/python3`), not a conda or pyenv one: GTK comes with it.
@@ -67,9 +67,9 @@ walks every page and installs the launcher; the Words window searches the histor
 dictionary the Mac's way. **Wayland mode** runs on Xvfb too: kernel key events come through a pipe
 standing in for `/dev/input`, the paste is shift+insert, and a stand-in compositor takes up the
 clipboard as mutter does (and one that never does, to prove nothing stale is ever pasted).
-`OPENCLICKY_SCREENSHOT_DIR=<folder>` keeps screenshots of each scenario.
+`HiKlickey_SCREENSHOT_DIR=<folder>` keeps screenshots of each scenario.
 
-`OPENCLICKY_LIVE=1` adds the tests that spend a real key (about six requests, all about test
+`HiKlickey_LIVE=1` adds the tests that spend a real key (about six requests, all about test
 windows on the private display). With the offline models downloaded, the real-engine tests run too.
 
 ## How it is put together
@@ -80,7 +80,7 @@ windows on the private display). With the offline models downloaded, the real-en
 | `session.py` | X11 or Wayland, and which part does what in each (the table in its docstring); the windows' name and class. |
 | `x11.py` | X11: the window in front (`_NET_ACTIVE_WINDOW`, `WM_CLASS`), the paste keystroke (XTEST), the listen-only key and click watcher (RECORD), window shapes (SHAPE). |
 | `evdev.py` | Wayland: keys, clicks and "the mouse moved" from `/dev/input`, pure Python (struct + ioctl), listen-only, hot-plug; the X11 watcher's callbacks. |
-| `uinput.py` | Wayland: OpenClicky's virtual keyboard and its shift+insert. |
+| `uinput.py` | Wayland: HiKlickey's virtual keyboard and its shift+insert. |
 | `inputaccess.py` | Wayland's one-time permission: the udev rule (`uaccess` on keyboards, mice and `/dev/uinput`), through `pkexec`; `remove`. |
 | `x_selection.py` | Wayland: the clipboard and primary selection owned through XWayland, so the paste waits until the compositor has taken the words up (sent earlier, an app pasted the clipboard from before). |
 | `screencast.py` | Wayland: a question's picture through the ScreenCast portal, asked once (restore token), then about 0.1 s each, every monitor its own stream (GStreamer `pipewiresrc`). |
@@ -95,7 +95,7 @@ windows on the private display). With the offline models downloaded, the real-en
 | `lanes.py` | Which lane a question goes down (the Mac's two-tier routing): the agent through the CLI's gate, else the ask lane, offering the quick actions where the agent does not run. |
 | `ask.py` | The question + pictures to a model (own Anthropic key → Messages; OpenRouter; OpenAI; account → backend `POST /chat`), with tools; the Mac's ask prompt. |
 | `actions.py` | The quick actions (the Mac's `MacActions`): open an app, a site, make or show a folder, volume, media; typed arguments only. |
-| `agent.py` | The `openclicky` CLI: the gate, a Codex run with `--events`, resumed threads, cancel; the Mac's environment for it. |
+| `agent.py` | The `HiKlickey` CLI: the gate, a Codex run with `--events`, resumed threads, cancel; the Mac's environment for it. |
 | `guided.py` | Step by step guidance: the [NEXT] marker, which click or key finishes a step, the settle times. |
 | `pointing.py` | The `[POINT:x,y:label:screenN]` tag, monitors mouse first, the flight's arc. |
 | `pointer_view.py` | The pointer and its caption: two popup windows, click-through, sized before they show; follows the mouse on X11, rests at the top centre on Wayland and steps aside when the mouse moves. |
@@ -108,7 +108,7 @@ windows on the private display). With the offline models downloaded, the real-en
 | `languages.py` | The languages, the region and the script. |
 | `earcons.py`, `clipboard_history.py` | The tones around a take; the opt-in clipboard history. |
 | `formatter.py`, `spoken_numbers.py`, `polish.py` | The Mac's `TakeFormatter` (local pass and the model pass's checks), `SpokenNumbers`, and the polishers (OpenAI, Claude Haiku, OpenRouter, the backend's `/v1/polish`) under a 3 s limit. |
-| `space.py` | Styles by app (Mac bundle ids and Linux window classes), the dictionary and spoken shortcuts: `~/.openclicky/dictation`. |
+| `space.py` | Styles by app (Mac bundle ids and Linux window classes), the dictionary and spoken shortcuts: `~/.HiKlickey/dictation`. |
 | `history.py` | The takes in SQLite, the Mac's `TakeStore` schema. |
 | `voice.py`, `voice_helper.py`, `speech_voices.py` | Spoken answers, a sentence at a time, in Kokoro's voice, a cloud voice (OpenAI, ElevenLabs, Google, Gemini, Polly with SigV4, Sarvam, the account) decoded by GStreamer, or speech-dispatcher; a failing voice hands over to the next; played with `paplay`, else `pw-play` or `aplay`, a player that fails passed over (Ubuntu 22.04 has `pw-play` but no PipeWire speakers); muted speakers said once; the Mac's recorded notices (`recorded_voice` links to its `RecordedVoice`). |
 | `accounts.py`, `account_form.py` | The free account by email and 6-digit code, the session's refresh, sign out; the form the setup and Settings share. |
@@ -136,8 +136,8 @@ together:
 | `space.py`, `history.py` | `DictationSpace.swift`, `TakeStore.swift` | the five styles and their rules, the JSON files, the SQLite tables |
 | `transcriber.py`, `ask.py`, `lanes.py` | `ProviderRoute.swift`, `ClaudeAPI.swift`, `CompanionManager` | own key straight to its vendor; the answer order; one picture per monitor; the gate, then the agent or the ask lane with quick actions |
 | `actions.py` | `MacActions.swift` | the six actions, the closed set of folders, the sentences |
-| `agent.py` | `OpenClickyAgentClient.swift`, `OpenClickyConfiguration.cliProcessEnvironment` | the CLI's arguments and `--events`, the environment |
-| `accounts.py` | `OpenClickyAuthSession.swift`, `DeviceIdentity.swift` | `/auth/start`, `/auth/code`, `/auth/confirm`, the refresh 10 min early, the sentences, the device hash |
+| `agent.py` | `HiKlickeyAgentClient.swift`, `HiKlickeyConfiguration.cliProcessEnvironment` | the CLI's arguments and `--events`, the environment |
+| `accounts.py` | `HiKlickeyAuthSession.swift`, `DeviceIdentity.swift` | `/auth/start`, `/auth/code`, `/auth/confirm`, the refresh 10 min early, the sentences, the device hash |
 | `onboarding.py` | `FirstRunTour.swift`, `PermissionPrompt.swift` | the steps, one permission at a time, the wording |
 | `guided.py` | `GuidedSteps.swift` | the [NEXT] marker, the settle times, 120 s idle, 15 steps |
 | `offline.py`, `voice.py` | `Parakeet/`, `Kokoro/`, `Sherpa/ModelDownload.swift` | the models, URLs and SHA-256s, the helper processes |

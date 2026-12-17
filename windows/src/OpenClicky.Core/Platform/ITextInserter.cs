@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace OpenClicky.Core.Platform;
+namespace HiKlickey.Core.Platform;
 
 public enum TextInsertionOutcome
 {

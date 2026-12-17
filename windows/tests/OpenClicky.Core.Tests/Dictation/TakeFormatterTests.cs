@@ -1,10 +1,10 @@
 // Ports TakeFormatterTests.swift: the local formatting pass (spoken shortcuts, dictionary terms,
 // fillers, sentence case) and the guards around a model's answer.
 
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Tests.Dictation;
+namespace HiKlickey.Core.Tests.Dictation;
 
 public sealed class TakeFormatterTests
 {

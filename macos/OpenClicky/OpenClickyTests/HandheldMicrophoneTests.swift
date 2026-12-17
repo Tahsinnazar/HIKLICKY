@@ -1,6 +1,6 @@
 //
 //  HandheldMicrophoneTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The handheld's own microphone stands in for the person's choice only while everything that
 //  makes it usable holds; otherwise their choice is returned untouched.
@@ -8,7 +8,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 struct HandheldMicrophoneTests {

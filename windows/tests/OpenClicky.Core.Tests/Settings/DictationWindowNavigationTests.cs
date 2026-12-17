@@ -2,11 +2,11 @@
 // settings pages share one sidebar; every entry point lands on the page it asks for, a settings
 // search gives way to a page; and the window follows the Appearance setting now and when it changes.
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Settings;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Settings;
 
-namespace OpenClicky.Core.Tests.Settings;
+namespace HiKlickey.Core.Tests.Settings;
 
 public sealed class DictationWindowNavigationTests
 {

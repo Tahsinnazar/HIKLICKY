@@ -1,6 +1,6 @@
 //
 //  ClaudeUsage.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Claude's plan limits for the Coding agents component, read with the sign-in Claude Code
 //  already keeps in the Keychain: two windows (5 hours, 7 days), each a fraction and a reset

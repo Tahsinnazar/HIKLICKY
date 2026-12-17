@@ -1,6 +1,6 @@
 //
 //  TeacherBoardPlacement.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Where a lesson is drawn: the largest empty stretch of the screen the student is looking at
 //  (the white margins beside a Google results page), found on the screenshot the question already

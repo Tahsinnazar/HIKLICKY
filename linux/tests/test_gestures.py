@@ -1,4 +1,4 @@
-from openclicky_linux.gestures import (
+from HiKlickey_linux.gestures import (
     DictationDoubleTapped, DictationGestureRecognizer, DictationPressed, DictationReleased, EscapePressed,
 )
 
@@ -44,7 +44,7 @@ def test_escape_is_reported():
 
 # MARK: left ctrl, shared with the ask box (the default)
 
-from openclicky_linux.gestures import AskJoined, HoldStarted, TextComposerRequested  # noqa: E402
+from HiKlickey_linux.gestures import AskJoined, HoldStarted, TextComposerRequested  # noqa: E402
 
 
 def shared() -> DictationGestureRecognizer:
@@ -134,7 +134,7 @@ def test_right_ctrl_still_listens_at_once_and_alt_still_asks():
 
 
 def test_shift_with_the_dictation_key_makes_the_take_an_edit():
-    from openclicky_linux.gestures import EditJoined
+    from HiKlickey_linux.gestures import EditJoined
     recognizer = DictationGestureRecognizer()
     assert recognizer.edit_key_down() == []
     assert recognizer.dictation_key_down(10.0) == [DictationPressed(edit=True)]

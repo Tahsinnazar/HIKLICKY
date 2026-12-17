@@ -1,4 +1,4 @@
-"""The voice's helper process: `python -m openclicky_linux.voice_helper <Kokoro model folder>`.
+"""The voice's helper process: `python -m HiKlickey_linux.voice_helper <Kokoro model folder>`.
 
 Loads Kokoro once with the Mac app's settings (`KokoroEngine.swift`: the model, its voices, tokens,
 espeak-ng data, dictionary and the English and Mandarin lexicons), then answers one JSON line per

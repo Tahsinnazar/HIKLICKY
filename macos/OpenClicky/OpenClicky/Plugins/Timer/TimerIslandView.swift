@@ -1,6 +1,6 @@
 //
 //  TimerIslandView.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The Timer component: a focus/break cycle or a stopwatch, the time large, the phase above it,
 //  start/pause and reset on the right, the mode switch on top.

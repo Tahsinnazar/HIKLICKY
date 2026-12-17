@@ -11,7 +11,7 @@
 # Exits 0 when the feed is fine (or was repaired), 1 when it is broken and was not repaired.
 set -euo pipefail
 
-REPO="${GITHUB_REPOSITORY:-prasanthsasikumar/openclicky}"
+REPO="${GITHUB_REPOSITORY:-prasanthsasikumar/HiKlickey}"
 CHECK_ONLY=false
 [[ "${1:-}" == "--check" ]] && CHECK_ONLY=true
 FEED="https://github.com/$REPO/releases/latest/download/appcast.xml"

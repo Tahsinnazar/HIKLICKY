@@ -1,6 +1,6 @@
 //
 //  ScrollFollowSmoke.cs
-//  OpenClicky (Windows; no Swift twin yet)
+//  HiKlickey (Windows; no Swift twin yet)
 //
 //  The drawing stage's smoke with --scroll <folder>: do marks pointing at the screen follow it when it
 //  scrolls? A test page opens on the left of the cursor's screen (a header that stays put over 120
@@ -11,7 +11,7 @@
 //  log for the run. Line 20 and its ring should have gone up together, the highlight on line 4 gone
 //  with its line, and the header's label stayed.
 //
-//    OpenClicky --openclicky-drawstage-smoke --scroll <folder>
+//    HiKlickey --HiKlickey-drawstage-smoke --scroll <folder>
 //
 
 using System.Drawing;
@@ -20,12 +20,12 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Plugins.DrawStage;
-using OpenClicky.Windows.Platform;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Plugins.DrawStage;
+using HiKlickey.Windows.Platform;
 
-namespace OpenClicky.Windows.Plugins.DrawStage;
+namespace HiKlickey.Windows.Plugins.DrawStage;
 
 internal static class ScrollFollowSmoke
 {
@@ -163,7 +163,7 @@ internal static class ScrollFollowSmoke
         grid.Children.Add(scroller);
         return new Window
         {
-            Title = "OpenClicky scroll test",
+            Title = "HiKlickey scroll test",
             Content = grid,
             WindowStyle = WindowStyle.ToolWindow,
             ShowActivated = false,

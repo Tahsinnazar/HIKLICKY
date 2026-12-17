@@ -18,12 +18,12 @@
 // where its audio may go.
 
 using CommunityToolkit.Mvvm.ComponentModel;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Shortcuts;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Shortcuts;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Core.Dictation;
+namespace HiKlickey.Core.Dictation;
 
 /// <summary>Which speech engine turns a take into words.</summary>
 public enum DictationEngineChoice
@@ -39,8 +39,8 @@ public enum DictationEngineChoice
     Offline,
     /// <summary>Sarvam's Saaras, with the user's own key (`sarvamKey` in shell.json).</summary>
     Sarvam,
-    /// <summary>The OpenClicky backend (an account or the user's own OpenAI key).</summary>
-    [RawValue("openclicky")] OpenClicky,
+    /// <summary>The HiKlickey backend (an account or the user's own OpenAI key).</summary>
+    [RawValue("HiKlickey")] HiKlickey,
     /// <summary>AssemblyAI streaming through a backend-minted token.</summary>
     [RawValue("assemblyai")] AssemblyAI,
     /// <summary>The person's own speech server (Ollama, Speaches, LocalAI…; Settings → Clicky → Your models), hearing
@@ -66,7 +66,7 @@ public static class DictationEngineChoices
         DictationEngineChoice.Offline => L.T("Windows speech"),
         DictationEngineChoice.Parakeet => "Parakeet",
         DictationEngineChoice.Sarvam => "Sarvam",
-        DictationEngineChoice.OpenClicky => "OpenClicky",
+        DictationEngineChoice.HiKlickey => "HiKlickey",
         DictationEngineChoice.Server => "Speech server",
         _ => "AssemblyAI",
     };
@@ -95,7 +95,7 @@ public static class DictationEngineChoices
         DictationEngineChoice.Offline => "windows",
         DictationEngineChoice.Moonshine or DictationEngineChoice.Parakeet => "this pc",
         DictationEngineChoice.Sarvam => "sarvam",
-        DictationEngineChoice.OpenClicky => "openai",
+        DictationEngineChoice.HiKlickey => "openai",
         DictationEngineChoice.Server => "your speech server",
         _ => "assemblyai",
     };
@@ -107,9 +107,9 @@ public static class DictationEngineChoices
         DictationEngineChoice.Offline => L.T("Windows speech recognition"),
         DictationEngineChoice.Parakeet => L.T("Parakeet, on this PC"),
         DictationEngineChoice.Sarvam => "Sarvam",
-        DictationEngineChoice.OpenClicky => L.T("OpenAI, via OpenClicky"),
+        DictationEngineChoice.HiKlickey => L.T("OpenAI, via HiKlickey"),
         DictationEngineChoice.Server => "Your speech server",
-        _ => L.T("AssemblyAI, via OpenClicky"),
+        _ => L.T("AssemblyAI, via HiKlickey"),
     };
 
     /// <summary>The title of the "how to dictate" row on the Your words page.</summary>
@@ -126,7 +126,7 @@ public static class DictationEngineChoices
         DictationEngineChoice.Offline => L.T("May use Microsoft online"),
         DictationEngineChoice.Moonshine or DictationEngineChoice.Parakeet => L.T("Private · offline"),
         DictationEngineChoice.Sarvam => L.T("Audio goes to Sarvam"),
-        DictationEngineChoice.OpenClicky => L.T("Audio goes to OpenAI"),
+        DictationEngineChoice.HiKlickey => L.T("Audio goes to OpenAI"),
         DictationEngineChoice.Server => "Audio goes to your server",
         _ => L.T("Audio goes to AssemblyAI"),
     };
@@ -137,23 +137,23 @@ public static class DictationEngineChoices
         DictationEngineChoice.Offline => L.T("Windows speech recognition hears you. With Windows’ online speech recognition on, it may use Microsoft’s online speech service."),
         DictationEngineChoice.Moonshine or DictationEngineChoice.Parakeet => L.T("Your voice stays on this PC."),
         DictationEngineChoice.Sarvam => L.T("Audio goes to Sarvam with your key."),
-        DictationEngineChoice.OpenClicky => L.T("Audio goes to OpenAI through the OpenClicky backend."),
+        DictationEngineChoice.HiKlickey => L.T("Audio goes to OpenAI through the HiKlickey backend."),
         DictationEngineChoice.Server => "Audio goes to your own speech server, and nowhere else.",
-        _ => L.T("Audio goes to AssemblyAI through the OpenClicky backend."),
+        _ => L.T("Audio goes to AssemblyAI through the HiKlickey backend."),
     };
 
     /// <summary>What the engine does and what it needs, under its name in Settings.</summary>
     public static string SettingsDetail(this DictationEngineChoice choice) => choice switch
     {
-        DictationEngineChoice.Moonshine => L.T("A small model that comes with OpenClicky. Works the moment it’s installed, and nothing leaves this PC. English only."),
+        DictationEngineChoice.Moonshine => L.T("A small model that comes with HiKlickey. Works the moment it’s installed, and nothing leaves this PC. English only."),
         DictationEngineChoice.Offline => L.T("Windows’ own recogniser. No key, no account. When online speech recognition is on in Windows settings (privacy & security, speech), it may use Microsoft’s online speech service."),
         DictationEngineChoice.Parakeet => ParakeetFacts.IsRecommendedForThisPC
             ? L.F("Far more accurate than Windows speech recognition, and nothing leaves this PC. English and 24 European languages. A {0} download.", ParakeetFacts.DownloadSizeText)
             : L.F("NVIDIA’s open model, offline. English and 24 European languages. A {0} download.", ParakeetFacts.DownloadSizeText),
         DictationEngineChoice.Sarvam => L.T("Saaras hears eleven Indian languages. Billed by Sarvam to your key."),
-        DictationEngineChoice.OpenClicky => L.T("Needs an OpenClicky account or your own OpenAI key."),
+        DictationEngineChoice.HiKlickey => L.T("Needs an HiKlickey account or your own OpenAI key."),
         DictationEngineChoice.Server => "Ollama, Speaches or another server of yours, on this PC or your network, with a model that hears (Whisper, Gemma 4). Set it up under Clicky → Your models.",
-        _ => L.T("Words appear as you speak. Needs the OpenClicky backend."),
+        _ => L.T("Words appear as you speak. Needs the HiKlickey backend."),
     };
 
     /// <summary>The short note on the right of the engine in Settings while it can't be used yet.</summary>
@@ -163,7 +163,7 @@ public static class DictationEngineChoices
         DictationEngineChoice.Offline => "",
         DictationEngineChoice.Parakeet => L.T("Not downloaded"),
         DictationEngineChoice.Sarvam => L.T("Needs a key"),
-        DictationEngineChoice.OpenClicky => L.T("Needs account"),
+        DictationEngineChoice.HiKlickey => L.T("Needs account"),
         DictationEngineChoice.Server => "Not set up",
         _ => L.T("Needs backend"),
     };
@@ -180,7 +180,7 @@ public static class DictationEngineChoices
             DictationEngineChoice.Moonshine => [.. onDeviceKeywords, "moonshine", "built in", "bundled", "model", "english"],
             DictationEngineChoice.Parakeet => [.. onDeviceKeywords, "parakeet", "nvidia", "download", "model"],
             DictationEngineChoice.Sarvam => ["sarvam", "saaras", "key", "api key", "indian", "hindi"],
-            DictationEngineChoice.OpenClicky => [.. onDeviceKeywords, "openai", "openclicky", "account", "backend"],
+            DictationEngineChoice.HiKlickey => [.. onDeviceKeywords, "openai", "HiKlickey", "account", "backend"],
             DictationEngineChoice.Server => ["local", "private", "server", "self-hosted", "ollama", "speaches", "whisper", "gemma", "network"],
             _ => [.. onDeviceKeywords, "assemblyai", "streaming", "backend"],
         };
@@ -218,11 +218,11 @@ public static class ParakeetFacts
     /// <summary>Whether it hears `bareLanguageCode` (null: auto-detect, which Parakeet does itself).</summary>
     public static bool Hears(string? bareLanguageCode) => bareLanguageCode is null || LanguageCodes.Contains(bareLanguageCode);
 
-    /// <summary>%LOCALAPPDATA%\OpenClicky\Models\Parakeet\&lt;model&gt;.</summary>
+    /// <summary>%LOCALAPPDATA%\HiKlickey\Models\Parakeet\&lt;model&gt;.</summary>
     public static string ModelFolder => Path.Combine(Folder, ModelFolderName);
 
-    /// <summary>%LOCALAPPDATA%\OpenClicky\Models\Parakeet (what a download unpacks into and a removal deletes).</summary>
-    public static string Folder => Path.Combine(OpenClickyPaths.ModelsDirectory, "Parakeet");
+    /// <summary>%LOCALAPPDATA%\HiKlickey\Models\Parakeet (what a download unpacks into and a removal deletes).</summary>
+    public static string Folder => Path.Combine(HiKlickeyPaths.ModelsDirectory, "Parakeet");
 
     /// <summary>The files a working model folder has.</summary>
     public static IReadOnlyList<string> ModelFileNames { get; } = ["encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt"];
@@ -402,7 +402,7 @@ public sealed class DictationSettings : ObservableObject
         public const string KeepMemoryOnThisMac = "dictation.keepMemoryOnThisMac";
         public const string RetainFailedTakeAudio = "dictation.retainFailedTakeAudio";
         public const string ReadNearbyText = "dictation.readNearbyText";
-        public const string PauseBeforeSendingScreen = "openclicky.ask.pauseBeforeSendingScreen";
+        public const string PauseBeforeSendingScreen = "HiKlickey.ask.pauseBeforeSendingScreen";
         public const string HasCompletedDictationOnboarding = "dictation.onboarded";
         public const string PreferredMicrophoneUID = "dictation.preferredMicrophoneUID";    }
 
@@ -543,7 +543,7 @@ public sealed class DictationSettings : ObservableObject
     {
         ApplyAccountPolishDefault(AccountCapabilities.Current(preferences: defaults).Kind);
         void Reapply() => ApplyAccountPolishDefault(AccountCapabilities.Current(preferences: defaults).Kind);
-        OpenClickyConfiguration.CredentialsChanged += Reapply;
+        HiKlickeyConfiguration.CredentialsChanged += Reapply;
         AccountProfileStore.ProfileChanged += Reapply;
     }
 
@@ -720,9 +720,9 @@ public sealed class DictationSettings : ObservableObject
     // MARK: general
 
     /// <summary>
-    /// Which options the settings offer (AppRegion). Always the world since 2026-10-30: OpenClicky
+    /// Which options the settings offer (AppRegion). Always the world since 2026-10-30: HiKlickey
     /// no longer offers India its own set, so the Region choice is gone. An option already in use
-    /// (Sarvam, an Indian language) stays offered. The old `openclicky.region` value is ignored.
+    /// (Sarvam, an Indian language) stays offered. The old `HiKlickey.region` value is ignored.
     /// </summary>
     public AppRegion Region => AppRegion.World;
 

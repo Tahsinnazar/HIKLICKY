@@ -1,8 +1,8 @@
-"""Start OpenClicky when you log in: the freedesktop autostart entry every desktop reads
-(Xfce, KDE, GNOME, MATE, Cinnamon), `$XDG_CONFIG_HOME/autostart/openclicky.desktop`. Settings
+"""Start HiKlickey when you log in: the freedesktop autostart entry every desktop reads
+(Xfce, KDE, GNOME, MATE, Cinnamon), `$XDG_CONFIG_HOME/autostart/HiKlickey.desktop`. Settings
 switches it on and off; nothing else writes there.
 
-`install_launcher` puts OpenClicky in the applications menu too (`~/.local/share/applications`,
+`install_launcher` puts HiKlickey in the applications menu too (`~/.local/share/applications`,
 with the pointer as its icon), as the Mac app sits in Applications: the first-run setup does it.
 """
 
@@ -13,7 +13,7 @@ import shutil
 import sys
 from pathlib import Path
 
-DESKTOP_FILE_NAME = "openclicky.desktop"
+DESKTOP_FILE_NAME = "HiKlickey.desktop"
 
 
 def autostart_path() -> Path:
@@ -30,26 +30,26 @@ def _quoted(argument: str) -> str:
 
 
 def launch_command() -> str:
-    """How this copy of OpenClicky starts: its own `openclicky-linux` beside the Python running it
+    """How this copy of HiKlickey starts: its own `HiKlickey-linux` beside the Python running it
     (a virtualenv's bin), else the one on PATH, else this Python with `-m`."""
-    beside_python = Path(sys.executable).with_name("openclicky-linux")
+    beside_python = Path(sys.executable).with_name("HiKlickey-linux")
     if beside_python.exists():
         return _quoted(str(beside_python))
-    on_path = shutil.which("openclicky-linux")
+    on_path = shutil.which("HiKlickey-linux")
     if on_path:
         return _quoted(on_path)
-    return f"{_quoted(sys.executable)} -m openclicky_linux"
+    return f"{_quoted(sys.executable)} -m HiKlickey_linux"
 
 
 def desktop_entry(command: str) -> str:
     return "\n".join([
         "[Desktop Entry]",
         "Type=Application",
-        "Name=OpenClicky",
+        "Name=HiKlickey",
         "Comment=Dictation and a pointer that answers questions about your screen",
         f"Exec={command}",
-        "Icon=openclicky",
-        "StartupWMClass=OpenClicky",
+        "Icon=HiKlickey",
+        "StartupWMClass=HiKlickey",
         "Terminal=false",
         "X-GNOME-Autostart-enabled=true",
         "",
@@ -83,7 +83,7 @@ def launcher_path() -> Path:
 
 
 def icon_path() -> Path:
-    return data_home() / "icons" / "hicolor" / "256x256" / "apps" / "openclicky.png"
+    return data_home() / "icons" / "hicolor" / "256x256" / "apps" / "HiKlickey.png"
 
 
 def launcher_entry(command: str) -> str:
@@ -92,7 +92,7 @@ def launcher_entry(command: str) -> str:
 
 
 def install_launcher() -> None:
-    """OpenClicky in the applications menu, with its icon (drawn from the pointer's own triangle)."""
+    """HiKlickey in the applications menu, with its icon (drawn from the pointer's own triangle)."""
     from .windows import pointer_icon
 
     icon = icon_path()

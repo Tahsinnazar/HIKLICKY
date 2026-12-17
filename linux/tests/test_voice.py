@@ -10,8 +10,8 @@ import wave
 
 import pytest
 
-from openclicky_linux import offline, voice
-from openclicky_linux.config import LinuxSettings, load_settings, save_settings
+from HiKlickey_linux import offline, voice
+from HiKlickey_linux.config import LinuxSettings, load_settings, save_settings
 
 
 def test_the_first_sentence_is_spoken_alone_then_pieces_of_at_least_120_characters():

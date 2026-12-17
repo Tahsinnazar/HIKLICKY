@@ -1,6 +1,6 @@
 //
 //  AssemblyAIStreamingTranscriptionProvider.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Streaming AI transcription provider backed by AssemblyAI's websocket API.
 //
@@ -17,14 +17,14 @@ struct AssemblyAIStreamingTranscriptionProviderError: LocalizedError {
 }
 
 final class AssemblyAIStreamingTranscriptionProvider: BuddyTranscriptionProvider {
-    /// The OpenClicky backend's endpoint that mints a short-lived AssemblyAI streaming token on
-    /// OpenClicky's own AssemblyAI key. That key never leaves the server.
-    private static var tokenProxyURL: String { "\(OpenClickyConfiguration.backendBaseURL)/transcribe-token" }
+    /// The HiKlickey backend's endpoint that mints a short-lived AssemblyAI streaming token on
+    /// HiKlickey's own AssemblyAI key. That key never leaves the server.
+    private static var tokenProxyURL: String { "\(HiKlickeyConfiguration.backendBaseURL)/transcribe-token" }
 
     let displayName = "AssemblyAI"
     let requiresSpeechRecognitionPermission = false
 
-    /// The token is minted on OpenClicky's own AssemblyAI key, so this needs an account; an own key does not cover it.
+    /// The token is minted on HiKlickey's own AssemblyAI key, so this needs an account; an own key does not cover it.
     var isConfigured: Bool { unavailableExplanation == nil }
     var unavailableExplanation: String? {
         ProviderRouter.route(for: .assemblyAIStreaming, credentials: ProviderRouter.currentCredentials()).unavailableSentence
@@ -77,7 +77,7 @@ final class AssemblyAIStreamingTranscriptionProvider: BuddyTranscriptionProvider
             throw error
         }
         // Log only that a token was obtained, never any part of its value — this reaches
-        // ~/Library/Logs/OpenClicky/app.log, which is not a safe place for even a credential prefix.
+        // ~/Library/Logs/HiKlickey/app.log, which is not a safe place for even a credential prefix.
         print("🎙️ AssemblyAI: fetched temporary token (\(temporaryToken.count) chars)")
 
         let session = AssemblyAIStreamingTranscriptionSession(
@@ -93,7 +93,7 @@ final class AssemblyAIStreamingTranscriptionProvider: BuddyTranscriptionProvider
         return session
     }
 
-    /// Asks the OpenClicky backend (`POST /transcribe-token`, account only) for a short-lived AssemblyAI token.
+    /// Asks the HiKlickey backend (`POST /transcribe-token`, account only) for a short-lived AssemblyAI token.
     private func fetchTemporaryToken() async throws -> String {
         if let sentence = ProviderRouter.current(for: .assemblyAIStreaming).unavailableSentence {
             throw AssemblyAIStreamingTranscriptionProviderError(message: sentence)
@@ -103,12 +103,12 @@ final class AssemblyAIStreamingTranscriptionProvider: BuddyTranscriptionProvider
         // instead of crashing the app.
         guard let tokenProxyRequestURL = URL(string: Self.tokenProxyURL) else {
             throw AssemblyAIStreamingTranscriptionProviderError(
-                message: "OpenClicky backend URL is invalid: \(Self.tokenProxyURL)"
+                message: "HiKlickey backend URL is invalid: \(Self.tokenProxyURL)"
             )
         }
         var request = URLRequest(url: tokenProxyRequestURL)
         request.httpMethod = "POST"
-        OpenClickyConfiguration.authorize(&request)
+        HiKlickeyConfiguration.authorize(&request)
 
         let (data, response) = try await BackendSignIn.send(request) { try await URLSession.shared.data(for: $0) }
 
@@ -168,8 +168,8 @@ private final class AssemblyAIStreamingTranscriptionSession: NSObject, BuddyStre
     private let onFinalTranscriptReady: (String) -> Void
     private let onError: (Error) -> Void
 
-    private let stateQueue = DispatchQueue(label: "com.openclicky.assemblyai.state")
-    private let sendQueue = DispatchQueue(label: "com.openclicky.assemblyai.send")
+    private let stateQueue = DispatchQueue(label: "com.HiKlickey.assemblyai.state")
+    private let sendQueue = DispatchQueue(label: "com.HiKlickey.assemblyai.send")
     private let audioPCM16Converter = BuddyPCM16AudioConverter(targetSampleRate: targetSampleRate)
     private let urlSession: URLSession
 

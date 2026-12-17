@@ -1,4 +1,4 @@
-namespace OpenClicky.Core.Platform;
+namespace HiKlickey.Core.Platform;
 
 /// <summary>One tab button in a browser's tab strip.</summary>
 /// <param name="Title">The TabItem's UIA Name (the page title, sometimes with " - Audio playing" style suffixes).</param>

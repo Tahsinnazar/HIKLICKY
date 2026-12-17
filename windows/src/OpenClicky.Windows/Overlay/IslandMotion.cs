@@ -1,6 +1,6 @@
 //
 //  IslandMotion.cs
-//  OpenClicky
+//  HiKlickey
 //
 //  Timings for the island opening into a transcript. Windows' "Animation effects" switch
 //  (SystemParameters.ClientAreaAnimation) turns travel and scale into an immediate change.
@@ -9,7 +9,7 @@
 
 using System.Windows;
 
-namespace OpenClicky.Windows.Overlay;
+namespace HiKlickey.Windows.Overlay;
 
 public static class IslandMotion
 {

@@ -1,6 +1,6 @@
 //
 //  MediaDashboardColumn.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The now-playing column of the open island's dashboard: big artwork with the player's icon on
 //  its corner, the title and artist, a bar tinted by the artwork that runs with the track (drag or

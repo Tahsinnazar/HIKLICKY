@@ -1,7 +1,7 @@
 """Which lane a question goes down, the Mac's two-tier routing (`CompanionManager`'s ask lane):
 
 - **the agent lane** runs when agent mode is on (Settings), there is a key or an account, and the
-  `openclicky` CLI is installed: its gate decides, and "make a folder of my screenshots and zip it"
+  `HiKlickey` CLI is installed: its gate decides, and "make a folder of my screenshots and zip it"
   goes to a Codex thread (resumed from one question to the next), its milestones shown beside the
   pointer while it works, its last message the answer;
 - **the ask lane** answers everything else: the question and the screenshots to the model, which may
@@ -115,7 +115,7 @@ class Lanes:
         screenshot_path = None
         if screens:
             # The monitor the question was about (the first) rides along as image context.
-            descriptor, screenshot_path = tempfile.mkstemp(prefix="openclicky-", suffix=".png")
+            descriptor, screenshot_path = tempfile.mkstemp(prefix="HiKlickey-", suffix=".png")
             with os.fdopen(descriptor, "wb") as screenshot_file:
                 screenshot_file.write(screens[0].png_bytes)
         try:

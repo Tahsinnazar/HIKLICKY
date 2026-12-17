@@ -1,6 +1,6 @@
 //
 //  DictationSettings.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Every dictation preference, in UserDefaults, as one observable object. Each property has a
 //  default that matches a fresh install of the app this was modelled on: the orb shows at the
@@ -20,8 +20,8 @@ enum DictationEngineChoice: String, CaseIterable, Identifiable {
     case parakeet
     /// Sarvam's Saaras, with the user's own key (`sarvamKey` in shell.json).
     case sarvam
-    /// The OpenClicky backend (an account or the user's own OpenAI key).
-    case openclicky
+    /// The HiKlickey backend (an account or the user's own OpenAI key).
+    case HiKlickey
     /// AssemblyAI streaming through a backend-minted token.
     case assemblyai
 
@@ -32,7 +32,7 @@ enum DictationEngineChoice: String, CaseIterable, Identifiable {
         case .offline: return "on this Mac"
         case .parakeet: return "Parakeet"
         case .sarvam: return "Sarvam"
-        case .openclicky: return "OpenClicky"
+        case .HiKlickey: return "HiKlickey"
         case .assemblyai: return "AssemblyAI"
         }
     }
@@ -44,7 +44,7 @@ enum DictationEngineChoice: String, CaseIterable, Identifiable {
     var isOnDevice: Bool {
         switch self {
         case .offline, .parakeet: return true
-        case .sarvam, .openclicky, .assemblyai: return false
+        case .sarvam, .HiKlickey, .assemblyai: return false
         }
     }
 }
@@ -59,7 +59,7 @@ extension DictationEngineChoice {
         switch self {
         case .offline, .parakeet: return "this mac"
         case .sarvam: return "sarvam"
-        case .openclicky: return "openai"
+        case .HiKlickey: return "openai"
         case .assemblyai: return "assemblyai"
         }
     }
@@ -70,8 +70,8 @@ extension DictationEngineChoice {
         case .offline: return "This Mac"
         case .parakeet: return "Parakeet, on this Mac"
         case .sarvam: return "Sarvam"
-        case .openclicky: return "OpenAI, via OpenClicky"
-        case .assemblyai: return "AssemblyAI, via OpenClicky"
+        case .HiKlickey: return "OpenAI, via HiKlickey"
+        case .assemblyai: return "AssemblyAI, via HiKlickey"
         }
     }
 
@@ -80,7 +80,7 @@ extension DictationEngineChoice {
         switch self {
         case .offline: return "On this Mac"
         case .sarvam: return "Sarvam hears you"
-        case .parakeet, .openclicky, .assemblyai: return settingsTitle
+        case .parakeet, .HiKlickey, .assemblyai: return settingsTitle
         }
     }
 
@@ -89,7 +89,7 @@ extension DictationEngineChoice {
         switch self {
         case .offline, .parakeet: return "Private · offline"
         case .sarvam: return "Audio goes to Sarvam"
-        case .openclicky: return "Audio goes to OpenAI"
+        case .HiKlickey: return "Audio goes to OpenAI"
         case .assemblyai: return "Audio goes to AssemblyAI"
         }
     }
@@ -99,8 +99,8 @@ extension DictationEngineChoice {
         switch self {
         case .offline, .parakeet: return "Your voice stays on this Mac."
         case .sarvam: return "Audio goes to Sarvam with your key."
-        case .openclicky: return "Audio goes to OpenAI through the OpenClicky backend."
-        case .assemblyai: return "Audio goes to AssemblyAI through the OpenClicky backend."
+        case .HiKlickey: return "Audio goes to OpenAI through the HiKlickey backend."
+        case .assemblyai: return "Audio goes to AssemblyAI through the HiKlickey backend."
         }
     }
 
@@ -112,8 +112,8 @@ extension DictationEngineChoice {
             ? "Far more accurate than Apple’s recogniser on this Mac, and offline too. English and 24 European languages. A \(ParakeetDictation.downloadSizeText) download."
             : "NVIDIA’s open model, offline. English and 24 European languages. A \(ParakeetDictation.downloadSizeText) download."
         case .sarvam: return "Saaras hears eleven Indian languages. Billed by Sarvam to your key."
-        case .openclicky: return "Needs an OpenClicky account or your own OpenAI key."
-        case .assemblyai: return "Words appear as you speak. Needs the OpenClicky backend."
+        case .HiKlickey: return "Needs an HiKlickey account or your own OpenAI key."
+        case .assemblyai: return "Words appear as you speak. Needs the HiKlickey backend."
         }
     }
 
@@ -123,7 +123,7 @@ extension DictationEngineChoice {
         case .offline: return ""
         case .parakeet: return "Not downloaded"
         case .sarvam: return "Needs a key"
-        case .openclicky: return "Needs account"
+        case .HiKlickey: return "Needs account"
         case .assemblyai: return "Needs backend"
         }
     }
@@ -136,7 +136,7 @@ extension DictationEngineChoice {
         case .offline: return common + onDeviceKeywords + ["apple"]
         case .parakeet: return common + onDeviceKeywords + ["parakeet", "nvidia", "download", "model"]
         case .sarvam: return common + ["sarvam", "saaras", "key", "api key", "indian", "hindi"]
-        case .openclicky: return common + onDeviceKeywords + ["openai", "openclicky", "account", "backend"]
+        case .HiKlickey: return common + onDeviceKeywords + ["openai", "HiKlickey", "account", "backend"]
         case .assemblyai: return common + onDeviceKeywords + ["assemblyai", "streaming", "backend"]
         }
     }
@@ -322,11 +322,11 @@ final class DictationSettings: ObservableObject {
         static let keepMemoryOnThisMac = "dictation.keepMemoryOnThisMac"
         static let retainFailedTakeAudio = "dictation.retainFailedTakeAudio"
         static let readNearbyText = "dictation.readNearbyText"
-        static let pauseBeforeSendingScreen = "openclicky.ask.pauseBeforeSendingScreen"
-        static let answerSimpleRequestsOnThisMac = "openclicky.ask.onThisMac"
-        static let drawToExplain = "openclicky.ask.drawToExplain"
-        static let suggestTasks = "openclicky.plate.suggestTasks"
-        static let nextQuestions = "openclicky.ask.nextQuestions"
+        static let pauseBeforeSendingScreen = "HiKlickey.ask.pauseBeforeSendingScreen"
+        static let answerSimpleRequestsOnThisMac = "HiKlickey.ask.onThisMac"
+        static let drawToExplain = "HiKlickey.ask.drawToExplain"
+        static let suggestTasks = "HiKlickey.plate.suggestTasks"
+        static let nextQuestions = "HiKlickey.ask.nextQuestions"
         static let hasCompletedDictationOnboarding = "dictation.onboarded"
         static let preferredMicrophoneUID = "dictation.preferredMicrophoneUID"
     }
@@ -367,7 +367,7 @@ final class DictationSettings: ObservableObject {
     /// Re-applies the default whenever credentials change or the backend's answer changes the account.
     private func followAccountProfile() {
         applyAccountPolishDefault(kind: AccountCapabilities.current().kind)
-        for name in [OpenClickyConfiguration.credentialsChangedNotification, AccountProfileStore.profileChangedNotification] {
+        for name in [HiKlickeyConfiguration.credentialsChangedNotification, AccountProfileStore.profileChangedNotification] {
             accountObservers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { _ in
                 Task { @MainActor in DictationSettings.shared.applyAccountPolishDefault(kind: AccountCapabilities.current().kind) }
             })
@@ -392,7 +392,7 @@ final class DictationSettings: ObservableObject {
     }
     /// The keys held to ask Clicky (automatic: ⌃⌥, or ⌥⇧ while VoiceOver runs).
     @Published var talkShortcut: TalkShortcut { didSet { defaults.set(talkShortcut.rawValue, forKey: Keys.talkShortcut) } }
-    /// While VoiceOver runs, answers go to VoiceOver instead of OpenClicky's own voice.
+    /// While VoiceOver runs, answers go to VoiceOver instead of HiKlickey's own voice.
     @Published var voiceOverReadsAnswers: Bool { didSet { defaults.set(voiceOverReadsAnswers, forKey: Keys.voiceOverReadsAnswers) } }
 
     // MARK: the orb
@@ -417,12 +417,12 @@ final class DictationSettings: ObservableObject {
 
     // MARK: general
 
-    /// Which options the settings offer (AppRegion). Always the world since 2026-10-30: OpenClicky
+    /// Which options the settings offer (AppRegion). Always the world since 2026-10-30: HiKlickey
     /// no longer offers India its own set, so the Region choice is gone. An option already in use
-    /// (Sarvam, an Indian language) stays offered. The old `openclicky.region` value is ignored.
+    /// (Sarvam, an Indian language) stays offered. The old `HiKlickey.region` value is ignored.
     var region: AppRegion { .world }
     @Published var appearance: DictationAppearance { didSet { defaults.set(appearance.rawValue, forKey: Keys.appearance) } }
-    /// The app icon's colour in the Dock and OpenClicky's windows (AppIconColor.apply, at launch and on change).
+    /// The app icon's colour in the Dock and HiKlickey's windows (AppIconColor.apply, at launch and on change).
     @Published var appIconColor: AppIconColor {
         didSet {
             defaults.set(appIconColor.rawValue, forKey: Keys.appIconColor)

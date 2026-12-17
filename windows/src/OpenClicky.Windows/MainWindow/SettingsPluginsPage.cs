@@ -5,13 +5,13 @@
 
 using System.Windows;
 using System.Windows.Controls;
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Plugins;
-using OpenClicky.Core.Plugins.Teacher;
-using OpenClicky.Core.Settings;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Plugins;
+using HiKlickey.Core.Plugins.Teacher;
+using HiKlickey.Core.Settings;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Windows.AppWindow;
+namespace HiKlickey.Windows.AppWindow;
 
 internal sealed partial class SettingsRowFactory
 {

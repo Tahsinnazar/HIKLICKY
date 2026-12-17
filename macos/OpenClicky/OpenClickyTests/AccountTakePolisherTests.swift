@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct AccountTakePolisherTests {
     private func response(_ status: Int) -> HTTPURLResponse {
@@ -33,8 +33,8 @@ struct AccountTakePolisherTests {
 
     @Test func polishErrorsReadAsPlainSentences() {
         #expect(AccountPolishError.limit(.dailyLimit).localizedDescription == AccountLimitError.dailyLimit.message)
-        #expect(AccountPolishError.unavailable(0).localizedDescription == "couldn't reach openclicky right now.")
+        #expect(AccountPolishError.unavailable(0).localizedDescription == "couldn't reach HiKlickey right now.")
         #expect(AccountPolishError.unavailable(503).localizedDescription == AccountLimitError.serviceTroubleMessage)
-        #expect(AccountPolishError.unavailable(500).localizedDescription == "couldn't reach openclicky right now.")
+        #expect(AccountPolishError.unavailable(500).localizedDescription == "couldn't reach HiKlickey right now.")
     }
 }

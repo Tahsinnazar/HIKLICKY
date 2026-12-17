@@ -9,15 +9,15 @@ using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Settings;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Settings;
 using WpfUi = Wpf.Ui.Controls;
-using EmailFlowState = OpenClicky.Core.Providers.OpenClickyAuthSession.EmailFlowState;
-using OpenClicky.Core.Localization;
+using EmailFlowState = HiKlickey.Core.Providers.HiKlickeyAuthSession.EmailFlowState;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Windows.AppWindow;
+namespace HiKlickey.Windows.AppWindow;
 
 /// <summary>The person's name as Windows knows it (NSFullUserName).</summary>
 internal static class WindowsUserName
@@ -45,12 +45,12 @@ internal static class WindowsUserName
 
 internal sealed class AccountSheet : SheetWindow
 {
-    private AccountSheet(Window owner, DictationSettings settings, OpenClickyAuthSession auth, Action? onUseOwnKey)
+    private AccountSheet(Window owner, DictationSettings settings, HiKlickeyAuthSession auth, Action? onUseOwnKey)
         : base(owner, settings, L.T("Account"), 460)
     {
         var form = new EmailAccountForm(auth, onSignedIn: Close, onUseOwnKey: onUseOwnKey is null ? null : () => { Close(); onUseOwnKey(); });
         var body = Ui.VStack(14,
-            Ui.Text(L.T("your free openclicky account"), 20, SettingsLook.TextPrimary, FontWeights.SemiBold),
+            Ui.Text(L.T("your free HiKlickey account"), 20, SettingsLook.TextPrimary, FontWeights.SemiBold),
             Ui.Text(L.T("polished dictation and spoken answers, on us: up to $10 of use a month once your email is confirmed."), SettingsLook.CaptionSize, SettingsLook.TextSecondary),
             form);
         SetBody(body, new Thickness(28, 6, 28, 20));
@@ -58,14 +58,14 @@ internal sealed class AccountSheet : SheetWindow
         Closed += (_, _) => form.CancelWork();
     }
 
-    public static void Show(Window owner, DictationSettings settings, OpenClickyAuthSession auth, Action? onUseOwnKey) =>
+    public static void Show(Window owner, DictationSettings settings, HiKlickeyAuthSession auth, Action? onUseOwnKey) =>
         new AccountSheet(owner, settings, auth, onUseOwnKey).ShowDialog();
 }
 
 /// <summary>The one account form, drawn for the flow's state; the form owns the work it starts and cancels it when it goes.</summary>
 internal sealed class EmailAccountForm : ContentControl
 {
-    private readonly OpenClickyAuthSession auth;
+    private readonly HiKlickeyAuthSession auth;
     private readonly Action onSignedIn;
     private readonly Action? onUseOwnKey;
     private readonly AccountWorkSlot work = new();
@@ -74,7 +74,7 @@ internal sealed class EmailAccountForm : ContentControl
     /// <summary>The address a new code is being sent to, so the code step stays up while it goes.</summary>
     private string? resendingCodeTo;
 
-    public EmailAccountForm(OpenClickyAuthSession auth, Action onSignedIn, Action? onUseOwnKey)
+    public EmailAccountForm(HiKlickeyAuthSession auth, Action onSignedIn, Action? onUseOwnKey)
     {
         this.auth = auth;
         this.onSignedIn = onSignedIn;
@@ -92,7 +92,7 @@ internal sealed class EmailAccountForm : ContentControl
     {
         Dispatcher.BeginInvoke(() =>
         {
-            if (arguments.PropertyName == nameof(OpenClickyAuthSession.EmailFlow) && auth.EmailFlow is EmailFlowState.SignedInState)
+            if (arguments.PropertyName == nameof(HiKlickeyAuthSession.EmailFlow) && auth.EmailFlow is EmailFlowState.SignedInState)
             {
                 ShellSettingsRevision.NoteChanged();
                 onSignedIn();
@@ -228,8 +228,8 @@ internal sealed class AccountProfileRow : ContentControl
         {
             services.Auth.PropertyChanged += OnAuthChanged;
             ShellSettingsRevision.Changed += Redraw;
-            OpenClickyConfiguration.SettingsChanged += Redraw;
-            if (OpenClickyConfiguration.HasAccountToken) billing.Refresh();
+            HiKlickeyConfiguration.SettingsChanged += Redraw;
+            if (HiKlickeyConfiguration.HasAccountToken) billing.Refresh();
             try { await services.Auth.RefreshAccountsOpenAsync(); }
             catch (Exception error) { AppLog.Write($"account: accounts-open check failed: {error.Message}"); }
         };
@@ -237,7 +237,7 @@ internal sealed class AccountProfileRow : ContentControl
         {
             services.Auth.PropertyChanged -= OnAuthChanged;
             ShellSettingsRevision.Changed -= Redraw;
-            OpenClickyConfiguration.SettingsChanged -= Redraw;
+            HiKlickeyConfiguration.SettingsChanged -= Redraw;
             resendWork.Cancel();
         };
         Render();
@@ -288,9 +288,9 @@ internal sealed class AccountProfileRow : ContentControl
         else
         {
             var isGuest = auth.IsGuestWithoutEmail;
-            text.Children.Add(Ui.Text(isGuest ? L.T("Trying OpenClicky") : L.T("Not signed in"), 15, SettingsLook.TextPrimary, FontWeights.SemiBold));
+            text.Children.Add(Ui.Text(isGuest ? L.T("Trying HiKlickey") : L.T("Not signed in"), 15, SettingsLook.TextPrimary, FontWeights.SemiBold));
             text.Children.Add(Ui.Text(isGuest
-                ? L.T("Free on OpenClicky’s credits, on this PC. Add your email to keep the account, or your own key for more.")
+                ? L.T("Free on HiKlickey’s credits, on this PC. Add your email to keep the account, or your own key for more.")
                 : L.T("A free account adds AI polish and spoken answers. Dictation on this PC works without one."), SettingsLook.CaptionSize, SettingsLook.TextSecondary));
             // Signed out by a dead sign-in, not by the person: say why, where they look.
             if (!isGuest && auth.SessionExpiredNotice is { } expired)
@@ -337,14 +337,14 @@ internal sealed class AccountProfileRow : ContentControl
 /// <summary>"Type the code from the email": the 6-digit code confirms the address (the link still works).</summary>
 internal sealed class GuestConfirmationCodeField : StackPanel
 {
-    private readonly OpenClickyAuthSession auth;
+    private readonly HiKlickeyAuthSession auth;
     private readonly Action onConfirmed;
     private readonly AccountWorkSlot work = new();
     private readonly WpfUi.TextBox field = new() { PlaceholderText = L.T("code from the email"), Width = 170, MaxLength = 7 };
     private readonly WpfUi.Button confirmButton;
     private readonly TextBlock errorText = Ui.Text("", SettingsLook.CaptionSize, SettingsLook.Danger);
 
-    public GuestConfirmationCodeField(OpenClickyAuthSession auth, Action onConfirmed)
+    public GuestConfirmationCodeField(HiKlickeyAuthSession auth, Action onConfirmed)
     {
         this.auth = auth;
         this.onConfirmed = onConfirmed;

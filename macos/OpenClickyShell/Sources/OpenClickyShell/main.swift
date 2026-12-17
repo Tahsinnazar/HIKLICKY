@@ -1,10 +1,10 @@
 import AppKit
 
-// OpenClicky native shell (scaffold): a menu-bar agent app with a floating panel that drives the
-// `openclicky` CLI. No Dock icon (accessory activation policy), like HeyClicky's LSUIElement app.
+// HiKlickey native shell (scaffold): a menu-bar agent app with a floating panel that drives the
+// `HiKlickey` CLI. No Dock icon (accessory activation policy), like HeyClicky's LSUIElement app.
 //
 //   swift run                           # launch
-//   swift run OpenClickyShell --smoke   # start, verify wiring, exit (used by headless checks)
+//   swift run HiKlickeyShell --smoke   # start, verify wiring, exit (used by headless checks)
 
 nonisolated(unsafe) var appDelegate: AppDelegate?
 

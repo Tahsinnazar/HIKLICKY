@@ -7,18 +7,18 @@
 // Source: https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-moonshine-tiny-en-int8.tar.bz2
 // (pinned with its SHA-256 in windows/scripts/fetch-speech-model.ps1).
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 public sealed class MoonshineDictation
 {
     /// <summary>The app's Moonshine (assigned at startup).</summary>
     public static MoonshineDictation? Shared { get; set; }
 
-    public const string HelperFlag = "--openclicky-moonshine-helper";
+    public const string HelperFlag = "--HiKlickey-moonshine-helper";
 
     public const int IdleUnloadSeconds = 180;
 

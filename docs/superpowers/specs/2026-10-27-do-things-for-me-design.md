@@ -40,18 +40,18 @@ exactly as it is; a command ("open…", "play…", "minimize…", "check…", "d
 ## Anti-goals (a failure even if it works)
 
 - An email goes out that the person did not read and send themselves.
-- "Minimize everything" hides OpenClicky's own island, overlay or the orb, or windows on other
+- "Minimize everything" hides HiKlickey's own island, overlay or the orb, or windows on other
   Spaces the person was not looking at.
 - "Play xyz" plays for ten seconds while a lookup runs, or plays something unrelated with no
   way to tell what it picked. The confirmation always names the track and artist it chose.
-- A new permission prompt storm. Apple Mail and Spotify scripting each ask once ("OpenClicky
+- A new permission prompt storm. Apple Mail and Spotify scripting each ask once ("HiKlickey
   wants to control Mail"), on first use, and a refusal is explained in one sentence.
 - "How do I minimize this?" starts minimizing things.
 
 ## Constraints
 
-- Own keys first ([openclicky-own-keys-primary]): nothing of the person's goes through the
-  OpenClicky backend unless they have no key of their own for it. The one new backend call
+- Own keys first ([HiKlickey-own-keys-primary]): nothing of the person's goes through the
+  HiKlickey backend unless they have no key of their own for it. The one new backend call
   (Spotify catalogue search) carries only the search words, never account data, and a person who
   adds their own Spotify client credentials goes straight to Spotify.
 - Tool calls are handled on the Realtime receive loop and must return quickly (the Teacher's
@@ -91,7 +91,7 @@ with injected closures. Names and arguments:
 
 | Tool | Arguments | What happens | Says |
 |---|---|---|---|
-| `minimize_all` | none | Every window that is on screen now (CGWindowList, `onScreenOnly`, layer 0) belonging to a regular app other than OpenClicky is minimized through Accessibility (`kAXMinimizedAttribute` = true on the matching `AXWindow`, matched by frame + pid). The list of windows it minimized is kept for `restore_windows`. Windows on other Spaces are left alone. | "minimized 6 windows" / "nothing to minimize" |
+| `minimize_all` | none | Every window that is on screen now (CGWindowList, `onScreenOnly`, layer 0) belonging to a regular app other than HiKlickey is minimized through Accessibility (`kAXMinimizedAttribute` = true on the matching `AXWindow`, matched by frame + pid). The list of windows it minimized is kept for `restore_windows`. Windows on other Spaces are left alone. | "minimized 6 windows" / "nothing to minimize" |
 | `restore_windows` | none | Un-minimizes the windows `minimize_all` minimized this session, newest set first, and brings the previously front app back. Not every minimized window in the Dock, only ours. | "brought 6 windows back" / "I hadn't minimized anything" |
 | `web_search` | `query` (string, 1–200 chars), `site` (enum: `web`, `youtube`, `wikipedia`, `maps`, `amazon`; default `web`) | Opens the search URL in the default browser: Google for `web` (DuckDuckGo if the person has set `searchEngine: "duckduckgo"` in shell.json — builder's call whether to add the setting now or leave the hook), and the site's own search URL otherwise. Query percent-encoded; refuses control characters. Ends with a look at the screen. | "searching for xyz" |
 | `play_music` | `query` (string: a song, optionally with the artist, as said) | See §3. Spotify desktop launched if not running; the catalogue lookup picks a track; Spotify plays it by URI. | "playing Blinding Lights by The Weeknd" |
@@ -174,10 +174,10 @@ has no user behind it), which needs an app's client credentials, not a user logi
 
 Routes, own keys first:
 
-- `spotifyClientId` + `spotifyClientSecret` in `~/.openclicky/shell.json` (Settings → Keys & Plans,
+- `spotifyClientId` + `spotifyClientSecret` in `~/.HiKlickey/shell.json` (Settings → Keys & Plans,
   a "Spotify" row with the link to the developer dashboard): the app mints the client-credentials
   token itself and searches directly. Logged `route: music lookup → spotify`.
-- Otherwise the OpenClicky backend's new `GET /music/search?q=…` (§6), on OpenClicky's own Spotify
+- Otherwise the HiKlickey backend's new `GET /music/search?q=…` (§6), on HiKlickey's own Spotify
   app. No auth required: it carries only the words, returns only catalogue data, and own-key people
   have no account token to send. Logged `route: music lookup → backend`.
 - Neither reachable (offline, backend down): fall back to opening `spotify:search:<query>` in the
@@ -213,7 +213,7 @@ sender and subject briefly, newest first, at most five, never the bodies (they a
 **Apple Mail, draft:** `make new outgoing message with properties {subject:…, content:…,
 visible:true}`, then `make new to recipient at end of to recipients with properties
 {address:…}` for an address, `{name:…}` for a name (Mail shows the name and offers its own
-contact matches when the person clicks the field; OpenClicky never reads Contacts, so no Contacts
+contact matches when the person clicks the field; HiKlickey never reads Contacts, so no Contacts
 permission). Mail is activated so the window is in front. Never `send`.
 
 **Gmail, check:** opens `https://mail.google.com/mail/u/0/#inbox` in the default browser and
@@ -283,7 +283,7 @@ Unit (`MacActionTests`, the runner with injected closures; new files where a thi
   unknown `site`/`app`, a name with angle brackets in `to`.
 - Outcome sentences and `thenLooksAtScreen` per outcome.
 - `minimize_all`: the window-picking rule as a pure function over `OnScreenWindow`-shaped input
-  (on screen, layer 0, regular app, not OpenClicky); `restore_windows` restores only what was
+  (on screen, layer 0, regular app, not HiKlickey); `restore_windows` restores only what was
   minimized, newest set first.
 - `web_search` URL building per site, encoding, the cap.
 - Track picking from a search result (shared word wins, else first) and the fallback URI.
@@ -302,13 +302,13 @@ window on another Space (must stay); Gmail check with the page slow to load.
 
 ### 10. Docs and release
 
-- `macos/OpenClicky/AGENTS.md`: the `MacActions.swift` row (new actions, act-then-look, the
+- `macos/HiKlickey/AGENTS.md`: the `MacActions.swift` row (new actions, act-then-look, the
   Spotify route), the Settings rows, the backend route in the backend's own README.
 - `CHANGELOG.md`: its own section after 0.9.4 (0.9.4 ships the fixes from today; this is a
   feature set and gets the next version — builder's call on 0.9.5 vs 0.10.0, Prasanth's to
   override).
 - The website's feature list, if it lists what Clicky can do by voice, gets one line (separate
-  repo, `openclicky-site`; not part of this plan beyond a note).
+  repo, `HiKlickey-site`; not part of this plan beyond a note).
 
 ## Left to the builder
 

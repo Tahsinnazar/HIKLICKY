@@ -1,9 +1,9 @@
 //
 //  SystemPromptGuard.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Keeps the pointer off macOS's own permission and password prompts. Asked how to save a file
-//  while "OpenClicky would like to access files in your Documents folder" was on screen, the model
+//  while "HiKlickey would like to access files in your Documents folder" was on screen, the model
 //  pointed at Allow six times out of six, even when the prompt told it not to. Whether to grant a
 //  permission is the person's choice, never a step Clicky walks them through, so a point that
 //  lands on one of these prompts is not shown.

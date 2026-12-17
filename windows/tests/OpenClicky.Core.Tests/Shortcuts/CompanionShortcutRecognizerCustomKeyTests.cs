@@ -1,10 +1,10 @@
 // Port of CompanionShortcutRecognizerCustomKeyTests.swift: a recorded dictation key (F13) arrives as key
 // downs and ups, with auto-repeat, and must behave exactly like a modifier dictation key does.
 
-using OpenClicky.Core.Shortcuts;
-using static OpenClicky.Core.Shortcuts.CompanionShortcutEvent;
+using HiKlickey.Core.Shortcuts;
+using static HiKlickey.Core.Shortcuts.CompanionShortcutEvent;
 
-namespace OpenClicky.Core.Tests.Shortcuts;
+namespace HiKlickey.Core.Tests.Shortcuts;
 
 [Collection(CustomDictationKeyCollection.Name)]
 public class CompanionShortcutRecognizerCustomKeyTests

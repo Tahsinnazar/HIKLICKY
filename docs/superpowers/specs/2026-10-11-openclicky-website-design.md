@@ -1,10 +1,10 @@
-# openclicky.flowsxr.com: the website
+# HiKlickey.flowsxr.com: the website
 
 2026-10-11. Approved in conversation; this file records it.
 
 ## Goal
 
-Someone lands on the page and, inside ten seconds, has seen what OpenClicky does: you ask your Mac out
+Someone lands on the page and, inside ten seconds, has seen what HiKlickey does: you ask your Mac out
 loud and a pointer flies out of the notch and marks the answer on your screen. Everything else on the
 page (dictation, the agent, privacy, open source) comes after that one idea. Success is a visitor who
 can say "it points at things on my screen when I ask" and who clicks Download.
@@ -20,14 +20,14 @@ things were; dictation alone looks like Wispr Flow or Superwhisper.
 
 ## Repository and hosting
 
-- New public repo `prasanthsasikumar/openclicky-site`, MIT, plain HTML, CSS and JavaScript in `public/`
+- New public repo `prasanthsasikumar/HiKlickey-site`, MIT, plain HTML, CSS and JavaScript in `public/`
   (the only folder Netlify publishes). No framework, no build step, no npm dependencies at runtime.
 - Netlify site deployed from `main`; every pull request gets a deploy preview. The Netlify login on this
   Mac (personal account, `netlify-cli`) already manages the `flowsxr.com` DNS zone.
-- `openclicky.flowsxr.com` is added as the site's custom domain; Netlify DNS gets the record and issues
+- `HiKlickey.flowsxr.com` is added as the site's custom domain; Netlify DNS gets the record and issues
   the certificate.
 - `netlify.toml`:
-  - `/download` redirects (302) to `https://github.com/prasanthsasikumar/openclicky/releases/latest`, so
+  - `/download` redirects (302) to `https://github.com/prasanthsasikumar/HiKlickey/releases/latest`, so
     the button never goes stale. Every Download button links to `/download`.
   - `/discord` redirects (302) to the Discord invite once it exists; until then the Discord links are
     hidden (see the Discord section).
@@ -38,13 +38,13 @@ things were; dictation alone looks like Wispr Flow or Superwhisper.
 Layout:
 
 ```
-openclicky-site/
+HiKlickey-site/
   index.html
   assets/
     site.css
     demo.js            the laptop demo and the closing "try it on this page" demo
     stars.js           GitHub star count, optional enhancement
-    media/             stills and short clips from openclicky/docs/media, re-encoded
+    media/             stills and short clips from HiKlickey/docs/media, re-encoded
     og-image.png       1200×630 social card: the laptop frame with the mark on "Battery Health"
   netlify.toml
   README.md
@@ -54,10 +54,10 @@ openclicky-site/
 ## The page, top to bottom
 
 Palette and type follow the app: paper `#F4F1EA`, ink `#22201C`, pointer `#F0452B`, system font stack.
-The brand mark is the app's ring with a square top-right corner and a pointer (`OpenClickyMark`),
+The brand mark is the app's ring with a square top-right corner and a pointer (`HiKlickeyMark`),
 redrawn as inline SVG.
 
-1. **Navigation.** Mark + "openclicky", then How it works (anchor to section 2), GitHub, Discord.
+1. **Navigation.** Mark + "HiKlickey", then How it works (anchor to section 2), GitHub, Discord.
 2. **Hero (direction A from the mockups).**
    - Headline "Ask your Mac. / It shows you where." (second line in pointer orange).
    - One line: "Hold ⌃⌥ and ask out loud. A pointer flies out of the notch and marks the answer on your
@@ -80,7 +80,7 @@ redrawn as inline SVG.
 3. **Three things it does.** Three cards, each a short muted looping clip (or a still if no clip
    exists yet) and two lines of copy: **Point** (ask about anything on screen), **Dictate** (fn
    anywhere, cleaned up in the style of the app in front, eleven Indian languages with Sarvam),
-   **Hand off a task** (the Codex agent does the work). Stills come from `openclicky/docs/media`.
+   **Hand off a task** (the Codex agent does the work). Stills come from `HiKlickey/docs/media`.
 4. **Private by default.** Three short points: dictation works offline with Apple's on-device
    recogniser; your own OpenAI or Anthropic key goes straight to the vendor, never through us; no key? a
    free account works with no password.
@@ -130,7 +130,7 @@ fill around the target. The site shows that mark, so:
 
 - The mark is added to the app as its own piece of work (its own spec in this repo, after this site).
 - The site can be built and reviewed on Netlify preview URLs at any time.
-- `openclicky.flowsxr.com` is pointed at the site only after an OpenClicky release that draws the mark.
+- `HiKlickey.flowsxr.com` is pointed at the site only after an HiKlickey release that draws the mark.
 
 ## Related work, tracked separately
 

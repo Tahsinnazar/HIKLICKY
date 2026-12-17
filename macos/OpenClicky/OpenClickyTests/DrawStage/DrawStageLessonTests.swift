@@ -1,6 +1,6 @@
 //
 //  DrawStageLessonTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  Which questions get a drawing (the rule Prasanth cares most about: never a simple or personal
 //  one), the prompts filled from the shared folder, and how a streamed reply is read.
@@ -8,7 +8,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @Suite struct DrawStageLessonTests {
     @Test(arguments: [

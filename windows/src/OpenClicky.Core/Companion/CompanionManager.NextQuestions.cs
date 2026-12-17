@@ -1,6 +1,6 @@
 //
 //  CompanionManager.NextQuestions.cs
-//  OpenClicky (Windows; no Swift twin yet)
+//  HiKlickey (Windows; no Swift twin yet)
 //
 //  Next questions (Answers/NextQuestions): every finished exchange (RememberExchange: the ask lane, the fast voice, a
 //  drawing, an agent's reply) asks the answering model for a few follow-up questions while the voice is still speaking,
@@ -8,11 +8,11 @@
 //  A new question, esc, or the person speaking takes them away (NextQuestionsWithdrawn).
 //
 
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Companion;
+namespace HiKlickey.Core.Companion;
 
 public sealed partial class CompanionManager
 {

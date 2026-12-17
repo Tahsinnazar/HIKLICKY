@@ -1,8 +1,8 @@
 //
 //  DictationSmokeRun.swift
-//  OpenClicky
+//  HiKlickey
 //
-//  `--openclicky-smoke-transcribe <wav> [engine]`: a recording is fed to an engine as if it were
+//  `--HiKlickey-smoke-transcribe <wav> [engine]`: a recording is fed to an engine as if it were
 //  the microphone, then formatted the way a take is. The real-provider check for Sarvam (a key is
 //  needed) and the offline engine (speech recognition permission is needed), run by hand.
 //
@@ -19,7 +19,7 @@ enum DictationSmokeRun {
         }
         let settings = DictationSettings.shared
         let provider: any BuddyTranscriptionProvider
-        if engine == .sarvam, let key = ProcessInfo.processInfo.environment["OPENCLICKY_SARVAM_KEY"], !key.isEmpty {
+        if engine == .sarvam, let key = ProcessInfo.processInfo.environment["HiKlickey_SARVAM_KEY"], !key.isEmpty {
             // The environment's key is for this run only; nothing is written to shell.json.
             provider = SarvamTranscriptionProvider(key: { key }, language: { settings.language })
         } else {
@@ -70,14 +70,14 @@ enum DictationSmokeRun {
         print("smoke: heard in \(Int(Date().timeIntervalSince(started) * 1000)) ms: \(raw)")
         let space = DictationSpaceStore().space
         var style = space.style(forAppBundleID: nil)
-        // OPENCLICKY_SMOKE_POLISH=1: the clean-up runs whatever the switch and the style say.
-        if ProcessInfo.processInfo.environment["OPENCLICKY_SMOKE_POLISH"] == "1" { style.polishWithModel = true }
+        // HiKlickey_SMOKE_POLISH=1: the clean-up runs whatever the switch and the style say.
+        if ProcessInfo.processInfo.environment["HiKlickey_SMOKE_POLISH"] == "1" { style.polishWithModel = true }
         let context = TakeFormattingContext(style: style, dictionary: space.dictionary, shortcuts: space.shortcuts, appName: "smoke", language: settings.language, script: settings.script)
         let polisher: (any TakePolisher)? = {
-            if let key = ProcessInfo.processInfo.environment["OPENCLICKY_SARVAM_KEY"], !key.isEmpty { return SarvamTakePolisher(client: SarvamSpeechClient(key: key)) }
+            if let key = ProcessInfo.processInfo.environment["HiKlickey_SARVAM_KEY"], !key.isEmpty { return SarvamTakePolisher(client: SarvamSpeechClient(key: key)) }
             return DictationEngineResolver.makePolisher()
         }()
-        let forcesPolish = ProcessInfo.processInfo.environment["OPENCLICKY_SMOKE_POLISH"] == "1"
+        let forcesPolish = ProcessInfo.processInfo.environment["HiKlickey_SMOKE_POLISH"] == "1"
         let wantsModel = forcesPolish || DictationEngineResolver.wantsModelPolish(settings: settings, engine: engine)
         print("smoke: clean-up \(TakeFormatter.modelPassWanted(context: context, wantsModel: wantsModel) ? "on" : "off"), polisher \(polisher?.displayName ?? "none")")
         let formatted = await TakeFormatter.format(raw, context: context, polisher: polisher, wantsModel: wantsModel)

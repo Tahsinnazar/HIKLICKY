@@ -1,6 +1,6 @@
 //
 //  DrawStageTurn.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  What a new question does to the drawing stage, as a pure decision: a new drawing, a follow-up
 //  to the drawing that is open, an interruption of one still playing, sending an unrelated

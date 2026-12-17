@@ -1,6 +1,6 @@
 //
 //  HandheldSettingsRows.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The handheld plugin in Settings. Everyone gets one switch, folded under Island › More. Someone
 //  who switches it on gets a row that opens the Handheld page: which device is connected, and for
@@ -24,7 +24,7 @@ extension SettingsCatalog {
 @MainActor
 enum HandheldSettings {
     static let switchTitle = "Handheld devices"
-    static let switchDetail = "Use a supported push-to-talk handheld with OpenClicky."
+    static let switchDetail = "Use a supported push-to-talk handheld with HiKlickey."
     static let mouseNote = "The wheel and touch pad work as a mouse."
     static let makerAppNote = "The WhisPrompt app is also running, so each press will do two things."
 
@@ -122,7 +122,7 @@ enum HandheldSettings {
 /// Shown until the device's 3D model is on this Mac: one button that downloads it.
 struct HandheldModelOfferRow: View {
     static let title = "See the device in 3D"
-    static let detail = "Click its buttons on a picture instead of a list. Downloaded once from OpenClicky’s page on GitHub."
+    static let detail = "Click its buttons on a picture instead of a list. Downloaded once from HiKlickey’s page on GitHub."
 
     @ObservedObject var plugin: HandheldPlugin
     let device: HandheldDevice

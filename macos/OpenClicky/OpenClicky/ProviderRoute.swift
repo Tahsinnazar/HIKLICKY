@@ -1,9 +1,9 @@
 //
 //  ProviderRoute.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Own keys are the primary route (issue #4). A capability the person has a key for goes straight
-//  to that vendor with their key; the OpenClicky backend is only for a capability they have no key
+//  to that vendor with their key; the HiKlickey backend is only for a capability they have no key
 //  for, on their account's token, and then without any own key: a key never leaves this Mac except
 //  to its own vendor. Every caller asks `ProviderRouter` the same question, so there is one place
 //  that decides, and one log line per change of route.
@@ -28,7 +28,7 @@ nonisolated enum ProviderCapability: String, CaseIterable, Sendable {
     case transcription
     /// Realtime voice: the client secret (/agent/realtime/session). OpenAI key.
     case realtime
-    /// AssemblyAI streaming (/transcribe-token): minted on OpenClicky's AssemblyAI key, account only.
+    /// AssemblyAI streaming (/transcribe-token): minted on HiKlickey's AssemblyAI key, account only.
     case assemblyAIStreaming
 }
 
@@ -38,7 +38,7 @@ nonisolated enum ProviderRoute: Equatable, Sendable {
     /// Questions answered by another source (AnswerProvider.swift): an OpenAI-compatible key,
     /// Gemini, or a Claude Code / Codex plan. Only ever the route for `.claude`.
     case answerProvider(AnswerSource)
-    /// The OpenClicky backend, on the account's token (no own keys sent).
+    /// The HiKlickey backend, on the account's token (no own keys sent).
     case backend
     /// No key for this and no account: the sentence says what is missing.
     case unavailable(String)
@@ -48,7 +48,7 @@ nonisolated enum ProviderRoute: Equatable, Sendable {
         case .openAIDirect: return "openai, own key"
         case .anthropicDirect: return "anthropic, own key"
         case .answerProvider(let source): return source.displayName
-        case .backend: return "openclicky backend, account"
+        case .backend: return "HiKlickey backend, account"
         case .unavailable: return "unavailable"
         }
     }
@@ -58,7 +58,7 @@ nonisolated enum ProviderRoute: Equatable, Sendable {
         switch self {
         case .anthropicDirect: return .anthropic
         case .answerProvider(let source): return source
-        case .backend: return .openClickyAccount
+        case .backend: return .HiKlickeyAccount
         case .openAIDirect, .unavailable: return nil
         }
     }
@@ -110,7 +110,7 @@ nonisolated struct ProviderCredentials: Equatable, Sendable {
         self.preferredAnswerSource = preferredAnswerSource
     }
 
-    init(settings: OpenClickyShellSettings) {
+    init(settings: HiKlickeyShellSettings) {
         self.init(openAIKey: settings.openaiApiKey, anthropicKey: settings.anthropicApiKey, accountToken: settings.token,
                   openRouterKey: settings.openRouterApiKey, geminiKey: settings.geminiApiKey, groqKey: settings.groqApiKey,
                   mistralKey: settings.mistralApiKey, xaiKey: settings.xaiApiKey, deepseekKey: settings.deepseekApiKey,
@@ -131,7 +131,7 @@ nonisolated struct ProviderCredentials: Equatable, Sendable {
         case .xai: return xaiKey
         case .deepseek: return deepseekKey
         case .openCode: return openCodeKey
-        case .claudeCodePlan, .codexPlan, .openClickyAccount: return nil
+        case .claudeCodePlan, .codexPlan, .HiKlickeyAccount: return nil
         }
     }
 
@@ -140,7 +140,7 @@ nonisolated struct ProviderCredentials: Equatable, Sendable {
         switch source {
         case .claudeCodePlan: return claudeCodePlanOn
         case .codexPlan: return codexPlanOn
-        case .openClickyAccount: return accountToken != nil
+        case .HiKlickeyAccount: return accountToken != nil
         default: return key(for: source) != nil
         }
     }
@@ -148,7 +148,7 @@ nonisolated struct ProviderCredentials: Equatable, Sendable {
     /// The sources that can answer, in the order "automatic" tries them: own keys (Anthropic first,
     /// then OpenRouter, which reaches the most models), then the plans switched on, then the account.
     var answerSourcesInOrder: [AnswerSource] {
-        let order: [AnswerSource] = [.anthropic, .openRouter, .openAI, .gemini, .xai, .mistral, .groq, .deepseek, .openCode, .claudeCodePlan, .codexPlan, .openClickyAccount]
+        let order: [AnswerSource] = [.anthropic, .openRouter, .openAI, .gemini, .xai, .mistral, .groq, .deepseek, .openCode, .claudeCodePlan, .codexPlan, .HiKlickeyAccount]
         return order.filter(canAnswer(with:))
     }
 }
@@ -158,7 +158,7 @@ nonisolated enum ProviderRouter {
     static let needsOpenAIKeySentence = "i can do that once you add your email for a free account, in settings, account. your own openai key works too."
     static let needsAnthropicKeySentence = "i can answer that once you add your email for a free account, in settings, account. a key from openai, anthropic, openrouter, gemini and others works too."
     /// The backend's own-key path answers `byok_missing_anthropic_key` here; this is that, said plainly.
-    static let assemblyAINeedsAccountSentence = "assemblyai runs on openclicky's own key, so it needs an openclicky account. pick openai or offline dictation instead."
+    static let assemblyAINeedsAccountSentence = "assemblyai runs on HiKlickey's own key, so it needs an HiKlickey account. pick openai or offline dictation instead."
 
     /// The route for `capability`: own key → that vendor; no key but an account → the backend;
     /// neither → unavailable, saying which key would do.
@@ -170,7 +170,7 @@ nonisolated enum ProviderRouter {
                 ?? credentials.answerSourcesInOrder.first
             switch source {
             case .anthropic: return .anthropicDirect
-            case .openClickyAccount: return .backend
+            case .HiKlickeyAccount: return .backend
             case .some(let other): return .answerProvider(other)
             case .none: return .unavailable(needsAnthropicKeySentence)
             }
@@ -192,7 +192,7 @@ nonisolated enum ProviderRouter {
 
     /// The keys and token in shell.json now.
     @MainActor static func currentCredentials() -> ProviderCredentials {
-        ProviderCredentials(settings: OpenClickyConfiguration.settings)
+        ProviderCredentials(settings: HiKlickeyConfiguration.settings)
     }
 
     /// The route for `capability` with the settings in shell.json now. Logged when it changes.
@@ -300,7 +300,7 @@ nonisolated enum DirectProviderRequests {
     }
 
     /// The multipart upload the backend builds for /agent/transcribe (transcribeAudio in proxy.ts).
-    static func openAITranscription(key: String, wav: Data, language: String?, prompt: String?, boundary: String = "openclicky-\(UUID().uuidString)") -> URLRequest {
+    static func openAITranscription(key: String, wav: Data, language: String?, prompt: String?, boundary: String = "HiKlickey-\(UUID().uuidString)") -> URLRequest {
         var request = openAIRequest("/audio/transcriptions", key: key)
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
         var body = Data()

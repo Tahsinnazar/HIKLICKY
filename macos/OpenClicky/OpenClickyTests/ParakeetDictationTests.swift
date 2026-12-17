@@ -1,13 +1,13 @@
 //
 //  ParakeetDictationTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The offline Parakeet engine: which languages it takes, when it replaces Apple's recogniser,
 //  and the session's live and final words (the helper replaced by an injected transcriber).
 //
 
 import Foundation
-@testable import OpenClicky
+@testable import HiKlickey
 import Testing
 
 struct ParakeetDictationTests {
@@ -26,7 +26,7 @@ struct ParakeetDictationTests {
     @Test func anAutomaticDownloadReplacesOnlyTheOldOfflineEngine() {
         #expect(ParakeetDictation.engineAfterAutomaticDownload(current: .offline) == .parakeet)
         #expect(ParakeetDictation.engineAfterAutomaticDownload(current: .sarvam) == .sarvam)
-        #expect(ParakeetDictation.engineAfterAutomaticDownload(current: .openclicky) == .openclicky)
+        #expect(ParakeetDictation.engineAfterAutomaticDownload(current: .HiKlickey) == .HiKlickey)
     }
 
     @Test func theEngineSaysWhatItNeeds() {

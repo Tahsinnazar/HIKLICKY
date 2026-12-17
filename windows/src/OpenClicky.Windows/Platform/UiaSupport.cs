@@ -1,8 +1,8 @@
 using System.Diagnostics;
 using System.Windows.Automation;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Windows.Platform;
+namespace HiKlickey.Windows.Platform;
 
 /// <summary>
 /// Shared plumbing for the UI Automation readers.
@@ -29,7 +29,7 @@ internal static class UiaSupport
         })
         {
             IsBackground = true,
-            Name = "OpenClicky UI Automation query",
+            Name = "HiKlickey UI Automation query",
         };
         thread.SetApartmentState(ApartmentState.MTA);
         thread.Start();

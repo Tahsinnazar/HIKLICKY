@@ -1,6 +1,6 @@
 //
 //  WindowsWeatherLocation.cs
-//  OpenClicky (Windows port of WeatherStore.swift's CoreLocation half)
+//  HiKlickey (Windows port of WeatherStore.swift's CoreLocation half)
 //
 //  Where the PC is, from Windows' location service (Windows.Devices.Geolocation). An app installed
 //  without a package has no prompt of its own: it may use the location when Settings → Privacy &
@@ -10,11 +10,11 @@
 //
 
 using System.Diagnostics;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Plugins.Weather;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Plugins.Weather;
 using Windows.Devices.Geolocation;
 
-namespace OpenClicky.Windows.Plugins.Weather;
+namespace HiKlickey.Windows.Plugins.Weather;
 
 internal sealed class WindowsWeatherLocation : IWeatherLocationSource
 {

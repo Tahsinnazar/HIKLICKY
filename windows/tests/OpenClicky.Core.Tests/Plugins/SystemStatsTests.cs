@@ -1,10 +1,10 @@
 // Ports SystemStatsTests.swift: how the figures read, when a ring warns, which tiles show, and a store
 // that samples only while a row watches.
 
-using OpenClicky.Core.Plugins.SystemStats;
-using OpenClicky.Core.Tests.Speech;
+using HiKlickey.Core.Plugins.SystemStats;
+using HiKlickey.Core.Tests.Speech;
 
-namespace OpenClicky.Core.Tests.Plugins;
+namespace HiKlickey.Core.Tests.Plugins;
 
 public class SystemStatsTests
 {

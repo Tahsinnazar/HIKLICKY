@@ -1,8 +1,8 @@
 //
 //  DrawStageSmoke.swift
-//  OpenClicky
+//  HiKlickey
 //
-//  `--openclicky-drawstage-smoke [program.js | reply:<file> | "lesson:<question>"] [--voice] [--sound] [--reduce-motion] [--hide-after-finish]`
+//  `--HiKlickey-drawstage-smoke [program.js | reply:<file> | "lesson:<question>"] [--voice] [--sound] [--reduce-motion] [--hide-after-finish]`
 //
 //  Draws on the cursor's screen without a voice turn, then exits: with no argument the bundled
 //  rocket (2D) and 3D printer samples on the page's own clock; a program file the same way; a
@@ -130,7 +130,7 @@ enum DrawStageSmoke {
                 print("smoke: the drawing prompts are missing from the bundle")
                 return false
             }
-            let answers = ClaudeAPI(currentProxyURL: { "\(OpenClickyConfiguration.backendBaseURL)/chat" })
+            let answers = ClaudeAPI(currentProxyURL: { "\(HiKlickeyConfiguration.backendBaseURL)/chat" })
             let images: [(data: Data, label: String)] = capture.map { [CompanionManager.imageLabeledWithItsPixelSize($0)] } ?? []
             writeReply = { onChunk in
                 let result = try await answers.analyzeImageStreaming(
@@ -143,7 +143,7 @@ enum DrawStageSmoke {
 
         let speech: SpeechQueue
         if wantsVoice {
-            let player = AnswerVoicePlayer(currentProxyURL: { "\(OpenClickyConfiguration.backendBaseURL)/tts" })
+            let player = AnswerVoicePlayer(currentProxyURL: { "\(HiKlickeyConfiguration.backendBaseURL)/tts" })
             speech = SpeechQueue(fetchAudio: { try await MacVoice.shared.audio(for: $0) }, playAudio: { try await player.playToCompletion($0) })
         } else {
             speech = SpeechQueue(

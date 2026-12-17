@@ -1,6 +1,6 @@
 //
 //  ProviderRouteTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  Own keys are the primary route (issue #4): every capability × own key / account / neither, the
 //  direct requests (shaped like the backend's own-key path), and the 401 rules for a Mac with no
@@ -9,7 +9,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct ProviderRouteTests {
     private let openAIOnly = ProviderCredentials(openAIKey: "sk-user", anthropicKey: nil, accountToken: nil)
@@ -52,12 +52,12 @@ struct ProviderRouteTests {
         #expect(ProviderRouter.route(for: .claude, credentials: nothing) == .unavailable(ProviderRouter.needsAnthropicKeySentence))
         // An OpenAI key answers questions itself now (AnswerProvider), no Anthropic key needed.
         #expect(ProviderRouter.route(for: .claude, credentials: openAIOnly) == .answerProvider(.openAI))
-        // AssemblyAI is minted on OpenClicky's key: an own key never covers it.
+        // AssemblyAI is minted on HiKlickey's key: an own key never covers it.
         #expect(ProviderRouter.route(for: .assemblyAIStreaming, credentials: bothKeys) == .unavailable(ProviderRouter.assemblyAINeedsAccountSentence))
     }
 
     /// Automatic order: own keys (Anthropic, then OpenRouter, OpenAI, Gemini, xAI, Mistral, Groq,
-    /// OpenCode Zen), then the plans switched on, then OpenClicky's credits.
+    /// OpenCode Zen), then the plans switched on, then HiKlickey's credits.
     @Test func automaticAnswersWithTheFirstSourceThatCan() {
         let account = "acct"
         #expect(ProviderRouter.route(for: .claude, credentials: ProviderCredentials(openAIKey: nil, anthropicKey: nil, accountToken: account, geminiKey: "g")) == .answerProvider(.gemini))
@@ -72,7 +72,7 @@ struct ProviderRouteTests {
     @Test func aPickedSourceWinsWhenItCanAnswer() {
         let pickedGroq = ProviderCredentials(openAIKey: nil, anthropicKey: "a", accountToken: nil, groqKey: "q", preferredAnswerSource: .groq)
         #expect(ProviderRouter.route(for: .claude, credentials: pickedGroq) == .answerProvider(.groq))
-        let pickedCreditsSignedIn = ProviderCredentials(openAIKey: nil, anthropicKey: "a", accountToken: "acct", preferredAnswerSource: .openClickyAccount)
+        let pickedCreditsSignedIn = ProviderCredentials(openAIKey: nil, anthropicKey: "a", accountToken: "acct", preferredAnswerSource: .HiKlickeyAccount)
         #expect(ProviderRouter.route(for: .claude, credentials: pickedCreditsSignedIn) == .backend)
         let pickedMissing = ProviderCredentials(openAIKey: nil, anthropicKey: "a", accountToken: nil, preferredAnswerSource: .mistral)
         #expect(ProviderRouter.route(for: .claude, credentials: pickedMissing) == .anthropicDirect)
@@ -82,7 +82,7 @@ struct ProviderRouteTests {
     @Test func anOpenCodeZenKeyAnswersAfterTheOtherOwnKeysAndBeforeThePlans() {
         let credentials = ProviderCredentials(openAIKey: nil, anthropicKey: nil, accountToken: "t", groqKey: "q", openCodeKey: " sk-zen ",
                                               codexPlanOn: true)
-        #expect(credentials.answerSourcesInOrder == [.groq, .openCode, .codexPlan, .openClickyAccount])
+        #expect(credentials.answerSourcesInOrder == [.groq, .openCode, .codexPlan, .HiKlickeyAccount])
         #expect(credentials.key(for: .openCode) == "sk-zen")
         let onlyZen = ProviderCredentials(openAIKey: nil, anthropicKey: nil, accountToken: nil, openCodeKey: "sk-zen")
         #expect(ProviderRouter.route(for: .claude, credentials: onlyZen) == .answerProvider(.openCode))
@@ -106,10 +106,10 @@ struct ProviderRouteTests {
 
     /// The Agents tab says the tool is missing instead of env's "No such file or directory".
     @Test func aMissingAgentToolIsToldApartFromOneThatRuns() {
-        #expect(OpenClickyAgentError.toolResolves("sh", path: "/nowhere:/bin"))
-        #expect(OpenClickyAgentError.toolResolves("/bin/sh", path: nil))
-        #expect(!OpenClickyAgentError.toolResolves("openclicky-not-a-real-tool", path: "/bin:/usr/bin"))
-        #expect(!OpenClickyAgentError.toolResolves("openclicky", path: ""))
+        #expect(HiKlickeyAgentError.toolResolves("sh", path: "/nowhere:/bin"))
+        #expect(HiKlickeyAgentError.toolResolves("/bin/sh", path: nil))
+        #expect(!HiKlickeyAgentError.toolResolves("HiKlickey-not-a-real-tool", path: "/bin:/usr/bin"))
+        #expect(!HiKlickeyAgentError.toolResolves("HiKlickey", path: ""))
     }
 
     /// Quick actions reach the other providers: an Anthropic tool becomes an AnswerRequest tool
@@ -155,14 +155,14 @@ struct ProviderRouteTests {
     }
 
     @Test func transcriptionIsTheMultipartUploadTheBackendBuilds() throws {
-        let request = DirectProviderRequests.openAITranscription(key: "sk-user", wav: Data("RIFFdata".utf8), language: "en", prompt: "OpenClicky", boundary: "b")
+        let request = DirectProviderRequests.openAITranscription(key: "sk-user", wav: Data("RIFFdata".utf8), language: "en", prompt: "HiKlickey", boundary: "b")
         #expect(request.url?.absoluteString == "https://api.openai.com/v1/audio/transcriptions")
         #expect(request.value(forHTTPHeaderField: "Content-Type") == "multipart/form-data; boundary=b")
         let body = String(decoding: try #require(request.httpBody), as: UTF8.self)
         #expect(body.contains("name=\"file\"; filename=\"audio.wav\"\r\nContent-Type: audio/wav\r\n\r\nRIFFdata\r\n"))
         #expect(body.contains("name=\"model\"\r\n\r\ngpt-4o-mini-transcribe\r\n"))
         #expect(body.contains("name=\"language\"\r\n\r\nen\r\n"))
-        #expect(body.contains("name=\"prompt\"\r\n\r\nOpenClicky\r\n"))
+        #expect(body.contains("name=\"prompt\"\r\n\r\nHiKlickey\r\n"))
         #expect(body.hasSuffix("--b--\r\n"))
     }
 

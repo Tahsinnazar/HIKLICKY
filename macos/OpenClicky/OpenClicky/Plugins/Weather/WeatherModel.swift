@@ -1,6 +1,6 @@
 //
 //  WeatherModel.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The Weather plugin's pure parts: the settings keys, the unit and its conversion, the WMO weather
 //  code read as a symbol, a word and a sky, and the Open-Meteo requests and replies. Everything
@@ -13,13 +13,13 @@ import SwiftUI
 /// Where the Weather plugin keeps its choices in UserDefaults.
 enum WeatherSettingsKeys {
     /// Off by default: the tile only asks the network (and maybe for the location) once turned on.
-    static let enabled = "openclicky.weather.enabled"
+    static let enabled = "HiKlickey.weather.enabled"
     /// "celsius" or "fahrenheit"; when unset, the locale's measurement system decides.
-    static let unit = "openclicky.weather.unit"
+    static let unit = "HiKlickey.weather.unit"
     /// On by default; off means the typed place below is used instead.
-    static let useLocation = "openclicky.weather.useLocation"
+    static let useLocation = "HiKlickey.weather.useLocation"
     /// A city typed by the person, used when "Use my location" is off.
-    static let place = "openclicky.weather.place"
+    static let place = "HiKlickey.weather.place"
 }
 
 // MARK: - unit

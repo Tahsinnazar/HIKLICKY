@@ -2,10 +2,10 @@
 // has loaded, and what the app hears back, with a fake surface in place of the window and WebView2.
 
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Plugins.DrawStage;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Plugins.DrawStage;
 
-namespace OpenClicky.Core.Tests.Plugins;
+namespace HiKlickey.Core.Tests.Plugins;
 
 public class DrawStageTests
 {

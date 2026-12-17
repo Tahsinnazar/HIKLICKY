@@ -1,6 +1,6 @@
-# Setup and running OpenClicky from source
+# Setup and running HiKlickey from source
 
-Everything needed to build the pieces yourself: the backend that holds the keys, the `openclicky`
+Everything needed to build the pieces yourself: the backend that holds the keys, the `HiKlickey`
 CLI, and the macOS app. If you only want to use the app, the
 [download and three-step start](../README.md) are all you need.
 
@@ -19,8 +19,8 @@ npm run build          # builds backend/ and agent/ (regenerates the skills mani
 npm test               # unit tests + integration tests against the real codex binary (fake model)
 
 cp backend/.dev.vars.example backend/.dev.vars   # keys + secrets (backend)
-cp .env.example .env                              # agent settings (BACKEND_URL, OPENCLICKY_TOKEN, …)
-npm link -w agent                                 # optional: puts `openclicky` on your PATH
+cp .env.example .env                              # agent settings (BACKEND_URL, HiKlickey_TOKEN, …)
+npm link -w agent                                 # optional: puts `HiKlickey` on your PATH
 ```
 
 `backend/.dev.vars` needs at least `OPENAI_API_KEY`, `SESSION_TOKEN_SECRET`, and either
@@ -47,7 +47,7 @@ built-in macOS voice.
 Keep the backend running at login so the app works straight from Spotlight:
 
 ```bash
-scripts/install-backend-service.sh       # launchd user agent org.openclicky.backend on :8787 (logs in ~/Library/Logs/OpenClicky)
+scripts/install-backend-service.sh       # launchd user agent org.HiKlickey.backend on :8787 (logs in ~/Library/Logs/HiKlickey)
 scripts/install-backend-service.sh --uninstall
 ```
 
@@ -81,15 +81,15 @@ then `wrangler secret put` each secret.
 
 ### Paying for model calls: your own keys, or a free account
 
-OpenClicky is open source and free for anyone to use. **Your own keys are the primary route, and need
-no account**: with a key, the app and the CLI call OpenAI and Anthropic directly and OpenClicky's
-servers are not involved. The hosted backend (`https://api.openclicky.org`, the app's default)
+HiKlickey is open source and free for anyone to use. **Your own keys are the primary route, and need
+no account**: with a key, the app and the CLI call OpenAI and Anthropic directly and HiKlickey's
+servers are not involved. The hosted backend (`https://api.HiKlickey.org`, the app's default)
 and its free accounts are for people without keys who want to try the features; it runs on a research
 grant (`GRANT_ACCOUNTS=true`).
 
-- **Your own keys (no account).** Put `"openaiApiKey": "sk-…"` in `~/.openclicky/shell.json`, and
-  `"anthropicApiKey": "sk-ant-…"` too for the Claude lanes, or set `OPENCLICKY_OPENAI_KEY` /
-  `OPENCLICKY_ANTHROPIC_KEY` for the CLI. Leave `token` empty. Each call then goes straight to the
+- **Your own keys (no account).** Put `"openaiApiKey": "sk-…"` in `~/.HiKlickey/shell.json`, and
+  `"anthropicApiKey": "sk-ant-…"` too for the Claude lanes, or set `HiKlickey_OPENAI_KEY` /
+  `HiKlickey_ANTHROPIC_KEY` for the CLI. Leave `token` empty. Each call then goes straight to the
   vendor with the request the backend would have sent for it, and a key never leaves the Mac except to
   its own vendor:
 
@@ -100,14 +100,14 @@ grant (`GRANT_ACCOUNTS=true`).
   | transcription (upload) | OpenAI (`gpt-4o-mini-transcribe`) | the account's `/agent/transcribe` |
   | Realtime voice | OpenAI client secret, then OpenAI's socket | the account's `/agent/realtime/session` |
   | dictation clean-up | OpenAI chat; with only an Anthropic key, Claude Haiku | the account's `/v1/polish` |
-  | agent (Codex) and the CLI | OpenAI (`config/codex-config.toml` points Codex at `api.openai.com`) | the backend on `OPENCLICKY_TOKEN` |
-  | AssemblyAI dictation | — (minted on OpenClicky's AssemblyAI key) | account only |
+  | agent (Codex) and the CLI | OpenAI (`config/codex-config.toml` points Codex at `api.openai.com`) | the backend on `HiKlickey_TOKEN` |
+  | AssemblyAI dictation | — (minted on HiKlickey's AssemblyAI key) | account only |
 
   **The Claude lanes need an Anthropic key too**: an OpenAI key alone covers everything else, and the
   ask lane says so instead of failing quietly (the CLI gate falls back to its heuristic). Every route
-  the app picks is written to `~/Library/Logs/OpenClicky/app.log` (`route: …`, never a key).
+  the app picks is written to `~/Library/Logs/HiKlickey/app.log` (`route: …`, never a key).
 - **Older apps (0.6–0.8) and own keys through the backend.** Those versions send the key to the
-  backend as `x-openclicky-openai-key` / `x-openclicky-anthropic-key`. The backend accepts that with
+  backend as `x-HiKlickey-openai-key` / `x-HiKlickey-anthropic-key`. The backend accepts that with
   no token at all on the model routes (`/v1/*`, `/chat`, `/tts`, `/agent/*`, `/skills/*`): it runs the
   call on those keys only, never on its own, meters nothing and limits nothing — it is the person's key. A request that sends an `Authorization` header is judged on it alone, so a bad token
   is still a 401, and the account routes (`/billing/*`, `/auth/*`, `/transcribe-token`) still need an
@@ -135,8 +135,8 @@ is metered, which is what a self-hosted backend wants), `SUPABASE_PUBLISHABLE_KE
 
 `npm run deploy:backend` rsyncs the repo to the VPS, builds `backend/Dockerfile` there, starts the
 container from `backend/deploy/docker-compose.yml` (bound to 127.0.0.1:8787, 256 MB cap) and adds the
-Caddy site block for `api.openclicky.org` once. `--env` also uploads `backend/.dev.vars` as
-`/opt/openclicky/backend.env`; the hosted deploy uses `DEPLOY_ENV_FILE=backend/.hosted.vars` (see the
+Caddy site block for `api.HiKlickey.org` once. `--env` also uploads `backend/.dev.vars` as
+`/opt/HiKlickey/backend.env`; the hosted deploy uses `DEPLOY_ENV_FILE=backend/.hosted.vars` (see the
 accounts runbook — never deploy it without `GRANT_ACCOUNTS=true`). DNS: an A record
 for the hostname pointing at the server.
 
@@ -144,26 +144,26 @@ for the hostname pointing at the server.
 
 ```bash
 export BACKEND_URL=http://localhost:8787
-export OPENCLICKY_TOKEN=<supabase jwt or session token>   # see "Auth flow"
+export HiKlickey_TOKEN=<supabase jwt or session token>   # see "Auth flow"
 
-openclicky run "create a file called hello.txt containing 'hi'"     # full agent run on a new thread
-openclicky run "now add a second line" --thread <id>                # resume (id is printed on stderr)
-openclicky run "what is on my screen?" --screenshot                 # capture + attach (Screen Recording permission)
-openclicky run "clean up the repo" --approve                        # ask before escalated commands / file changes
-openclicky ask "say hello in 5 words"                               # one chat completion, no agent
-openclicky do "what does ENOENT mean"                               # gate picks ask; `do "fix the build"` picks agent
-openclicky voice --seconds 5                                        # record mic → transcribe → gate → ask/run
-openclicky voice --file note.wav --transcribe-only
-openclicky talk --voice marin                                       # always-on conversation via OpenAI Realtime (Ctrl-C to hang up)
-openclicky threads list | show <id> | archive <id>
-openclicky skills list | activate <id> | deactivate <id> | path       # the user skill library
+HiKlickey run "create a file called hello.txt containing 'hi'"     # full agent run on a new thread
+HiKlickey run "now add a second line" --thread <id>                # resume (id is printed on stderr)
+HiKlickey run "what is on my screen?" --screenshot                 # capture + attach (Screen Recording permission)
+HiKlickey run "clean up the repo" --approve                        # ask before escalated commands / file changes
+HiKlickey ask "say hello in 5 words"                               # one chat completion, no agent
+HiKlickey do "what does ENOENT mean"                               # gate picks ask; `do "fix the build"` picks agent
+HiKlickey voice --seconds 5                                        # record mic → transcribe → gate → ask/run
+HiKlickey voice --file note.wav --transcribe-only
+HiKlickey talk --voice marin                                       # always-on conversation via OpenAI Realtime (Ctrl-C to hang up)
+HiKlickey threads list | show <id> | archive <id>
+HiKlickey skills list | activate <id> | deactivate <id> | path       # the user skill library
 ```
 
 `talk` is the HeyClicky-style voice loop: the backend mints an ephemeral Realtime client secret,
 the CLI streams microphone PCM (ffmpeg) to OpenAI Realtime over WebSocket, plays spoken replies
 (ffplay), handles barge-in with server VAD, and exposes a `send_to_agent` tool so the voice model
 hands real work to a Codex thread (kept across the conversation). Transcripts print as `you:` /
-`openclicky:`. Needs `ffmpeg` + `ffplay` and Microphone permission for your terminal.
+`HiKlickey:`. Needs `ffmpeg` + `ffplay` and Microphone permission for your terminal.
 
 Flags on `run`/`do`/`voice`: `--thread`, `--cwd`, `--model` (e.g. `gpt-5.6-luna`), `--approve`,
 `--image`, `--screenshot`, `--json`, `--events`, `--verbose`, `--backend-url`, `--token`. Agent text
@@ -171,7 +171,7 @@ streams to stdout as it is generated; milestones (`thread: …`, `ran: …`, app
 `artifacts:` lists new/changed files in the workspace. Non-zero exit on failure. `--events` switches
 to JSON Lines on stdout (`lane`, `event`, `delta`, `answer`, `result`, `error`) for UIs like the shell.
 
-Codex state lives in an isolated `CODEX_HOME` (`~/.openclicky/codex-home`, `OPENCLICKY_CODEX_HOME`),
+Codex state lives in an isolated `CODEX_HOME` (`~/.HiKlickey/codex-home`, `HiKlickey_CODEX_HOME`),
 separate from your personal `~/.codex`, stable across runs so threads can be resumed. Its
 `config.toml` is regenerated from `config/codex-config.toml` on every run. Approvals are
 auto-accepted by default (the sandbox is `workspace-write`); `--approve` switches Codex to
@@ -182,7 +182,7 @@ auto-accepted by default (the sandbox is `workspace-write`); `--approve` switche
 
 Connectors are switched off in 0.8.0: the app shows no connect card or composio tile and does not hand
 Composio to the agent, whatever `shell.json` says. A later release turns them back on
-(`OpenClickyConfiguration.connectorsEnabled`). The steps below apply once it does.
+(`HiKlickeyConfiguration.connectorsEnabled`). The steps below apply once it does.
 
 Composio hosts one MCP server, Composio Connect, that reaches 1000+ apps through a handful of meta-tools
 (`COMPOSIO_SEARCH_TOOLS`, `COMPOSIO_MANAGE_CONNECTIONS`, `COMPOSIO_MULTI_EXECUTE_TOOL`, …). The agent asks it to
@@ -190,7 +190,7 @@ connect an account and you approve an OAuth link in the browser once. The free t
 month with no card (paid plans start at $29/month for 200,000 calls).
 
 1. Sign up at [composio.dev](https://composio.dev) (the login below must use the same email).
-2. Point the agent at Composio Connect in `~/.openclicky/shell.json` and restart the app:
+2. Point the agent at Composio Connect in `~/.HiKlickey/shell.json` and restart the app:
 
    ```json
    { "composioMcpUrl": "https://connect.composio.dev/mcp" }
@@ -201,12 +201,12 @@ month with no card (paid plans start at $29/month for 200,000 calls).
 3. Log Codex into Composio once per machine — it opens Composio's authorization page:
 
    ```bash
-   openclicky integrations login      # or: CODEX_HOME=~/.openclicky/codex-home codex mcp login composio
-   openclicky integrations status     # "Composio: logged in"
+   HiKlickey integrations login      # or: CODEX_HOME=~/.HiKlickey/codex-home codex mcp login composio
+   HiKlickey integrations status     # "Composio: logged in"
    ```
 
    The token lives in the macOS keychain ("Codex MCP Credentials"), not in the repo or shell.json.
-4. Open Gmail or YouTube: the "Connect <app> to OpenClicky" card appears; **Yes** hands the agent the
+4. Open Gmail or YouTube: the "Connect <app> to HiKlickey" card appears; **Yes** hands the agent the
    connection, which opens Composio's authorization link for that account. After that, ask for things
    like "retrieve comments on my latest video" and the agent uses the connected account.
 
@@ -216,29 +216,29 @@ so OAuth is the documented path.
 
 ## Run the macOS app
 
-The primary shell is `macos/OpenClicky`: a renamed fork of the original open-source Clicky app (MIT,
-MIT) wired to OpenClicky. See `macos/OpenClicky/OPENCLICKY.md` for the rename map and what changed.
+The primary shell is `macos/HiKlickey`: a renamed fork of the original open-source Clicky app (MIT,
+MIT) wired to HiKlickey. See `macos/HiKlickey/HiKlickey.md` for the rename map and what changed.
 
 ```bash
-open macos/OpenClicky/OpenClicky.xcodeproj     # set your signing team, then Run
+open macos/HiKlickey/HiKlickey.xcodeproj     # set your signing team, then Run
 ```
 
-Configure `~/.openclicky/shell.json` (panel → Backend row, or create it by hand):
+Configure `~/.HiKlickey/shell.json` (panel → Backend row, or create it by hand):
 
 ```json
-{ "cliCommand": ["node", "/path/to/openclicky/agent/dist/cli.js"],
+{ "cliCommand": ["node", "/path/to/HiKlickey/agent/dist/cli.js"],
   "backendUrl": "http://localhost:8787", "token": "<supabase jwt or session token>",
-  "workspace": "/Users/you/OpenClicky", "transcriptionProvider": "openai",
-  "appSkillsPath": "/path/to/openclicky/app-skills" }
+  "workspace": "/Users/you/HiKlickey", "transcriptionProvider": "openai",
+  "appSkillsPath": "/path/to/HiKlickey/app-skills" }
 ```
 
 `appSkillsPath` is optional: when it is missing the app derives `app-skills/` from the CLI path
-(`…/agent/dist/cli.js` → repo root), else falls back to `~/.openclicky/app-skills`.
+(`…/agent/dist/cli.js` → repo root), else falls back to `~/.HiKlickey/app-skills`.
 
 Hold ctrl+option and speak. With **Agent mode** on (default), a cheap gate classifies each
 utterance: questions get the original teacher lane (Claude vision, spoken reply, the blue cursor
 flies to and points at UI elements); "make / fix / create / run…" goes to a Codex thread through
-`openclicky run --events` with the screenshot attached, and the final message is spoken. The
+`HiKlickey run --events` with the screenshot attached, and the final message is spoken. The
 thread is resumed across turns so follow-ups keep context. The panel shows live agent milestones
 and a "Reveal files" shortcut. With your own keys in shell.json (`openaiApiKey`, `anthropicApiKey`;
 no `token` needed) transcription, Claude and speech go straight to OpenAI and Anthropic; without
@@ -264,39 +264,39 @@ prompt." New app skills arrive by pull request (see
 
 The first time an app or site whose app-teaching skill names an `integration` (a Composio toolkit:
 Gmail, YouTube, GitHub, Slack, Figma, Google Docs) comes to the front, the island opens a
-**Connect \<app\> to OpenClicky** card (two app icons, No / Not now / Yes, and a scrolling row of example
+**Connect \<app\> to HiKlickey** card (two app icons, No / Not now / Yes, and a scrolling row of example
 prompts read from the skill). Plain apps such as Terminal or Finder never get the card. "Yes" keeps the
 skill and, when `COMPOSIO_MCP_URL` is set, hands the agent the job of connecting the account through
 Composio; without Composio the card says so and offers to open `shell.json`. "No" leaves the skill out
 of the voice prompts from then on (remembered in the app's defaults, reset with
-`defaults delete org.openclicky.app appSkillConnectDecisions`), "Not now" hides the card until the app
+`defaults delete org.HiKlickey.app appSkillConnectDecisions`), "Not now" hides the card until the app
 next launches.
 
 ### Releases and your local install
 
 ```bash
 npm run release:mac            # Release build, signed, verified, zip + dmg, installed to /Applications
-npm run release:mac:publish    # …and tag vX.Y.Z (from macos/OpenClicky/VERSION) + GitHub release
+npm run release:mac:publish    # …and tag vX.Y.Z (from macos/HiKlickey/VERSION) + GitHub release
 ```
 
 The script signs with your Apple Development certificate by default (fine for this Mac; other
-Macs must right-click → Open). For public downloads set `OPENCLICKY_SIGN_IDENTITY="Developer ID
-Application: …"` and, once `xcrun notarytool store-credentials` is set up, `OPENCLICKY_NOTARY_PROFILE`.
-Bump `macos/OpenClicky/VERSION` before publishing and write the version's `## x.y.z` section in
+Macs must right-click → Open). For public downloads set `HiKlickey_SIGN_IDENTITY="Developer ID
+Application: …"` and, once `xcrun notarytool store-credentials` is set up, `HiKlickey_NOTARY_PROFILE`.
+Bump `macos/HiKlickey/VERSION` before publishing and write the version's `## x.y.z` section in
 `CHANGELOG.md`: the script puts it in the Sparkle update dialog and under "What's new" on the GitHub
 release, and `--publish` refuses to run without it (`npm run check:changelog` is the same test, run
-in CI). Releases: https://github.com/prasanthsasikumar/openclicky/releases
+in CI). Releases: https://github.com/prasanthsasikumar/HiKlickey/releases
 
 **The dmg installs itself.** Launched from the mounted image, the app offers "Move to Applications"
 (`DiskImageSelfInstaller`), copies itself there, strips the quarantine flag and relaunches the
 installed copy — the copy that then collects the Accessibility and Microphone grants.
 
 **Updates come through Sparkle.** `Info.plist` carries `SUFeedURL`
-(`https://github.com/prasanthsasikumar/openclicky/releases/latest/download/appcast.xml`) and the
+(`https://github.com/prasanthsasikumar/HiKlickey/releases/latest/download/appcast.xml`) and the
 EdDSA public key `SUPublicEDKey`. The private half lives in the login keychain of the Mac that cuts
 releases (made once with Sparkle's `generate_keys`; `generate_keys -p` prints the public key).
 `release.sh` reads it from `scripts/sparkle-ed25519.key` (`generate_keys -x` writes it; git-ignored;
-`OPENCLICKY_SPARKLE_KEY_FILE` overrides the path) because `generate_appcast` reading the keychain
+`HiKlickey_SPARKLE_KEY_FILE` overrides the path) because `generate_appcast` reading the keychain
 asks for permission in a dialog, which hangs an unattended build. It signs the zip, writes
 `appcast.xml` with `generate_appcast`, and uploads it beside the zip and dmg, so the app's daily
 check (About → check now) sees the new build. A dev build without the key skips the appcast; the app
@@ -306,8 +306,8 @@ then shows "no update feed".
 
 ```bash
 say -o take.aiff "Tech week starts in San Francisco today." && afconvert -f WAVE -d LEI16@16000 -c 1 take.aiff take.wav
-OpenClicky.app/Contents/MacOS/OpenClicky --openclicky-smoke-transcribe take.wav offline
-OPENCLICKY_SARVAM_KEY=… OpenClicky.app/Contents/MacOS/OpenClicky --openclicky-smoke-transcribe take.wav sarvam
+HiKlickey.app/Contents/MacOS/HiKlickey --HiKlickey-smoke-transcribe take.wav offline
+HiKlickey_SARVAM_KEY=… HiKlickey.app/Contents/MacOS/HiKlickey --HiKlickey-smoke-transcribe take.wav sarvam
 ```
 
 It prints the words heard, then the formatted take (model polish when a key or account is set). The
@@ -317,20 +317,20 @@ partial words as the audio plays, and chunked).
 The minimal SwiftPM panel is still available for headless checks:
 
 ```bash
-cd macos/OpenClickyShell && swift build -c release && .build/release/OpenClickyShell   # ⌥Space toggles
+cd macos/HiKlickeyShell && swift build -c release && .build/release/HiKlickeyShell   # ⌥Space toggles
 ```
 
 ## Auth flow
 
 1. The user signs in to **your** Supabase project and gets a JWT (`access_token`).
-   Helper: `openclicky token --email … --password …` (needs `SUPABASE_URL` + `SUPABASE_ANON_KEY`).
+   Helper: `HiKlickey token --email … --password …` (needs `SUPABASE_URL` + `SUPABASE_ANON_KEY`).
 2. The client exchanges it: `POST /agent/session-token` with `Authorization: Bearer <jwt>` →
    `{ token, expiresAt }`. The session token is an HS256 JWT signed with `SESSION_TOKEN_SECRET`,
-   `typ: openclicky-session`, default lifetime 1h; it cannot be re-exchanged.
+   `typ: HiKlickey-session`, default lifetime 1h; it cannot be re-exchanged.
 3. The agent presents that token on every backend call; Codex attaches it automatically because the
-   provider config sets `env_key = "OPENCLICKY_SESSION_TOKEN"`. Raw Supabase JWTs are accepted too.
+   provider config sets `env_key = "HiKlickey_SESSION_TOKEN"`. Raw Supabase JWTs are accepted too.
    None of this is needed with your own keys: those calls go to the vendors directly (Codex then gets
-   `env_key = "OPENCLICKY_OPENAI_KEY"` and `api.openai.com`).
+   `env_key = "HiKlickey_OPENAI_KEY"` and `api.openai.com`).
 
 Local development without a Supabase project: put any `SUPABASE_JWT_SECRET` in `backend/.dev.vars`
 and mint a user JWT with `npm run mint-jwt -w backend` — the same token shape Supabase issues under

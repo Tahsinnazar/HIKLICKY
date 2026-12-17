@@ -2,7 +2,7 @@
 // from what they have: the free voice on an account, a voice key (OpenAI, ElevenLabs, Google Cloud,
 // Amazon Polly, Sarvam), Kokoro (an open model downloaded only when picked), or this PC's own voice.
 // Automatic takes the first that can speak, own keys first. Every cloud request goes straight to
-// its vendor from this PC; none of these keys is ever sent to the OpenClicky backend. Request
+// its vendor from this PC; none of these keys is ever sent to the HiKlickey backend. Request
 // building is pure so it is tested without a network (SpeechVoicesTests).
 
 using System.Globalization;
@@ -12,12 +12,12 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 /// <summary>shell.json's `speechVoice`. "mac" stays the stored value of this PC's voice, so shell.json is interchangeable between platforms.</summary>
 public enum SpeechVoiceChoice
@@ -77,7 +77,7 @@ public static class SpeechVoiceChoices
     private static bool Has(string? key) => !string.IsNullOrWhiteSpace(key);
 
     /// <summary>Whether this voice can speak right now in <paramref name="languageCode"/> with these settings.</summary>
-    public static bool CanSpeak(SpeechVoiceChoice choice, OpenClickyShellSettings settings, bool hasAccount, bool kokoroInstalled, string languageCode) => choice switch
+    public static bool CanSpeak(SpeechVoiceChoice choice, HiKlickeyShellSettings settings, bool hasAccount, bool kokoroInstalled, string languageCode) => choice switch
     {
         SpeechVoiceChoice.Automatic => false,
         SpeechVoiceChoice.Account => hasAccount,
@@ -97,7 +97,7 @@ public static class SpeechVoiceChoices
     /// (picking it downloads it), and this PC. The one already picked stays listed even if its key
     /// went, so the picker never shows a blank.
     /// </summary>
-    public static IReadOnlyList<SpeechVoiceChoice> Offered(OpenClickyShellSettings settings, bool hasAccount, string languageCode)
+    public static IReadOnlyList<SpeechVoiceChoice> Offered(HiKlickeyShellSettings settings, bool hasAccount, string languageCode)
     {
         var picked = FromStored(settings.SpeechVoice);
         return AllCases.Where(choice => choice switch
@@ -116,7 +116,7 @@ public static class SpeechVoiceChoices
     /// on as Automatic. While the account voice rests (<see cref="AccountVoiceRest"/>: two slow or failed
     /// answers in a row) Automatic passes it by; a voice picked by hand is never passed by.
     /// </summary>
-    public static SpeechVoiceChoice Resolve(OpenClickyShellSettings settings, bool hasAccount, bool kokoroInstalled, string languageCode,
+    public static SpeechVoiceChoice Resolve(HiKlickeyShellSettings settings, bool hasAccount, bool kokoroInstalled, string languageCode,
                                             bool accountVoiceIsResting = false, Func<bool>? thisPCSpeaksLanguage = null)
     {
         var picked = FromStored(settings.SpeechVoice);
@@ -149,7 +149,7 @@ public static class SpeechVoiceChoices
     {
         var voices = services ?? SpeechVoiceServices.Current;
         var languageCode = ReplyLanguage.CurrentCode;
-        return Resolve(OpenClickyConfiguration.Settings, OpenClickyConfiguration.HasAccountToken,
+        return Resolve(HiKlickeyConfiguration.Settings, HiKlickeyConfiguration.HasAccountToken,
             voices?.KokoroIsInstalled() ?? false, languageCode, AccountVoiceRest.IsResting,
             () => ThisPCSpeaks(voices, languageCode));
     }
@@ -170,7 +170,7 @@ public static class SpeechVoiceChoices
     /// <summary>The voice that takes over when the account voice is late or fails: Kokoro when it is downloaded and speaks
     /// the language (offline, under a second a sentence once loaded), else this PC.</summary>
     public static SpeechVoiceChoice FastestLocalVoice(bool kokoroInstalled, string languageCode) =>
-        CanSpeak(SpeechVoiceChoice.Kokoro, new OpenClickyShellSettings(), hasAccount: false, kokoroInstalled, languageCode)
+        CanSpeak(SpeechVoiceChoice.Kokoro, new HiKlickeyShellSettings(), hasAccount: false, kokoroInstalled, languageCode)
             ? SpeechVoiceChoice.Kokoro
             : SpeechVoiceChoice.Mac;
 }
@@ -377,7 +377,7 @@ public static class CloudVoiceRequests
     ];
 
     /// <summary>shell.json's `geminiVoice` when it names one of them; Kore otherwise.</summary>
-    public static string GeminiVoiceFor(OpenClickyShellSettings settings) =>
+    public static string GeminiVoiceFor(HiKlickeyShellSettings settings) =>
         GeminiVoices.FirstOrDefault(voice => string.Equals(voice.Name, settings.GeminiVoice?.Trim(), StringComparison.OrdinalIgnoreCase)).Name ?? GeminiVoiceName;
 
     /// <summary>One line of speech from Gemini, in <paramref name="voiceName"/>; <paramref name="style"/> (ReplyLanguage.GeminiSpeakingStyle)
@@ -505,13 +505,13 @@ public static class CloudVoiceSpeaker
     public static async Task<byte[]> AudioAsync(
         string text,
         SpeechVoiceChoice voice,
-        OpenClickyShellSettings? settings = null,
+        HiKlickeyShellSettings? settings = null,
         string? languageCode = null,
         SpeechVoiceServices? services = null,
         CancellationToken cancellationToken = default,
         HttpClient? client = null)
     {
-        settings ??= OpenClickyConfiguration.Settings;
+        settings ??= HiKlickeyConfiguration.Settings;
         languageCode ??= ReplyLanguage.CurrentCode;
         static string Key(string? value, string vendor)
         {

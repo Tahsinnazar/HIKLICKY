@@ -5,17 +5,17 @@
 // resolved like an npm .cmd shim, in the workspace, with the CLI environment).
 
 using System.Threading.Channels;
-using OpenClicky.Core.Agent;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Agent;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Tests.Agent;
+namespace HiKlickey.Core.Tests.Agent;
 
 /// <summary>A process runner that plays back canned output and records what was launched.</summary>
 internal sealed class ScriptedProcessRunner : IProcessRunner
 {
     public Dictionary<string, string> Executables { get; } = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["openclicky"] = @"C:\Users\tester\AppData\Roaming\npm\openclicky.cmd",
+        ["HiKlickey"] = @"C:\Users\tester\AppData\Roaming\npm\HiKlickey.cmd",
     };
 
     public List<ProcessLaunchRequest> Launched { get; } = [];
@@ -66,31 +66,31 @@ internal sealed class ScriptedProcessRunner : IProcessRunner
     }
 }
 
-public class OpenClickyAgentEventCollectorTests
+public class HiKlickeyAgentEventCollectorTests
 {
-    // Captured from `openclicky run "make a report" --events` (agent/src/cli.ts emit()).
+    // Captured from `HiKlickey run "make a report" --events` (agent/src/cli.ts emit()).
     private static readonly string[] RunLines =
     [
         """{"type":"event","line":"codex app-server started (codex-cli 0.48.0)"}""",
-        """{"type":"event","line":"started thread 019a2b3c-4d5e-7f60-8a9b-0c1d2e3f4a5b (model gpt-5-codex, provider openclicky)"}""",
+        """{"type":"event","line":"started thread 019a2b3c-4d5e-7f60-8a9b-0c1d2e3f4a5b (model gpt-5-codex, provider HiKlickey)"}""",
         """{"type":"delta","text":"Writing "}""",
         """{"type":"delta","text":"the report."}""",
-        """{"type":"result","threadId":"019a2b3c-4d5e-7f60-8a9b-0c1d2e3f4a5b","turnId":"7","status":"completed","finalMessage":"Done: report.md is in your OpenClicky folder.","artifacts":["C:\\Users\\tester\\OpenClicky\\report.md"]}""",
+        """{"type":"result","threadId":"019a2b3c-4d5e-7f60-8a9b-0c1d2e3f4a5b","turnId":"7","status":"completed","finalMessage":"Done: report.md is in your HiKlickey folder.","artifacts":["C:\\Users\\tester\\HiKlickey\\report.md"]}""",
     ];
 
     [Fact]
     public void ARunsResultCarriesTheThreadTheArtifactsAndTheFinalMessage()
     {
         var events = new List<string>();
-        var collector = new OpenClickyAgentEventCollector(events.Add);
+        var collector = new HiKlickeyAgentEventCollector(events.Add);
         foreach (var line in RunLines) collector.ConsumeStandardOutputLine(line);
         collector.Flush();
 
         var result = collector.Result;
         Assert.Equal("019a2b3c-4d5e-7f60-8a9b-0c1d2e3f4a5b", result.ThreadId);
         Assert.Equal("completed", result.Status);
-        Assert.Equal("Done: report.md is in your OpenClicky folder.", result.Text);
-        Assert.Equal([@"C:\Users\tester\OpenClicky\report.md"], result.Artifacts);
+        Assert.Equal("Done: report.md is in your HiKlickey folder.", result.Text);
+        Assert.Equal([@"C:\Users\tester\HiKlickey\report.md"], result.Artifacts);
         Assert.Null(result.ErrorMessage);
         Assert.Null(result.Lane);
         Assert.Equal(2, events.Count);
@@ -100,7 +100,7 @@ public class OpenClickyAgentEventCollectorTests
     [Fact]
     public void AnEmptyFinalMessageFallsBackToTheStreamedText()
     {
-        var collector = new OpenClickyAgentEventCollector();
+        var collector = new HiKlickeyAgentEventCollector();
         collector.ConsumeStandardOutputLine("""{"type":"delta","text":"half "}""");
         collector.ConsumeStandardOutputLine("""{"type":"delta","text":"done"}""");
         collector.ConsumeStandardOutputLine("""{"type":"result","threadId":"t1","turnId":"1","status":"failed","finalMessage":"","artifacts":[],"error":"sandbox denied"}""");
@@ -114,7 +114,7 @@ public class OpenClickyAgentEventCollectorTests
     [Fact]
     public void TheGateLineGivesTheLane()
     {
-        var collector = new OpenClickyAgentEventCollector();
+        var collector = new HiKlickeyAgentEventCollector();
         collector.ConsumeStandardOutputLine("""{"type":"lane","lane":"ask","gated":true,"reason":"a question about the screen"}""");
         collector.Flush();
         Assert.Equal("ask", collector.Result.Lane);
@@ -124,7 +124,7 @@ public class OpenClickyAgentEventCollectorTests
     [Fact]
     public void AnAskAnswerCompletesWithItsText()
     {
-        var collector = new OpenClickyAgentEventCollector();
+        var collector = new HiKlickeyAgentEventCollector();
         collector.ConsumeStandardOutputLine("""{"type":"lane","lane":"ask","forced":true}""");
         collector.ConsumeStandardOutputLine("""{"type":"delta","text":"html is "}""");
         collector.ConsumeStandardOutputLine("""{"type":"answer","text":"html is the skeleton of a web page."}""");
@@ -136,8 +136,8 @@ public class OpenClickyAgentEventCollectorTests
     [Fact]
     public void AnErrorLineIsKept()
     {
-        var collector = new OpenClickyAgentEventCollector();
-        collector.ConsumeStandardOutputLine("""{"type":"error","message":"missing credentials: sign in to OpenClicky"}""");
+        var collector = new HiKlickeyAgentEventCollector();
+        collector.ConsumeStandardOutputLine("""{"type":"error","message":"missing credentials: sign in to HiKlickey"}""");
         collector.ConsumeStandardOutputLine("""{"type":"error"}""");
         Assert.Equal("unknown error", collector.Result.ErrorMessage);
     }
@@ -145,7 +145,7 @@ public class OpenClickyAgentEventCollectorTests
     [Fact]
     public void ChunksAreSplitOnNewlinesAndAPartialLineWaitsForFlush()
     {
-        var collector = new OpenClickyAgentEventCollector();
+        var collector = new HiKlickeyAgentEventCollector();
         collector.ConsumeStandardOutput("{\"type\":\"lane\",\"la");
         Assert.Null(collector.Result.Lane);
         collector.ConsumeStandardOutput("ne\":\"agent\"}\r\n{\"type\":\"delta\",\"text\":\"a\"}\n{\"type\":\"delta\",");
@@ -158,7 +158,7 @@ public class OpenClickyAgentEventCollectorTests
     [Fact]
     public void PlainTextLinesAreKeptAsTheAnswerWhenThereIsNoJson()
     {
-        var collector = new OpenClickyAgentEventCollector();
+        var collector = new HiKlickeyAgentEventCollector();
         collector.ConsumeStandardOutputLine("agent");
         collector.ConsumeStandardOutputLine("");
         collector.ConsumeStandardOutputLine("{not json either");
@@ -170,14 +170,14 @@ public class OpenClickyAgentEventCollectorTests
     public void StderrLinesBecomeEventsWithoutTheirArrow()
     {
         var events = new List<string>();
-        var collector = new OpenClickyAgentEventCollector(events.Add);
+        var collector = new HiKlickeyAgentEventCollector(events.Add);
         collector.ConsumeStandardError("▸ lane: agent — wants a file\r\n\n  error: boom  \n");
         Assert.Equal(["lane: agent — wants a file", "error: boom"], events);
         Assert.Equal("error: boom", collector.LastStandardErrorLine);
     }
 }
 
-public class OpenClickyAgentJsonTests
+public class HiKlickeyAgentJsonTests
 {
     [Fact]
     public void ThreadsListDecodes()
@@ -187,19 +187,19 @@ public class OpenClickyAgentJsonTests
               {
                 "id": "019a2b3c",
                 "preview": "make a report about my week",
-                "cwd": "C:\\Users\\tester\\OpenClicky",
+                "cwd": "C:\\Users\\tester\\HiKlickey",
                 "createdAt": 1760000000,
                 "updatedAt": 1760000123.5,
                 "status": "idle",
-                "modelProvider": "openclicky"
+                "modelProvider": "HiKlickey"
               },
               { "preview": "no id: skipped" }
             ]
             """;
-        var threads = OpenClickyThreadDetail.DecodeList(json);
+        var threads = HiKlickeyThreadDetail.DecodeList(json);
         var thread = Assert.Single(threads);
         Assert.Equal("019a2b3c", thread.Id);
-        Assert.Equal(@"C:\Users\tester\OpenClicky", thread.Cwd);
+        Assert.Equal(@"C:\Users\tester\HiKlickey", thread.Cwd);
         Assert.Equal("idle", thread.Status);
         Assert.Equal(DateTimeOffset.FromUnixTimeMilliseconds(1760000123500), thread.UpdatedDate);
     }
@@ -209,14 +209,14 @@ public class OpenClickyAgentJsonTests
     {
         const string json = """
             {
-              "thread": { "id": "t1", "preview": "p", "cwd": "C:\\w", "createdAt": 1, "updatedAt": 2, "status": "notLoaded", "modelProvider": "openclicky" },
+              "thread": { "id": "t1", "preview": "p", "cwd": "C:\\w", "createdAt": 1, "updatedAt": 2, "status": "notLoaded", "modelProvider": "HiKlickey" },
               "turns": [
                 { "id": "1", "status": "completed", "startedAt": 10, "completedAt": 12, "user": ["hi"], "agent": ["first", "second"], "commands": ["dir"] },
                 { "id": "2", "status": { "type": "interrupted" }, "user": ["again"], "agent": [], "commands": [] }
               ]
             }
             """;
-        var detail = OpenClickyThreadDetail.Decode(json);
+        var detail = HiKlickeyThreadDetail.Decode(json);
         Assert.Equal("t1", detail.Thread.Id);
         Assert.Equal(2, detail.Turns.Count);
         Assert.Equal(10, detail.Turns[0].StartedAt);
@@ -229,22 +229,22 @@ public class OpenClickyAgentJsonTests
     [Fact]
     public void IntegrationsStatusDecodes()
     {
-        var status = OpenClickyIntegrationsStatus.Decode("""{ "configured": true, "composio": null, "loggedIn": false }""");
-        Assert.Equal(new OpenClickyIntegrationsStatus(Configured: true, LoggedIn: false), status);
+        var status = HiKlickeyIntegrationsStatus.Decode("""{ "configured": true, "composio": null, "loggedIn": false }""");
+        Assert.Equal(new HiKlickeyIntegrationsStatus(Configured: true, LoggedIn: false), status);
     }
 
     [Fact]
     public void UnreadableJsonIsAnAgentError() =>
-        Assert.Throws<OpenClickyAgentException>(() => OpenClickyThreadDetail.DecodeList("error: not json"));
+        Assert.Throws<HiKlickeyAgentException>(() => HiKlickeyThreadDetail.DecodeList("error: not json"));
 }
 
-public class OpenClickyAgentClientTests
+public class HiKlickeyAgentClientTests
 {
-    private static readonly string Workspace = Path.Combine(Path.GetTempPath(), "openclicky-agent-client-tests");
+    private static readonly string Workspace = Path.Combine(Path.GetTempPath(), "HiKlickey-agent-client-tests");
 
-    private static OpenClickyAgentClient MakeClient(ScriptedProcessRunner runner, IReadOnlyList<string>? cliCommand = null, string? model = null) =>
+    private static HiKlickeyAgentClient MakeClient(ScriptedProcessRunner runner, IReadOnlyList<string>? cliCommand = null, string? model = null) =>
         new(runner,
-            cliCommand: () => cliCommand ?? ["openclicky"],
+            cliCommand: () => cliCommand ?? ["HiKlickey"],
             cliEnvironment: () => new Dictionary<string, string> { ["PATH"] = @"C:\Windows", ["BACKEND_URL"] = "https://example.test" },
             workspacePath: () => Workspace,
             agentModelOverride: () => model);
@@ -259,7 +259,7 @@ public class OpenClickyAgentClientTests
         var lane = await MakeClient(runner).ClassifyLaneAsync("what is this?");
         Assert.Equal("ask", lane);
         var request = Assert.Single(runner.Launched);
-        Assert.Equal(@"C:\Users\tester\AppData\Roaming\npm\openclicky.cmd", request.Command);
+        Assert.Equal(@"C:\Users\tester\AppData\Roaming\npm\HiKlickey.cmd", request.Command);
         Assert.Equal(["do", "what is this?", "--gate-only", "--events"], request.Arguments);
         Assert.Equal(Workspace, request.WorkingDirectory);
         Assert.Equal("https://example.test", request.Environment!["BACKEND_URL"]);
@@ -284,8 +284,8 @@ public class OpenClickyAgentClientTests
     {
         var runner = new ScriptedProcessRunner();
         runner.Executables.Clear();
-        var error = await Assert.ThrowsAsync<OpenClickyAgentException>(() => MakeClient(runner).RunAgentAsync("x", null, null, null));
-        Assert.Equal(OpenClickyAgentException.ToolMissingMessage, error.Message);
+        var error = await Assert.ThrowsAsync<HiKlickeyAgentException>(() => MakeClient(runner).RunAgentAsync("x", null, null, null));
+        Assert.Equal(HiKlickeyAgentException.ToolMissingMessage, error.Message);
         Assert.DoesNotContain("mac", error.Message);
     }
 
@@ -323,16 +323,16 @@ public class OpenClickyAgentClientTests
         {
             Script = _ => (["""{"type":"error","message":"turn failed: sandbox denied"}"""], ["error: ignored"], 1),
         };
-        var error = await Assert.ThrowsAsync<OpenClickyAgentException>(() => MakeClient(withError).RunAgentAsync("x", null, null, null));
+        var error = await Assert.ThrowsAsync<HiKlickeyAgentException>(() => MakeClient(withError).RunAgentAsync("x", null, null, null));
         Assert.Equal("turn failed: sandbox denied", error.Message);
 
         var stderrOnly = new ScriptedProcessRunner { Script = _ => ([], ["node: bad option"], 9) };
-        error = await Assert.ThrowsAsync<OpenClickyAgentException>(() => MakeClient(stderrOnly).RunAgentAsync("x", null, null, null));
+        error = await Assert.ThrowsAsync<HiKlickeyAgentException>(() => MakeClient(stderrOnly).RunAgentAsync("x", null, null, null));
         Assert.Equal("node: bad option", error.Message);
 
         var silent = new ScriptedProcessRunner { Script = _ => ([], [], 3) };
-        error = await Assert.ThrowsAsync<OpenClickyAgentException>(() => MakeClient(silent).RunAgentAsync("x", null, null, null));
-        Assert.Equal("openclicky exited with status 3", error.Message);
+        error = await Assert.ThrowsAsync<HiKlickeyAgentException>(() => MakeClient(silent).RunAgentAsync("x", null, null, null));
+        Assert.Equal("HiKlickey exited with status 3", error.Message);
     }
 
     [Fact]
@@ -367,14 +367,14 @@ public class OpenClickyAgentClientTests
     public async Task AFailedJsonCommandThrowsItsStderr()
     {
         var runner = new ScriptedProcessRunner { Script = _ => ([], ["  codex mcp list exited 1  "], 1) };
-        var error = await Assert.ThrowsAsync<OpenClickyAgentException>(() => MakeClient(runner).IntegrationsStatusAsync());
+        var error = await Assert.ThrowsAsync<HiKlickeyAgentException>(() => MakeClient(runner).IntegrationsStatusAsync());
         Assert.Equal("codex mcp list exited 1", error.Message);
     }
 
     [Fact]
     public async Task AnEmptyCliCommandNamesTheSettingsFile()
     {
-        var error = await Assert.ThrowsAsync<OpenClickyAgentException>(() => MakeClient(new ScriptedProcessRunner(), cliCommand: []).ListThreadsAsync());
+        var error = await Assert.ThrowsAsync<HiKlickeyAgentException>(() => MakeClient(new ScriptedProcessRunner(), cliCommand: []).ListThreadsAsync());
         Assert.StartsWith("cliCommand is empty in ", error.Message);
     }
 }

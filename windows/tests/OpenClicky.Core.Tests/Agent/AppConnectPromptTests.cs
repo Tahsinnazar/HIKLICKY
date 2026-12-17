@@ -1,15 +1,15 @@
-// Port of macos/OpenClicky/OpenClickyTests/AppConnectPromptTests.swift: the "Connect <app> to
-// OpenClicky" card's example prompts read from a skill body, and the remembered answers
+// Port of macos/HiKlickey/HiKlickeyTests/AppConnectPromptTests.swift: the "Connect <app> to
+// HiKlickey" card's example prompts read from a skill body, and the remembered answers
 // (Yes / No / Not now) that decide whether the card opens again. Not ported: the SwiftUI layout
-// test (the card is drawn by OpenClicky.Windows). Added: "not now" per process, the card's lines,
+// test (the card is drawn by HiKlickey.Windows). Added: "not now" per process, the card's lines,
 // the front-app conversion, and the connect flow through the agent client.
 
-using OpenClicky.Core.Agent;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Skills;
+using HiKlickey.Core.Agent;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Skills;
 
-namespace OpenClicky.Core.Tests.Agent;
+namespace HiKlickey.Core.Tests.Agent;
 
 public class AppConnectPromptTests
 {
@@ -171,7 +171,7 @@ public class AppConnectPromptTests
             SkillId = "gmail", AppName = "Gmail", Integration = "gmail",
             ExamplePrompts = ["How do I write an email?", "Where is search?", "How do I filter / advanced search?", "Where are my drafts?", "Fifth"],
         };
-        Assert.Equal("connect gmail to openclicky?", prompt.Headline);
+        Assert.Equal("connect gmail to HiKlickey?", prompt.Headline);
         Assert.Equal("clicky could act in your gmail account when you ask.", prompt.Detail);
         Assert.Equal("never for gmail", prompt.NeverButtonTitle);
         Assert.Equal("don't ask again; Gmail's skill is left out of what clicky knows", prompt.NeverButtonHelp);
@@ -218,7 +218,7 @@ public class AppConnectPromptTests
                 ? (["""{"configured":true,"composio":null,"loggedIn":false}"""], [], 0)
                 : ([], [], 0),
         };
-        var client = new OpenClickyAgentClient(runner, () => ["openclicky"], () => new Dictionary<string, string>(),
+        var client = new HiKlickeyAgentClient(runner, () => ["HiKlickey"], () => new Dictionary<string, string>(),
                                                () => Path.GetTempPath(), () => null);
         var activity = new List<string?>();
         string? submitted = null;
@@ -232,7 +232,7 @@ public class AppConnectPromptTests
     public async Task AFailedStatusCheckStillHandsTheTaskToTheAgent()
     {
         var runner = new ScriptedProcessRunner { Script = _ => ([], ["codex not found"], 1) };
-        var client = new OpenClickyAgentClient(runner, () => ["openclicky"], () => new Dictionary<string, string>(),
+        var client = new HiKlickeyAgentClient(runner, () => ["HiKlickey"], () => new Dictionary<string, string>(),
                                                () => Path.GetTempPath(), () => null);
         string? submitted = null;
         await AppConnectFlow.ConnectIntegrationThenRunAsync(client, "connect it", task => submitted = task);

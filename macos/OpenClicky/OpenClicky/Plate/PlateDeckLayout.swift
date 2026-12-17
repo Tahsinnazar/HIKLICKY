@@ -1,6 +1,6 @@
 //
 //  PlateDeckLayout.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Where the dealt cards land, as pure maths: one or two rows centred on the screen, each card a
 //  little off its grid and a few degrees askew so the deck reads as cards thrown on a table, and
@@ -100,7 +100,7 @@ enum PlateDeckLayout {
     }
 }
 
-/// The deck's timing, on OpenClicky's motion tokens (`Motion`). Reduce motion deals and
+/// The deck's timing, on HiKlickey's motion tokens (`Motion`). Reduce motion deals and
 /// gathers with a fade and no flight.
 enum PlateMotion {
     /// One card leaves the notch this long after the one before it.

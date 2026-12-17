@@ -1,10 +1,10 @@
 //
 //  AppleScriptMediaSource.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Apple Music and Spotify through their scripting interfaces: one script per player returns the
 //  track as one line, commands are one-liners, and a player is only ever asked while it is
-//  running (never launched). macOS asks once per player whether OpenClicky may control it.
+//  running (never launched). macOS asks once per player whether HiKlickey may control it.
 //
 
 import AppKit

@@ -1,6 +1,6 @@
 //
 //  FnKeyGuard.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  macOS gives the fn key a job of its own — Emoji & Symbols, Dictation, or switching input
 //  sources (System Settings → Keyboard → "Press 🌐 key to"). While it has one, every tap of the

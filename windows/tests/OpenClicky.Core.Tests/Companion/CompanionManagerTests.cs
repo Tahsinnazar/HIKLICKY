@@ -1,16 +1,16 @@
-// The CompanionManager-level rules that are logic (OpenClickyTests, AskLaneFailureTests' account
+// The CompanionManager-level rules that are logic (HiKlickeyTests, AskLaneFailureTests' account
 // notices, HUDPlacementTests' open-at-login offer, NotchVoiceDestination), plus the seams the
 // integration added (the orb adapter, the connect card mapping).
 
 using System.Text;
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Settings;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Settings;
 
-namespace OpenClicky.Core.Tests.Companion;
+namespace HiKlickey.Core.Tests.Companion;
 
 public class CompanionManagerTests
 {
@@ -118,9 +118,9 @@ public class CompanionManagerTests
             IslandVoiceDestination.BlockedPillLabel(DictationEngineChoice.Parakeet, DictationEngineResolver.ParakeetLanguageNotHeardReason));
         Assert.Equal("open language settings",
             IslandVoiceDestination.ButtonTitle(DictationEngineChoice.Parakeet, DictationEngineResolver.ParakeetLanguageNotHeardReason));
-        Assert.Equal("set up backend ›", IslandVoiceDestination.BlockedPillLabel(DictationEngineChoice.OpenClicky, "needs an account"));
-        Assert.Equal(DictationSettingsPage.Account, IslandVoiceDestination.SetupPage(DictationEngineChoice.OpenClicky, "needs an account"));
-        Assert.Equal(DictationSettingsPage.Account, IslandVoiceDestination.SetupPage(DictationEngineChoice.OpenClicky, "needs your own key"));
+        Assert.Equal("set up backend ›", IslandVoiceDestination.BlockedPillLabel(DictationEngineChoice.HiKlickey, "needs an account"));
+        Assert.Equal(DictationSettingsPage.Account, IslandVoiceDestination.SetupPage(DictationEngineChoice.HiKlickey, "needs an account"));
+        Assert.Equal(DictationSettingsPage.Account, IslandVoiceDestination.SetupPage(DictationEngineChoice.HiKlickey, "needs your own key"));
         Assert.Equal(DictationSettingsPage.Dictation, IslandVoiceDestination.SetupPage(DictationEngineChoice.Parakeet, "not downloaded"));
         Assert.Equal("pick english or auto-detect ›",
             IslandVoiceDestination.BlockedPillLabel(DictationEngineChoice.Moonshine, DictationEngineResolver.MoonshineLanguageNotHeardReason));

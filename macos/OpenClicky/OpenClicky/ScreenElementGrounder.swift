@@ -1,6 +1,6 @@
 //
 //  ScreenElementGrounder.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  `point_at` fallback for elements OCR cannot snap to (icons, symbols, captions the recognizer
 //  missed). The Realtime model's own pixel guess is hundreds of pixels off for icons, but Claude
@@ -37,7 +37,7 @@ nonisolated enum ScreenElementGrounder {
             return nil
         }
         let imageSize = CGSize(width: capture.screenshotWidthInPixels, height: capture.screenshotHeightInPixels)
-        let api = await ClaudeAPI(proxyURL: "\(OpenClickyConfiguration.backendBaseURL)/chat", model: model)
+        let api = await ClaudeAPI(proxyURL: "\(HiKlickeyConfiguration.backendBaseURL)/chat", model: model)
         let reply: (text: String, duration: TimeInterval)
         do {
             reply = try await api.analyzeImage(

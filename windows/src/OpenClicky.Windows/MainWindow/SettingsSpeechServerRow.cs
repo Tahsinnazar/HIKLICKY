@@ -4,13 +4,13 @@
 
 using System.Diagnostics;
 using System.Windows;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Settings;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Settings;
+using HiKlickey.Core.Speech;
 using WpfUi = Wpf.Ui.Controls;
 
-namespace OpenClicky.Windows.AppWindow;
+namespace HiKlickey.Windows.AppWindow;
 
 internal sealed partial class SettingsRowFactory
 {
@@ -37,7 +37,7 @@ internal sealed partial class SettingsRowFactory
 
     private UIElement SpeechServerContent(SettingsItem item, string query, Action redraw)
     {
-        var shell = OpenClickyConfiguration.Settings;
+        var shell = HiKlickeyConfiguration.Settings;
         var server = SpeechServer.From(shell);
         var detail = speechServer.Status
             ?? (server is null ? item.Detail : $"On at {server.BaseUrl}.");
@@ -67,7 +67,7 @@ internal sealed partial class SettingsRowFactory
             {
                 var served = await LocalModels.ListAsync(baseUrl, key);
                 speechServer.Models = served;
-                OpenClickyConfiguration.Update(saved =>
+                HiKlickeyConfiguration.Update(saved =>
                 {
                     saved.SpeechServerUrl = baseUrl;
                     saved.SpeechServerKey = key.Length == 0 ? null : key;
@@ -100,7 +100,7 @@ internal sealed partial class SettingsRowFactory
         urlField.KeyDown += (_, arguments) => { if (arguments.Key == System.Windows.Input.Key.Enter) Connect(); };
         var offButton = server is null ? null : Ui.Button("Turn off", () =>
         {
-            OpenClickyConfiguration.Update(saved =>
+            HiKlickeyConfiguration.Update(saved =>
             {
                 saved.SpeechServerUrl = null;
                 // Answers go back to the voice they had before.
@@ -127,7 +127,7 @@ internal sealed partial class SettingsRowFactory
 
         var hearingPicker = Ui.Picker(Options(forHearing: true, server.HearingModel), server.HearingModel ?? "", choice =>
         {
-            OpenClickyConfiguration.Update(saved => saved.SpeechServerHearingModel = choice.Length == 0 ? null : choice);
+            HiKlickeyConfiguration.Update(saved => saved.SpeechServerHearingModel = choice.Length == 0 ? null : choice);
             ShellSettingsRevision.NoteChanged();
         }, 230);
         Ui.AutomationProperties(hearingPicker, "Speech server model that hears");
@@ -144,13 +144,13 @@ internal sealed partial class SettingsRowFactory
         voiceField.LostFocus += (_, _) =>
         {
             var voice = voiceField.Text.Trim();
-            if (voice == (OpenClickyConfiguration.Settings.SpeechServerVoice ?? "")) return;
-            OpenClickyConfiguration.Update(saved => saved.SpeechServerVoice = voice.Length == 0 ? null : voice);
+            if (voice == (HiKlickeyConfiguration.Settings.SpeechServerVoice ?? "")) return;
+            HiKlickeyConfiguration.Update(saved => saved.SpeechServerVoice = voice.Length == 0 ? null : voice);
             ShellSettingsRevision.NoteChanged();
         };
         var voicePicker = Ui.Picker(Options(forHearing: false, server.VoiceModel), server.VoiceModel ?? "", choice =>
         {
-            OpenClickyConfiguration.Update(saved =>
+            HiKlickeyConfiguration.Update(saved =>
             {
                 saved.SpeechServerVoiceModel = choice.Length == 0 ? null : choice;
                 // Picking a model is picking the voice; Off hands answers back to Automatic.
@@ -166,7 +166,7 @@ internal sealed partial class SettingsRowFactory
 
         async void Try()
         {
-            if (SpeechServer.From(OpenClickyConfiguration.Settings) is not { } saved) return;
+            if (SpeechServer.From(HiKlickeyConfiguration.Settings) is not { } saved) return;
             var typedVoice = voiceField.Text.Trim();
             var current = saved with { Voice = typedVoice.Length == 0 ? null : typedVoice };
             speechServer.IsBusy = true;

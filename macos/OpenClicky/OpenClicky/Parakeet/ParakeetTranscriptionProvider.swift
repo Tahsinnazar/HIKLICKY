@@ -1,6 +1,6 @@
 //
 //  ParakeetTranscriptionProvider.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The Parakeet engine as a transcription provider. Parakeet is not a streaming model, so the take
 //  is collected as 16 kHz PCM16 and, while the key is held, the audio so far is read again about
@@ -58,7 +58,7 @@ final class ParakeetTranscriptionSession: BuddyStreamingTranscriptionSession, @u
     private let transcribe: @Sendable (Data) async throws -> String
 
     private let converter = BuddyPCM16AudioConverter(targetSampleRate: Double(sampleRate))
-    private let stateQueue = DispatchQueue(label: "org.openclicky.parakeet.session")
+    private let stateQueue = DispatchQueue(label: "org.HiKlickey.parakeet.session")
     // Touched only on `stateQueue`.
     private var pcm16 = Data()
     private var bytesAtLastPartial = 0

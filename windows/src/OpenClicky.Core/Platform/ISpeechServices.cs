@@ -1,4 +1,4 @@
-namespace OpenClicky.Core.Platform;
+namespace HiKlickey.Core.Platform;
 
 public sealed record OfflineSpeechOptions
 {

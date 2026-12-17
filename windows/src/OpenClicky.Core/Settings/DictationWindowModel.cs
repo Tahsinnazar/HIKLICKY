@@ -1,5 +1,5 @@
 // Ports the model half of Dictation/UI/DictationWindow.swift and the page enum of
-// Dictation/UI/SettingsPages.swift: OpenClicky's one window lists six pages in its sidebar
+// Dictation/UI/SettingsPages.swift: HiKlickey's one window lists six pages in its sidebar
 // (Dictation, Clicky, Island, Keys & Account, Privacy, General). Rows on a page open the pages under
 // it (Your words, How it writes and The orb under Dictation; Calendars under Island), which keep
 // their parent selected in the sidebar, and the back button returns. Every way into the window
@@ -9,9 +9,9 @@
 // on its first section, and a destination can name the section (Clicky › Drawings).
 
 using CommunityToolkit.Mvvm.ComponentModel;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Core.Settings;
+namespace HiKlickey.Core.Settings;
 
 /// <summary>The window's own pages, opened from Dictation and drawn like the settings pages.</summary>
 public enum DictationSection
@@ -116,7 +116,7 @@ public static class DictationSettingsPages
         DictationSettingsPage.Clicky => L.T("Hold Ctrl and Win and ask about what’s on screen."),
         DictationSettingsPage.Island => L.T("What lives at the top of your screen."),
         DictationSettingsPage.Account => L.T("Your own keys come first. An account is optional."),
-        DictationSettingsPage.Privacy => L.T("What OpenClicky can see, and what it keeps."),
+        DictationSettingsPage.Privacy => L.T("What HiKlickey can see, and what it keeps."),
         DictationSettingsPage.General => L.T("Startup, the tray and updates."),
         DictationSettingsPage.Orb => L.T("The small narrator that shows while you dictate."),
         _ => L.T("Which calendars the island shows."),

@@ -1,6 +1,6 @@
 //
 //  SystemStatsSampler.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The live sampler behind the System component: CPU ticks and memory pages from Mach, the boot
 //  volume's capacity from the file system, the battery from IOKit's power sources.

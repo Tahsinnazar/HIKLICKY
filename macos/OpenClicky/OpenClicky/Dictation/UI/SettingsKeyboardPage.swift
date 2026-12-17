@@ -1,6 +1,6 @@
 //
 //  SettingsKeyboardPage.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Settings → Shortcuts (the `keyboard` page): which keys do what, at a glance. Dictating,
 //  editing and cancelling a take, and Clicky's keys. The dictation key itself (with the "fn also
@@ -55,7 +55,7 @@ extension SettingsCatalog {
         ]
     }
 
-    /// Settings → Shortcuts: every key OpenClicky listens for, at a glance.
+    /// Settings → Shortcuts: every key HiKlickey listens for, at a glance.
     func keyboardItems() -> [SettingsItem] {
         let key = settings.dictationKey.keycapLabel
         let usesRealtime = AccountCapabilities.current().usesRealtime
@@ -94,7 +94,7 @@ extension SettingsCatalog {
                 id: "keyboard.handsFree",
                 title: "Hands-free", detail: "Always-on listening. Same keys to stop.",
                 keywords: ["always on", "realtime", "listening", "hands free"],
-                isRelevant: { usesRealtime || OpenClickyConfiguration.isConfigured },
+                isRelevant: { usesRealtime || HiKlickeyConfiguration.isConfigured },
                 view: AnyView(SettingsRow(title: "Hands-free", detail: "Always-on listening. Same keys to stop.") {
                     SettingsKeys(keys: [key, "⌃"], gesture: "tap twice")
                 })),
@@ -218,7 +218,7 @@ private struct DictationKeyPicker: View {
                 .labelsHidden().fixedSize()
                 .pointerCursor()
                 if swallowUnavailable && settings.dictationKey.isNonModifierKey {
-                    Text("Your key also does its usual job until OpenClicky has Accessibility.")
+                    Text("Your key also does its usual job until HiKlickey has Accessibility.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

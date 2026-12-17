@@ -1,4 +1,4 @@
-// OpenClicky drawing stage: 3D figures (phase 2), with three.js r172 (vendor/three, MIT).
+// HiKlickey drawing stage: 3D figures (phase 2), with three.js r172 (vendor/three, MIT).
 //
 // A program's figure(x, y, w, h) is a little 3D stage on the canvas; its parts (box, cyl, cone, sphere, torus,
 // capsule, tube, pipe, lathe, extrude, spring, gear, blob, arrow) are built from real geometry with real materials

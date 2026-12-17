@@ -1,6 +1,6 @@
 //
 //  LocalAskIntent.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  What the on-device model understood, as plain values, and how that becomes one of the fast
 //  lane's tool calls. The model fills in a `LocalAskIntent` (through guided generation in

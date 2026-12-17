@@ -1,6 +1,6 @@
 //
 //  NotesIslandView.cs
-//  OpenClicky (Windows port of Plugins/Notes/NotesIslandView.swift)
+//  HiKlickey (Windows port of Plugins/Notes/NotesIslandView.swift)
 //
 //  The Notes plugin's view: a plain multi-line notepad on the island, saved on this PC as you type.
 //  The island never takes the keyboard on its own (it is a non-activating window), so a click in
@@ -13,11 +13,11 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using OpenClicky.Core.Plugins.Notes;
-using OpenClicky.Windows.Island;
-using OpenClicky.Windows.Theme;
+using HiKlickey.Core.Plugins.Notes;
+using HiKlickey.Windows.Island;
+using HiKlickey.Windows.Theme;
 
-namespace OpenClicky.Windows.Plugins.Notes;
+namespace HiKlickey.Windows.Plugins.Notes;
 
 internal sealed class NotesIslandView : Border, IIslandContent
 {

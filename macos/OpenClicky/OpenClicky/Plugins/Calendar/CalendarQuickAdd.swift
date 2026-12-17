@@ -1,10 +1,10 @@
 //
 //  CalendarQuickAdd.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The island's quick add: a name and a start time for the chosen day, Return saves an hour-long
 //  event, esc or the "x" closes it. The island's panel never activates the app, so typing would
-//  go to the app in front; like the island's text composer, OpenClicky activates itself and makes
+//  go to the app in front; like the island's text composer, HiKlickey activates itself and makes
 //  the panel key while the field is open, then hands the keyboard back to that app.
 //
 

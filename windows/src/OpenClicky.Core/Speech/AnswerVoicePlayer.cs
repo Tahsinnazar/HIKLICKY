@@ -1,16 +1,16 @@
 // Ports AnswerVoicePlayer.swift: fetches the audio for one piece of a spoken answer and plays it.
 // The voice is the one picked in Settings → Clicky → Voice (SpeechVoiceChoice): a key's voice
 // straight from its vendor, Kokoro or this PC through CloudVoiceSpeaker, and only the account's free
-// voice from the OpenClicky backend's /tts (ElevenLabs). The free voice's pieces are asked for as a
+// voice from the HiKlickey backend's /tts (ElevenLabs). The free voice's pieces are asked for as a
 // stream (raw 24 kHz PCM, StreamedSpeech.cs) and play as they arrive; every other voice's piece is
 // fetched whole. SpeechQueue overlaps fetching the next piece with playing the current one, which is
 // what makes the voice start early.
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 public sealed class AnswerVoicePlayer(IAudioPlayer audioPlayer, Func<string> currentProxyUrl, SpeechVoiceServices? services = null)
 {
@@ -39,7 +39,7 @@ public sealed class AnswerVoicePlayer(IAudioPlayer audioPlayer, Func<string> cur
     public static Uri ResolvedProxyUrl(string proxyUrl) =>
         Uri.TryCreate(proxyUrl, UriKind.Absolute, out var url) && (url.Scheme == Uri.UriSchemeHttps || url.Scheme == Uri.UriSchemeHttp)
             ? url
-            : new Uri($"{OpenClickyConfiguration.HostedBackendUrl}/tts");
+            : new Uri($"{HiKlickeyConfiguration.HostedBackendUrl}/tts");
 
     /// <summary>The voice that speaks now; injectable for tests.</summary>
     public Func<SpeechVoiceChoice> CurrentVoice { get; init; } = () => SpeechVoiceChoices.Current(services);
@@ -122,10 +122,10 @@ public sealed class AnswerVoicePlayer(IAudioPlayer audioPlayer, Func<string> cur
             using var stopsTheRequest = cancellationToken.Register(() => TryCancel(download));
             var request = new HttpRequestMessage(HttpMethod.Post, ProxyUrl);
             request.SetHeader("Accept", stream ? "audio/pcm, audio/mpeg" : "audio/mpeg");
-            OpenClickyConfiguration.Authorize(request);
+            HiKlickeyConfiguration.Authorize(request);
             // The gallery voice and the reply language; the backend picks the model and keeps the voice on its list.
             request.Content = DirectProviderRequests.JsonContent(CloudVoiceRequests.AccountSpeechBody(
-                text, AccountVoices.Bundled.Resolved(OpenClickyConfiguration.Settings.AccountVoiceId).Id, ReplyLanguage.CurrentCode, stream));
+                text, AccountVoices.Bundled.Resolved(HiKlickeyConfiguration.Settings.AccountVoiceId).Id, ReplyLanguage.CurrentCode, stream));
             // Headers only: the body of a streamed answer is read as it arrives, so the response stays open with the reader.
             response = await BackendSignIn.SendAsync(request,
                 sent => HttpClients.Shared.SendAsync(sent, HttpCompletionOption.ResponseHeadersRead, download.Token)).ConfigureAwait(false);
@@ -186,7 +186,7 @@ public sealed class AnswerVoicePlayer(IAudioPlayer audioPlayer, Func<string> cur
         catch (ObjectDisposedException) { }
     }
 
-    /// <summary>The backend's /health beside the /tts URL (https://api.openclicky.org/tts → https://api.openclicky.org/health).</summary>
+    /// <summary>The backend's /health beside the /tts URL (https://api.HiKlickey.org/tts → https://api.HiKlickey.org/health).</summary>
     public static Uri HealthUrl(Uri proxyUrl) => new(proxyUrl, "health");
 
     /// <summary>

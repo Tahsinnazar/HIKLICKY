@@ -1,6 +1,6 @@
 //
 //  NetworkReachability.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Whether the Mac has a network path right now, so the AI clean-up of a take is skipped at once
 //  when offline instead of waiting for a request to time out. NWPathMonitor reports on its own
@@ -25,7 +25,7 @@ final class NetworkReachability: @unchecked Sendable {
             self.lastKnownIsOnline = path.status == .satisfied
             self.lock.unlock()
         }
-        pathMonitor.start(queue: DispatchQueue(label: "openclicky.network-reachability"))
+        pathMonitor.start(queue: DispatchQueue(label: "HiKlickey.network-reachability"))
     }
 
     var isOnline: Bool {

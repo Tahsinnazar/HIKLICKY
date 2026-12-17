@@ -1,6 +1,6 @@
-// Port of macos/OpenClicky/OpenClicky/AnswerProvider.swift
+// Port of macos/HiKlickey/HiKlickey/AnswerProvider.swift
 //
-// Who can answer a question besides Anthropic and the OpenClicky backend. The ask lane, screen
+// Who can answer a question besides Anthropic and the HiKlickey backend. The ask lane, screen
 // grounding and the tour's demo all go through `ClaudeAPI.AnalyzeImageStreamingAsync`; when
 // ProviderRouter picks one of these sources, ClaudeAPI hands the same request to an
 // `IAnswerProvider`:
@@ -8,13 +8,13 @@
 //   - Google Gemini (GeminiAnswerProvider)
 //   - the Claude Code CLI on the person's Claude plan (ClaudeCodeAnswerProvider)
 //   - Codex on the person's ChatGPT plan (CodexAnswerProvider)
-// Keys go straight to their vendor; nothing here talks to the OpenClicky backend.
+// Keys go straight to their vendor; nothing here talks to the HiKlickey backend.
 //
-// The AnswerSource enum itself lives in OpenClicky.Core.Providers (the router decides on it).
+// The AnswerSource enum itself lives in HiKlickey.Core.Providers (the router decides on it).
 
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Answers;
+namespace HiKlickey.Core.Answers;
 
 /// <summary>
 /// One question: the labelled screenshots, the prompts, the earlier turns, and the quick-action

@@ -1,6 +1,6 @@
 //
 //  HandheldListenerTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The listener between a handheld's raw reports and the plugin: which device is connected, a
 //  report decoded into an event, a report delivered twice dropped once.
@@ -8,7 +8,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 /// Stands in for the IOKit side: the test plays a device being plugged in and sending reports.
 final class FakeHandheldReportSource: HandheldReportSource {

@@ -1,6 +1,6 @@
 //
 //  DictationHotkey.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The one key that is held (or tapped) to dictate anywhere. fn by default, with the right-hand
 //  modifiers as alternatives, or a key the person recorded (`CustomDictationKey`) for keyboards

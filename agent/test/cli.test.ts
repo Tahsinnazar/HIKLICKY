@@ -1,5 +1,5 @@
 /**
- * Black-box tests of the `openclicky` command line: spawns src/cli.ts via tsx against a fake backend
+ * Black-box tests of the `HiKlickey` command line: spawns src/cli.ts via tsx against a fake backend
  * (chat completions, gate, and a message-only Responses API for the real codex binary).
  */
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
@@ -23,7 +23,7 @@ const signInRequests: Array<{ email: string; password: string }> = [];
 
 function runCli(args: string[], env: Record<string, string> = {}): Promise<{ code: number | null; stdout: string; stderr: string }> {
   return new Promise((resolve) => {
-    const p = spawn(tsx, [cli, ...args], { env: { ...process.env, BACKEND_URL: url, OPENCLICKY_TOKEN: "cli-token", OPENCLICKY_CODEX_HOME: fs.mkdtempSync(path.join(os.tmpdir(), "oc-cli-home-")), ...env } });
+    const p = spawn(tsx, [cli, ...args], { env: { ...process.env, BACKEND_URL: url, HiKlickey_TOKEN: "cli-token", HiKlickey_CODEX_HOME: fs.mkdtempSync(path.join(os.tmpdir(), "oc-cli-home-")), ...env } });
     let stdout = "";
     let stderr = "";
     p.stdout.on("data", (d) => (stdout += d));
@@ -82,10 +82,10 @@ beforeAll(async () => {
 });
 afterAll(() => server.close());
 
-describe("openclicky CLI", () => {
+describe("HiKlickey CLI", () => {
   it("skills list/activate/deactivate manage the user library", async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "oc-cli-skills-"));
-    const env = { OPENCLICKY_USER_SKILLS_DIR: dir };
+    const env = { HiKlickey_USER_SKILLS_DIR: dir };
     // Skills come in as files (written by hand, or merged into app-skills/ by pull request).
     createSkillFiles(dir, "---\nname: Pirate Voice\ndescription: talk like a pirate\nsurfaces: [talk]\n---\n# Pirate\nArr.\n");
     const list = await runCli(["skills", "list", "--json"], env);
@@ -114,10 +114,10 @@ describe("openclicky CLI", () => {
   });
 
   it("fails with a non-zero exit and an error line on a bad token", async () => {
-    const r = await runCli(["ask", "hi"], { OPENCLICKY_TOKEN: "wrong" });
+    const r = await runCli(["ask", "hi"], { HiKlickey_TOKEN: "wrong" });
     expect(r.code).toBe(1);
     expect(r.stderr).toMatch(/error: backend 401/);
-    const ev = await runCli(["ask", "hi", "--events"], { OPENCLICKY_TOKEN: "wrong" });
+    const ev = await runCli(["ask", "hi", "--events"], { HiKlickey_TOKEN: "wrong" });
     expect(ev.code).toBe(1);
     expect(JSON.parse(ev.stdout.trim())).toMatchObject({ type: "error", message: expect.stringContaining("401") });
   });
@@ -158,8 +158,8 @@ describe("openclicky CLI", () => {
     fs.writeFileSync(path.join(codexHome, "fake-scenario.txt"), "fail-turn");
     const ws = fs.mkdtempSync(path.join(os.tmpdir(), "oc-cli-fail-ws-"));
     const r = await runCli(["run", "do something", "--cwd", ws], {
-      OPENCLICKY_CODEX_HOME: codexHome,
-      OPENCLICKY_CODEX_BIN: fakeCodex,
+      HiKlickey_CODEX_HOME: codexHome,
+      HiKlickey_CODEX_BIN: fakeCodex,
     });
     expect(r.code).toBe(1); // exit code unchanged from before this fix
     expect(r.stderr).toMatch(/error: turn failed: boom/);
@@ -194,9 +194,9 @@ describe("openclicky CLI", () => {
       expect(signInRequests.slice(before)).toEqual([{ email: "a@b.com", password: "hunter2" }]);
     });
 
-    it("prefers OPENCLICKY_PASSWORD over prompting, without the insecurity warning", async () => {
+    it("prefers HiKlickey_PASSWORD over prompting, without the insecurity warning", async () => {
       const before = signInRequests.length;
-      const r = await runCli(tokenArgs(), { OPENCLICKY_PASSWORD: "from-env" });
+      const r = await runCli(tokenArgs(), { HiKlickey_PASSWORD: "from-env" });
       expect(r.code).toBe(0);
       expect(r.stdout.trim()).toBe("exchanged-session-token");
       expect(r.stderr).not.toMatch(/insecure/);

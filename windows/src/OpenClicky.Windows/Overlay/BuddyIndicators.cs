@@ -1,6 +1,6 @@
 //
 //  BuddyIndicators.cs
-//  OpenClicky (Windows port of OverlayWindow.swift's BlueCursorWaveformView and
+//  HiKlickey (Windows port of OverlayWindow.swift's BlueCursorWaveformView and
 //  BlueCursorSpinnerView, and the pointer triangle)
 //
 //  The three things the pointer can be: the red-orange triangle with its glow, five bars that
@@ -14,10 +14,10 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Shapes;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Windows.Theme;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Windows.Theme;
 
-namespace OpenClicky.Windows.Overlay;
+namespace HiKlickey.Windows.Overlay;
 
 /// <summary>The pointer: a 16 × 16 triangle, rotated (-35° at rest), with a glow of the cursor colour.</summary>
 public sealed class PointerTriangleView : Grid

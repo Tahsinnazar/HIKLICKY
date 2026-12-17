@@ -1,6 +1,6 @@
 //
 //  ModelDownload.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Fetching a sherpa-onnx model archive (Kokoro's voice, Parakeet's hearing): download, check
 //  against a pinned SHA-256, unpack into Application Support. A resumable download is not worth
@@ -81,7 +81,7 @@ nonisolated struct ModelDownload: Sendable {
                 monitor.cancel()
                 continuation.resume(returning: path.status != .satisfied || path.isExpensive || path.isConstrained)
             }
-            monitor.start(queue: DispatchQueue(label: "org.openclicky.model-download.network"))
+            monitor.start(queue: DispatchQueue(label: "org.HiKlickey.model-download.network"))
         }
     }
 }

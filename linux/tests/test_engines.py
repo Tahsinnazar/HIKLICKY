@@ -7,12 +7,12 @@ import wave
 
 import pytest
 
-from openclicky_linux import transcriber
-from openclicky_linux.config import LinuxSettings
-from openclicky_linux.recorder import SAMPLE_RATE, wav_from_pcm
-from openclicky_linux.streaming import StreamedRecording, Turns, socket_url
-from openclicky_linux.transcriber import TranscriptionError
-from openclicky_linux.websocket import Message
+from HiKlickey_linux import transcriber
+from HiKlickey_linux.config import LinuxSettings
+from HiKlickey_linux.recorder import SAMPLE_RATE, wav_from_pcm
+from HiKlickey_linux.streaming import StreamedRecording, Turns, socket_url
+from HiKlickey_linux.transcriber import TranscriptionError
+from HiKlickey_linux.websocket import Message
 
 
 def test_sarvam_gets_the_take_with_the_language_and_the_dictionary():

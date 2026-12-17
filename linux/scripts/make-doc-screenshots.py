@@ -5,7 +5,7 @@ Run through make-doc-screenshots.sh, which starts a private X display (Xvfb) wit
 manager for title bars and a compositor; nothing here touches the desktop you are using.
 
     linux/scripts/make-doc-screenshots.sh            # a scripted answer (no key, no network)
-    linux/scripts/make-doc-screenshots.sh --live     # the answer from your own key in ~/.openclicky
+    linux/scripts/make-doc-screenshots.sh --live     # the answer from your own key in ~/.HiKlickey
 
 With --live, the question and a screenshot of the private display (only the staged window) go to
 the model your key routes to.
@@ -33,10 +33,10 @@ from Xlib.ext import xtest  # noqa: E402
 LINUX_DIRECTORY = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(LINUX_DIRECTORY))
 
-from openclicky_linux.__main__ import wire_up  # noqa: E402
-from openclicky_linux.ask import ask as ask_model  # noqa: E402
-from openclicky_linux.config import load_settings  # noqa: E402
-from openclicky_linux.recorder import SAMPLE_RATE  # noqa: E402
+from HiKlickey_linux.__main__ import wire_up  # noqa: E402
+from HiKlickey_linux.ask import ask as ask_model  # noqa: E402
+from HiKlickey_linux.config import load_settings  # noqa: E402
+from HiKlickey_linux.recorder import SAMPLE_RATE  # noqa: E402
 
 OUTPUT_DIRECTORY = LINUX_DIRECTORY.parent / "docs" / "media" / "linux"
 keyboard = xdisplay.Display()

@@ -1,6 +1,6 @@
 //
 //  MediaSnapshot.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The Now playing plugin's picture of the track: which player, playing or paused, the title and
 //  artist, where in the track it was at the last poll (and where it is now), and the key the

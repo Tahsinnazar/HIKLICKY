@@ -1,6 +1,6 @@
 //
 //  ScreenElementGrounder.cs
-//  OpenClicky (Windows port of ScreenElementGrounder.swift)
+//  HiKlickey (Windows port of ScreenElementGrounder.swift)
 //
 //  `point_at` fallback for elements OCR cannot snap to (icons, symbols, captions the recognizer
 //  missed). The Realtime model's own pixel guess is hundreds of pixels off for icons, but Claude
@@ -16,7 +16,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 
-namespace OpenClicky.Core.Pointing;
+namespace HiKlickey.Core.Pointing;
 
 /// <summary>What grounding needs to know about the provider route (a slice of ProviderRoute).</summary>
 public abstract record GroundingRoute

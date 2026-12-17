@@ -155,7 +155,7 @@ describe("/v1/polish", () => {
   it("does not meter a BYOK request", async () => {
     const ledger = new MemorySpendLedger();
     const { a } = app(ledger);
-    const res = await post(a, payload, { "x-openclicky-openai-key": "sk-own", "x-openclicky-anthropic-key": "sk-ant-own" });
+    const res = await post(a, payload, { "x-HiKlickey-openai-key": "sk-own", "x-HiKlickey-anthropic-key": "sk-ant-own" });
     expect(res.status).toBe(200);
     expect((await ledger.summary("u1", LIMITS)).spentTodayMicro).toBe(0);
   });

@@ -1,6 +1,6 @@
 //
 //  EmailAccountForm.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The one account form: an email, then — only if that email already has an account — a 6-digit
 //  code from the inbox. A new email is signed in straight away and the confirmation link can be
@@ -13,7 +13,7 @@ import SwiftUI
 struct EmailAccountForm: View {
     let onSignedIn: () -> Void
     var onUseOwnKey: (() -> Void)? = nil
-    @ObservedObject private var auth = OpenClickyAuthSession.shared
+    @ObservedObject private var auth = HiKlickeyAuthSession.shared
     @State private var email = ""
     @State private var code = ""
     @State private var work = AccountWorkSlot()
@@ -69,7 +69,7 @@ struct EmailAccountForm: View {
 
 /// The form's look for one state, with no state of its own.
 struct EmailAccountFormContent: View {
-    let state: OpenClickyAuthSession.EmailFlowState
+    let state: HiKlickeyAuthSession.EmailFlowState
     /// Shown under the code field after a wrong code.
     var codeError: String? = nil
     @Binding var email: String
@@ -157,7 +157,7 @@ struct EmailAccountFormContent: View {
 struct GuestConfirmationCodeField: View {
     /// Called once the email is confirmed (or already was), so the row can reload the account.
     let onConfirmed: () -> Void
-    @ObservedObject private var auth = OpenClickyAuthSession.shared
+    @ObservedObject private var auth = HiKlickeyAuthSession.shared
     @State private var code = ""
     @State private var errorText: String?
     @State private var isChecking = false

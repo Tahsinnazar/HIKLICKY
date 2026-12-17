@@ -30,7 +30,7 @@ MAX_ANSWER_TOKENS = 400
 HISTORY_EXCHANGES = 10
 
 # The Mac app's ask prompt, for a typed question and an answer that is read, not heard.
-SYSTEM_PROMPT = """you're openclicky, a friendly companion living on the user's linux desktop. the user just typed a question to you and you can see their screen. your answer is shown in a small caption next to your pointer, so keep it short. this is an ongoing conversation, you remember everything they've said before.
+SYSTEM_PROMPT = """you're HiKlickey, a friendly companion living on the user's linux desktop. the user just typed a question to you and you can see their screen. your answer is shown in a small caption next to your pointer, so keep it short. this is an ongoing conversation, you remember everything they've said before.
 
 rules:
 - keep it short: one or two short sentences, about thirty words at most.
@@ -146,7 +146,7 @@ def answer_request(question: str, screenshot: "Screenshot | list[Screenshot]", c
 
 
 def _kind(source: answers.Source) -> str:
-    return {"openClickyAccount": "backend", "openRouter": "openrouter", "openAI": "openai"}.get(source.id, source.id.lower())
+    return {"HiKlickeyAccount": "backend", "openRouter": "openrouter", "openAI": "openai"}.get(source.id, source.id.lower())
 
 
 def _source_or_refusal(settings: LinuxSettings) -> answers.Source:
@@ -160,7 +160,7 @@ def request_for(question: str, screenshot: "Screenshot | list[Screenshot]", conv
                 tools: list[dict] | None = None, extra_instructions: str = "", extras: AskExtras | None = None) -> AskRequest:
     """The HTTP request the answering source gets (for the plans, which run a CLI, there is none)."""
     source = _source_or_refusal(settings)
-    maximum = MAXIMUM_SCREENS_ON_AN_ACCOUNT if source.id == "openClickyAccount" else MAXIMUM_SCREENS
+    maximum = MAXIMUM_SCREENS_ON_AN_ACCOUNT if source.id == "HiKlickeyAccount" else MAXIMUM_SCREENS
     built = answer_request(question, screenshot, conversation, settings, tools, extra_instructions, extras, maximum)
     return AskRequest(_kind(source), answers.http_request(source, built, settings))
 
@@ -170,7 +170,7 @@ def ask_with_tools(question: str, screenshot: "Screenshot | list[Screenshot]", c
                    on_text: Callable[[str], None] = lambda _piece: None) -> tuple[str, list[ToolCall]]:
     """The answer and the tools it called (at most two, as on the Mac), streamed into `on_text`."""
     source = _source_or_refusal(settings)
-    maximum = MAXIMUM_SCREENS_ON_AN_ACCOUNT if source.id == "openClickyAccount" else MAXIMUM_SCREENS
+    maximum = MAXIMUM_SCREENS_ON_AN_ACCOUNT if source.id == "HiKlickeyAccount" else MAXIMUM_SCREENS
     built = answer_request(question, screenshot, conversation, settings, tools, extra_instructions, extras, maximum)
     started = time.monotonic()
     try:

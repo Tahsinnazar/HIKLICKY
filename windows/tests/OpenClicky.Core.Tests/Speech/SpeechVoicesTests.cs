@@ -4,17 +4,17 @@
 
 using System.Text;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Tests.Speech;
+namespace HiKlickey.Core.Tests.Speech;
 
 public class SpeechVoicesTests
 {
-    private static OpenClickyShellSettings Settings(Action<OpenClickyShellSettings>? edit = null)
+    private static HiKlickeyShellSettings Settings(Action<HiKlickeyShellSettings>? edit = null)
     {
-        var settings = new OpenClickyShellSettings();
+        var settings = new HiKlickeyShellSettings();
         edit?.Invoke(settings);
         return settings;
     }
@@ -38,7 +38,7 @@ public class SpeechVoicesTests
     [Fact]
     public void AutomaticPrefersOwnKeysThenTheFreeVoiceThenOfflineVoices()
     {
-        static SpeechVoiceChoice Resolve(OpenClickyShellSettings shell, bool account = false, bool kokoro = false) =>
+        static SpeechVoiceChoice Resolve(HiKlickeyShellSettings shell, bool account = false, bool kokoro = false) =>
             SpeechVoiceChoices.Resolve(shell, account, kokoro, "en");
         Assert.Equal(SpeechVoiceChoice.Mac, Resolve(Settings()));
         Assert.Equal(SpeechVoiceChoice.Kokoro, Resolve(Settings(), kokoro: true));

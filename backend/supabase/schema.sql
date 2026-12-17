@@ -1,4 +1,4 @@
--- OpenClicky billing tables (shared Supabase, "oc_" prefix in public). Idempotent.
+-- HiKlickey billing tables (shared Supabase, "oc_" prefix in public). Idempotent.
 -- Load: see SUPABASE.md "load a schema file". Only the service key touches these tables.
 create table if not exists public.oc_plans (
   id text primary key,

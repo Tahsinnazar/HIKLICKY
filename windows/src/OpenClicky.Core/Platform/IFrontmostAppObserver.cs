@@ -1,4 +1,4 @@
-namespace OpenClicky.Core.Platform;
+namespace HiKlickey.Core.Platform;
 
 /// <summary>The app in front (NSWorkspace.frontmostApplication + its window + browser tab URL).</summary>
 public sealed record FrontAppInfo
@@ -30,7 +30,7 @@ public static class BrowserProcesses
 public interface IFrontmostAppObserver : IDisposable
 {
     /// <summary>
-    /// The app in front now, never OpenClicky itself (when our own window is in front the next window
+    /// The app in front now, never HiKlickey itself (when our own window is in front the next window
     /// down the z-order is described, as the Mac looks for the next active app). The URL lookup is
     /// bounded to 0.25 s. Null when nothing is in front.
     /// </summary>
@@ -39,7 +39,7 @@ public interface IFrontmostAppObserver : IDisposable
     /// <summary>The same without the URL and without UI Automation: cheap and synchronous.</summary>
     FrontAppInfo? CurrentWithoutUrl();
 
-    /// <summary>The last foreground app that was not OpenClicky (kept by the foreground hook).</summary>
+    /// <summary>The last foreground app that was not HiKlickey (kept by the foreground hook).</summary>
     FrontAppInfo? LastExternalForeground { get; }
 
     /// <summary>Raised (on the observer's own thread) when another top-level window comes to the foreground; no URL.</summary>

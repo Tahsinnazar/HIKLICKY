@@ -1,6 +1,6 @@
 //
 //  SystemRingsTile.cs
-//  OpenClicky (Windows port of Plugins/System/SystemRingsTile.swift)
+//  HiKlickey (Windows port of Plugins/System/SystemRingsTile.swift)
 //
 //  The System tile on home: CPU and memory as two rings side by side, each with its figure and
 //  name under it. It shares the System row's one SystemStatsStore, which samples only while one of
@@ -12,11 +12,11 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
-using OpenClicky.Core.Plugins.SystemStats;
-using OpenClicky.Windows.Island;
-using OpenClicky.Windows.Theme;
+using HiKlickey.Core.Plugins.SystemStats;
+using HiKlickey.Windows.Island;
+using HiKlickey.Windows.Theme;
 
-namespace OpenClicky.Windows.Plugins.SystemStats;
+namespace HiKlickey.Windows.Plugins.SystemStats;
 
 internal sealed class SystemRingsTile : Border, IIslandContent
 {

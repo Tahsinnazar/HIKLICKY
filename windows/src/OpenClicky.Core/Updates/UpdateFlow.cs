@@ -1,16 +1,16 @@
-// Updating OpenClicky where it can be seen. The updater (Velopack, against the project's GitHub Releases) downloads a new
+// Updating HiKlickey where it can be seen. The updater (Velopack, against the project's GitHub Releases) downloads a new
 // version in the background; then:
 //
 //   1. a card says it is ready (UpdateReadyCard): Restart now, or Later (it is not asked about again for a day, and it
-//      goes in by itself the next time OpenClicky starts);
-//   2. Restart now opens the update window, which walks Download, Install and Open (UpdateStep) with a bar, and OpenClicky
+//      goes in by itself the next time HiKlickey starts);
+//   2. Restart now opens the update window, which walks Download, Install and Open (UpdateStep) with a bar, and HiKlickey
 //      restarts into the new version with RestartedArgument, so the new version carries the window through Open until
 //      it is ready;
 //   3. the first start of a new version, however it was installed, says so once (UpdatedNotice).
 //
 // The words and the decisions are here; the windows are the Windows side's (Companion/UpdateWindows).
 
-namespace OpenClicky.Core.Updates;
+namespace HiKlickey.Core.Updates;
 
 /// <summary>The update window's steps, in order.</summary>
 public enum UpdateStep
@@ -26,16 +26,16 @@ public enum UpdateStep
 public sealed record UpdateProgress(UpdateStep Step, double? Fraction, string Title, string Detail)
 {
     public static UpdateProgress Downloading(string version, double fraction) =>
-        new(UpdateStep.Download, Math.Clamp(fraction, 0, 1), $"Updating OpenClicky to {version}", $"Downloading… {(int)Math.Round(Math.Clamp(fraction, 0, 1) * 100)}%");
+        new(UpdateStep.Download, Math.Clamp(fraction, 0, 1), $"Updating HiKlickey to {version}", $"Downloading… {(int)Math.Round(Math.Clamp(fraction, 0, 1) * 100)}%");
 
     public static UpdateProgress Installing(string version) =>
-        new(UpdateStep.Install, null, $"Updating OpenClicky to {version}", "Installing. OpenClicky closes and opens again by itself.");
+        new(UpdateStep.Install, null, $"Updating HiKlickey to {version}", "Installing. HiKlickey closes and opens again by itself.");
 
     public static UpdateProgress Opening(string version) =>
-        new(UpdateStep.Open, null, "Opening OpenClicky", $"Starting {version}…");
+        new(UpdateStep.Open, null, "Opening HiKlickey", $"Starting {version}…");
 
     public static UpdateProgress Finished(string version) =>
-        new(UpdateStep.Done, 1, $"OpenClicky {version} is ready", "All done.");
+        new(UpdateStep.Done, 1, $"HiKlickey {version} is ready", "All done.");
 
     /// <summary>Whether <paramref name="step"/> is behind this progress (its dot shows a tick).</summary>
     public bool HasDone(UpdateStep step) => step < Step || Step == UpdateStep.Done;
@@ -44,14 +44,14 @@ public sealed record UpdateProgress(UpdateStep Step, double? Fraction, string Ti
 public static class UpdateFlow
 {
     /// <summary>Passed to the new version when Restart now restarts into it: it opens with the update window on Open.</summary>
-    public const string RestartedArgument = "--openclicky-after-update";
+    public const string RestartedArgument = "--HiKlickey-after-update";
 
     /// <summary>The version Later was pressed for, and when (UpdateReadyCard).</summary>
-    public const string LaterVersionKey = "openclicky.updates.laterVersion";
-    public const string LaterAtKey = "openclicky.updates.laterAt";
+    public const string LaterVersionKey = "HiKlickey.updates.laterVersion";
+    public const string LaterAtKey = "HiKlickey.updates.laterAt";
 
     /// <summary>The version that ran last (UpdatedNotice).</summary>
-    public const string LastRunVersionKey = "openclicky.updates.lastRunVersion";
+    public const string LastRunVersionKey = "HiKlickey.updates.lastRunVersion";
 
     /// <summary>How long Later keeps the card away for the same version.</summary>
     public static readonly TimeSpan LaterLasts = TimeSpan.FromDays(1);
@@ -67,7 +67,7 @@ public static class UpdateFlow
 /// <summary>The card that says a downloaded update is ready.</summary>
 public static class UpdateReadyCard
 {
-    public static string Title(string version) => $"OpenClicky {version} is ready";
+    public static string Title(string version) => $"HiKlickey {version} is ready";
 
     public const string Detail = "Restart to update. It takes a few seconds, and Clicky opens again by itself.";
 
@@ -82,11 +82,11 @@ public static class UpdateReadyCard
 /// <summary>Said once on the first start of a new version.</summary>
 public static class UpdatedNotice
 {
-    /// <summary>"OpenClicky was updated to 0.12.3" when <paramref name="current"/> differs from the version that ran last; null
+    /// <summary>"HiKlickey was updated to 0.12.3" when <paramref name="current"/> differs from the version that ran last; null
     /// on the very first run (nothing ran before) and when nothing changed.</summary>
     public static string? Message(string? lastRunVersion, string? current)
     {
         if (string.IsNullOrWhiteSpace(current) || string.IsNullOrWhiteSpace(lastRunVersion)) return null;
-        return string.Equals(lastRunVersion.Trim(), current.Trim(), StringComparison.OrdinalIgnoreCase) ? null : $"OpenClicky was updated to {current.Trim()}";
+        return string.Equals(lastRunVersion.Trim(), current.Trim(), StringComparison.OrdinalIgnoreCase) ? null : $"HiKlickey was updated to {current.Trim()}";
     }
 }

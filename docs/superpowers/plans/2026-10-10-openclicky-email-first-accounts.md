@@ -8,7 +8,7 @@
 
 **Tech Stack:** Hono + TypeScript + vitest (backend), PostgREST/GoTrue on Supabase Cloud, SwiftUI + Swift Testing (macOS app).
 
-**Spec:** `docs/superpowers/specs/2026-10-10-openclicky-email-first-accounts-design.md` (amends `2026-10-08-openclicky-accounts-design.md`).
+**Spec:** `docs/superpowers/specs/2026-10-10-HiKlickey-email-first-accounts-design.md` (amends `2026-10-08-HiKlickey-accounts-design.md`).
 
 ## Global Constraints
 
@@ -18,7 +18,7 @@
 - Confirmed: `$2/day`, `$10/month`, `$1,000` global, `20,000` TTS chars — unchanged.
 - Confirmed accounts cap `100` (`MAX_ACCOUNTS` / `oc_settings.max_accounts`) counts confirmed only; live guests cap `300` (`oc_settings.max_guests`).
 - Confirmed accounts per Mac: **2** — `MAX_ACCOUNTS_PER_DEVICE`, default `2`.
-- Device hash: `SHA-256("openclicky-device-v1:" + IOPlatformUUID)`, lowercase hex, exactly 64 chars `[0-9a-f]`.
+- Device hash: `SHA-256("HiKlickey-device-v1:" + IOPlatformUUID)`, lowercase hex, exactly 64 chars `[0-9a-f]`.
 - Per-IP limits: `/auth/start` 5/hour, `/auth/code` 10/hour; `/auth/resend` 3/hour per user.
 - Error codes the app relies on: `400 bad_email | bad_request | bad_code`, `401 bad_code`, `402 accounts_full | device_limit | confirm_email`, `429 slow_down`, `502 auth_unavailable`.
 - No GoTrue error text, email codes, or tokens are ever logged or returned to the client.
@@ -58,14 +58,14 @@ Backend:
 - Modify `backend/scripts/admin.mjs` — `add` creates a confirmed account; `prune`; `budget` shows guests.
 - Tests: `backend/test/ledger.test.ts`, `backend/test/gotrue.test.ts` (new), `backend/test/accountAuth.test.ts` (new), `backend/test/account.test.ts`, `backend/test/app.test.ts` (signup block removed), `backend/test/db.test.ts`.
 
-Mac app (`macos/OpenClicky/OpenClicky/…`):
+Mac app (`macos/HiKlickey/HiKlickey/…`):
 - Create `DeviceIdentity.swift`.
-- Modify `OpenClickyAuthSession.swift` — email flow replaces sign-up/sign-in/recover.
+- Modify `HiKlickeyAuthSession.swift` — email flow replaces sign-up/sign-in/recover.
 - Modify `BillingStatus.swift` — summary fields, unconfirmed sentence, HUD row.
 - Modify `AccountCapabilities.swift` — `confirmEmail`, `deviceLimit`.
 - Create `Dictation/UI/EmailAccountForm.swift` — the one email→code form, used by onboarding and the sheet.
 - Modify `Dictation/UI/AccountSheet.swift`, `Dictation/UI/OnboardingWindow.swift`, `Dictation/UI/SettingsAccountPage.swift`.
-- Tests: `OpenClickyTests/DeviceIdentityTests.swift` (new), `OpenClickyTests/EmailAccountFlowTests.swift` (new), `OpenClickyTests/AccountSheetTests.swift`.
+- Tests: `HiKlickeyTests/DeviceIdentityTests.swift` (new), `HiKlickeyTests/EmailAccountFlowTests.swift` (new), `HiKlickeyTests/AccountSheetTests.swift`.
 
 Docs: `docs/accounts-runbook.md`.
 
@@ -882,7 +882,7 @@ describe("POST /auth/resend", () => {
 
 (A signed-in `/auth/resend` test needs an HS256 user JWT: mint one with `jose`'s `SignJWT` using `env.SUPABASE_JWT_SECRET`, `sub: "u-guest"`, `role: "authenticated"`, `aud: "authenticated"`, then assert `{status:"sent"}` with the attach call carrying `Bearer <that token>`, and `{status:"already_confirmed"}` when `users["u-guest"].is_anonymous` is false. Follow how `backend/test/auth.test.ts` mints tokens.)
 
-In `backend/test/app.test.ts`: delete the `signup …` tests and the `stub`/`creds` helpers; change the `/auth/config` expectation to `toMatchObject({ accountsOpen: false, confirmRedirectUrl: "http://localhost/auth/confirmed" })` and assert `resetRedirectUrl` is absent; change the `/auth/confirmed` expectation to `toContain("your openclicky account is confirmed")`; add `expect((await createApp({ log: null }).request("/auth/signup", { method: "POST" })).status).toBe(404)` and the same for `GET /auth/reset`.
+In `backend/test/app.test.ts`: delete the `signup …` tests and the `stub`/`creds` helpers; change the `/auth/config` expectation to `toMatchObject({ accountsOpen: false, confirmRedirectUrl: "http://localhost/auth/confirmed" })` and assert `resetRedirectUrl` is absent; change the `/auth/confirmed` expectation to `toContain("your HiKlickey account is confirmed")`; add `expect((await createApp({ log: null }).request("/auth/signup", { method: "POST" })).status).toBe(404)` and the same for `GET /auth/reset`.
 
 - [ ] **Step 2: Run to verify they fail**
 
@@ -1060,7 +1060,7 @@ export function registerAccountAuth(app: Hono<any>) {
 In `app.ts`: import `registerAccountAuth` from `./accountAuth.js`; delete `SIGNUP_LIMIT`, `SIGNUP_WINDOW_MS`, `signupAllowed`, `TOO_MANY_SIGNUPS`, `resetPage`, the `/auth/reset` route, the `/auth/signup` route and its `signupHits`; remove `resetRedirectUrl` from `/auth/config`; pass `{ p_guest_days: Number(env.GUEST_DAYS) || 14 }` to the `oc_accounts_open` rpc in `/auth/config`; replace the `/auth/confirmed` body text with:
 
 ```html
-<div style="text-align:center"><h1 style="font-family:Georgia,serif;font-weight:400">you're confirmed.</h1><p>your openclicky account is confirmed — you can close this tab.</p></div>
+<div style="text-align:center"><h1 style="font-family:Georgia,serif;font-weight:400">you're confirmed.</h1><p>your HiKlickey account is confirmed — you can close this tab.</p></div>
 ```
 
 and call `registerAccountAuth(app);` right after the `/auth/confirmed` route.
@@ -1217,22 +1217,22 @@ git commit -m "feat(admin): add creates a confirmed account; prune deletes stale
 ### Task 6: Mac — device identity and the account summary fields
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/DeviceIdentity.swift`
-- Modify: `macos/OpenClicky/OpenClicky/BillingStatus.swift`, `macos/OpenClicky/OpenClicky/AccountCapabilities.swift`
-- Test: `macos/OpenClicky/OpenClickyTests/DeviceIdentityTests.swift` (new), `macos/OpenClicky/OpenClickyTests/AccountSheetTests.swift`
+- Create: `macos/HiKlickey/HiKlickey/DeviceIdentity.swift`
+- Modify: `macos/HiKlickey/HiKlickey/BillingStatus.swift`, `macos/HiKlickey/HiKlickey/AccountCapabilities.swift`
+- Test: `macos/HiKlickey/HiKlickeyTests/DeviceIdentityTests.swift` (new), `macos/HiKlickey/HiKlickeyTests/AccountSheetTests.swift`
 
 **Interfaces:**
 - Produces: `enum DeviceIdentity { static func hash(platformUUID: String) -> String; static var current: String? }`. `BillingSummary` gains `var confirmed: Bool? = nil`, `var guestSpentUsd: Double? = nil`, `var guestLimitUsd: Double? = nil`, `var email: String? = nil`, and `var isUnconfirmed: Bool { confirmed == false }`. `AllowanceStanding` gains `.unconfirmed`. `AccountLimitError` gains `.confirmEmail = "confirm_email"` and `.deviceLimit = "device_limit"`.
 
-- [ ] **Step 1: Write the failing tests** — `OpenClickyTests/DeviceIdentityTests.swift`:
+- [ ] **Step 1: Write the failing tests** — `HiKlickeyTests/DeviceIdentityTests.swift`:
 
 ```swift
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct DeviceIdentityTests {
     @Test func theHashIsSaltedSHA256InLowercaseHex() {
-        // echo -n "openclicky-device-v1:ABC" | shasum -a 256
+        // echo -n "HiKlickey-device-v1:ABC" | shasum -a 256
         #expect(DeviceIdentity.hash(platformUUID: "ABC") == "09dfa12193ca778d98a1c1d3b219ba1f2e98a5d1fe755d048e0b1b4f8faff226")
     }
     @Test func thisMacHasAStable64CharacterHash() {
@@ -1244,7 +1244,7 @@ struct DeviceIdentityTests {
 }
 ```
 
-(The constant is `printf 'openclicky-device-v1:ABC' | shasum -a 256`.)
+(The constant is `printf 'HiKlickey-device-v1:ABC' | shasum -a 256`.)
 
 Append to `AccountSheetTests`:
 
@@ -1260,7 +1260,7 @@ Append to `AccountSheetTests`:
 
     @Test func confirmEmailAndDeviceLimitHaveSentences() {
         #expect(AccountLimitError.confirmEmail.message == "confirm your email to keep going — we sent you a link.")
-        #expect(AccountLimitError.deviceLimit.message == "this mac already has two openclicky accounts — sign in with one of them.")
+        #expect(AccountLimitError.deviceLimit.message == "this mac already has two HiKlickey accounts — sign in with one of them.")
         #expect(AccountLimitError.from(status: 402, body: Data(#"{"error":"confirm_email"}"#.utf8)) == .confirmEmail)
     }
 ```
@@ -1269,7 +1269,7 @@ Append to `AccountSheetTests`:
 
 - [ ] **Step 2: Run to verify they fail**
 
-Run: `cd macos/OpenClicky && pkill -x OpenClicky; xcodebuild test -project OpenClicky.xcodeproj -scheme OpenClicky -destination 'platform=macOS' -only-testing:OpenClickyTests/DeviceIdentityTests -only-testing:OpenClickyTests/AccountSheetTests 2>&1 | tail -20`
+Run: `cd macos/HiKlickey && pkill -x HiKlickey; xcodebuild test -project HiKlickey.xcodeproj -scheme HiKlickey -destination 'platform=macOS' -only-testing:HiKlickeyTests/DeviceIdentityTests -only-testing:HiKlickeyTests/AccountSheetTests 2>&1 | tail -20`
 Expected: build FAILS (`DeviceIdentity` not found).
 
 - [ ] **Step 3: Implement**
@@ -1279,7 +1279,7 @@ Expected: build FAILS (`DeviceIdentity` not found).
 ```swift
 //
 //  DeviceIdentity.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  One stable, anonymous id for this Mac, so the backend can give each Mac one starter allowance
 //  however often the app is reinstalled. It is a salted SHA-256 of the hardware UUID: the UUID itself
@@ -1292,7 +1292,7 @@ import IOKit
 
 enum DeviceIdentity {
     static func hash(platformUUID: String) -> String {
-        SHA256.hash(data: Data("openclicky-device-v1:\(platformUUID)".utf8)).map { String(format: "%02x", $0) }.joined()
+        SHA256.hash(data: Data("HiKlickey-device-v1:\(platformUUID)".utf8)).map { String(format: "%02x", $0) }.joined()
     }
 
     static var current: String? {
@@ -1306,7 +1306,7 @@ enum DeviceIdentity {
 }
 ```
 
-Add the file to the app target in `OpenClicky.xcodeproj` (if the project uses folder references / synchronized groups, nothing to do — check with `grep -n "fileSystemSynchronizedGroups\|PBXFileSystemSynchronizedRootGroup" OpenClicky.xcodeproj/project.pbxproj`).
+Add the file to the app target in `HiKlickey.xcodeproj` (if the project uses folder references / synchronized groups, nothing to do — check with `grep -n "fileSystemSynchronizedGroups\|PBXFileSystemSynchronizedRootGroup" HiKlickey.xcodeproj/project.pbxproj`).
 
 `BillingStatus.swift` — `BillingSummary` gains:
 
@@ -1332,7 +1332,7 @@ Add the file to the app target in `OpenClicky.xcodeproj` (if the project uses fo
 
 `AccountCapabilities.swift` — `AccountLimitError` adds `case confirmEmail = "confirm_email", deviceLimit = "device_limit"` with messages exactly as in the test.
 
-Any exhaustive `switch` over `AllowanceStanding` elsewhere (`grep -rn "case .paused" OpenClicky`) gets an `.unconfirmed` arm that treats it like `.runningLow` for colour/notices.
+Any exhaustive `switch` over `AllowanceStanding` elsewhere (`grep -rn "case .paused" HiKlickey`) gets an `.unconfirmed` arm that treats it like `.runningLow` for colour/notices.
 
 - [ ] **Step 4: Run tests**
 
@@ -1341,34 +1341,34 @@ Same command as Step 2. Expected: PASS.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add macos/OpenClicky
+git add macos/HiKlickey
 git commit -m "feat(mac): device hash, and the account summary knows about unconfirmed emails"
 ```
 
 ---
 
-### Task 7: Mac — the email flow in `OpenClickyAuthSession`
+### Task 7: Mac — the email flow in `HiKlickeyAuthSession`
 
 **Files:**
-- Modify: `macos/OpenClicky/OpenClicky/OpenClickyAuthSession.swift`
-- Test: `macos/OpenClicky/OpenClickyTests/EmailAccountFlowTests.swift` (new); remove from `AccountSheetTests.swift` the tests `aSecondSignUpWaitsForTheFirst`, `createNeedsEightCharactersAndSignInAnyPassword`, `signInFailuresReadAsOnePlainSentence`
+- Modify: `macos/HiKlickey/HiKlickey/HiKlickeyAuthSession.swift`
+- Test: `macos/HiKlickey/HiKlickeyTests/EmailAccountFlowTests.swift` (new); remove from `AccountSheetTests.swift` the tests `aSecondSignUpWaitsForTheFirst`, `createNeedsEightCharactersAndSignInAnyPassword`, `signInFailuresReadAsOnePlainSentence`
 
 **Interfaces:**
 - Consumes: `DeviceIdentity.current` (Task 6), `AccountLimitError` (Task 6), backend contract from Task 3.
 - Produces:
-  - `enum EmailFlowState: Equatable { case idle, sending, needsCode(email: String), signedIn(confirmed: Bool), failed(String) }` as `OpenClickyAuthSession.EmailFlowState`, published as `emailFlow`.
+  - `enum EmailFlowState: Equatable { case idle, sending, needsCode(email: String), signedIn(confirmed: Bool), failed(String) }` as `HiKlickeyAuthSession.EmailFlowState`, published as `emailFlow`.
   - `func start(email: String) async`, `func submitCode(_ code: String) async`, `func resendLink() async -> Bool`, `func forgetSettledFlow()`, `func watchConfirmation()`.
   - `nonisolated static func startRequest(backendBaseURL: String, email: String, device: String) -> URLRequest?`, `codeRequest(backendBaseURL:email:code:)`, `resendRequest(backendBaseURL:token:)`.
   - `nonisolated static func outcome(status: Int, body: Data, email: String) -> StartOutcome` with `enum StartOutcome: Equatable { case signedIn(Session, confirmed: Bool), codeSent, failed(String) }` and `struct Session: Decodable, Equatable { access_token, refresh_token: String; expires_in: Double }`.
   - `nonisolated static func canStart(from: EmailFlowState) -> Bool` (false only while `.sending`).
   - Removed: `signIn(email:password:)`, `signUp`, `signUpRequest`, `recoverRequest`, `recover`, `waitForConfirmation`, `canStartSignUp`, `SignUpState`, `signUpState`, `forgetSettledSignUp`, `AuthConfig.resetRedirectUrl`.
 
-- [ ] **Step 1: Write the failing tests** — `OpenClickyTests/EmailAccountFlowTests.swift`:
+- [ ] **Step 1: Write the failing tests** — `HiKlickeyTests/EmailAccountFlowTests.swift`:
 
 ```swift
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 struct EmailAccountFlowTests {
@@ -1376,7 +1376,7 @@ struct EmailAccountFlowTests {
     private func json(_ s: String) -> Data { Data(s.utf8) }
 
     @Test func startPostsTheEmailAndDevice() throws {
-        let request = try #require(OpenClickyAuthSession.startRequest(backendBaseURL: "https://api.example", email: "gran@example.com", device: device))
+        let request = try #require(HiKlickeyAuthSession.startRequest(backendBaseURL: "https://api.example", email: "gran@example.com", device: device))
         #expect(request.url?.absoluteString == "https://api.example/auth/start")
         #expect(request.httpMethod == "POST")
         let body = try JSONSerialization.jsonObject(with: try #require(request.httpBody)) as? [String: String]
@@ -1384,48 +1384,48 @@ struct EmailAccountFlowTests {
     }
 
     @Test func eachAnswerBecomesOneOutcome() {
-        let signedIn = OpenClickyAuthSession.outcome(status: 200, body: json(#"{"status":"signed_in","session":{"access_token":"a","refresh_token":"r","expires_in":3600},"confirmed":false}"#), email: "g@x.co")
+        let signedIn = HiKlickeyAuthSession.outcome(status: 200, body: json(#"{"status":"signed_in","session":{"access_token":"a","refresh_token":"r","expires_in":3600},"confirmed":false}"#), email: "g@x.co")
         #expect(signedIn == .signedIn(.init(access_token: "a", refresh_token: "r", expires_in: 3600), confirmed: false))
-        #expect(OpenClickyAuthSession.outcome(status: 200, body: json(#"{"status":"code_sent"}"#), email: "g@x.co") == .codeSent)
-        #expect(OpenClickyAuthSession.outcome(status: 402, body: json(#"{"error":"accounts_full"}"#), email: "g@x.co") == .failed(AccountLimitError.accountsFull.message))
-        #expect(OpenClickyAuthSession.outcome(status: 402, body: json(#"{"error":"device_limit"}"#), email: "g@x.co") == .failed(AccountLimitError.deviceLimit.message))
-        #expect(OpenClickyAuthSession.outcome(status: 400, body: json(#"{"error":"bad_email"}"#), email: "g") == .failed("that doesn't look like an email address."))
-        #expect(OpenClickyAuthSession.outcome(status: 401, body: json(#"{"error":"bad_code"}"#), email: "g@x.co") == .failed("that code didn't work — check it, or ask for a new one."))
-        #expect(OpenClickyAuthSession.outcome(status: 429, body: json(#"{"error":"slow_down"}"#), email: "g@x.co") == .failed("too many tries — wait a few minutes and try again."))
-        #expect(OpenClickyAuthSession.outcome(status: 502, body: json("{}"), email: "g@x.co") == .failed("couldn't reach openclicky right now — try again in a minute."))
-        #expect(OpenClickyAuthSession.outcome(status: 200, body: json("not json"), email: "g@x.co") == .failed("couldn't reach openclicky right now — try again in a minute."))
+        #expect(HiKlickeyAuthSession.outcome(status: 200, body: json(#"{"status":"code_sent"}"#), email: "g@x.co") == .codeSent)
+        #expect(HiKlickeyAuthSession.outcome(status: 402, body: json(#"{"error":"accounts_full"}"#), email: "g@x.co") == .failed(AccountLimitError.accountsFull.message))
+        #expect(HiKlickeyAuthSession.outcome(status: 402, body: json(#"{"error":"device_limit"}"#), email: "g@x.co") == .failed(AccountLimitError.deviceLimit.message))
+        #expect(HiKlickeyAuthSession.outcome(status: 400, body: json(#"{"error":"bad_email"}"#), email: "g") == .failed("that doesn't look like an email address."))
+        #expect(HiKlickeyAuthSession.outcome(status: 401, body: json(#"{"error":"bad_code"}"#), email: "g@x.co") == .failed("that code didn't work — check it, or ask for a new one."))
+        #expect(HiKlickeyAuthSession.outcome(status: 429, body: json(#"{"error":"slow_down"}"#), email: "g@x.co") == .failed("too many tries — wait a few minutes and try again."))
+        #expect(HiKlickeyAuthSession.outcome(status: 502, body: json("{}"), email: "g@x.co") == .failed("couldn't reach HiKlickey right now — try again in a minute."))
+        #expect(HiKlickeyAuthSession.outcome(status: 200, body: json("not json"), email: "g@x.co") == .failed("couldn't reach HiKlickey right now — try again in a minute."))
     }
 
     @Test func codeAndResendRequests() throws {
-        let code = try #require(OpenClickyAuthSession.codeRequest(backendBaseURL: "https://api.example", email: "g@x.co", code: "123456"))
+        let code = try #require(HiKlickeyAuthSession.codeRequest(backendBaseURL: "https://api.example", email: "g@x.co", code: "123456"))
         #expect(code.url?.path == "/auth/code")
         #expect((try JSONSerialization.jsonObject(with: try #require(code.httpBody)) as? [String: String]) == ["email": "g@x.co", "code": "123456"])
-        let resend = try #require(OpenClickyAuthSession.resendRequest(backendBaseURL: "https://api.example", token: "tok"))
+        let resend = try #require(HiKlickeyAuthSession.resendRequest(backendBaseURL: "https://api.example", token: "tok"))
         #expect(resend.url?.path == "/auth/resend")
         #expect(resend.value(forHTTPHeaderField: "Authorization") == "Bearer tok")
     }
 
     @Test func onlyASendInFlightBlocksANewStart() {
-        #expect(!OpenClickyAuthSession.canStart(from: .sending))
-        #expect(OpenClickyAuthSession.canStart(from: .idle))
-        #expect(OpenClickyAuthSession.canStart(from: .needsCode(email: "g@x.co")))
-        #expect(OpenClickyAuthSession.canStart(from: .failed("no")))
+        #expect(!HiKlickeyAuthSession.canStart(from: .sending))
+        #expect(HiKlickeyAuthSession.canStart(from: .idle))
+        #expect(HiKlickeyAuthSession.canStart(from: .needsCode(email: "g@x.co")))
+        #expect(HiKlickeyAuthSession.canStart(from: .failed("no")))
     }
 
     @Test func aCancelledStartReturnsToIdle() {
-        #expect(OpenClickyAuthSession.isCancellation(CancellationError()))
-        #expect(OpenClickyAuthSession.stateAfterCancellation(.sending) == .idle)
-        #expect(OpenClickyAuthSession.stateAfterCancellation(.needsCode(email: "g@x.co")) == .needsCode(email: "g@x.co"))
+        #expect(HiKlickeyAuthSession.isCancellation(CancellationError()))
+        #expect(HiKlickeyAuthSession.stateAfterCancellation(.sending) == .idle)
+        #expect(HiKlickeyAuthSession.stateAfterCancellation(.needsCode(email: "g@x.co")) == .needsCode(email: "g@x.co"))
     }
 }
 ```
 
 - [ ] **Step 2: Run to verify they fail**
 
-Run: `cd macos/OpenClicky && pkill -x OpenClicky; xcodebuild test -project OpenClicky.xcodeproj -scheme OpenClicky -destination 'platform=macOS' -only-testing:OpenClickyTests/EmailAccountFlowTests 2>&1 | tail -20`
+Run: `cd macos/HiKlickey && pkill -x HiKlickey; xcodebuild test -project HiKlickey.xcodeproj -scheme HiKlickey -destination 'platform=macOS' -only-testing:HiKlickeyTests/EmailAccountFlowTests 2>&1 | tail -20`
 Expected: build FAILS (`startRequest` not found).
 
-- [ ] **Step 3: Implement.** In `OpenClickyAuthSession.swift`, update the header comment to describe the email flow, then replace the sign-up/sign-in/recover section with:
+- [ ] **Step 3: Implement.** In `HiKlickeyAuthSession.swift`, update the header comment to describe the email flow, then replace the sign-up/sign-in/recover section with:
 
 ```swift
     enum EmailFlowState: Equatable { case idle, sending, needsCode(email: String), signedIn(confirmed: Bool), failed(String) }
@@ -1434,7 +1434,7 @@ Expected: build FAILS (`startRequest` not found).
     struct Session: Decodable, Equatable { let access_token: String; let refresh_token: String; let expires_in: Double }
     enum StartOutcome: Equatable { case signedIn(Session, confirmed: Bool), codeSent, failed(String) }
 
-    nonisolated static let unreachableMessage = "couldn't reach openclicky right now — try again in a minute."
+    nonisolated static let unreachableMessage = "couldn't reach HiKlickey right now — try again in a minute."
 
     private nonisolated static func post(_ backendBaseURL: String, _ path: String, _ body: [String: String]?, token: String? = nil) -> URLRequest? {
         guard let url = URL(string: "\(backendBaseURL)\(path)") else { return nil }
@@ -1491,7 +1491,7 @@ Expected: build FAILS (`startRequest` not found).
         guard Self.canStart(from: emailFlow) else { return }
         let trimmed = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard let device = DeviceIdentity.current,
-              let request = Self.startRequest(backendBaseURL: OpenClickyConfiguration.backendBaseURL, email: trimmed, device: device) else {
+              let request = Self.startRequest(backendBaseURL: HiKlickeyConfiguration.backendBaseURL, email: trimmed, device: device) else {
             emailFlow = .failed(Self.unreachableMessage); return
         }
         await run(request, email: trimmed)
@@ -1499,7 +1499,7 @@ Expected: build FAILS (`startRequest` not found).
 
     func submitCode(_ code: String) async {
         guard case .needsCode(let email) = emailFlow,
-              let request = Self.codeRequest(backendBaseURL: OpenClickyConfiguration.backendBaseURL, email: email, code: code.filter(\.isNumber)) else { return }
+              let request = Self.codeRequest(backendBaseURL: HiKlickeyConfiguration.backendBaseURL, email: email, code: code.filter(\.isNumber)) else { return }
         await run(request, email: email, keepsCodeOnFailure: true)
     }
 
@@ -1535,8 +1535,8 @@ Expected: build FAILS (`startRequest` not found).
 
     /// Mails the confirmation link again.
     func resendLink() async -> Bool {
-        let token = OpenClickyConfiguration.settings.token
-        guard !token.isEmpty, let request = Self.resendRequest(backendBaseURL: OpenClickyConfiguration.backendBaseURL, token: token) else { return false }
+        let token = HiKlickeyConfiguration.settings.token
+        guard !token.isEmpty, let request = Self.resendRequest(backendBaseURL: HiKlickeyConfiguration.backendBaseURL, token: token) else { return false }
         let status = ((try? await URLSession.shared.data(for: request))?.1 as? HTTPURLResponse)?.statusCode ?? 0
         if (200..<300).contains(status) { watchConfirmation(); return true }
         return false
@@ -1574,7 +1574,7 @@ Also set `lastErrorText = nil` as the first line of `run`, so an old message nev
 
 ```swift
     private func store(_ session: Session, email: String) {
-        OpenClickyConfiguration.update { settings in
+        HiKlickeyConfiguration.update { settings in
             settings.token = session.access_token
             settings.refreshToken = session.refresh_token
             settings.tokenExpiresAt = Date().timeIntervalSince1970 + session.expires_in
@@ -1583,19 +1583,19 @@ Also set `lastErrorText = nil` as the first line of `run`, so an old message nev
     }
 ```
 
-`refreshIfNeeded` keeps calling Supabase's `token?grant_type=refresh_token` (anonymous users refresh the same way) and writes through a small adapter: `store(Session(access_token: t.access_token, refresh_token: t.refresh_token, expires_in: t.expires_in), email: t.user?.email ?? settings.accountEmail ?? "")`. Keep `TokenResponse`, `authConfig`, `requestToken` for it; delete `AuthConfig.resetRedirectUrl`. Keep `accountsOpen`, `refreshAccountsOpen`, `offersCreateAccount`. `signOut` also cancels `confirmationWatch` and sets `emailFlow = .idle`. `CompanionManager` or any other caller of a removed method fails to compile — fix each (`grep -rn "signIn(email\|signUp(\|recover(\|signUpState" macos/OpenClicky/OpenClicky`); the UI ones are rewritten in Task 8, so in this task make them compile by switching to `start(email:)`/`emailFlow` minimally.
+`refreshIfNeeded` keeps calling Supabase's `token?grant_type=refresh_token` (anonymous users refresh the same way) and writes through a small adapter: `store(Session(access_token: t.access_token, refresh_token: t.refresh_token, expires_in: t.expires_in), email: t.user?.email ?? settings.accountEmail ?? "")`. Keep `TokenResponse`, `authConfig`, `requestToken` for it; delete `AuthConfig.resetRedirectUrl`. Keep `accountsOpen`, `refreshAccountsOpen`, `offersCreateAccount`. `signOut` also cancels `confirmationWatch` and sets `emailFlow = .idle`. `CompanionManager` or any other caller of a removed method fails to compile — fix each (`grep -rn "signIn(email\|signUp(\|recover(\|signUpState" macos/HiKlickey/HiKlickey`); the UI ones are rewritten in Task 8, so in this task make them compile by switching to `start(email:)`/`emailFlow` minimally.
 
 Also call `watchConfirmation()` from `start()` (the app-launch hook) when `AccountProfileStore`'s last summary said `confirmed == false` — or simpler: in `start()`, `Task { if (try? await BillingStatusModel.fetchSummary())?.confirmed == false { watchConfirmation() } }`.
 
 - [ ] **Step 4: Run tests**
 
-Run: `cd macos/OpenClicky && pkill -x OpenClicky; xcodebuild test -project OpenClicky.xcodeproj -scheme OpenClicky -destination 'platform=macOS' 2>&1 | tail -30`
+Run: `cd macos/HiKlickey && pkill -x HiKlickey; xcodebuild test -project HiKlickey.xcodeproj -scheme HiKlickey -destination 'platform=macOS' 2>&1 | tail -30`
 Expected: build succeeds; all tests PASS.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add macos/OpenClicky
+git add macos/HiKlickey
 git commit -m "feat(mac): email-first sign-in — start with an email, a code for existing accounts, no passwords"
 ```
 
@@ -1604,12 +1604,12 @@ git commit -m "feat(mac): email-first sign-in — start with an email, a code fo
 ### Task 8: Mac — one email form in onboarding, the sheet, settings and the HUD
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/Dictation/UI/EmailAccountForm.swift`
+- Create: `macos/HiKlickey/HiKlickey/Dictation/UI/EmailAccountForm.swift`
 - Modify: `Dictation/UI/AccountSheet.swift`, `Dictation/UI/OnboardingWindow.swift`, `Dictation/UI/SettingsAccountPage.swift`, `BillingStatus.swift` (`NotchAccountSection`)
-- Test: `macos/OpenClicky/OpenClickyTests/AccountSheetTests.swift`
+- Test: `macos/HiKlickey/HiKlickeyTests/AccountSheetTests.swift`
 
 **Interfaces:**
-- Consumes: `OpenClickyAuthSession.emailFlow/start/submitCode/resendLink/forgetSettledFlow` (Task 7), `BillingSummary.isUnconfirmed` (Task 6).
+- Consumes: `HiKlickeyAuthSession.emailFlow/start/submitCode/resendLink/forgetSettledFlow` (Task 7), `BillingSummary.isUnconfirmed` (Task 6).
 - Produces: `struct EmailAccountForm: View { init(onSignedIn: @escaping () -> Void, onUseOwnKey: (() -> Void)?) }`; `EmailAccountForm.canSubmitEmail(_:) -> Bool`, `EmailAccountForm.canSubmitCode(_:) -> Bool`; `struct EmailAccountFormContent: View` (stateless, for drawing each state). `AccountSheet(onDone:onUseOwnKey:)` — no `Mode`, no `startIn:`.
 
 - [ ] **Step 1: Write the failing tests** — append to `AccountSheetTests`:
@@ -1624,7 +1624,7 @@ git commit -m "feat(mac): email-first sign-in — start with an email, a code fo
     }
 
     @Test func noPasswordFieldIsLeftInTheApp() throws {
-        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("OpenClicky")
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("HiKlickey")
         let files = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil)!.compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }
         for file in files {
             let text = try String(contentsOf: file, encoding: .utf8)
@@ -1638,7 +1638,7 @@ git commit -m "feat(mac): email-first sign-in — start with an email, a code fo
 
 - [ ] **Step 2: Run to verify they fail**
 
-Run: `cd macos/OpenClicky && pkill -x OpenClicky; xcodebuild test -project OpenClicky.xcodeproj -scheme OpenClicky -destination 'platform=macOS' -only-testing:OpenClickyTests/AccountSheetTests 2>&1 | tail -20`
+Run: `cd macos/HiKlickey && pkill -x HiKlickey; xcodebuild test -project HiKlickey.xcodeproj -scheme HiKlickey -destination 'platform=macOS' -only-testing:HiKlickeyTests/AccountSheetTests 2>&1 | tail -20`
 Expected: build FAILS (`EmailAccountForm` not found).
 
 - [ ] **Step 3: Implement `EmailAccountForm.swift`**
@@ -1646,7 +1646,7 @@ Expected: build FAILS (`EmailAccountForm` not found).
 ```swift
 //
 //  EmailAccountForm.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The one account form: an email, then — only if that email already has an account — a 6-digit
 //  code from the inbox. A new email is signed in straight away and the confirmation link can be
@@ -1659,7 +1659,7 @@ import SwiftUI
 struct EmailAccountForm: View {
     let onSignedIn: () -> Void
     var onUseOwnKey: (() -> Void)? = nil
-    @ObservedObject private var auth = OpenClickyAuthSession.shared
+    @ObservedObject private var auth = HiKlickeyAuthSession.shared
     @State private var email = ""
     @State private var code = ""
     @State private var work = AccountWorkSlot()
@@ -1697,7 +1697,7 @@ struct EmailAccountForm: View {
 
 /// The form's look for one state, with no state of its own.
 struct EmailAccountFormContent: View {
-    let state: OpenClickyAuthSession.EmailFlowState
+    let state: HiKlickeyAuthSession.EmailFlowState
     @Binding var email: String
     @Binding var code: String
     let onSubmitEmail: () -> Void
@@ -1749,7 +1749,7 @@ struct EmailAccountFormContent: View {
                     .keyboardShortcut(.defaultAction)
                     .disabled(isSending || !EmailAccountForm.canSubmitCode(code))
             }
-            if let message = OpenClickyAuthSession.shared.lastErrorText {
+            if let message = HiKlickeyAuthSession.shared.lastErrorText {
                 Text(message).font(Paper.caption).foregroundStyle(Paper.danger)
             }
             Button("use a different email", action: onDifferentEmail)
@@ -1759,7 +1759,7 @@ struct EmailAccountFormContent: View {
 }
 ```
 
-Add to `OpenClickyAuthSession` (Task 7's file) the method the "use a different email" button calls — `forgetSettledFlow` deliberately keeps `.needsCode`, this one does not:
+Add to `HiKlickeyAuthSession` (Task 7's file) the method the "use a different email" button calls — `forgetSettledFlow` deliberately keeps `.needsCode`, this one does not:
 
 ```swift
     func resetFlow() { emailFlow = .idle; lastErrorText = nil }
@@ -1774,7 +1774,7 @@ struct AccountSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            PaperHeading(text: "your free openclicky account", size: 26)
+            PaperHeading(text: "your free HiKlickey account", size: 26)
             Text("polished dictation and spoken answers, on us — up to $10 of use a month once your email is confirmed.")
                 .font(Paper.caption).foregroundStyle(Paper.inkSecondary).fixedSize(horizontal: false, vertical: true)
             EmailAccountForm(onSignedIn: onDone, onUseOwnKey: onUseOwnKey)
@@ -1795,7 +1795,7 @@ Update the file header comment to match.
 ```swift
     private var account: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("your email gets you a free openclicky account — polished dictation and spoken answers, nothing to set up.")
+            Text("your email gets you a free HiKlickey account — polished dictation and spoken answers, nothing to set up.")
                 .font(Paper.body(14)).foregroundStyle(Paper.inkSecondary).fixedSize(horizontal: false, vertical: true)
             if let accountEmail = authSession.accountEmail {
                 HStack(spacing: 8) {
@@ -1803,7 +1803,7 @@ Update the file header comment to match.
                     Text("you're set, \(accountEmail). check your inbox to unlock the full free allowance.").font(Paper.body(14, weight: .medium))
                 }
                 .foregroundStyle(Paper.success).padding(.top, 6)
-            } else if OpenClickyAuthSession.offersCreateAccount(accountsOpen: authSession.accountsOpen) {
+            } else if HiKlickeyAuthSession.offersCreateAccount(accountsOpen: authSession.accountsOpen) {
                 EmailAccountForm(onSignedIn: {}, onUseOwnKey: { companionManager.showDictationWindow(settingsPage: .account) })
             } else {
                 Text(AccountLimitError.accountsFull.message).font(Paper.body(13)).foregroundStyle(Paper.ink)
@@ -1823,15 +1823,15 @@ Delete `accountSheetMode` and its `.sheet(item:)` from the onboarding window (ke
 `SettingsAccountPage.swift`:
 - `sheetMode: AccountSheet.Mode?` becomes `@State private var showsAccountSheet = false`; the sheet is `AccountSheet(onDone: { showsAccountSheet = false }, onUseOwnKey: { showsAccountSheet = false })`; the two buttons that opened `.create` / `.signIn` become one "set up or sign in with your email" button.
 - Search keywords drop `"password"` and add `"code"`.
-- Signed-in card: under the email, when `model.summary?.isUnconfirmed == true`, show `Text("unconfirmed — check your inbox for the link.")` plus a `Button("resend link")` that runs `await OpenClickyAuthSession.shared.resendLink()` and then shows `"sent — check your inbox."` or `"couldn't send it — try again in a minute."` (a `@State var resendNote: String?`).
+- Signed-in card: under the email, when `model.summary?.isUnconfirmed == true`, show `Text("unconfirmed — check your inbox for the link.")` plus a `Button("resend link")` that runs `await HiKlickeyAuthSession.shared.resendLink()` and then shows `"sent — check your inbox."` or `"couldn't send it — try again in a minute."` (a `@State var resendNote: String?`).
 
 `BillingStatus.swift` `NotchAccountSection`:
 - Delete `email`, `password`, `isSigningIn`, `signInFailureText`, `signInForm`, `credentialField`, `signIn()`.
-- When `!OpenClickyConfiguration.isConfigured`: `action("person.crop.circle.badge.plus", "free account", "set it up with your email in settings", openAccountPage)`.
+- When `!HiKlickeyConfiguration.isConfigured`: `action("person.crop.circle.badge.plus", "free account", "set it up with your email in settings", openAccountPage)`.
 
 - [ ] **Step 4: Run tests and build**
 
-Run: `cd macos/OpenClicky && pkill -x OpenClicky; xcodebuild test -project OpenClicky.xcodeproj -scheme OpenClicky -destination 'platform=macOS' 2>&1 | tail -30`
+Run: `cd macos/HiKlickey && pkill -x HiKlickey; xcodebuild test -project HiKlickey.xcodeproj -scheme HiKlickey -destination 'platform=macOS' 2>&1 | tail -30`
 Expected: all PASS, no warnings introduced in the touched files (`xcodebuild … 2>&1 | grep -E "warning:.*(EmailAccountForm|AccountSheet|OnboardingWindow|SettingsAccountPage|BillingStatus)"` prints nothing).
 
 - [ ] **Step 5: Look at it.** Build with `./scripts/release.sh --dev` (see the release procedure memory/doc), launch, open onboarding's account step and Settings → account, and take window screenshots by window id. Check: the email field and continue button fit at 440 pt; the code step's sentence wraps; nothing overflows. Fix layout before committing.
@@ -1839,7 +1839,7 @@ Expected: all PASS, no warnings introduced in the touched files (`xcodebuild …
 - [ ] **Step 6: Commit**
 
 ```bash
-git add macos/OpenClicky
+git add macos/HiKlickey
 git commit -m "feat(mac): one email form for onboarding, the account sheet and settings; HUD points to it"
 ```
 
@@ -1862,17 +1862,17 @@ This task runs against the dedicated Supabase Cloud project (`hcmnepxtfngtrlbknu
   "rate_limit_anonymous_users": 300,
   "mailer_otp_length": 6,
   "mailer_otp_exp": 900,
-  "mailer_subjects_email_change": "Confirm your OpenClicky email",
-  "mailer_templates_email_change_content": "<p>Hi! Confirm this email for your free OpenClicky account:</p><p><a href=\"{{ .ConfirmationURL }}\">Confirm my email</a></p><p>If you didn't ask for this, ignore this email.</p>",
-  "mailer_subjects_magic_link": "Your OpenClicky code",
-  "mailer_templates_magic_link_content": "<p>Your OpenClicky sign-in code is</p><h2>{{ .Token }}</h2><p>It works for 15 minutes. If you didn't ask for it, ignore this email.</p>",
+  "mailer_subjects_email_change": "Confirm your HiKlickey email",
+  "mailer_templates_email_change_content": "<p>Hi! Confirm this email for your free HiKlickey account:</p><p><a href=\"{{ .ConfirmationURL }}\">Confirm my email</a></p><p>If you didn't ask for this, ignore this email.</p>",
+  "mailer_subjects_magic_link": "Your HiKlickey code",
+  "mailer_templates_magic_link_content": "<p>Your HiKlickey sign-in code is</p><h2>{{ .Token }}</h2><p>It works for 15 minutes. If you didn't ask for it, ignore this email.</p>",
   "mailer_secure_email_change_enabled": false
 }
 ```
 
 Then `GET` the config and check those fields read back.
 
-- [ ] **Step 3: Live e2e on a local backend** (port 8790, `.hosted.vars` exported, `ACCOUNTS_OPEN=true`, `GUEST_TOTAL_USD=0.002` so the cap is reachable in a few calls). With `EMAIL=prasanth+ocguest@flowsxr.com` and `DEVICE=$(printf 'openclicky-device-v1:e2e' | shasum -a 256 | cut -d' ' -f1)`:
+- [ ] **Step 3: Live e2e on a local backend** (port 8790, `.hosted.vars` exported, `ACCOUNTS_OPEN=true`, `GUEST_TOTAL_USD=0.002` so the cap is reachable in a few calls). With `EMAIL=prasanth+ocguest@flowsxr.com` and `DEVICE=$(printf 'HiKlickey-device-v1:e2e' | shasum -a 256 | cut -d' ' -f1)`:
   1. `POST /auth/start` → `signed_in`, `confirmed:false`; `/billing/me` shows `confirmed:false`, `guestLimitUsd` 0 (rounded), email masked.
   2. `/v1/polish` a few times until `402 confirm_email`; check `oc_usage_events` rows exist for the user.
   3. Repeat `/auth/start` with the same email + device → new guest; old auth user gone (`GET /auth/v1/admin/users/<old>` → 404), old row has `replaced_at`, and the new guest is still refused (`confirm_email`) because the Mac's pool is spent.

@@ -1,4 +1,4 @@
-"""The fast lane: the local actions OpenClicky performs itself instead of handing them to the agent,
+"""The fast lane: the local actions HiKlickey performs itself instead of handing them to the agent,
 the Mac's `MacActions.swift` in Linux's terms. Opening an app or making a folder is one answer with a
 tool call (about two seconds) rather than a Codex run (about twelve).
 
@@ -26,7 +26,7 @@ from typing import Any, Callable
 
 LOCATIONS = ("desktop", "downloads", "documents", "workspace", "home")
 SPOKEN_LOCATIONS = {"desktop": "your Desktop", "downloads": "your Downloads folder", "documents": "your Documents folder",
-                    "workspace": "your OpenClicky folder", "home": "your home folder"}
+                    "workspace": "your HiKlickey folder", "home": "your home folder"}
 MEDIA_ACTIONS = ("playpause", "next", "previous")
 
 TOOLS_INSTRUCTION = ("When the user asks you to open an app or a website, make or show a folder, change the volume or control "
@@ -60,7 +60,7 @@ def web_url(raw: str) -> str | None:
 
 def tool_definitions() -> list[dict]:
     """The actions as Anthropic tools (the ask lane offers them where the agent lane does not run)."""
-    location = {"type": "string", "enum": list(LOCATIONS), "description": "Which folder. Leave it out for OpenClicky's own workspace folder."}
+    location = {"type": "string", "enum": list(LOCATIONS), "description": "Which folder. Leave it out for HiKlickey's own workspace folder."}
     return [
         {"name": "open_app", "description": "Open or switch to an app by its name, e.g. 'Firefox'. Use this instead of the agent for simply opening an app.",
          "input_schema": {"type": "object", "properties": {"name": {"type": "string", "description": "The app's name as the user said it."}}, "required": ["name"]}},

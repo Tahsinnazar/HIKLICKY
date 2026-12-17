@@ -1,8 +1,8 @@
 //
 //  MenuBarPanelManager.swift
-//  OpenClicky
+//  HiKlickey
 //
-//  Manages the NSStatusItem (menu bar icon) and its menu: what OpenClicky is doing, agent mode,
+//  Manages the NSStatusItem (menu bar icon) and its menu: what HiKlickey is doing, agent mode,
 //  the window, the welcome tour, and quit. A plain menu with checkmarks, like
 //  any Mac menu bar app; there is no custom panel any more.
 //
@@ -54,7 +54,7 @@ final class MenuBarPanelManager: NSObject {
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])
     }
 
-    /// The status item's menu, for either click: what OpenClicky is doing, agent mode, the
+    /// The status item's menu, for either click: what HiKlickey is doing, agent mode, the
     /// windows, and quit. A plain menu with checkmarks, like any Mac menu bar app.
     private func showStatusMenu() {
         guard let statusItem else { return }
@@ -67,14 +67,14 @@ final class MenuBarPanelManager: NSObject {
         menu.addItem(.separator())
         addItem(to: menu, title: "Agent Mode", action: #selector(toggleAgentMode), isOn: companionManager.isAgentModeEnabled)
         menu.addItem(.separator())
-        addItem(to: menu, title: "Open OpenClicky", action: #selector(openWindow))
+        addItem(to: menu, title: "Open HiKlickey", action: #selector(openWindow))
         addItem(to: menu, title: "Open the Island", action: #selector(openIsland))
         addItem(to: menu, title: "Settings…", action: #selector(openSettings), keyEquivalent: ",")
         addItem(to: menu, title: PlateMenu.title(waiting: companionManager.plateController.waitingCount), action: #selector(showPlate))
         addFinishedJobs(to: menu)
         addItem(to: menu, title: "Replay Welcome…", action: #selector(replayWelcome))
         menu.addItem(.separator())
-        addItem(to: menu, title: "Quit OpenClicky", action: #selector(quit), keyEquivalent: "q")
+        addItem(to: menu, title: "Quit HiKlickey", action: #selector(quit), keyEquivalent: "q")
         statusItem.menu = menu
         statusItem.button?.performClick(nil)
         // The menu is attached only for the click, or AppKit would keep it attached for good.
@@ -114,7 +114,7 @@ final class MenuBarPanelManager: NSObject {
         menu.addItem(item)
     }
 
-    /// "Ready", or what OpenClicky is busy with.
+    /// "Ready", or what HiKlickey is busy with.
     private var statusText: String {
         switch companionManager.voiceState {
         case .idle: return companionManager.agentActivityText == nil ? "Ready" : "Agent working"
@@ -136,7 +136,7 @@ final class MenuBarPanelManager: NSObject {
     }
 
     @objc private func showWorkFolder() {
-        let folder = URL(fileURLWithPath: OpenClickyConfiguration.workspacePath, isDirectory: true)
+        let folder = URL(fileURLWithPath: HiKlickeyConfiguration.workspacePath, isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         NSWorkspace.shared.open(folder)
     }
@@ -147,7 +147,7 @@ final class MenuBarPanelManager: NSObject {
     private func makeClickyMenuBarIcon() -> NSImage {
         let iconSize: CGFloat = 18
         let image = NSImage(size: NSSize(width: iconSize, height: iconSize), flipped: true) { rect in
-            let path = OpenClickyMark.bezierPath(in: rect.insetBy(dx: 1.5, dy: 1.5))
+            let path = HiKlickeyMark.bezierPath(in: rect.insetBy(dx: 1.5, dy: 1.5))
             NSColor.black.setFill()
             path.fill()
             return true
@@ -170,7 +170,7 @@ private struct StatusMenuHeader: View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 8) {
                 Circle().fill(statusText == "Ready" ? Color(nsColor: .systemGreen) : Color(nsColor: .systemOrange)).frame(width: 8, height: 8)
-                Text("OpenClicky").font(.system(size: 13, weight: .bold))
+                Text("HiKlickey").font(.system(size: 13, weight: .bold))
                 Spacer()
                 Text(statusText).font(.system(size: 13)).foregroundStyle(.secondary)
             }

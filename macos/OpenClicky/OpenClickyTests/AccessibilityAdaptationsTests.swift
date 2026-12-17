@@ -1,6 +1,6 @@
 //
 //  AccessibilityAdaptationsTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  VoiceOver and Reduce Motion: the talk keys as a setting, a talk hold that turns into a
 //  keyboard shortcut (VoiceOver's commands are ⌃⌥ + a key), the ⌃ double tap off while VoiceOver
@@ -9,7 +9,7 @@
 
 import AppKit
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct AccessibilityAdaptationsTests {
     private static let leftControlKeyCode: UInt16 = 59

@@ -1,6 +1,6 @@
 //
 //  PlanToolProtocolTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The [ACTION: …] text protocol the plan CLIs use for quick actions: the prompt block, the parser
 //  that turns finished answers into tool calls, and the filter that keeps tags out of streamed text.
@@ -8,7 +8,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 private let quickActionTools = MacAction.anthropicToolDefinitions().compactMap(ClaudeAPI.answerTool(fromAnthropicTool:))
 private let quickActionToolNames = Set(quickActionTools.map(\.name))
@@ -162,7 +162,7 @@ struct PlanToolProtocolTests {
 
     @MainActor
     @Test func theAskLaneOffersQuickActionsWhenTheAgentLaneCantOrAPlanAnswers() {
-        #expect(CompanionManager.offersQuickActionsToAskLane(agentLaneRuns: false, answeringSource: .openClickyAccount))
+        #expect(CompanionManager.offersQuickActionsToAskLane(agentLaneRuns: false, answeringSource: .HiKlickeyAccount))
         #expect(CompanionManager.offersQuickActionsToAskLane(agentLaneRuns: false, answeringSource: .openAI))
         #expect(CompanionManager.offersQuickActionsToAskLane(agentLaneRuns: true, answeringSource: .claudeCodePlan))
         #expect(CompanionManager.offersQuickActionsToAskLane(agentLaneRuns: true, answeringSource: .codexPlan))

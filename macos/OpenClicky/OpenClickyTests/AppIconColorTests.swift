@@ -1,6 +1,6 @@
 //
 //  AppIconColorTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The app icon's colour: every colour has its picture in the bundle, Signal hands the Dock back
 //  the bundle's icon, the pick is kept, and General places the row.
@@ -8,7 +8,7 @@
 
 import AppKit
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 struct AppIconColorTests {

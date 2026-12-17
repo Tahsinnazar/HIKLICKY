@@ -1,6 +1,6 @@
 //
 //  MediaIslandView.cs
-//  OpenClicky (Windows port of Plugins/Media/MediaIslandView.swift)
+//  HiKlickey (Windows port of Plugins/Media/MediaIslandView.swift)
 //
 //  The Now playing plugin's row: artwork, title and artist, a bar that runs with the track (a click
 //  seeks), and previous / play-pause / next. Fed by the app's one MediaStore, which the island
@@ -15,12 +15,12 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using OpenClicky.Core.Plugins.Media;
-using OpenClicky.Windows.Island;
-using OpenClicky.Windows.Theme;
-using static OpenClicky.Windows.Island.IslandUi;
+using HiKlickey.Core.Plugins.Media;
+using HiKlickey.Windows.Island;
+using HiKlickey.Windows.Theme;
+using static HiKlickey.Windows.Island.IslandUi;
 
-namespace OpenClicky.Windows.Plugins.Media;
+namespace HiKlickey.Windows.Plugins.Media;
 
 internal sealed class MediaIslandView : Grid, IIslandContent
 {

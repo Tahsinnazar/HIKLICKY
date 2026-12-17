@@ -1,6 +1,6 @@
 //
 //  KeyboardSketch.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  A MacBook keyboard, sketched, with a fingertip pressing and holding the dictation key: "right
 //  option" read as the left keys to some people, and a MacBook's own keyboard has no right

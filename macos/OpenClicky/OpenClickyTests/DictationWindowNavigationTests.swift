@@ -1,13 +1,13 @@
 //
 //  DictationWindowNavigationTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The one window's navigation: your pages and the settings pages share one sidebar; every entry
 //  point lands on the page it asks for, and a settings search gives way to a page.
 //
 
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 struct DictationWindowNavigationTests {

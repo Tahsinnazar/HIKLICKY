@@ -1,10 +1,10 @@
-"""Settings, read from the same `~/.openclicky/shell.json` the Mac app and the CLI use.
+"""Settings, read from the same `~/.HiKlickey/shell.json` the Mac app and the CLI use.
 
 Keys read here, the Mac app's own: `openaiApiKey`, `anthropicApiKey`, `openRouterApiKey`,
 `geminiApiKey`, `groqApiKey`, `mistralApiKey`, `xaiApiKey` and `sarvamKey` (own keys, sent straight to their
 vendor), `answerSource` and `answerModels` (where answers come from, and the model per source),
 `useClaudeCodePlan` / `useCodexPlan` (the plans), `token`, `refreshToken`, `tokenExpiresAt`,
-`accountEmail` and `backendUrl` (an OpenClicky account, the fallback), `language` (dictation and
+`accountEmail` and `backendUrl` (an HiKlickey account, the fallback), `language` (dictation and
 answers; English when unset), `speechVoice`, `elevenLabsApiKey`, `googleCloudApiKey` and
 `amazonPollyCredentials` (who speaks the answers), `kokoroSpeaker` (Kokoro's speaker) and
 `workspace` (the agent's folder). Linux's own: `linuxDictationKey` (an
@@ -19,7 +19,7 @@ history), `linuxClaudeModel`, `linuxPauseBeforeSending`, `linuxSounds` (the tone
 `linuxClipboardHistory` (what is copied goes into the history too), `linuxRegion` and `linuxScript`
 (see `languages.py`), `linuxOrbShows`, `linuxOrbPosition`, `linuxOrbSize`, `linuxOrbTheme` and
 `linuxReduceMotion`, `linuxIslandPlacement` and `linuxGlassLevel` (the island), `linuxFastVoice`, `linuxAutoUpdate`. `BACKEND_URL`,
-`OPENCLICKY_OPENAI_KEY`, `OPENCLICKY_ANTHROPIC_KEY` and `OPENCLICKY_OPENROUTER_KEY` in the
+`HiKlickey_OPENAI_KEY`, `HiKlickey_ANTHROPIC_KEY` and `HiKlickey_OPENROUTER_KEY` in the
 environment win over the file, as on the Mac.
 
 `save_settings` writes the Settings window's fields back and leaves every other key as it was: the
@@ -34,7 +34,7 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-HOSTED_BACKEND_URL = "https://api.openclicky.org"
+HOSTED_BACKEND_URL = "https://api.HiKlickey.org"
 # Left ctrl, where fn is on a Mac keyboard (the Mac app's dictation key).
 DEFAULT_DICTATION_KEY = "Control_L"
 POINTER_PRESENCES = ("always", "whileMoving", "onShake", "whenAnswering")
@@ -45,8 +45,8 @@ ORB_SIZES = ("small", "normal", "large")
 QUIET_MINUTES = (1, 3, 5, 10, 0)
 
 
-def openclicky_directory() -> Path:
-    return Path(os.environ.get("OPENCLICKY_HOME", Path.home() / ".openclicky"))
+def HiKlickey_directory() -> Path:
+    return Path(os.environ.get("HiKlickey_HOME", Path.home() / ".HiKlickey"))
 
 
 @dataclass(frozen=True)
@@ -121,7 +121,7 @@ class LinuxSettings:
     # "hidden") and how far its black melts into glass (0…1).
     island_placement: str = "notch"
     glass_level: float = 0.6
-    # The agent's folder (the Mac's `workspace`; None: ~/OpenClicky), read by the CLI too.
+    # The agent's folder (the Mac's `workspace`; None: ~/HiKlickey), read by the CLI too.
     workspace: str | None = None
     # An email account's session (`accounts.py`), as the Mac stores it.
     refresh_token: str | None = None
@@ -144,7 +144,7 @@ def _cleaned(value: object) -> str | None:
 
 
 def load_settings(shell_json_path: Path | None = None, environment: dict[str, str] | None = None) -> LinuxSettings:
-    path = shell_json_path or openclicky_directory() / "shell.json"
+    path = shell_json_path or HiKlickey_directory() / "shell.json"
     environment = os.environ if environment is None else environment
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
@@ -154,9 +154,9 @@ def load_settings(shell_json_path: Path | None = None, environment: dict[str, st
         raw = {}
     backend_url = _cleaned(environment.get("BACKEND_URL")) or _cleaned(raw.get("backendUrl")) or HOSTED_BACKEND_URL
     return LinuxSettings(
-        openai_api_key=_cleaned(environment.get("OPENCLICKY_OPENAI_KEY")) or _cleaned(raw.get("openaiApiKey")),
-        anthropic_api_key=_cleaned(environment.get("OPENCLICKY_ANTHROPIC_KEY")) or _cleaned(raw.get("anthropicApiKey")),
-        openrouter_api_key=_cleaned(environment.get("OPENCLICKY_OPENROUTER_KEY")) or _cleaned(raw.get("openRouterApiKey")),
+        openai_api_key=_cleaned(environment.get("HiKlickey_OPENAI_KEY")) or _cleaned(raw.get("openaiApiKey")),
+        anthropic_api_key=_cleaned(environment.get("HiKlickey_ANTHROPIC_KEY")) or _cleaned(raw.get("anthropicApiKey")),
+        openrouter_api_key=_cleaned(environment.get("HiKlickey_OPENROUTER_KEY")) or _cleaned(raw.get("openRouterApiKey")),
         gemini_api_key=_cleaned(raw.get("geminiApiKey")),
         groq_api_key=_cleaned(raw.get("groqApiKey")),
         mistral_api_key=_cleaned(raw.get("mistralApiKey")),
@@ -210,9 +210,9 @@ def load_settings(shell_json_path: Path | None = None, environment: dict[str, st
 
 # Environment variables that win over shell.json, and the Settings field each one hides.
 ENVIRONMENT_OVERRIDES = {
-    "OPENCLICKY_OPENAI_KEY": "OpenAI key",
-    "OPENCLICKY_ANTHROPIC_KEY": "Anthropic key",
-    "OPENCLICKY_OPENROUTER_KEY": "OpenRouter key",
+    "HiKlickey_OPENAI_KEY": "OpenAI key",
+    "HiKlickey_ANTHROPIC_KEY": "Anthropic key",
+    "HiKlickey_OPENROUTER_KEY": "OpenRouter key",
     "BACKEND_URL": "Backend",
 }
 
@@ -279,7 +279,7 @@ SWITCH_DEFAULTS = {"speak_answers": True, "polish_with_model": True, "polish_off
 
 
 def _read_for_writing(shell_json_path: Path | None) -> tuple[Path, dict]:
-    path = shell_json_path or openclicky_directory() / "shell.json"
+    path = shell_json_path or HiKlickey_directory() / "shell.json"
     # A shell.json that is a link (dotfiles kept in a repository) is written where it points, and
     # stays a link.
     path = path.resolve()

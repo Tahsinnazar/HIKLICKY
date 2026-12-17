@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 /// The account profile comes from the backend's /billing/me answer, never from a guess.
 struct AccountProfileTests {
@@ -34,7 +34,7 @@ struct AccountProfileTests {
 
     @Test func currentReadsThePersistedPlan() {
         let defaults = freshDefaults()
-        var settings = OpenClickyShellSettings()
+        var settings = HiKlickeyShellSettings()
         settings.token = "jwt"
         #expect(AccountCapabilities.current(settings: settings, defaults: defaults).kind == .ownKeys)
         defaults.set("grant", forKey: AccountProfileStore.planKey)
@@ -72,7 +72,7 @@ struct AccountProfileTests {
         #expect(!summary(plan: "grant", onPlan: true).isSwitchedOff)
         #expect(!summary(plan: "grant", onPlan: false, blocked: true).isSwitchedOff) // paused has its own sentence
         #expect(!summary(plan: "unmetered", onPlan: true).isSwitchedOff)
-        #expect(BillingSummary.switchedOffMessage == "this login isn't switched on for openclicky yet. write to hello@flowsxr.com, or use your own key.")
+        #expect(BillingSummary.switchedOffMessage == "this login isn't switched on for HiKlickey yet. write to hello@flowsxr.com, or use your own key.")
     }
 
     // MARK: §3.5 — the running-low notice, once a month
@@ -126,7 +126,7 @@ struct AccountProfileTests {
         #expect(CompanionManager.accountNoticeToSpeak(for: notOnPlan, alreadySpoken: &spoken) == AccountLimitError.notOnPlan.message)
         let trouble = claudeError(503, #"{"error":"unavailable"}"#)
         #expect(CompanionManager.isAccountNotice(trouble))
-        #expect(CompanionManager.accountNoticeToSpeak(for: trouble, alreadySpoken: &spoken) == "openclicky's free service is having trouble, try again in a minute.")
+        #expect(CompanionManager.accountNoticeToSpeak(for: trouble, alreadySpoken: &spoken) == "HiKlickey's free service is having trouble, try again in a minute.")
         #expect(CompanionManager.accountNoticeToSpeak(for: trouble, alreadySpoken: &spoken) == nil)
         #expect(!CompanionManager.isAccountNotice(claudeError(503, "upstream down")))
         #expect(!CompanionManager.isAccountNotice(claudeError(500, #"{"error":"daily_limit"}"#)))
@@ -151,26 +151,26 @@ struct AccountProfileTests {
 
     @MainActor @Test func polishSaysTheFreeServiceIsHavingTrouble() {
         #expect(AccountPolishError.unavailable(503).errorDescription == AccountLimitError.serviceTroubleMessage)
-        #expect(AccountPolishError.unavailable(500).errorDescription == "couldn't reach openclicky right now.")
-        #expect(BillingStatusModel.errorSentence(for: NSError(domain: "OpenClickyBilling", code: 503)) == AccountLimitError.serviceTroubleMessage)
+        #expect(AccountPolishError.unavailable(500).errorDescription == "couldn't reach HiKlickey right now.")
+        #expect(BillingStatusModel.errorSentence(for: NSError(domain: "HiKlickeyBilling", code: 503)) == AccountLimitError.serviceTroubleMessage)
     }
 
     // MARK: C6 — engines and skills the grant doesn't cover
 
     @Test func backendEnginesNeedYourOwnKeyOnAnAccount() {
-        for engine in [DictationEngineChoice.openclicky, .assemblyai] {
+        for engine in [DictationEngineChoice.HiKlickey, .assemblyai] {
             #expect(DictationEngineResolver.unavailableReason(for: engine, kind: .account, isConfigured: true, signedIn: true, sarvamKey: nil) == "needs your own key")
             #expect(DictationEngineResolver.unavailableReason(for: engine, kind: .ownKeys, isConfigured: true, signedIn: true, sarvamKey: nil) == nil)
-            #expect(DictationEngineResolver.unavailableReason(for: engine, kind: .signedOut, isConfigured: false, signedIn: false, sarvamKey: nil) == "needs an openclicky account or your openai key")
+            #expect(DictationEngineResolver.unavailableReason(for: engine, kind: .signedOut, isConfigured: false, signedIn: false, sarvamKey: nil) == "needs an HiKlickey account or your openai key")
         }
         #expect(DictationEngineResolver.unavailableReason(for: .offline, kind: .account, isConfigured: true, signedIn: true, sarvamKey: nil) == nil)
     }
 
     @Test func anOwnKeyWithNoAccountHearsThroughOpenAIButNotAssemblyAI() {
-        // Issue #4: an own key needs no account, but AssemblyAI is minted on OpenClicky's key.
-        #expect(DictationEngineResolver.unavailableReason(for: .openclicky, kind: .ownKeys, isConfigured: true, signedIn: false, sarvamKey: nil) == nil)
+        // Issue #4: an own key needs no account, but AssemblyAI is minted on HiKlickey's key.
+        #expect(DictationEngineResolver.unavailableReason(for: .HiKlickey, kind: .ownKeys, isConfigured: true, signedIn: false, sarvamKey: nil) == nil)
         #expect(DictationEngineResolver.unavailableReason(for: .assemblyai, kind: .ownKeys, isConfigured: true, signedIn: false, sarvamKey: nil)
-                == "needs an openclicky account: assemblyai runs on openclicky's key")
+                == "needs an HiKlickey account: assemblyai runs on HiKlickey's key")
     }
 
     // MARK: C5 — polish of takes heard on this Mac
@@ -200,15 +200,15 @@ struct AccountProfileTests {
     // MARK: C8 / §9 — closed sign-up
 
     @MainActor @Test func closedSignUpOnlyAddsANoteUnderTheForm() {
-        #expect(OpenClickyAuthSession.signUpClosedNote(accountsOpen: true) == nil)
-        #expect(OpenClickyAuthSession.signUpClosedNote(accountsOpen: nil) == nil)
-        #expect(OpenClickyAuthSession.signUpClosedNote(accountsOpen: false) == AccountLimitError.accountsFull.message)
+        #expect(HiKlickeyAuthSession.signUpClosedNote(accountsOpen: true) == nil)
+        #expect(HiKlickeyAuthSession.signUpClosedNote(accountsOpen: nil) == nil)
+        #expect(HiKlickeyAuthSession.signUpClosedNote(accountsOpen: false) == AccountLimitError.accountsFull.message)
     }
 
     @Test func comingBackChecksOnlyAnUnconfirmedEmailOnce() {
-        #expect(OpenClickyAuthSession.shouldCheckOnActivate(lastConfirmed: false, checkRunning: false))
-        #expect(!OpenClickyAuthSession.shouldCheckOnActivate(lastConfirmed: false, checkRunning: true))
-        #expect(!OpenClickyAuthSession.shouldCheckOnActivate(lastConfirmed: true, checkRunning: false))
-        #expect(!OpenClickyAuthSession.shouldCheckOnActivate(lastConfirmed: nil, checkRunning: false))
+        #expect(HiKlickeyAuthSession.shouldCheckOnActivate(lastConfirmed: false, checkRunning: false))
+        #expect(!HiKlickeyAuthSession.shouldCheckOnActivate(lastConfirmed: false, checkRunning: true))
+        #expect(!HiKlickeyAuthSession.shouldCheckOnActivate(lastConfirmed: true, checkRunning: false))
+        #expect(!HiKlickeyAuthSession.shouldCheckOnActivate(lastConfirmed: nil, checkRunning: false))
     }
 }

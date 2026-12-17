@@ -1,6 +1,6 @@
 //
 //  DictationTakeControllerTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The take state machine, driven through a fake capture side and a fake host: hold, tap, double
 //  tap, esc, the hands-free gesture, a cancel while a model is at work, and where the words go.
@@ -13,7 +13,7 @@ import Combine
 import Foundation
 import SQLite3
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 private final class FakeCapture: DictationCapturing {
@@ -812,8 +812,8 @@ struct DictationTakeControllerTests {
         #expect(h.pasted.texts == ["Quit now and type hello world"])
     }
 
-    /// The record page's box is OpenClicky's own: typed live it would get the words twice (F-23).
-    @Test @MainActor func openClickysOwnWindowIsNeverTypedIntoLive() async throws {
+    /// The record page's box is HiKlickey's own: typed live it would get the words twice (F-23).
+    @Test @MainActor func HiKlickeysOwnWindowIsNeverTypedIntoLive() async throws {
         let h = try Harness()
         h.pasted.focusedTarget = FocusedTextTarget(processID: getpid(), element: AXUIElementCreateApplication(getpid()), role: "AXTextArea", isSecure: false)
         h.controller.handle(.dictationPressed)

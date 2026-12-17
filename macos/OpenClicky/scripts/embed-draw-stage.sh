@@ -2,7 +2,7 @@
 # Copies the repository's shared drawing stage (draw-stage/: the page, its worker, three.js, the
 # samples and the prompts) into the app's Contents/Resources/draw-stage, so an install from the dmg
 # has it (DrawStageWindow serves it over its own URL scheme; DrawStageLesson reads prompt/*.md).
-# Run by the OpenClicky target's "Embed draw stage" build phase. The folder's README and its node
+# Run by the HiKlickey target's "Embed draw stage" build phase. The folder's README and its node
 # tests (tests/) stay behind.
 set -euo pipefail
 

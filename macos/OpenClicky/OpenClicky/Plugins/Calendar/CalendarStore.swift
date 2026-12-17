@@ -1,6 +1,6 @@
 //
 //  CalendarStore.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The Calendar plugin's one store: EventKit access, the week's events per day, the calendars and
 //  which of them are hidden, and the quick add. It reads the calendar only while the plugin is on
@@ -17,9 +17,9 @@ import Foundation
 final class CalendarStore: ObservableObject {
     static let shared = CalendarStore()
 
-    static let enabledDefaultsKey = "openclicky.calendar.enabled"
-    static let quickAddDefaultsKey = "openclicky.calendar.quickAdd"
-    static let hiddenCalendarsDefaultsKey = "openclicky.calendar.hidden"
+    static let enabledDefaultsKey = "HiKlickey.calendar.enabled"
+    static let quickAddDefaultsKey = "HiKlickey.calendar.quickAdd"
+    static let hiddenCalendarsDefaultsKey = "HiKlickey.calendar.hidden"
 
     /// Where macOS's Calendars privacy list lives, for when access was turned down.
     static let privacySettingsURL = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars")
@@ -61,7 +61,7 @@ final class CalendarStore: ObservableObject {
         var errorDescription: String? {
             switch self {
             case .emptyTitle: return "Give the event a name first."
-            case .noAccess: return "OpenClicky needs calendar access to add events."
+            case .noAccess: return "HiKlickey needs calendar access to add events."
             case .noWritableCalendar: return "None of your calendars can take new events."
             case .saveFailed(let reason): return "Calendar did not save it: \(reason)"
             }
@@ -291,7 +291,7 @@ final class CalendarStore: ObservableObject {
         notificationObservers.append(center.addObserver(forName: .NSCalendarDayChanged, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.calendarDatabaseChanged() }
         })
-        // Access is changed in System Settings, so it is read again whenever OpenClicky comes forward.
+        // Access is changed in System Settings, so it is read again whenever HiKlickey comes forward.
         notificationObservers.append(center.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.applicationBecameActive() }
         })

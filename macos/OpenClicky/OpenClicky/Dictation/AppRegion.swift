@@ -1,10 +1,10 @@
 //
 //  AppRegion.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  India or the rest of the world: which options the settings offer. Sarvam (engine, voice, key),
 //  the ten Indian dictation languages, seven Indian Clicky languages and the native-or-roman
-//  script are India's. Since 2026-10-30 OpenClicky is for the world and the Region choice is gone:
+//  script are India's. Since 2026-10-30 HiKlickey is for the world and the Region choice is gone:
 //  `DictationSettings.region` is always `.world`. It never changes what is set: an option already
 //  in use stays offered.
 //

@@ -3,9 +3,9 @@ using System.Runtime.InteropServices;
 using NAudio.CoreAudioApi;
 using NAudio.Dsp;
 using NAudio.Wave;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Windows.Platform;
+namespace HiKlickey.Windows.Platform;
 
 /// <summary>
 /// WASAPI shared-mode capture (NAudio WasapiCapture, event-driven) turned into mono float at the
@@ -193,7 +193,7 @@ public sealed class AudioCapture : IAudioCapture
         var hresult = exception.HResult;
         if (hresult == AccessDeniedHResult || exception is UnauthorizedAccessException)
         {
-            return new AudioCaptureException(AudioCaptureFailure.AccessDenied, "windows is not letting openclicky use the microphone", exception);
+            return new AudioCaptureException(AudioCaptureFailure.AccessDenied, "windows is not letting HiKlickey use the microphone", exception);
         }
         if (hresult == DeviceInUseHResult)
         {

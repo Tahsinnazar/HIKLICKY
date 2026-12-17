@@ -1,17 +1,17 @@
 // Ports Dictation/UI/SettingsOrbPage.swift and SettingsKeyboardPage.swift's Shortcuts rows.
 // The Orb: show it; its style (tiles with a still OrbPreview), theme and size, dimmed while the orb
-// is hidden; when it appears. Shortcuts: every key OpenClicky listens for, at a glance, with the
+// is hidden; when it appears. Shortcuts: every key HiKlickey listens for, at a glance, with the
 // Windows keys (windows/PORTING.md); the dictation key row links to Dictation to change it.
 
-using OpenClicky.Core.Shortcuts;
+using HiKlickey.Core.Shortcuts;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Settings;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Settings;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Windows.AppWindow;
+namespace HiKlickey.Windows.AppWindow;
 
 internal sealed partial class SettingsRowFactory
 {

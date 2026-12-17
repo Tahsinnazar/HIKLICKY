@@ -1,6 +1,6 @@
 //
 //  OverlayWindow.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  System-wide transparent overlay window for blue glowing cursor.
 //  One OverlayWindow is created per screen so the cursor buddy
@@ -130,7 +130,7 @@ struct BlueCursorView: View {
     @ObservedObject private var dictationSettings: DictationSettings
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
 
-    /// Reduce Motion, from macOS or from OpenClicky's own setting: flights go straight and keep
+    /// Reduce Motion, from macOS or from HiKlickey's own setting: flights go straight and keep
     /// their size, and nothing loops.
     private var reduceMotion: Bool { systemReduceMotion || dictationSettings.reduceAnimation }
 
@@ -214,7 +214,7 @@ struct BlueCursorView: View {
         let progress: Double
     }
 
-    private let fullWelcomeMessage = "Hi, I'm OpenClicky."
+    private let fullWelcomeMessage = "Hi, I'm HiKlickey."
 
     private let navigationPointerPhrases = [
         "right here!",
@@ -476,7 +476,7 @@ struct BlueCursorView: View {
             let swiftUIPosition = convertScreenPointToSwiftUICoordinates(mouseLocation)
             self.cursorPosition = CGPoint(x: swiftUIPosition.x + 35, y: swiftUIPosition.y + 25)
 
-            // OpenClicky: when the buddy is introduced from the notch (the first-run tour), start
+            // HiKlickey: when the buddy is introduced from the notch (the first-run tour), start
             // at the notch and fly out instead of popping in at the mouse.
             if let launchOrigin = companionManager.cursorLaunchOriginScreenLocation, screenFrame.contains(launchOrigin) {
                 self.cursorPosition = convertScreenPointToSwiftUICoordinates(launchOrigin)
@@ -853,7 +853,7 @@ struct BlueCursorView: View {
         }
     }
 
-    // MARK: - Flights between displays (OpenClicky)
+    // MARK: - Flights between displays (HiKlickey)
 
     /// Animates one leg of a buddy flight on this display (see `CursorFlightPlanner`): back to a
     /// mouse that is on another display. A non-final leg ends at this display's edge and hands

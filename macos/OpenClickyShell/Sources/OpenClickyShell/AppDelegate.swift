@@ -11,15 +11,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let button = statusItem.button {
-            button.image = NSImage(systemSymbolName: "waveform.circle.fill", accessibilityDescription: "OpenClicky")
-            button.toolTip = "OpenClicky — ⌥Space to toggle"
+            button.image = NSImage(systemSymbolName: "waveform.circle.fill", accessibilityDescription: "HiKlickey")
+            button.toolTip = "HiKlickey — ⌥Space to toggle"
         }
         let menu = NSMenu()
         menu.addItem(withTitle: "Toggle Panel (⌥Space)", action: #selector(togglePanel), keyEquivalent: "")
         menu.addItem(withTitle: "Screenshot + Ask…", action: #selector(screenshotAsk), keyEquivalent: "")
         menu.addItem(NSMenuItem.separator())
         menu.addItem(withTitle: "Open Settings File", action: #selector(openSettings), keyEquivalent: ",")
-        menu.addItem(withTitle: "Quit OpenClicky", action: #selector(quit), keyEquivalent: "q")
+        menu.addItem(withTitle: "Quit HiKlickey", action: #selector(quit), keyEquivalent: "q")
         menu.items.forEach { $0.target = self }
         statusItem.menu = menu
 

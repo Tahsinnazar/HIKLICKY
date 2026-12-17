@@ -1,6 +1,6 @@
 //
 //  PointerPresenceTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  When the Clicky pointer is on screen while it follows the mouse: always, only while the mouse
 //  is moving (it rests away like the system cursor over a video), or only after a shake.
@@ -9,7 +9,7 @@
 import CoreGraphics
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct PointerPresenceTests {
     private let frameInterval: TimeInterval = 1.0 / 30.0

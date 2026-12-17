@@ -1,6 +1,6 @@
 //
 //  IslandStyleTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The island's corners, its style and its motion, as pure maths.
 //
@@ -8,7 +8,7 @@
 import CoreGraphics
 import SwiftUI
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct IslandStyleTests {
     @Test func bottomRadiusFollowsTheState() {

@@ -1,6 +1,6 @@
 //
 //  MacVoiceTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  This Mac's voice: when it is chosen (shell.json `speechVoice`), how its voices are labelled,
 //  and that the setting survives a round trip through shell.json's encoding.
@@ -9,12 +9,12 @@
 import AVFoundation
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 struct MacVoiceTests {
     @Test func onlyMacMeansTheMacVoice() {
-        var settings = OpenClickyShellSettings()
+        var settings = HiKlickeyShellSettings()
         #expect(!MacVoice.isChosen(settings: settings))
         settings.speechVoice = "cloud"
         #expect(!MacVoice.isChosen(settings: settings))
@@ -37,10 +37,10 @@ struct MacVoiceTests {
     }
 
     @Test func theVoiceChoiceRoundTripsThroughShellJSON() throws {
-        var settings = OpenClickyShellSettings()
+        var settings = HiKlickeyShellSettings()
         settings.speechVoice = "mac"
         settings.macVoiceIdentifier = "com.apple.voice.premium.en-US.Ava"
-        let decoded = try JSONDecoder().decode(OpenClickyShellSettings.self, from: JSONEncoder().encode(settings))
+        let decoded = try JSONDecoder().decode(HiKlickeyShellSettings.self, from: JSONEncoder().encode(settings))
         #expect(decoded.speechVoice == "mac")
         #expect(decoded.macVoiceIdentifier == "com.apple.voice.premium.en-US.Ava")
     }

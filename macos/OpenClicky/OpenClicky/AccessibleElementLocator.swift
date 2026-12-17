@@ -1,12 +1,12 @@
 //
 //  AccessibleElementLocator.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  `point_at` for captions that appear more than once ("Edit" on every row of a list). OCR reads
 //  pixels, so every one of those captions looks identical and only distance separates them, which
 //  the model's own 30–100 px error is enough to get wrong. Accessibility knows more than the pixels
 //  do: each control carries a role, and it sits inside a row or group that has its own title, so
-//  "the Edit button on the openclicky row" is answerable from the request itself.
+//  "the Edit button on the HiKlickey row" is answerable from the request itself.
 //
 
 import AppKit
@@ -47,7 +47,7 @@ nonisolated enum AccessibleElementLocator {
     ///
     /// Candidates are the controls carrying that caption within `maxDistance` of the model's guess.
     /// They are ranked by what the request says rather than by distance alone: a word of the request
-    /// appearing in a candidate's container titles ("openclicky" naming the row) is strong evidence,
+    /// appearing in a candidate's container titles ("HiKlickey" naming the row) is strong evidence,
     /// and an actionable role beats a static label repeating the same caption. Distance only breaks
     /// ties. When the two best candidates score the same and are closer together than
     /// `ambiguityMargin`, nothing here can tell them apart either, so nil is returned and the caller

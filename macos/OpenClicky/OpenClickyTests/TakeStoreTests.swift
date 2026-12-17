@@ -1,6 +1,6 @@
 //
 //  TakeStoreTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The SQLite take store in a temp file: inserts, search, revisions, stats.
 //
@@ -8,11 +8,11 @@
 import Foundation
 import SQLite3
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct TakeStoreTests {
     private func makeStore() throws -> TakeStore {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("openclicky-takes-\(UUID().uuidString).sqlite")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("HiKlickey-takes-\(UUID().uuidString).sqlite")
         return try TakeStore(fileURL: url)
     }
 
@@ -89,7 +89,7 @@ struct TakeStoreTests {
         #expect(try store.recent().isEmpty)
     }
 
-    /// Two OpenClicky processes (the installed app and a Debug build) share one file: a write that
+    /// Two HiKlickey processes (the installed app and a Debug build) share one file: a write that
     /// meets the other's lock waits for it instead of failing at once with SQLITE_BUSY (F-33).
     @Test func aWriteWaitsOutAnotherProcesssLock() throws {
         let store = try makeStore()

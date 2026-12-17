@@ -7,12 +7,12 @@
 // the physical ones held after each event, tracked here from the hook's own events (the hook
 // reports left and right separately). Our own keystrokes never arrive (the monitor drops the marker).
 
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Shortcuts;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Shortcuts;
 
-namespace OpenClicky.Windows.Companion;
+namespace HiKlickey.Windows.Companion;
 
 public sealed class GlobalShortcutMonitor : ICompanionShortcutSource, IDisposable
 {

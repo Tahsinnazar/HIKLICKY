@@ -1,6 +1,6 @@
 //
 //  RealtimeWireDialect.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The realtime client speaks OpenAI's Realtime protocol: it sends `session.update`,
 //  `input_audio_buffer.append`, `response.create`… and handles `response.created`,

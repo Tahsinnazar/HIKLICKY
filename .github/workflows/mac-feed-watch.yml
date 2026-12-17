@@ -11,7 +11,7 @@ on:
 permissions: { contents: write }
 jobs:
   watch:
-    if: github.repository == 'prasanthsasikumar/openclicky'
+    if: github.repository == 'prasanthsasikumar/HiKlickey'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

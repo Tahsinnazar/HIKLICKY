@@ -1,7 +1,7 @@
 name: linux-release
 
 # Attaches the Linux client to a release, next to the dmg and zip that
-# macos/OpenClicky/scripts/release.sh uploads. Run by hand (Actions → linux-release → Run workflow)
+# macos/HiKlickey/scripts/release.sh uploads. Run by hand (Actions → linux-release → Run workflow)
 # with the release's tag: a Mac release never ships Linux on its own, so Linux goes out only when
 # the maintainer chooses. The package is built from that tag on GitHub's own Ubuntu runner.
 on:
@@ -16,7 +16,7 @@ permissions: { contents: write }
 jobs:
   attach-the-linux-package:
     # Forks publish their own linux-v* pre-releases by hand; only the canonical repo runs this.
-    if: github.repository == 'prasanthsasikumar/openclicky'
+    if: github.repository == 'prasanthsasikumar/HiKlickey'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -38,7 +38,7 @@ jobs:
     # The page lists what's new by platform and a row per download; rebuild it now that these files
     # are attached. From the default branch: older tags have no update-release-page.sh.
     needs: attach-the-linux-package
-    if: github.repository == 'prasanthsasikumar/openclicky'
+    if: github.repository == 'prasanthsasikumar/HiKlickey'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

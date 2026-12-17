@@ -1,6 +1,6 @@
 //
 //  SettingsSearchTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  Settings search: which items a query matches, how results group into "page › section",
 //  and which words get the highlighter.
@@ -8,7 +8,7 @@
 
 import SwiftUI
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 struct SettingsSearchTests {
@@ -17,7 +17,7 @@ struct SettingsSearchTests {
     }
 
     @Test func matchesTitleDetailKeywordsAndPageCaseInsensitively() {
-        let openAtLogin = item("login", page: .general, section: "Startup", title: "Open at login", detail: "Start OpenClicky when you log in.", keywords: ["startup"])
+        let openAtLogin = item("login", page: .general, section: "Startup", title: "Open at login", detail: "Start HiKlickey when you log in.", keywords: ["startup"])
         #expect(openAtLogin.matches("Login"))
         #expect(openAtLogin.matches("log in"))
         #expect(openAtLogin.matches("startup"))

@@ -1,6 +1,6 @@
 //
 //  AskCapturePresentation.cs
-//  OpenClicky
+//  HiKlickey
 //
 //  What the island may show between the talk key going down and the first words.
 //  The microphone session is the only capture: Listening and the level meter wait
@@ -8,7 +8,7 @@
 //  before the session returns) stays a starting state.
 //
 
-namespace OpenClicky.Core.Companion;
+namespace HiKlickey.Core.Companion;
 
 /// <summary>Island voice, the starting label, and whether the level meter may move.</summary>
 public readonly record struct AskCapturePresentation(CompanionVoiceState Voice, bool MicrophoneStarting, bool ShowsLevelMeter)

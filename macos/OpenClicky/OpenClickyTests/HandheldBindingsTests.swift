@@ -1,6 +1,6 @@
 //
 //  HandheldBindingsTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  What a handheld's buttons do: the device's defaults, which actions a gesture may be given,
 //  and that a person's own choices are kept per device.
@@ -8,7 +8,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct HandheldBindingsTests {
     private let whisprompt = WhisPromptHandheld.device
@@ -81,7 +81,7 @@ struct HandheldBindingsTests {
     @Test func corruptStoredDataFallsBackToDefaults() {
         let scratch = makeScratchDefaults()
         defer { scratch.defaults.removePersistentDomain(forName: scratch.suiteName) }
-        scratch.defaults.set(Data([0x00]), forKey: "openclicky.handheld.bindings.whisprompt")
+        scratch.defaults.set(Data([0x00]), forKey: "HiKlickey.handheld.bindings.whisprompt")
         #expect(HandheldBindingsStore(defaults: scratch.defaults).bindings(for: whisprompt) == whisprompt.defaultBindings)
     }
 

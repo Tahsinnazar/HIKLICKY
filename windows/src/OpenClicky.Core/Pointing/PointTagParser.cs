@@ -1,12 +1,12 @@
 //
 //  PointTagParser.cs
-//  OpenClicky (Windows port of CompanionManager.swift's PointingParseResult / parsePointingCoordinates)
+//  HiKlickey (Windows port of CompanionManager.swift's PointingParseResult / parsePointingCoordinates)
 //
 
 using System.Globalization;
 using System.Text.RegularExpressions;
 
-namespace OpenClicky.Core.Pointing;
+namespace HiKlickey.Core.Pointing;
 
 /// <summary>Result of parsing a [POINT:...] tag from Claude's response.</summary>
 /// <param name="SpokenText">The response text with the [POINT:...] tag removed — this is what gets spoken.</param>

@@ -1,6 +1,6 @@
 //
 //  UpdateWindows.cs
-//  OpenClicky (Windows)
+//  HiKlickey (Windows)
 //
 //  The update flow's windows (Core/Updates/UpdateFlow): the card that says a downloaded update is ready (Restart now /
 //  Later, under the island), the update window that walks Download, Install and Open with a bar (in the middle of the
@@ -17,13 +17,13 @@ using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Windows.Threading;
-using OpenClicky.Core.Updates;
-using OpenClicky.Windows.AppWindow;
-using OpenClicky.Windows.Overlay;
-using OpenClicky.Windows.Theme;
-using static OpenClicky.Windows.Island.IslandUi;
+using HiKlickey.Core.Updates;
+using HiKlickey.Windows.AppWindow;
+using HiKlickey.Windows.Overlay;
+using HiKlickey.Windows.Theme;
+using static HiKlickey.Windows.Island.IslandUi;
 
-namespace OpenClicky.Windows.Companion;
+namespace HiKlickey.Windows.Companion;
 
 /// <summary>Shows and closes the update flow's windows, on the UI thread whatever thread asks.</summary>
 public sealed class UpdateWindows(Dispatcher dispatcher)
@@ -34,7 +34,7 @@ public sealed class UpdateWindows(Dispatcher dispatcher)
     private Window? updatedCard;
     private DispatcherTimer? updatedCardTimer;
 
-    /// <summary>"OpenClicky 0.12.3 is ready": Restart now, Later, and What's new when there are notes to open.</summary>
+    /// <summary>"HiKlickey 0.12.3 is ready": Restart now, Later, and What's new when there are notes to open.</summary>
     public void ShowReadyCard(string version, Action restart, Action later, Action? whatsNew) => dispatcher.BeginInvoke(() =>
     {
         CloseReadyCard();
@@ -68,7 +68,7 @@ public sealed class UpdateWindows(Dispatcher dispatcher)
 
     public void CloseProgress() => dispatcher.BeginInvoke(() => progressWindow?.Close());
 
-    /// <summary>"OpenClicky was updated to 0.12.3", for a few seconds, with What's new.</summary>
+    /// <summary>"HiKlickey was updated to 0.12.3", for a few seconds, with What's new.</summary>
     public void ShowUpdatedCard(string message, Action? whatsNew, TimeSpan showFor) => dispatcher.BeginInvoke(() =>
     {
         updatedCard?.Close();
@@ -87,7 +87,7 @@ public sealed class UpdateWindows(Dispatcher dispatcher)
     {
         var window = new Window
         {
-            Title = $"{OpenClicky.Core.Configuration.ProductIdentity.Name} update",
+            Title = $"{HiKlickey.Core.Configuration.ProductIdentity.Name} update",
             Content = new Border { Padding = new Thickness(UpdateCards.ShadowMargin), Child = content },
             SizeToContent = SizeToContent.Height,
             Width = width + UpdateCards.ShadowMargin * 2,
@@ -273,7 +273,7 @@ public static class UpdateCards
 
     private static FrameworkElement AppIcon(double side) => new Image
     {
-        Source = OpenClickyMarkDrawing.AppIconImage(),
+        Source = HiKlickeyMarkDrawing.AppIconImage(),
         Width = side,
         Height = side,
     };

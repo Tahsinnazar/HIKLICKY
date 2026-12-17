@@ -1,10 +1,10 @@
-// Port of OpenClickyTests/SkillInjectionTests.swift — the pure part of skill injection: how the
+// Port of HiKlickeyTests/SkillInjectionTests.swift — the pure part of skill injection: how the
 // skills block is joined onto a base prompt. The Swift tests call
 // CompanionManager.composeTalkInstructions; on Windows it is SkillPromptBuilder.ComposeTalkInstructions.
 
-using OpenClicky.Core.Skills;
+using HiKlickey.Core.Skills;
 
-namespace OpenClicky.Core.Tests.Skills;
+namespace HiKlickey.Core.Tests.Skills;
 
 public class SkillInjectionTests
 {
@@ -27,7 +27,7 @@ public class SkillInjectionTests
     {
         // The Swift test uses RealtimeVoiceClient.defaultInstructions as the base; that type belongs to the
         // Speech port, so any non-empty base stands in for it here.
-        const string baseInstructions = "You are OpenClicky, a voice companion.";
+        const string baseInstructions = "You are HiKlickey, a voice companion.";
         var skill = SkillFile.Parse("---\nname: Safari\ndescription: d\napps: [com.apple.Safari, msedge.exe]\nsurfaces: [talk]\n---\n## Layout\nTabs live at the top.\n", "safari")!;
         var front = new FrontAppContext { ProcessName = "msedge.exe", AppName = "Microsoft Edge" };
         var block = SkillPromptBuilder.Build(Array.Empty<SkillFile>(), AppSkillMatcher.Match(front, new[] { skill }), front);

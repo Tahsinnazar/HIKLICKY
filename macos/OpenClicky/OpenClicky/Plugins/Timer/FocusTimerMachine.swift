@@ -1,6 +1,6 @@
 //
 //  FocusTimerMachine.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The Timer plugin's arithmetic, with no clock of its own: every call takes `now`, so the store
 //  can tick it from a real timer and the tests from fixed dates. A focus cycle runs focus, short

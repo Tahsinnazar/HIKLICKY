@@ -1,10 +1,10 @@
 using System.Collections.Concurrent;
 using System.Net.WebSockets;
 using System.Threading.Channels;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Tests.Speech;
+namespace HiKlickey.Core.Tests.Speech;
 
 /// <summary>A main thread for tests: one dedicated thread with a SynchronizationContext, so awaits
 /// resume on it as they do on the WPF dispatcher (the Mac's main actor).</summary>

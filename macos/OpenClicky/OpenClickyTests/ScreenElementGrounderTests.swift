@@ -1,6 +1,6 @@
 //
 //  ScreenElementGrounderTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  `point_at` fallback for icon-only elements: Claude locates the element on the same screenshot
 //  and answers with a [POINT:x,y] tag; these cover the parsing and the prompt's contract.
@@ -9,7 +9,7 @@
 import CoreGraphics
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct ScreenElementGrounderTests {
     private let imageSize = CGSize(width: 1280, height: 831)

@@ -1,6 +1,6 @@
 //
 //  EmailActionsTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  "Check my email" and "draft an email": which app, the Mail scripts as strings, the Gmail URLs,
 //  the caps on what the model may hand over. The AppleScript runs are not tested here.
@@ -8,7 +8,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct EmailActionsTests {
     @Test func theNamedAppWinsThenTheSettingThenWhetherMailIsSetUp() {

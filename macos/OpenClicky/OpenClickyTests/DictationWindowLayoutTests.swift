@@ -1,6 +1,6 @@
 //
 //  DictationWindowLayoutTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The window's layout rules that can be checked without drawing it: every window (main and
 //  onboarding) follows the "appearance" setting (F-47 of the 2026-10-11 deep test).
@@ -10,7 +10,7 @@ import AppKit
 import Combine
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 struct DictationWindowLayoutTests {

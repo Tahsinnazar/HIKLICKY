@@ -2,10 +2,10 @@
 // request URLs; and, new on Windows, the store's states with a fake location and network.
 
 using System.Globalization;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Plugins.Weather;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Plugins.Weather;
 
-namespace OpenClicky.Core.Tests.Plugins;
+namespace HiKlickey.Core.Tests.Plugins;
 
 public class WeatherStoreTests
 {
@@ -109,9 +109,9 @@ public class WeatherStoreTests
         Assert.True(settings.UsesLocation);
         Assert.Equal("", settings.Place);
         settings.Place = "  Lisbon ";
-        Assert.Equal("Lisbon", preferences.GetString("openclicky.weather.place"));
+        Assert.Equal("Lisbon", preferences.GetString("HiKlickey.weather.place"));
         settings.IsEnabled = true;
-        Assert.True(preferences.GetBool("openclicky.weather.enabled"));
+        Assert.True(preferences.GetBool("HiKlickey.weather.enabled"));
     }
 
     // MARK: - Replies

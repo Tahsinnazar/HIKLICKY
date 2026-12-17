@@ -3,10 +3,10 @@
 
 using System.Text.Json.Nodes;
 using System.Threading.Channels;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Tests.Speech;
+namespace HiKlickey.Core.Tests.Speech;
 
 public class SherpaHelperTests
 {
@@ -54,7 +54,7 @@ public class SherpaHelperTests
             var text = (string?)request["text"];
             return text == "boom" ? "{\"error\":\"it broke\"}" : $"{{\"wav\":\"{text}\"}}";
         });
-        var client = new SherpaHelperClient("--flag", "test", runner, @"C:\app\OpenClicky.exe");
+        var client = new SherpaHelperClient("--flag", "test", runner, @"C:\app\HiKlickey.exe");
         var first = await client.SendAsync<KokoroEngineRequest, KokoroHelperReply>(new KokoroEngineRequest("one", 3, "en-us", "m"));
         var second = await client.SendAsync<KokoroEngineRequest, KokoroHelperReply>(new KokoroEngineRequest("two", 3, "en-us", "m"));
         Assert.Equal("one", first.Wav);

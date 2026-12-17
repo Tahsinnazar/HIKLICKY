@@ -1,16 +1,16 @@
 //
 //  SystemPromptGuardTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The pointer never lands on macOS's permission and password prompts.
 //
 
 import CoreGraphics
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct SystemPromptGuardTests {
-    // Where "OpenClicky would like to access files in your Documents folder" sat on the test Mac.
+    // Where "HiKlickey would like to access files in your Documents folder" sat on the test Mac.
     let documentsPrompt = (ownerName: "UserNotificationCenter", bounds: CGRect(x: 626, y: 166, width: 260, height: 208))
 
     @Test func aPointOnThePromptsAllowButtonIsRefused() {

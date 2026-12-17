@@ -1,6 +1,6 @@
 //
 //  TeacherPluginTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The Teacher plugin: the drawing language, its timing, where the board lands on a screen, and
 //  the picture search replies.
@@ -9,7 +9,7 @@
 import CoreGraphics
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct TeacherPluginTests {
     /// The Teacher is a built-in: always on the island, so its switch is there to flip. One

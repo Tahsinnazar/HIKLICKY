@@ -1,6 +1,6 @@
 //
 //  SMAppServiceBridge.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  "open at restart": the login item through SMAppService, which lists the app under System
 //  Settings → General → Login Items so it can be switched off there too.

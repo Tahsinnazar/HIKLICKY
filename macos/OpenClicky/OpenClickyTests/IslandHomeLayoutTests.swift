@@ -1,13 +1,13 @@
 //
 //  IslandHomeLayoutTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  Home's columns and the island's size for them.
 //
 
 import CoreGraphics
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct IslandHomeLayoutTests {
     @Test func nothingOnFallsBackToTheShortcutsRow() {

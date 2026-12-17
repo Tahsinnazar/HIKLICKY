@@ -3,12 +3,12 @@
 // says it can't take, and only then, and reading the models a server lists.
 
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Plugins.DrawStage;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Plugins.DrawStage;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Tests.Answers;
+namespace HiKlickey.Core.Tests.Answers;
 
 public class SelfHostedSourcesTests
 {
@@ -37,7 +37,7 @@ public class SelfHostedSourcesTests
         var both = new ProviderCredentials(null, null, "account-token", groqKey: "gsk", codexPlanOn: true,
             ollamaUrl: "http://localhost:11434", lmStudioUrl: "http://localhost:1234/v1", customOpenAIUrl: "https://my.server", customOpenAIKey: " sk-mine ");
         Assert.Equal(
-            [AnswerSource.Groq, AnswerSource.Ollama, AnswerSource.LMStudio, AnswerSource.CustomOpenAI, AnswerSource.CodexPlan, AnswerSource.OpenClickyAccount],
+            [AnswerSource.Groq, AnswerSource.Ollama, AnswerSource.LMStudio, AnswerSource.CustomOpenAI, AnswerSource.CodexPlan, AnswerSource.HiKlickeyAccount],
             both.AnswerSourcesInOrder);
         Assert.Equal("http://localhost:1234", both.SelfHostedUrl(AnswerSource.LMStudio));
         Assert.Equal("sk-mine", both.Key(AnswerSource.CustomOpenAI));
@@ -178,8 +178,8 @@ public class SelfHostedSourcesTests
     public void DrawingsAreWrittenByTheAnswerModelUnlessAnotherIsPicked()
     {
         var answers = new ClaudeAPI(() => "http://localhost/chat", warmUpConnection: false);
-        Assert.Same(answers, DrawStageLesson.WriterFor(new OpenClickyShellSettings(), answers));
-        var writer = DrawStageLesson.WriterFor(new OpenClickyShellSettings { DrawingSource = "anthropic", DrawingModel = "claude-opus-5-5" }, answers);
+        Assert.Same(answers, DrawStageLesson.WriterFor(new HiKlickeyShellSettings(), answers));
+        var writer = DrawStageLesson.WriterFor(new HiKlickeyShellSettings { DrawingSource = "anthropic", DrawingModel = "claude-opus-5-5" }, answers);
         Assert.NotSame(answers, writer);
         Assert.Equal("claude-opus-5-5", writer.Model);
     }

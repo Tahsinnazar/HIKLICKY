@@ -1,6 +1,6 @@
 //
 //  ShelfStoreTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The shelf: what a drop becomes, how items are kept across launches, and the tile policies.
 //
@@ -8,7 +8,7 @@
 import AppKit
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 struct ShelfStoreTests {

@@ -1,9 +1,9 @@
 // Ports AppRegionTests.swift (the parts in Configuration), DeviceIdentityTests.swift, and covers
-// ReplyLanguage, OpenClickyPaths and AppLog.
+// ReplyLanguage, HiKlickeyPaths and AppLog.
 
-using OpenClicky.Core.Configuration;
+using HiKlickey.Core.Configuration;
 
-namespace OpenClicky.Core.Tests.Configuration;
+namespace HiKlickey.Core.Tests.Configuration;
 
 public sealed class AppRegionTests
 {
@@ -39,7 +39,7 @@ public sealed class DeviceIdentityTests
     [Fact]
     public void TheHashIsSaltedSha256InLowercaseHex()
     {
-        // printf 'openclicky-device-v1:ABC' | shasum -a 256
+        // printf 'HiKlickey-device-v1:ABC' | shasum -a 256
         Assert.Equal("09dfa12193ca778d98a1c1d3b219ba1f2e98a5d1fe755d048e0b1b4f8faff226", DeviceIdentity.Hash("ABC"));
     }
 
@@ -76,24 +76,24 @@ public sealed class ReplyLanguageTests
     }
 }
 
-public sealed class OpenClickyPathsTests
+public sealed class HiKlickeyPathsTests
 {
     [Fact]
     public void ATildeIsTheHomeFolder()
     {
-        var home = OpenClickyPaths.HomeDirectory;
-        Assert.Equal(home, OpenClickyPaths.ExpandTilde("~"));
-        Assert.Equal(Path.Combine(home, "Desktop"), OpenClickyPaths.ExpandTilde("~/Desktop"));
-        Assert.Equal("C:\\plain", OpenClickyPaths.ExpandTilde("C:\\plain"));
+        var home = HiKlickeyPaths.HomeDirectory;
+        Assert.Equal(home, HiKlickeyPaths.ExpandTilde("~"));
+        Assert.Equal(Path.Combine(home, "Desktop"), HiKlickeyPaths.ExpandTilde("~/Desktop"));
+        Assert.Equal("C:\\plain", HiKlickeyPaths.ExpandTilde("C:\\plain"));
     }
 
     [Fact]
     public void ThePathsFollowTheGuide()
     {
-        Assert.EndsWith(Path.Combine(".openclicky", "shell.json"), OpenClickyPaths.ShellSettingsFile);
-        Assert.EndsWith(Path.Combine("OpenClicky", "Logs", "app.log"), OpenClickyPaths.LogFile);
-        Assert.EndsWith(Path.Combine("OpenClicky", "preferences.json"), OpenClickyPaths.PreferencesFile);
-        Assert.EndsWith(Path.Combine("OpenClicky", "dictation.sqlite"), OpenClickyPaths.DictationDatabaseFile);
+        Assert.EndsWith(Path.Combine(".HiKlickey", "shell.json"), HiKlickeyPaths.ShellSettingsFile);
+        Assert.EndsWith(Path.Combine("HiKlickey", "Logs", "app.log"), HiKlickeyPaths.LogFile);
+        Assert.EndsWith(Path.Combine("HiKlickey", "preferences.json"), HiKlickeyPaths.PreferencesFile);
+        Assert.EndsWith(Path.Combine("HiKlickey", "dictation.sqlite"), HiKlickeyPaths.DictationDatabaseFile);
     }
 }
 

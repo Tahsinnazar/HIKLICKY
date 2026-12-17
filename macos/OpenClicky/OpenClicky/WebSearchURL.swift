@@ -1,6 +1,6 @@
 //
 //  WebSearchURL.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  `web_search`: "search for rotary engines", "search YouTube for lo-fi". A closed set of sites,
 //  each with its own search page, so the model never hands over a URL of its own making.

@@ -1,7 +1,7 @@
 """The language picker, the region and the script, as the Mac offers them."""
 
-from openclicky_linux import formatter, languages
-from openclicky_linux.space import SEEDED_STYLES, DictationSpace
+from HiKlickey_linux import formatter, languages
+from HiKlickey_linux.space import SEEDED_STYLES, DictationSpace
 
 
 def test_the_region_follows_the_time_zone_until_picked():

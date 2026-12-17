@@ -20,12 +20,12 @@
 // steps run one at a time behind a gate so a phrase is still only ever typed whole and in order.
 
 using CommunityToolkit.Mvvm.ComponentModel;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Shortcuts;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Shortcuts;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Dictation;
+namespace HiKlickey.Core.Dictation;
 
 public sealed class DictationTakeController : ObservableObject, IDisposable
 {
@@ -133,7 +133,7 @@ public sealed class DictationTakeController : ObservableObject, IDisposable
     public TimeSpan TimeToWaitForATextBoxAfterRelease { get; set; } = TimeSpan.FromSeconds(8);
     /// <summary>The first-run tour's practice: takes are heard and recorded but never typed or pasted.</summary>
     public bool HoldsTakesOnTheIsland { get; set; }
-    /// <summary>Hides OpenClicky's own windows before "paste the last take" (the Mac's NSApp.hide). Wired (CompanionManager.Dictation.cs / AppComposition): the main window.</summary>
+    /// <summary>Hides HiKlickey's own windows before "paste the last take" (the Mac's NSApp.hide). Wired (CompanionManager.Dictation.cs / AppComposition): the main window.</summary>
     public Action? HideOwnWindows { get; set; }
     /// <summary>How fast a retried recording is fed to the engine (a retry goes faster than real time).</summary>
     public TimeSpan RetryPauseBetweenSlices { get; set; } = TimeSpan.FromMilliseconds(60);
@@ -976,7 +976,7 @@ public sealed class DictationTakeController : ObservableObject, IDisposable
     /// A take's words are typed as they settle only when: it is a dictation (not a Hey Clicky edit),
     /// no model will polish it (the same decision TakeFormatter.FormatAsync makes), the focused
     /// element is a real text field (not a web page, where letters are shortcuts) and not a password
-    /// field, it is not a terminal or OpenClicky's own window (LiveTypingExclusions), and the
+    /// field, it is not a terminal or HiKlickey's own window (LiveTypingExclusions), and the
     /// focused element is not a password box.
     /// </summary>
     private async Task<LiveTypingSession?> MakeLiveTypingSessionIfWantedAsync(TakeMode mode, FocusedTextTarget? focusedTarget, CancellationToken cancellationToken)
@@ -1245,7 +1245,7 @@ public sealed class DictationTakeController : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// Writes to history. A failure (the file locked by another OpenClicky past the busy timeout, a
+    /// Writes to history. A failure (the file locked by another HiKlickey past the busy timeout, a
     /// full disk, a damaged database) is logged every time; the first one this run also returns the
     /// words the orb adds to its line, so a take missing from history is never a surprise. Without a
     /// store at all (it could not be opened) the History page says so instead.

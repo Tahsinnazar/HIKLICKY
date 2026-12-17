@@ -1,6 +1,6 @@
 //
 //  IslandAppearance.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The island's style (Settings → Appearance): blend, black melting into glass; liquid glass, the
 //  whole open island glass under a light tint; or solid black like the notch (the default). The
@@ -15,12 +15,12 @@ enum IslandLook: String, CaseIterable, Identifiable {
     case glass
     case black
 
-    static let defaultsKey = "openclicky.island.style"
+    static let defaultsKey = "HiKlickey.island.style"
     static let defaultLook: IslandLook = .black
     /// Set once the style has been put back to black (`resetToBlackOnce`).
-    static let blackResetKey = "openclicky.island.style.blackReset"
+    static let blackResetKey = "HiKlickey.island.style.blackReset"
     /// The old glass slider (0 all black, above 0 a melt), read once for someone who set it by hand.
-    static let legacyGlassLevelKey = "openclicky.island.glassLevel"
+    static let legacyGlassLevelKey = "HiKlickey.island.glassLevel"
 
     var id: String { rawValue }
 
@@ -85,7 +85,7 @@ enum IslandPeekDirection: String, CaseIterable, Identifiable {
     case sideways
     case down
 
-    static let defaultsKey = "openclicky.island.peekDirection"
+    static let defaultsKey = "HiKlickey.island.peekDirection"
     var id: String { rawValue }
 
     var title: String {
@@ -103,7 +103,7 @@ enum IslandPeekDirection: String, CaseIterable, Identifiable {
 /// Settings → Island: resting the pointer on the island opens it without a click. On unless
 /// switched off; a click opens the island either way.
 enum IslandRestOpens {
-    static let defaultsKey = "openclicky.island.opensOnRest"
+    static let defaultsKey = "HiKlickey.island.opensOnRest"
 
     static func current(in defaults: UserDefaults = .standard) -> Bool {
         defaults.object(forKey: defaultsKey) == nil ? true : defaults.bool(forKey: defaultsKey)

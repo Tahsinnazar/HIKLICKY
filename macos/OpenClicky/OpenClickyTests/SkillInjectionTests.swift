@@ -1,12 +1,12 @@
 //
 //  SkillInjectionTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The pure part of skill injection: how the skills block is joined onto a base prompt.
 //
 
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct SkillInjectionTests {
 

@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """Draws the app icon into Assets.xcassets/AppIcon.appiconset: the white mark (the ring with its
 square top-right corner, and the pointer) on a pointer-red tile, hotter at the top-left. From the
-Claude Design "OpenClicky Icon Directions", direction 1 "Signal" (2026-10-30): the tile carries a
+Claude Design "HiKlickey Icon Directions", direction 1 "Signal" (2026-10-30): the tile carries a
 soft diagonal sheen and a drop shadow, the mark a white glow. Small sizes are drawn on their own,
 not scaled down: 32 and 64 px get a slightly bigger, bolder mark and no sheen, 16 px a tile that
 fills more of its square and a mark that fills more of the tile, so the ring and pointer still
-read. The mark's proportions match OpenClickyMark.swift. Needs Pillow.
+read. The mark's proportions match HiKlickeyMark.swift. Needs Pillow.
 
-Run from macos/OpenClicky: python3 scripts/make-app-icon.py [--preview path.png] [--site dir]
+Run from macos/HiKlickey: python3 scripts/make-app-icon.py [--preview path.png] [--site dir]
 --site also writes the website's icons (app-icon.png, apple-touch-icon.png, favicon-32.png,
 favicon-192.png into dir/assets, favicon.ico into dir): a full-bleed tile, no canvas margin.
 --windows path writes only the Windows .ico (16-256 px, each tier cropped to its tile):
-  python3 scripts/make-app-icon.py --windows ../../windows/src/OpenClicky.Windows/Assets/OpenClicky.ico
+  python3 scripts/make-app-icon.py --windows ../../windows/src/HiKlickey.Windows/Assets/HiKlickey.ico
 Every run also writes the colours people can pick in Settings → General (AppIconColor.swift) as
-AppIcon-<name>.imageset, 512 px: the Dock shows the picked one while OpenClicky runs."""
+AppIcon-<name>.imageset, 512 px: the Dock shows the picked one while HiKlickey runs."""
 import sys
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
@@ -42,7 +42,7 @@ COLOURS = {
 SIGNAL = COLOURS["signal"]
 
 ARROW = [(0.3125, 0.3125), (0.7475, 0.475), (0.505, 0.52), (0.4775, 0.7525)]
-INNER = 0.4125                 # the ring's hole, as a share of the mark's side (OpenClickyMark.innerRadius)
+INNER = 0.4125                 # the ring's hole, as a share of the mark's side (HiKlickeyMark.innerRadius)
 
 
 class Size:
@@ -192,7 +192,7 @@ def main():
         render(LARGE, 1024).save(args[1])
         print("preview", args[1])
         return
-    out = Path(__file__).resolve().parent.parent / "OpenClicky/Assets.xcassets/AppIcon.appiconset"
+    out = Path(__file__).resolve().parent.parent / "HiKlickey/Assets.xcassets/AppIcon.appiconset"
     for pixels in (16, 32, 64, 128, 256, 512, 1024):
         mac_icon(pixels).save(out / f"{pixels}-mac.png")
     print("wrote", out)

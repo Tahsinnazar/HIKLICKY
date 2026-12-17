@@ -1,6 +1,6 @@
 //
 //  SystemStatsTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The System component's figures: how they read, when a ring warns, and that the store samples
 //  only while a tile row is on screen.
@@ -8,7 +8,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct SystemStatsTests {
     @Test func figuresReadLikeAGlance() {

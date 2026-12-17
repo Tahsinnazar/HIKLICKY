@@ -1,6 +1,6 @@
 //
 //  DictationKeySwallowTap.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Swallows a recorded dictation key (F13, Home…) so it does only dictation: no typing, no volume,
 //  no Mission Control. The main key watcher (`GlobalPushToTalkShortcutMonitor`) is a listen-only
@@ -18,7 +18,7 @@ import Foundation
 
 enum DictationKeySwallow {
     /// Whether the active tap drops this event: key down/up (autorepeat too) of the recorded key,
-    /// never OpenClicky's own typed keystrokes, never modifiers.
+    /// never HiKlickey's own typed keystrokes, never modifiers.
     static func shouldSwallow(eventType: CGEventType, keyCode: UInt16, swallowKeyCode: UInt16?, isLiveTyping: Bool) -> Bool {
         guard let swallowKeyCode, !isLiveTyping else { return false }
         guard eventType == .keyDown || eventType == .keyUp else { return false }
@@ -52,7 +52,7 @@ final class DictationKeySwallowTap {
         self.keyCode = keyCode
         self.onKeyEvent = onKeyEvent
         let thread = Thread { [weak self] in self?.run() }
-        thread.name = "OpenClicky dictation key"
+        thread.name = "HiKlickey dictation key"
         thread.qualityOfService = .userInteractive
         self.thread = thread
         thread.start()
@@ -111,7 +111,7 @@ final class DictationKeySwallowTap {
         default: return Unmanaged.passUnretained(event)
         }
         let code = UInt16(truncatingIfNeeded: event.getIntegerValueField(.keyboardEventKeycode))
-        // Keystrokes OpenClicky typed itself (live dictation) are not the person pressing keys.
+        // Keystrokes HiKlickey typed itself (live dictation) are not the person pressing keys.
         let isLiveTyping = event.getIntegerValueField(.eventSourceUserData) == FrontAppTextInserter.liveTypingEventMarker
         if isLiveTyping { return Unmanaged.passUnretained(event) }
         let keyEvent = KeyEvent(kind: kind, keyCode: code, flags: UInt(event.flags.rawValue))

@@ -1,10 +1,10 @@
 using System.IO;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Windows.Platform;
+namespace HiKlickey.Windows.Platform;
 
 /// <summary>
 /// One answer at a time to the default output (AVAudioPlayer + AnswerVoicePlayer.playToCompletion):

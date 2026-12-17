@@ -4,13 +4,13 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Settings;
-using OpenClicky.Core.Tests.Providers;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Settings;
+using HiKlickey.Core.Tests.Providers;
 
-namespace OpenClicky.Core.Tests.Answers;
+namespace HiKlickey.Core.Tests.Answers;
 
 public class OpenRouterModelChoiceTests
 {
@@ -65,10 +65,10 @@ public class OpenRouterModelChoiceTests
     [Fact]
     public void AShellJsonOverrideRoundTrips()
     {
-        var settings = new OpenClickyShellSettings { AnswerModels = AnswerModelOverrides.Setting("openai/gpt-4.1-mini", AnswerSource.OpenRouter, null) };
+        var settings = new HiKlickeyShellSettings { AnswerModels = AnswerModelOverrides.Setting("openai/gpt-4.1-mini", AnswerSource.OpenRouter, null) };
         var json = JsonSerializer.Serialize(settings);
         Assert.Contains("\"answerModels\":{\"openRouter\":\"openai/gpt-4.1-mini\"}", json);
-        var read = JsonSerializer.Deserialize<OpenClickyShellSettings>(json)!;
+        var read = JsonSerializer.Deserialize<HiKlickeyShellSettings>(json)!;
         Assert.Equal("openai/gpt-4.1-mini", AnswerModelOverrides.Model(AnswerSource.OpenRouter, read.AnswerModels));
     }
 
@@ -79,8 +79,8 @@ public class OpenRouterModelChoiceTests
     [InlineData("any model")]
     public void TheKeysRowIsFoundByItsSearchWords(string query)
     {
-        var catalog = new SettingsCatalog(new OpenClicky.Core.Dictation.DictationSettings(Preferences.InMemory()),
-            () => new OpenClickyShellSettings(), () => new AccountCapabilities(AccountKind.OwnKeys));
+        var catalog = new SettingsCatalog(new HiKlickey.Core.Dictation.DictationSettings(Preferences.InMemory()),
+            () => new HiKlickeyShellSettings(), () => new AccountCapabilities(AccountKind.OwnKeys));
         var keys = catalog.KeysItems().Single(item => item.Id == "account.keys");
         Assert.True(keys.Matches(query), query);
     }

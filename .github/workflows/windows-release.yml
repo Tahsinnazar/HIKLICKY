@@ -1,7 +1,7 @@
 name: windows-release
 
-# Attaches OpenClicky for Windows (x64 + ARM64) to a release, next to the dmg and zip that
-# macos/OpenClicky/scripts/release.sh uploads. Run by hand (Actions → windows-release → Run workflow)
+# Attaches HiKlickey for Windows (x64 + ARM64) to a release, next to the dmg and zip that
+# macos/HiKlickey/scripts/release.sh uploads. Run by hand (Actions → windows-release → Run workflow)
 # with the release's tag: a Mac release never ships Windows on its own, so Windows goes out only when
 # the maintainer chooses, the same as Linux. The app is built from that tag, signed through SignPath
 # Foundation's free open-source program when the repository is set up for it, packed with Velopack
@@ -31,7 +31,7 @@ jobs:
     # A release that vpk creates becomes GitHub's "latest", and a latest release without appcast.xml
     # breaks every Mac's update check (v0.13.1). So the release always exists, not latest, before vpk
     # merges into it. Never let vpk create it.
-    if: github.repository == 'prasanthsasikumar/openclicky'
+    if: github.repository == 'prasanthsasikumar/HiKlickey'
     runs-on: ubuntu-24.04
     steps:
       - name: Make sure the release exists and is not latest
@@ -45,7 +45,7 @@ jobs:
             gh api "repos/${{ github.repository }}/git/ref/tags/$TAG" >/dev/null \
               || { echo "::error::tag $TAG does not exist; push it first"; exit 1; }
             gh release create "$TAG" --repo "${{ github.repository }}" --verify-tag \
-              --title "OpenClicky ${TAG#v}" --latest=false --notes "Windows build on its way."
+              --title "HiKlickey ${TAG#v}" --latest=false --notes "Windows build on its way."
             echo "created $TAG with latest off"
           fi
 
@@ -69,7 +69,7 @@ jobs:
   windows:
     needs: prepare
     # Forks publish their own builds by hand; only the canonical repo uploads here.
-    if: github.repository == 'prasanthsasikumar/openclicky'
+    if: github.repository == 'prasanthsasikumar/HiKlickey'
     runs-on: windows-latest
     strategy:
       # Both architectures upload into the same GitHub release with --merge; one at a time.
@@ -104,7 +104,7 @@ jobs:
 
       - name: Test
         if: matrix.runtime == 'win-x64'
-        run: dotnet test windows/tests/OpenClicky.Core.Tests -c Release
+        run: dotnet test windows/tests/HiKlickey.Core.Tests -c Release
 
       - name: Fetch the built-in dictation model
         shell: pwsh
@@ -112,11 +112,11 @@ jobs:
 
       - name: Publish
         run: >
-          dotnet publish windows/src/OpenClicky.Windows/OpenClicky.Windows.csproj -c Release
+          dotnet publish windows/src/HiKlickey.Windows/HiKlickey.Windows.csproj -c Release
           -r ${{ matrix.runtime }} --self-contained true -p:Version=${{ steps.version.outputs.value }}
           -o ${{ env.PUBLISH_DIR }}
 
-      # SignPath signs only OpenClicky's own binaries (artifact configuration "app"), returning the
+      # SignPath signs only HiKlickey's own binaries (artifact configuration "app"), returning the
       # whole folder with those files replaced.
       - name: Upload the unsigned app for signing
         id: unsigned-app
@@ -151,14 +151,14 @@ jobs:
           if ($LASTEXITCODE -ne 0) { Write-Warning 'no earlier release; packing a full package only' }
           exit 0
 
-      # Package id "OpenClicky.Windows", not "OpenClicky": Velopack deletes %LOCALAPPDATA%\<packId> on
-      # uninstall, and the app keeps its history and models in %LOCALAPPDATA%\OpenClicky.
+      # Package id "HiKlickey.Windows", not "HiKlickey": Velopack deletes %LOCALAPPDATA%\<packId> on
+      # uninstall, and the app keeps its history and models in %LOCALAPPDATA%\HiKlickey.
       - name: Pack
         shell: pwsh
         run: |
-          vpk pack --packId OpenClicky.Windows --packVersion ${{ steps.version.outputs.value }} `
-            --packDir '${{ env.PUBLISH_DIR }}' --mainExe OpenClicky.exe --packTitle OpenClicky --packAuthors OpenClicky `
-            --icon windows/src/OpenClicky.Windows/Assets/OpenClicky.ico --runtime ${{ matrix.runtime }} `
+          vpk pack --packId HiKlickey.Windows --packVersion ${{ steps.version.outputs.value }} `
+            --packDir '${{ env.PUBLISH_DIR }}' --mainExe HiKlickey.exe --packTitle HiKlickey --packAuthors HiKlickey `
+            --icon windows/src/HiKlickey.Windows/Assets/HiKlickey.ico --runtime ${{ matrix.runtime }} `
             --channel ${{ matrix.channel }} --shortcuts 'Desktop,StartMenuRoot' -o '${{ env.RELEASE_DIR }}'
 
       # Velopack writes Setup.exe after the app was signed, so it goes through SignPath on its own
@@ -190,7 +190,7 @@ jobs:
         run: |
           vpk upload github --repoUrl '${{ github.server_url }}/${{ github.repository }}' `
             --token '${{ secrets.GITHUB_TOKEN }}' --channel ${{ matrix.channel }} -o '${{ env.RELEASE_DIR }}' `
-            --merge --releaseName 'OpenClicky ${{ steps.version.outputs.value }}' `
+            --merge --releaseName 'HiKlickey ${{ steps.version.outputs.value }}' `
             --tag 'v${{ steps.version.outputs.value }}' --publish
 
       - name: Keep the release files with the run

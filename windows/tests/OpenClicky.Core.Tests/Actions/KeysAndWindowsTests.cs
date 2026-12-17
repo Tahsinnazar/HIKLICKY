@@ -2,10 +2,10 @@
 // tool calls parsed into actions, and what the runner says for each result.
 
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Actions;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Actions;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Tests.Actions;
+namespace HiKlickey.Core.Tests.Actions;
 
 public class KeysAndWindowsTests
 {
@@ -135,7 +135,7 @@ public class KeysAndWindowsTests
     }
 
     private static async Task<string> SayAsync(KeysExecutor executor, DesktopAction action) =>
-        (await new DesktopActionRunner(executor, "C:\\Users\\me", "C:\\Users\\me\\OpenClicky").PerformAsync(action)).SpokenSentence;
+        (await new DesktopActionRunner(executor, "C:\\Users\\me", "C:\\Users\\me\\HiKlickey").PerformAsync(action)).SpokenSentence;
 
     [Fact]
     public async Task EachResultIsSaidPlainly()

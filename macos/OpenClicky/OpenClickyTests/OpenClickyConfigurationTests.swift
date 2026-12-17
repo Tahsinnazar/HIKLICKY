@@ -1,47 +1,47 @@
 //
-//  OpenClickyConfigurationTests.swift
-//  OpenClickyTests
+//  HiKlickeyConfigurationTests.swift
+//  HiKlickeyTests
 //
 //  Bring your own key: the user's provider keys from shell.json travel as headers and reach the
-//  CLI under OpenClicky names, never as OPENAI_API_KEY.
+//  CLI under HiKlickey names, never as OPENAI_API_KEY.
 //
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
-struct OpenClickyConfigurationTests {
+struct HiKlickeyConfigurationTests {
     @Test func anOwnKeyIsEnoughForModelCallsWithNoAccount() {
-        var settings = OpenClickyShellSettings()
+        var settings = HiKlickeyShellSettings()
         settings.openaiApiKey = " sk-user "
         settings.anthropicApiKey = ""
-        #expect(OpenClickyConfiguration.usesOwnKeys(settings))
-        #expect(OpenClickyConfiguration.isConfigured(settings))
-        var anthropicOnly = OpenClickyShellSettings()
+        #expect(HiKlickeyConfiguration.usesOwnKeys(settings))
+        #expect(HiKlickeyConfiguration.isConfigured(settings))
+        var anthropicOnly = HiKlickeyShellSettings()
         anthropicOnly.anthropicApiKey = "ak-user"
-        #expect(OpenClickyConfiguration.isConfigured(anthropicOnly))
-        var signedIn = OpenClickyShellSettings()
+        #expect(HiKlickeyConfiguration.isConfigured(anthropicOnly))
+        var signedIn = HiKlickeyShellSettings()
         signedIn.token = "tok"
-        #expect(OpenClickyConfiguration.isConfigured(signedIn))
-        #expect(!OpenClickyConfiguration.usesOwnKeys(OpenClickyShellSettings()))
-        #expect(!OpenClickyConfiguration.isConfigured(OpenClickyShellSettings()))
+        #expect(HiKlickeyConfiguration.isConfigured(signedIn))
+        #expect(!HiKlickeyConfiguration.usesOwnKeys(HiKlickeyShellSettings()))
+        #expect(!HiKlickeyConfiguration.isConfigured(HiKlickeyShellSettings()))
     }
 
-    @Test func cliEnvironmentCarriesTheUserKeysUnderOpenClickyNames() {
-        var settings = OpenClickyShellSettings()
+    @Test func cliEnvironmentCarriesTheUserKeysUnderHiKlickeyNames() {
+        var settings = HiKlickeyShellSettings()
         settings.openaiApiKey = "sk-user"
         settings.token = "tok"
-        let environment = OpenClickyConfiguration.cliProcessEnvironment(from: settings)
-        #expect(environment["OPENCLICKY_OPENAI_KEY"] == "sk-user")
-        #expect(environment["OPENCLICKY_TOKEN"] == "tok")
+        let environment = HiKlickeyConfiguration.cliProcessEnvironment(from: settings)
+        #expect(environment["HiKlickey_OPENAI_KEY"] == "sk-user")
+        #expect(environment["HiKlickey_TOKEN"] == "tok")
         #expect(environment["OPENAI_API_KEY"] == nil)
-        #expect(environment["OPENCLICKY_ANTHROPIC_KEY"] == nil)
+        #expect(environment["HiKlickey_ANTHROPIC_KEY"] == nil)
     }
 
     @Test func resolvedCuaDriverBinAnExplicitSettingWins() {
-        var settings = OpenClickyShellSettings()
+        var settings = HiKlickeyShellSettings()
         settings.cuaDriverBin = " /custom/path/cua-driver "
-        let resolved = OpenClickyConfiguration.resolvedCuaDriverBin(
+        let resolved = HiKlickeyConfiguration.resolvedCuaDriverBin(
             from: settings,
             environment: ["CUA_DRIVER_BIN": "/should/be/ignored"],
             isExecutable: { _ in true }
@@ -50,9 +50,9 @@ struct OpenClickyConfigurationTests {
     }
 
     @Test func resolvedCuaDriverBinAnExplicitEmptyStringDisablesIt() {
-        var settings = OpenClickyShellSettings()
+        var settings = HiKlickeyShellSettings()
         settings.cuaDriverBin = ""
-        let resolved = OpenClickyConfiguration.resolvedCuaDriverBin(
+        let resolved = HiKlickeyConfiguration.resolvedCuaDriverBin(
             from: settings,
             environment: ["CUA_DRIVER_BIN": "/should/also/be/ignored"],
             isExecutable: { _ in true }
@@ -61,44 +61,44 @@ struct OpenClickyConfigurationTests {
     }
 
     @Test func resolvedCuaDriverBinFallsBackToTheEnvironmentThenAutoDiscovery() {
-        let settings = OpenClickyShellSettings()
+        let settings = HiKlickeyShellSettings()
         // Unset in shell.json: the environment variable wins next.
-        #expect(OpenClickyConfiguration.resolvedCuaDriverBin(
+        #expect(HiKlickeyConfiguration.resolvedCuaDriverBin(
             from: settings, environment: ["CUA_DRIVER_BIN": "/env/cua-driver"], isExecutable: { _ in true }
         ) == "/env/cua-driver")
         // Neither set: the first candidate the injected check reports executable wins, never the
         // real filesystem (this must pass whether or not CuaDriver happens to be installed here).
-        #expect(OpenClickyConfiguration.resolvedCuaDriverBin(
+        #expect(HiKlickeyConfiguration.resolvedCuaDriverBin(
             from: settings, environment: [:], isExecutable: { $0.hasSuffix("CuaDriver.app/Contents/MacOS/cua-driver") }
         ) == "/Applications/CuaDriver.app/Contents/MacOS/cua-driver")
         // Nothing found anywhere: nil.
-        #expect(OpenClickyConfiguration.resolvedCuaDriverBin(
+        #expect(HiKlickeyConfiguration.resolvedCuaDriverBin(
             from: settings, environment: [:], isExecutable: { _ in false }
         ) == nil)
     }
 
     @Test func writableRootsReachTheCLIOnlyWhenTheUserSetsThem() {
         // Unset, the agent applies its own default (the home folder); a list here overrides it.
-        #expect(OpenClickyConfiguration.cliProcessEnvironment(from: OpenClickyShellSettings())["OPENCLICKY_WRITABLE_ROOTS"] == nil)
+        #expect(HiKlickeyConfiguration.cliProcessEnvironment(from: HiKlickeyShellSettings())["HiKlickey_WRITABLE_ROOTS"] == nil)
 
-        var settings = OpenClickyShellSettings()
+        var settings = HiKlickeyShellSettings()
         settings.writableRoots = ["~/Desktop", "/Volumes/Work"]
-        let environment = OpenClickyConfiguration.cliProcessEnvironment(from: settings)
-        #expect(environment["OPENCLICKY_WRITABLE_ROOTS"] == "~/Desktop,/Volumes/Work")
+        let environment = HiKlickeyConfiguration.cliProcessEnvironment(from: settings)
+        #expect(environment["HiKlickey_WRITABLE_ROOTS"] == "~/Desktop,/Volumes/Work")
     }
 
     // MARK: - shell.json permissions
 
     /// shell.json carries the session token, refresh token, and the user's own provider keys, so a
     /// fresh write must land at 0600 (owner-only), never the OS default of 0644 (world-readable).
-    /// Exercises the pure helper against a temp directory rather than the user's real ~/.openclicky.
+    /// Exercises the pure helper against a temp directory rather than the user's real ~/.HiKlickey.
     @Test func writingSettingsProducesAnOwnerOnlyFile() throws {
         let temporaryDirectory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("openclicky-settings-test-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("HiKlickey-settings-test-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: temporaryDirectory) }
         let fileURL = temporaryDirectory.appendingPathComponent("shell.json")
 
-        try OpenClickyConfiguration.writeShellSettingsData(Data("{}".utf8), toFileAt: fileURL)
+        try HiKlickeyConfiguration.writeShellSettingsData(Data("{}".utf8), toFileAt: fileURL)
 
         let fileAttributes = try FileManager.default.attributesOfItem(atPath: fileURL.path)
         let filePermissions = fileAttributes[.posixPermissions] as? NSNumber
@@ -113,13 +113,13 @@ struct OpenClickyConfigurationTests {
     /// shell.json from before this fix: the very next write must tighten it, not just a fresh file.
     @Test func writingSettingsTightensAnExistingWorldReadableFile() throws {
         let temporaryDirectory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("openclicky-settings-test-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("HiKlickey-settings-test-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: temporaryDirectory) }
         try FileManager.default.createDirectory(at: temporaryDirectory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o755])
         let fileURL = temporaryDirectory.appendingPathComponent("shell.json")
         try FileManager.default.createFile(atPath: fileURL.path, contents: Data("{}".utf8), attributes: [.posixPermissions: 0o644])
 
-        try OpenClickyConfiguration.writeShellSettingsData(Data("{\"token\":\"tok\"}".utf8), toFileAt: fileURL)
+        try HiKlickeyConfiguration.writeShellSettingsData(Data("{\"token\":\"tok\"}".utf8), toFileAt: fileURL)
 
         let fileAttributes = try FileManager.default.attributesOfItem(atPath: fileURL.path)
         #expect((fileAttributes[.posixPermissions] as? NSNumber)?.uint16Value == 0o600)
@@ -132,7 +132,7 @@ struct OpenClickyConfigurationTests {
 
     private func temporarySettingsFile(_ contents: String) throws -> URL {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("openclicky-settings-test-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("HiKlickey-settings-test-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let fileURL = directory.appendingPathComponent("shell.json")
         try Data(contents.utf8).write(to: fileURL)
@@ -150,11 +150,11 @@ struct OpenClickyConfigurationTests {
         let fileURL = try temporarySettingsFile(original)
         defer { try? FileManager.default.removeItem(at: fileURL.deletingLastPathComponent()) }
 
-        let written = OpenClickyConfiguration.update(fileAt: fileURL) { $0.token = "new" }
+        let written = HiKlickeyConfiguration.update(fileAt: fileURL) { $0.token = "new" }
 
         #expect(!written)
         #expect(try String(contentsOf: fileURL, encoding: .utf8) == original)
-        if case .unreadable = OpenClickyConfiguration.readSettingsFile(at: fileURL) {} else {
+        if case .unreadable = HiKlickeyConfiguration.readSettingsFile(at: fileURL) {} else {
             Issue.record("a wrong-typed field must read as unreadable")
         }
     }
@@ -164,7 +164,7 @@ struct OpenClickyConfigurationTests {
         let fileURL = try temporarySettingsFile(original)
         defer { try? FileManager.default.removeItem(at: fileURL.deletingLastPathComponent()) }
 
-        #expect(!OpenClickyConfiguration.update(fileAt: fileURL) { $0.token = "new" })
+        #expect(!HiKlickeyConfiguration.update(fileAt: fileURL) { $0.token = "new" })
         #expect(try String(contentsOf: fileURL, encoding: .utf8) == original)
     }
 
@@ -174,7 +174,7 @@ struct OpenClickyConfigurationTests {
         let fileURL = try temporarySettingsFile(#"{"token":"old","sarvamKey":"sk-sarvam","futureSetting":{"depth":2},"refreshToken":"r1"}"#)
         defer { try? FileManager.default.removeItem(at: fileURL.deletingLastPathComponent()) }
 
-        let written = OpenClickyConfiguration.update(fileAt: fileURL) { settings in
+        let written = HiKlickeyConfiguration.update(fileAt: fileURL) { settings in
             settings.token = "new"
             settings.refreshToken = nil
         }
@@ -194,22 +194,22 @@ struct OpenClickyConfigurationTests {
         let fileURL = try temporarySettingsFile(#"{"token":"tok","sarvamKey":"sk-sarvam"}"#)
         defer { try? FileManager.default.removeItem(at: fileURL.deletingLastPathComponent()) }
 
-        let settings = OpenClickyConfiguration.load(fileURL: fileURL, environment: [:])
+        let settings = HiKlickeyConfiguration.load(fileURL: fileURL, environment: [:])
         #expect(settings.token == "tok")
         #expect(settings.sarvamKey == "sk-sarvam")
         #expect(settings.voiceSeconds == 5)
-        #expect(settings.backendUrl == OpenClickyConfiguration.hostedBackendURL)
+        #expect(settings.backendUrl == HiKlickeyConfiguration.hostedBackendURL)
     }
 
-    /// `BACKEND_URL=… open OpenClicky.app` is for this launch only: a sign-in or refresh must not
+    /// `BACKEND_URL=… open HiKlickey.app` is for this launch only: a sign-in or refresh must not
     /// write the override into shell.json.
     @Test func environmentOverridesAreNeverWrittenToTheFile() throws {
         let fileURL = try temporarySettingsFile(#"{"token":"old","backendUrl":"https://api.example.com"}"#)
         defer { try? FileManager.default.removeItem(at: fileURL.deletingLastPathComponent()) }
-        let environment = ["BACKEND_URL": "http://localhost:8787", "OPENCLICKY_MODEL": "local-model"]
+        let environment = ["BACKEND_URL": "http://localhost:8787", "HiKlickey_MODEL": "local-model"]
 
-        #expect(OpenClickyConfiguration.load(fileURL: fileURL, environment: environment).backendUrl == "http://localhost:8787")
-        #expect(OpenClickyConfiguration.update(fileAt: fileURL) { $0.token = "new" })
+        #expect(HiKlickeyConfiguration.load(fileURL: fileURL, environment: environment).backendUrl == "http://localhost:8787")
+        #expect(HiKlickeyConfiguration.update(fileAt: fileURL) { $0.token = "new" })
 
         let object = try jsonObject(at: fileURL)
         #expect(object["backendUrl"] as? String == "https://api.example.com")
@@ -219,11 +219,11 @@ struct OpenClickyConfigurationTests {
 
     @Test func anUpdateCreatesAMissingFile() throws {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("openclicky-settings-test-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("HiKlickey-settings-test-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let fileURL = directory.appendingPathComponent("shell.json")
 
-        #expect(OpenClickyConfiguration.update(fileAt: fileURL) { $0.token = "tok" })
-        #expect(OpenClickyConfiguration.load(fileURL: fileURL, environment: [:]).token == "tok")
+        #expect(HiKlickeyConfiguration.update(fileAt: fileURL) { $0.token = "tok" })
+        #expect(HiKlickeyConfiguration.load(fileURL: fileURL, environment: [:]).token == "tok")
     }
 }

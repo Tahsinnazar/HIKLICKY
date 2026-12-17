@@ -1,6 +1,6 @@
 //
 //  InstalledAppResolver.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The app a person named, found among the apps installed on this Mac. The fast lane's finder
 //  needs the exact "<name>.app", so "open chrome" would otherwise fail out loud with "I couldn't

@@ -1,13 +1,13 @@
 // How the pointer looks (2026-11-01): its colour and its shape, chosen in Settings → Clicky → Pointer. The pointer
 // keeps its glow and its flights whatever it looks like; only the drawing of the mark changes.
 
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Core.Pointing;
+namespace HiKlickey.Core.Pointing;
 
 public enum PointerStyle
 {
-    /// <summary>The rounded triangle OpenClicky has always had.</summary>
+    /// <summary>The rounded triangle HiKlickey has always had.</summary>
     Triangle,
     /// <summary>A classic mouse-pointer arrow.</summary>
     Arrow,
@@ -23,7 +23,7 @@ public static class PointerLook
     public const string StylePreferenceKey = "pointer.style";
     public const string DefaultColor = "red";
 
-    /// <summary>The colours on offer, by name, with the red OpenClicky has always used first.</summary>
+    /// <summary>The colours on offer, by name, with the red HiKlickey has always used first.</summary>
     public static IReadOnlyList<(string Name, string Hex, string Title)> Colors { get; } =
     [
         ("red", "#F0452B", L.T("Red")), ("blue", "#2F6BFF", L.T("Blue")), ("green", "#25A55F", L.T("Green")), ("purple", "#7C5CD6", L.T("Purple")),

@@ -1,6 +1,6 @@
 //
 //  AgentSessionsTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  What a coding agent's own session log says it is doing, when a session counts as live, and
 //  the watcher that lists them.
@@ -8,7 +8,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct AgentSessionsTests {
     func claudeLine(_ object: [String: Any]) -> String {
@@ -71,7 +71,7 @@ struct AgentSessionsTests {
         #expect(AgentSessionParser.parseCodexTail(message).activity == .writing("Here is the plan"))
         let firstPrompt = claudeLine(["type": "response_item", "payload": ["type": "message", "role": "user", "content": [["type": "input_text", "text": "make the site faster please"]]]])
         #expect(AgentSessionParser.parseCodexTail([meta, firstPrompt, call].joined(separator: "\n")).title == "make the site faster please")
-        #expect(AgentSessionParser.isOwnScratchRollout(cwd: FileManager.default.temporaryDirectory.appendingPathComponent("openclicky-plan-answers/abc").path))
+        #expect(AgentSessionParser.isOwnScratchRollout(cwd: FileManager.default.temporaryDirectory.appendingPathComponent("HiKlickey-plan-answers/abc").path))
         #expect(!AgentSessionParser.isOwnScratchRollout(cwd: "/Users/me/Code/site"))
     }
 
@@ -99,7 +99,7 @@ struct AgentSessionsTests {
         let stale = claude.appendingPathComponent("stale.jsonl")
         try assistant([["type": "thinking", "thinking": "x"]], stopReason: nil).write(to: stale, atomically: true, encoding: .utf8)
         try FileManager.default.setAttributes([.modificationDate: now.addingTimeInterval(-900)], ofItemAtPath: stale.path)
-        let scratch = FileManager.default.temporaryDirectory.appendingPathComponent("openclicky-plan-answers/x").path
+        let scratch = FileManager.default.temporaryDirectory.appendingPathComponent("HiKlickey-plan-answers/x").path
         try claudeLine(["type": "session_meta", "payload": ["cwd": scratch]]).write(to: codex.appendingPathComponent("rollout-own.jsonl"), atomically: true, encoding: .utf8)
         let site = codex.appendingPathComponent("rollout-site.jsonl")
         try claudeLine(["type": "session_meta", "payload": ["cwd": "/Users/me/site"]]).write(to: site, atomically: true, encoding: .utf8)
@@ -170,8 +170,8 @@ struct AgentSessionsTests {
         #expect(watcher.peekLine == nil)
     }
 
-    @Test func openClickysOwnScratchRunsAreNotTheUsersSessions() {
-        let scratchFolder = FileManager.default.temporaryDirectory.appendingPathComponent("openclicky-plan-answers/abc", isDirectory: true).path
+    @Test func HiKlickeysOwnScratchRunsAreNotTheUsersSessions() {
+        let scratchFolder = FileManager.default.temporaryDirectory.appendingPathComponent("HiKlickey-plan-answers/abc", isDirectory: true).path
         #expect(AgentSessionParser.isOwnScratchRollout(cwd: scratchFolder))
         #expect(!AgentSessionParser.isOwnScratchRollout(cwd: "/Users/me/Code/app"))
     }

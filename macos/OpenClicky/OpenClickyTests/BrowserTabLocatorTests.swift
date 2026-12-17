@@ -1,6 +1,6 @@
 //
 //  BrowserTabLocatorTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  "Where is the Reddit tab?": a 16 px favicon is not recognizable in a screenshot (the Realtime
 //  model, Claude and OCR all took the "reditt" menu bar item instead), so browser tabs are resolved
@@ -10,11 +10,11 @@
 import CoreGraphics
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct BrowserTabLocatorTests {
     private let tabs = [
-        BrowserTab(title: "changelog — OpenClicky", url: URL(string: "https://github.com/prasanthsasikumar/openclicky/commits")),
+        BrowserTab(title: "changelog — HiKlickey", url: URL(string: "https://github.com/prasanthsasikumar/HiKlickey/commits")),
         BrowserTab(title: "Made a small ambient music website : r/VibeCodeDevs", url: URL(string: "https://www.reddit.com/r/VibeCodeDevs/comments/1w8wc0e/")),
         BrowserTab(title: "Usage - OpenAI API", url: URL(string: "https://platform.openai.com/usage")),
         BrowserTab(title: "GitHub", url: URL(string: "https://github.com/")),

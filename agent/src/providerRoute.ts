@@ -3,7 +3,7 @@ import type { AgentConfig } from "./config.js";
 /**
  * Own keys are the primary route: a call the person has a key for goes straight to the vendor, with
  * the same request the backend's bring-your-own-key path would have sent (backend/src/proxy.ts,
- * keys.ts). The OpenClicky backend is only for a capability with no own key, on the person's account
+ * keys.ts). The HiKlickey backend is only for a capability with no own key, on the person's account
  * token, and then without the own keys: the key never leaves this Mac except to its vendor.
  */
 export const OPENAI_DIRECT_BASE = "https://api.openai.com/v1";
@@ -45,8 +45,8 @@ export function anthropicRoute(cfg: Creds, backendPath: string, extra: Record<st
 }
 
 /** What a capability with no route needs, said plainly. */
-export const needsOpenAI = "needs your own OpenAI key (OPENCLICKY_OPENAI_KEY) or an OpenClicky token (OPENCLICKY_TOKEN / --token)";
-export const needsAnthropic = "needs your own Anthropic key (OPENCLICKY_ANTHROPIC_KEY) or an OpenClicky token (OPENCLICKY_TOKEN / --token)";
+export const needsOpenAI = "needs your own OpenAI key (HiKlickey_OPENAI_KEY) or an HiKlickey token (HiKlickey_TOKEN / --token)";
+export const needsAnthropic = "needs your own Anthropic key (HiKlickey_ANTHROPIC_KEY) or an HiKlickey token (HiKlickey_TOKEN / --token)";
 
 /** The OpenAI Realtime client-secret request the backend sends (createRealtimeSession in proxy.ts). */
 export function realtimeSecretBody(opts: { voice?: string; instructions?: string; expiresInSeconds?: number }) {

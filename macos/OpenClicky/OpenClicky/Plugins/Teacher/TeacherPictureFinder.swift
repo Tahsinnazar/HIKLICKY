@@ -1,6 +1,6 @@
 //
 //  TeacherPictureFinder.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  When a lesson cannot be drawn (a neuron, the Taj Mahal, a real prism's rainbow), the Teacher
 //  shows a real picture: Wikimedia Commons first (diagrams and photos, freely licensed, no key),
@@ -20,7 +20,7 @@ struct TeacherPicture {
 
 enum TeacherPictureFinder {
     /// Wikimedia asks every client to name itself.
-    static let userAgent = "OpenClicky/\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1") (https://openclicky.org)"
+    static let userAgent = "HiKlickey/\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1") (https://HiKlickey.org)"
     static let thumbnailWidth = 900
 
     static func find(query: String, caption: String) async -> TeacherPicture? {

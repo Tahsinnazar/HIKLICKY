@@ -1,4 +1,4 @@
-"""One OpenClicky at a time, as on the Mac and Windows: two would each paste every take. The running
+"""One HiKlickey at a time, as on the Mac and Windows: two would each paste every take. The running
 one listens on an abstract Unix socket (private to this machine, gone when it exits, nothing on
 disk); a second start sends it a word ("settings") and ends, and the running one opens its Settings.
 """
@@ -17,11 +17,11 @@ def socket_address() -> str:
     # Abstract namespace (the leading NUL): per user, per display, so two people logged in at once
     # each have their own.
     display = os.environ.get("WAYLAND_DISPLAY") or os.environ.get("DISPLAY") or "none"
-    return f"\0openclicky-linux-{os.getuid()}-{display}"
+    return f"\0HiKlickey-linux-{os.getuid()}-{display}"
 
 
 def forward_to_running(request: str, address: str | None = None) -> bool:
-    """True when another OpenClicky took `request`."""
+    """True when another HiKlickey took `request`."""
     try:
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
             connection.settimeout(1.0)
@@ -59,7 +59,7 @@ def listen(on_request: Callable[[str], None], address: str | None = None) -> boo
                     continue
             on_request(request)
 
-    threading.Thread(target=serve, name="openclicky-instance", daemon=True).start()
+    threading.Thread(target=serve, name="HiKlickey-instance", daemon=True).start()
     return True
 
 

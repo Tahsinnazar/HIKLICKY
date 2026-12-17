@@ -1,6 +1,6 @@
 //
 //  SettingsDictationPage.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Settings → Dictation: everything about typing with your voice, in the order someone sets it
 //  up. The key you hold, who hears you, in which language, whether AI tidies the words, through
@@ -412,7 +412,7 @@ struct DictationCleanUpRow: View {
     var body: some View {
         let _ = shellSettingsRevision.revision
         let hasModel = DictationEngineResolver.makePolisher() != nil
-        let needsModelNote = hasModel ? "" : " Needs an AI key (Settings → Keys & Account) or a free OpenClicky account."
+        let needsModelNote = hasModel ? "" : " Needs an AI key (Settings → Keys & Account) or a free HiKlickey account."
         let tidiedOnThisMac = AppleModelTakePolisherAvailability.isAvailable(languageCode: settings.languageCode)
         let whereWordsAreTidied = tidiedOnThisMac ? "Apple Intelligence tidies your words on this Mac" : "Your words are sent online to be tidied"
         let cleanUpIsOn = Binding<Bool>(

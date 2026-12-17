@@ -1,6 +1,6 @@
 //
 //  DrawingAnswerTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  One answer drawn while it is spoken, end to end against a fake page and a fake voice: the
 //  program streams in, each line is spoken in order with its beat drawn between start and end, and
@@ -11,7 +11,7 @@
 import CoreGraphics
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 struct DrawingAnswerTests {

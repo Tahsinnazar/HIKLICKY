@@ -1,6 +1,6 @@
 //
 //  PlateDoodle.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  A small pen drawing for each kind of job, with a pastel wash behind it. The pen is a little
 //  unsteady, in the same way every time for the same card (the wobble comes from the card's id),

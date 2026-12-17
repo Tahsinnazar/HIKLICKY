@@ -1,11 +1,11 @@
 //
 //  IslandComponents.cs
-//  OpenClicky (Windows port of IslandComponents.swift)
+//  HiKlickey (Windows port of IslandComponents.swift)
 //
 //  The island's slot: what the open panel shows under its band. A component declares when it is
 //  available; the selector picks one for the moment (a live take, a working agent) or by the user's
 //  choice (a default, an order, and a flip in the capsule). Pure: the WPF views live in
-//  OpenClicky.Windows/Island (the built-ins) and OpenClicky.Windows/Plugins (the plugins), looked up
+//  HiKlickey.Windows/Island (the built-ins) and HiKlickey.Windows/Plugins (the plugins), looked up
 //  by the component's id.
 //
 //  Ported: the built-ins (home, shortcuts, transcript, agent, Teacher) and every Mac plugin (System,
@@ -13,12 +13,12 @@
 //  dashboard row of IslandHome.cs, or the shortcuts row when none of its columns is on.
 //
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Plugins;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Core.Plugins.Teacher;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Plugins;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Core.Plugins.Teacher;
 
-namespace OpenClicky.Core.Companion;
+namespace HiKlickey.Core.Companion;
 
 /// <summary>What the island knows about the moment.</summary>
 public sealed record IslandContext
@@ -117,9 +117,9 @@ public static class IslandComponentSelector
 /// <summary>The user's default component, order and switched-on plugins, in the preferences (the Mac's keys).</summary>
 public sealed class IslandComponentSettings(Preferences preferences)
 {
-    public const string DefaultKey = "openclicky.island.defaultComponent";
-    public const string OrderKey = "openclicky.island.componentOrder";
-    public const string PluginsKey = "openclicky.island.plugins";
+    public const string DefaultKey = "HiKlickey.island.defaultComponent";
+    public const string OrderKey = "HiKlickey.island.componentOrder";
+    public const string PluginsKey = "HiKlickey.island.plugins";
 
     public static IReadOnlyList<string> Keys { get; } = [DefaultKey, OrderKey, PluginsKey];
 

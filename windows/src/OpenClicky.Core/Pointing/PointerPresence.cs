@@ -1,15 +1,15 @@
 //
 //  PointerPresence.cs
-//  OpenClicky (Windows port of PointerPresence.swift)
+//  HiKlickey (Windows port of PointerPresence.swift)
 //
 //  When the Clicky pointer is on screen while it follows the mouse. Over a video the system
 //  cursor slips away once the mouse rests and comes back on a nudge; the pointer can do the same,
 //  or stay out of sight until the mouse is shaken, the way macOS finds a lost cursor.
 //
 
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Core.Pointing;
+namespace HiKlickey.Core.Pointing;
 
 public enum PointerPresence
 {
@@ -44,7 +44,7 @@ public static class PointerPresenceExtensions
     };
 }
 
-/// <summary>The pointer's default: on screen all the time while someone is learning OpenClicky, then out of sight until a
+/// <summary>The pointer's default: on screen all the time while someone is learning HiKlickey, then out of sight until a
 /// shake once they've used it a few times. Someone who picked a setting keeps it.</summary>
 public static class PointerPresenceDefault
 {

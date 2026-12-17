@@ -1,6 +1,6 @@
 //
 //  StreamedSpeech.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The free voice played as it arrives. The backend's /tts answers a stream request with raw PCM
 //  (24 kHz, signed 16-bit little-endian, mono) relayed from ElevenLabs as it is made. A piece's
@@ -208,7 +208,7 @@ nonisolated final class StreamedPCMPlayer: @unchecked Sendable {
     /// The engine is let go after this long with nothing to play, so it does not hold the output device.
     static let idleReleaseSeconds: TimeInterval = 30
 
-    private let queue = DispatchQueue(label: "org.openclicky.streamed-voice")
+    private let queue = DispatchQueue(label: "org.HiKlickey.streamed-voice")
     private var engine: AVAudioEngine?
     private var playerNode: AVAudioPlayerNode?
     private let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: StreamedPCM.sampleRate, channels: 1, interleaved: false)!

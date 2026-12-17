@@ -1,6 +1,6 @@
 //
 //  DrawingVideo.cs
-//  OpenClicky (Windows; no Swift twin yet)
+//  HiKlickey (Windows; no Swift twin yet)
 //
 //  Writes a recorded drawing as an MP4 (H.264 video, AAC sound) with Media Foundation's sink
 //  writer, which ships with Windows, through NAudio's bindings. The frames are the page's captures
@@ -17,9 +17,9 @@ using System.Runtime.InteropServices;
 using NAudio.MediaFoundation;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
-using OpenClicky.Windows.Platform;
+using HiKlickey.Windows.Platform;
 
-namespace OpenClicky.Windows.Plugins.DrawStage;
+namespace HiKlickey.Windows.Plugins.DrawStage;
 
 internal static class DrawingVideo
 {

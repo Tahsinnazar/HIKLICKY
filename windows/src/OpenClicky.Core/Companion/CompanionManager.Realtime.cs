@@ -1,6 +1,6 @@
 //
 //  CompanionManager.Realtime.cs
-//  OpenClicky (Windows port of CompanionManager.swift: the Realtime voice lane)
+//  HiKlickey (Windows port of CompanionManager.swift: the Realtime voice lane)
 //
 //  Speech-to-speech over OpenAI Realtime or Gemini Live: the session is kept warm so a press only starts audio;
 //  point_at goes through the pointing chain (browser tab → OCR snap → UI Automation → Claude) and
@@ -9,17 +9,17 @@
 //
 
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Actions;
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Plugins.Teacher;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Shortcuts;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Actions;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Plugins.Teacher;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Shortcuts;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Companion;
+namespace HiKlickey.Core.Companion;
 
 public sealed partial class CompanionManager
 {
@@ -27,7 +27,7 @@ public sealed partial class CompanionManager
     private bool didConfigureRealtimeCallbacks;
 
     /// <summary>Realtime answers: switched on, something to mint a session with, and an account kind that has it.</summary>
-    public bool UsesRealtimeVoice => IsRealtimeVoiceEnabled && OpenClickyConfiguration.IsConfigured && AccountCapabilities.Current().UsesRealtime;
+    public bool UsesRealtimeVoice => IsRealtimeVoiceEnabled && HiKlickeyConfiguration.IsConfigured && AccountCapabilities.Current().UsesRealtime;
 
     /// <summary>Settings → Voice picked another fast voice vendor: the next connection is made with it.</summary>
     public void RealtimeProviderChanged() => WarmUpRealtimeVoice();
@@ -53,7 +53,7 @@ public sealed partial class CompanionManager
             {
                 didGreetRealtime = true;
                 var languageName = ReplyLanguage.EnglishName(ReplyLanguage.CurrentCode);
-                RealtimeVoiceClient.RequestResponse($"Greet the user in {languageName} in one short sentence as OpenClicky.");
+                RealtimeVoiceClient.RequestResponse($"Greet the user in {languageName} in one short sentence as HiKlickey.");
             }
         }
         catch (Exception error)
@@ -96,7 +96,7 @@ public sealed partial class CompanionManager
             }
             else
             {
-                AppLog.Write($"talk: openclicky said ({text.Length} chars)");
+                AppLog.Write($"talk: HiKlickey said ({text.Length} chars)");
                 ShowFastVoiceCaption(text);
                 TeacherPlugin.WriteAnswerIfTheyCannotHear(text, lastQuestionWasTyped, client.LastScreenCapture);
                 RememberExchange(LastTranscript ?? "", text);
@@ -305,7 +305,7 @@ public sealed partial class CompanionManager
             ScreenElementGrounding.LocateAsync(label, text, userRequest, capture.ImageData, capture.ScreenshotWidthInPixels, capture.ScreenshotHeightInPixels),
     };
 
-    /// <summary>The caption buttons of the app in front (never OpenClicky's own window).</summary>
+    /// <summary>The caption buttons of the app in front (never HiKlickey's own window).</summary>
     private CaptionButtonLayout? FrontWindowCaptionButtons()
     {
         if (services.FrontmostApp.CurrentWithoutUrl() is not { WindowHandle: not 0 } front) return null;

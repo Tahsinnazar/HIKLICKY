@@ -1,4 +1,4 @@
-// The seams between the window and the parts of OpenClicky being ported alongside it. The Mac's
+// The seams between the window and the parts of HiKlickey being ported alongside it. The Mac's
 // pages call CompanionManager, DictationTakeController, AnswerSourceCheck, SpeechVoiceChoice,
 // KokoroVoice, ParakeetDictation, PlanCLIs and AppUpdater directly; on Windows the window gets
 // these interfaces, the integration step implements them over the real objects, and the
@@ -7,15 +7,15 @@
 
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Speech;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Speech;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Core.Settings;
+namespace HiKlickey.Core.Settings;
 
 /// <summary>
 /// The companion's own settings the window shows and changes (CompanionManager's @Published values
@@ -387,7 +387,7 @@ public sealed class DetachedSettingsServices(IProcessRunner? processes = null) :
     /// <summary>Automatic's order (SpeechVoiceChoice.automaticOrder).</summary>
     private static readonly string[] AutomaticOrder = ["server", "openai", "elevenlabs", "google", "polly", "sarvam", "gemini", "account", "kokoro", "mac"];
 
-    private bool CanSpeak(string voiceId, OpenClickyShellSettings shell, bool hasAccount)
+    private bool CanSpeak(string voiceId, HiKlickeyShellSettings shell, bool hasAccount)
     {
         static bool Has(string? key) => !string.IsNullOrWhiteSpace(key);
         return voiceId switch
@@ -408,8 +408,8 @@ public sealed class DetachedSettingsServices(IProcessRunner? processes = null) :
 
     public VoicePickerState VoicePicker(AppRegion region)
     {
-        var shell = OpenClickyConfiguration.Settings;
-        var hasAccount = OpenClickyConfiguration.HasAccountToken;
+        var shell = HiKlickeyConfiguration.Settings;
+        var hasAccount = HiKlickeyConfiguration.HasAccountToken;
         var picked = AllVoiceIds.Contains(shell.SpeechVoice) ? shell.SpeechVoice! : "automatic";
         var offered = AllVoiceIds.Where(id => id is "automatic" or "mac" or "kokoro" || id == picked || CanSpeak(id, shell, hasAccount)).ToList();
         // A picked voice that can't speak yet hands over to the free voice before this PC's (SpeechVoiceChoices.Resolve).
@@ -432,7 +432,7 @@ public sealed class DetachedSettingsServices(IProcessRunner? processes = null) :
                 "polly" => L.T("Amazon Polly, on your own key."),
                 "sarvam" => L.T("Sarvam, on your own key."),
                 "kokoro" => L.T("Kokoro, on this PC. Free, offline, nothing counted."),
-                "account" => L.T("ElevenLabs, through OpenClicky."),
+                "account" => L.T("ElevenLabs, through HiKlickey."),
                 "server" => "Your speech server. Free, private, nothing counted.",
                 _ => L.T("this PC’s voice. Free, offline, nothing counted."),
             };
@@ -448,11 +448,11 @@ public sealed class DetachedSettingsServices(IProcessRunner? processes = null) :
         };
     }
 
-    public void PickAccountVoice(AccountVoice voice) => OpenClickyConfiguration.Update(shell => AccountVoiceChoice.Apply(voice, shell));
+    public void PickAccountVoice(AccountVoice voice) => HiKlickeyConfiguration.Update(shell => AccountVoiceChoice.Apply(voice, shell));
 
     public void PickVoice(string voiceId)
     {
-        OpenClickyConfiguration.Update(shell => shell.SpeechVoice = voiceId == "automatic" ? null : voiceId);
+        HiKlickeyConfiguration.Update(shell => shell.SpeechVoice = voiceId == "automatic" ? null : voiceId);
         if (voiceId == "kokoro") Kokoro.Download();
     }
 

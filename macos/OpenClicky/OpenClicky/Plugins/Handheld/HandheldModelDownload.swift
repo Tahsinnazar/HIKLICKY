@@ -1,6 +1,6 @@
 //
 //  HandheldModelDownload.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  A device's 3D model is not in the app: megabytes that only an owner of that device would use.
 //  The Handheld page offers to download it (from this project's repository, `assets/handheld/`),
@@ -72,7 +72,7 @@ final class HandheldModelInstaller: ObservableObject {
             throw ModelDownloadError.downloadFailed("the server answered \((response as? HTTPURLResponse)?.statusCode ?? 0)")
         }
         // The system deletes its temporary file when this returns, so it is moved aside first.
-        let keptFile = FileManager.default.temporaryDirectory.appendingPathComponent("openclicky-handheld-model-\(UUID().uuidString).tmp")
+        let keptFile = FileManager.default.temporaryDirectory.appendingPathComponent("HiKlickey-handheld-model-\(UUID().uuidString).tmp")
         try FileManager.default.moveItem(at: temporaryFile, to: keptFile)
         return keptFile
     }

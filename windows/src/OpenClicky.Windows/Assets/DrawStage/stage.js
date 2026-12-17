@@ -1,4 +1,4 @@
-// OpenClicky drawing stage: the page.
+// HiKlickey drawing stage: the page.
 //
 // The app streams the model's answer here as a program (DrawStageMessages.cs: beginStream, feed, lineStarted,
 // lineEnded, finishNow, clear). Each statement runs in stage-worker.js once it is complete, and what it draws is

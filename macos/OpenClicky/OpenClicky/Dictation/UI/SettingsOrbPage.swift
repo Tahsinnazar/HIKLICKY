@@ -1,6 +1,6 @@
 //
 //  SettingsOrbPage.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Settings → The Orb: how the pill narrates a take. Show the orb; its style, theme and size;
 //  when it appears. Its sounds and haptics are dictation's, so they live on Dictation.

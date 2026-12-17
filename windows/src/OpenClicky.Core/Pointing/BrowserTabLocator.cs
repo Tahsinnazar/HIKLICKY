@@ -1,6 +1,6 @@
 //
 //  BrowserTabLocator.cs
-//  OpenClicky (Windows port of BrowserTabLocator.swift)
+//  HiKlickey (Windows port of BrowserTabLocator.swift)
 //
 //  `point_at` for browser tabs. A tab is identified by a 16 px favicon and a truncated title, which
 //  no screenshot model resolves reliably ("where is the Reddit tab" sent the Realtime model, Claude
@@ -11,7 +11,7 @@
 //  are here.
 //
 
-namespace OpenClicky.Core.Pointing;
+namespace HiKlickey.Core.Pointing;
 
 public sealed record BrowserTab(string Title, Uri? Url)
 {
@@ -27,7 +27,7 @@ public sealed record OnScreenWindow(int OwnerProcessId, ScreenRect Bounds);
 /// <summary>A running browser that has a window on screen.</summary>
 public sealed record RunningBrowser(int ProcessId, string ProcessName, bool IsActive);
 
-/// <summary>The OS side of the tab locator (OpenClicky.Windows/Platform: UI Automation + EnumWindows).</summary>
+/// <summary>The OS side of the tab locator (HiKlickey.Windows/Platform: UI Automation + EnumWindows).</summary>
 public interface IBrowserTabSource
 {
     /// <summary>Normal top-level windows currently on screen, front to back (global coordinates).</summary>

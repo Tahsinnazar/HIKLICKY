@@ -8,15 +8,15 @@ import json
 
 import pytest
 
-from openclicky_linux import accounts
-from openclicky_linux.__main__ import on_the_account
-from openclicky_linux.ask import AskError
-from openclicky_linux.config import load_settings
+from HiKlickey_linux import accounts
+from HiKlickey_linux.__main__ import on_the_account
+from HiKlickey_linux.ask import AskError
+from HiKlickey_linux.config import load_settings
 
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    monkeypatch.setenv("OPENCLICKY_HOME", str(tmp_path))
+    monkeypatch.setenv("HiKlickey_HOME", str(tmp_path))
     return tmp_path
 
 
@@ -96,7 +96,7 @@ def test_a_question_the_account_was_refused_for_is_asked_once_more_after_renewin
     def ask():
         attempts.append(1)
         if len(attempts) == 1:
-            raise AskError("the openclicky backend refused the key or token. check it in settings.", account_refused=True)
+            raise AskError("the HiKlickey backend refused the key or token. check it in settings.", account_refused=True)
         return "an answer"
     assert on_the_account(ask) == "an answer"
     assert renewals == [False, True] and len(attempts) == 2

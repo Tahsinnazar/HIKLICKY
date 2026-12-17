@@ -9,11 +9,11 @@
 // flight and the narration are the integration's: ISettingsTourPointer (the overlay) and
 // ISettingsTourNarrator (RecordedVoice).
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Core.Settings;
+namespace HiKlickey.Core.Settings;
 
 /// <summary>
 /// The overlay pointer, as the tour drives it. Rectangles are in screen DIPs of the virtual desktop
@@ -38,7 +38,7 @@ public interface ISettingsTourPointer
 
 /// <summary>
 /// The recorded narration. Wired (CompanionManager.SettingsTourPointer, RecordedVoiceTourNarrator): RecordedVoice.play(line) — the mp3s in
-/// macos/OpenClicky/OpenClicky/RecordedVoice (settings-tour-*.mp3) shipped with the Windows app.
+/// macos/HiKlickey/HiKlickey/RecordedVoice (settings-tour-*.mp3) shipped with the Windows app.
 /// </summary>
 public interface ISettingsTourNarrator
 {
@@ -133,7 +133,7 @@ public sealed record SettingsTourStep(DictationDestination Destination, string? 
 public sealed class SettingsTourController
 {
     /// <summary>Set once the tour has played (or been stopped), so it doesn't start on its own again.</summary>
-    public const string HasPlayedKey = "openclicky.settingsTourPlayed";
+    public const string HasPlayedKey = "HiKlickey.settingsTourPlayed";
 
     private readonly Preferences preferences;
     private readonly ISettingsTourPointer pointer;

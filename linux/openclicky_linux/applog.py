@@ -1,6 +1,6 @@
-"""The app's log, as the Mac app keeps ~/Library/Logs/OpenClicky/app.log: what happened and how
+"""The app's log, as the Mac app keeps ~/Library/Logs/HiKlickey/app.log: what happened and how
 long it took, so a "it didn't work" can be looked into. Never the words: no dictated text, no
-question, no answer, no key. `$XDG_STATE_HOME/openclicky/app.log` (~/.local/state/openclicky), cut
+question, no answer, no key. `$XDG_STATE_HOME/HiKlickey/app.log` (~/.local/state/HiKlickey), cut
 to its last half when it passes 2 MB at launch.
 """
 
@@ -18,7 +18,7 @@ _path: Path | None = None
 
 def log_path() -> Path:
     state_home = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state")
-    return state_home / "openclicky" / "app.log"
+    return state_home / "HiKlickey" / "app.log"
 
 
 def start() -> Path | None:
@@ -36,7 +36,7 @@ def start() -> Path | None:
     except OSError:
         return None
     _path = path
-    append("openclicky started")
+    append("HiKlickey started")
     return path
 
 

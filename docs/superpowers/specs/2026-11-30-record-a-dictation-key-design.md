@@ -5,9 +5,9 @@
 ## Why
 
 On the Mac the dictation key is one of four fixed keys: fn, Right Option, Right Command, Right
-Control (`macos/OpenClicky/OpenClicky/Dictation/DictationHotkey.swift`). Windows has five different
+Control (`macos/HiKlickey/HiKlickey/Dictation/DictationHotkey.swift`). Windows has five different
 presets: Right Ctrl, Left Ctrl, Right Alt, Right Shift, Caps Lock
-(`windows/src/OpenClicky.Core/Shortcuts/DictationHotkey.cs`); Caps Lock is already swallowed there. A user on a Gravastar external keyboard could not dictate at all. That keyboard
+(`windows/src/HiKlickey.Core/Shortcuts/DictationHotkey.cs`); Caps Lock is already swallowed there. A user on a Gravastar external keyboard could not dictate at all. That keyboard
 handles fn inside its own firmware, so macOS never sees it, and its right-hand keys may not send
 the right-side modifier codes. Anyone whose keyboard can't produce one of the four keys is locked
 out of the app's main feature.
@@ -92,7 +92,7 @@ Old settings load unchanged.
   no release, so hold-to-talk can't work. The recording sheet says so and suggests an F-key.
 - Safety: `tapDisabledByTimeout` re-enables the tap (exists). If the tap can't be created as
   active (Accessibility missing), fall back to listen-only and show "Your key also does its usual
-  job until OpenClicky has Accessibility".
+  job until HiKlickey has Accessibility".
 - Live typing's own events (`liveTypingEventMarker`) are never swallowed.
 
 ### Which keys can be recorded (my call)
@@ -137,7 +137,7 @@ and the hint pill use the label. The keyboard sketch highlights nothing for a cu
 - Live (Mac): F13 via the hardware keyboard, F5, Caps Lock, Left ⌥; an external keyboard if one is
   handy; type rapidly in TextEdit with the active tap on and confirm nothing lags or drops
   (use a test document, never the user's).
-- Windows: unit tests in OpenClicky.Core.Tests; live check by Wei or on Prasanth's PC.
+- Windows: unit tests in HiKlickey.Core.Tests; live check by Wei or on Prasanth's PC.
 
 ## Left to the builder
 

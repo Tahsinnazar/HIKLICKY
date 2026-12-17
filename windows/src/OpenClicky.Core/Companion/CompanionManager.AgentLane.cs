@@ -1,17 +1,17 @@
 //
 //  CompanionManager.AgentLane.cs
-//  OpenClicky (Windows port of CompanionManager.swift: the OpenClicky agent lane)
+//  HiKlickey (Windows port of CompanionManager.swift: the HiKlickey agent lane)
 //
-//  Hands real work to a Codex thread through the `openclicky` CLI, attaching the cursor screen,
+//  Hands real work to a Codex thread through the `HiKlickey` CLI, attaching the cursor screen,
 //  speaks the agent's final message, and fills the result card.
 //
 
-using OpenClicky.Core.Agent;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Agent;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Companion;
+namespace HiKlickey.Core.Companion;
 
 public sealed partial class CompanionManager
 {
@@ -25,7 +25,7 @@ public sealed partial class CompanionManager
     public void SubmitTextToAgent(string text, string? threadId = null, bool startsNewThread = false)
     {
         var trimmedText = text.Trim();
-        if (trimmedText.Length == 0 || !OpenClickyConfiguration.IsConfigured) return;
+        if (trimmedText.Length == 0 || !HiKlickeyConfiguration.IsConfigured) return;
         // An account has no agent: the backend would refuse it with not_on_plan, so say that plainly.
         if (!AccountCapabilities.Current().UsesAgent)
         {
@@ -48,7 +48,7 @@ public sealed partial class CompanionManager
         var screenCaptures = await CaptureScreensQuietlyAsync(cancellationToken);
         try
         {
-            await RunOpenClickyAgentLaneAsync(text, screenCaptures, cancellationToken);
+            await RunHiKlickeyAgentLaneAsync(text, screenCaptures, cancellationToken);
         }
         catch (Exception error) when (error is OperationCanceledException || cancellationToken.IsCancellationRequested)
         {
@@ -79,7 +79,7 @@ public sealed partial class CompanionManager
     }
 
     /// <summary>The agent lane in the voice path: run the thread, then speak what it said.</summary>
-    private async Task RunOpenClickyAgentLaneAsync(string transcript, IReadOnlyList<CompanionScreenCapture> screenCaptures, CancellationToken cancellationToken)
+    private async Task RunHiKlickeyAgentLaneAsync(string transcript, IReadOnlyList<CompanionScreenCapture> screenCaptures, CancellationToken cancellationToken)
     {
         var spokenText = await PerformAgentTaskAsync(transcript, screenCaptures, cancellationToken);
         if (cancellationToken.IsCancellationRequested) return;
@@ -96,7 +96,7 @@ public sealed partial class CompanionManager
         string? screenshotPath = null;
         if ((screenCaptures.FirstOrDefault(capture => capture.IsCursorScreen) ?? screenCaptures.FirstOrDefault()) is { } cursorScreenCapture)
         {
-            var path = Path.Combine(Path.GetTempPath(), $"openclicky-{Guid.NewGuid()}.jpg");
+            var path = Path.Combine(Path.GetTempPath(), $"HiKlickey-{Guid.NewGuid()}.jpg");
             try
             {
                 await File.WriteAllBytesAsync(path, cursorScreenCapture.ImageData, CancellationToken.None);
@@ -111,7 +111,7 @@ public sealed partial class CompanionManager
         AgentActivityText = "starting agent…";
         AppLog.Write($"agent: task ({transcript.Length} chars)");
         var startedAt = DateTimeOffset.UtcNow;
-        var result = await openClickyAgentClient.RunAgentAsync(
+        var result = await HiKlickeyAgentClient.RunAgentAsync(
             transcript, screenshotPath, lastAgentThreadId,
             onEvent: milestone => services.MainThread.Post(() => AgentActivityText = milestone),
             cancellationToken);
@@ -120,7 +120,7 @@ public sealed partial class CompanionManager
         if (result.ThreadId is { } threadId) lastAgentThreadId = threadId;
         LastAgentArtifacts = result.Artifacts;
         AgentActivityText = null;
-        var summary = new OpenClickyAgentResultSummary(
+        var summary = new HiKlickeyAgentResultSummary(
             result.ThreadId ?? lastAgentThreadId ?? "",
             transcript.Length > 60 ? transcript[..60] : transcript,
             result.Text.Trim(),
@@ -146,7 +146,7 @@ public sealed partial class CompanionManager
     }
 
     /// <summary>The result card (top-right) with the finished turn.</summary>
-    private void ShowAgentResult(OpenClickyAgentResultSummary summary)
+    private void ShowAgentResult(HiKlickeyAgentResultSummary summary)
     {
         AgentCard.ThreadId = summary.ThreadId;
         AgentCard.Title = summary.Title;
@@ -172,7 +172,7 @@ public sealed partial class CompanionManager
     {
         try
         {
-            var detail = await openClickyAgentClient.ReadThreadAsync(threadId);
+            var detail = await HiKlickeyAgentClient.ReadThreadAsync(threadId);
             if (AgentCard.ThreadId != threadId) return;
             AgentCard.Title = detail.Thread.Preview.Length > 60 ? detail.Thread.Preview[..60] : detail.Thread.Preview;
             AgentCard.Summary = detail.LastAgentMessage ?? "";

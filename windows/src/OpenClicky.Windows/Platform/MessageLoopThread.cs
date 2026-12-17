@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
-using static OpenClicky.Windows.Platform.NativeMethods;
+using static HiKlickey.Windows.Platform.NativeMethods;
 
-namespace OpenClicky.Windows.Platform;
+namespace HiKlickey.Windows.Platform;
 
 /// <summary>
 /// A dedicated background thread running a Win32 message loop, optionally with a message-only
@@ -64,7 +64,7 @@ internal sealed class MessageLoopThread : IDisposable
         threadId = GetCurrentThreadId();
         if (windowProcedure is not null)
         {
-            var className = "OpenClicky.MessageWindow." + Guid.NewGuid().ToString("N");
+            var className = "HiKlickey.MessageWindow." + Guid.NewGuid().ToString("N");
             var windowClass = new WNDCLASSEX
             {
                 cbSize = (uint)System.Runtime.InteropServices.Marshal.SizeOf<WNDCLASSEX>(),

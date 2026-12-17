@@ -1,16 +1,16 @@
 // Ports Dictation/AppRegion.swift: India or the rest of the world (Settings → General → Region).
-// Much of OpenClicky is built for Indian users: Sarvam, ten Indian dictation languages, seven
+// Much of HiKlickey is built for Indian users: Sarvam, ten Indian dictation languages, seven
 // Indian Clicky languages, the native-or-roman script. Outside India those are clutter, so the
 // region decides what the settings offer. It never changes what is set.
 //
 // Until someone picks, the region follows the PC: India when its region (RegionInfo, from the
 // culture) is India or its time zone is India's. The DictationLanguage extensions of the Swift
-// file live with DictationLanguage in OpenClicky.Core.Dictation.
+// file live with DictationLanguage in HiKlickey.Core.Dictation.
 
 using System.Globalization;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Core.Configuration;
+namespace HiKlickey.Core.Configuration;
 
 public enum AppRegion
 {

@@ -16,7 +16,7 @@ import path from "node:path";
  */
 export type AccessMode = "files" | "web";
 
-export const PROFILE_ID: Record<AccessMode, string> = { files: "openclicky-files", web: "openclicky-web" };
+export const PROFILE_ID: Record<AccessMode, string> = { files: "HiKlickey-files", web: "HiKlickey-web" };
 
 /** Anything that is not exactly "web" is `files`: the narrower network is the default. */
 export function parseAccess(value: string | undefined): AccessMode {
@@ -34,7 +34,7 @@ export function usesPermissionProfiles(platform: NodeJS.Platform = process.platf
 export interface ProfileVars {
   home: string;
   workspace: string;
-  /** The OpenClicky checkout or bundle: its `skills/` must stay readable. */
+  /** The HiKlickey checkout or bundle: its `skills/` must stay readable. */
   root: string;
   userSkillsDir: string;
   /** Where a `files` job may write besides the workspace. */
@@ -56,10 +56,10 @@ export function secretPaths(home: string): string[] {
     at(".config", "gcloud"),
     at(".codex", "auth.json"),
     at(".claude", ".credentials.json"),
-    // OpenClicky's own keys and session token, and their backups.
-    at(".openclicky", "shell.json*"),
-    at(".openclicky", "secrets-backup"),
-    at(".openclicky", "codex-home", "auth.json"),
+    // HiKlickey's own keys and session token, and their backups.
+    at(".HiKlickey", "shell.json*"),
+    at(".HiKlickey", "secrets-backup"),
+    at(".HiKlickey", "codex-home", "auth.json"),
     at("Library", "Keychains"),
     at("Library", "Cookies"),
     at("Library", "Application Support", "Google", "Chrome"),

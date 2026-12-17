@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Build, sign, install, and publish OpenClicky for macOS.
+# Build, sign, install, and publish HiKlickey for macOS.
 #
 #   scripts/release.sh                 # build + sign + install to /Applications (no GitHub release)
 #   scripts/release.sh --publish       # ...and tag + create a GitHub release with the zip and dmg
@@ -10,10 +10,10 @@
 #                                      # that keeps the installed app's signature (and its TCC grants)
 #
 # Signing (in priority order):
-#   OPENCLICKY_SIGN_IDENTITY  e.g. "Developer ID Application: Your Org (TEAMID)" — distribution builds
-#   default                   "Apple Development" with OPENCLICKY_TEAM_ID (runs on this Mac; other Macs
+#   HiKlickey_SIGN_IDENTITY  e.g. "Developer ID Application: Your Org (TEAMID)" — distribution builds
+#   default                   "Apple Development" with HiKlickey_TEAM_ID (runs on this Mac; other Macs
 #                             must right-click → Open, since it is not notarized)
-# Notarization (Developer ID only): set OPENCLICKY_NOTARY_PROFILE to a `xcrun notarytool store-credentials`
+# Notarization (Developer ID only): set HiKlickey_NOTARY_PROFILE to a `xcrun notarytool store-credentials`
 # profile name and the dmg/zip are notarized and stapled.
 #
 set -euo pipefail
@@ -30,16 +30,16 @@ if [[ -f "$SCRIPT_DIR/release.env" && " $* " != *" --dev "* ]]; then
 fi
 APP_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 REPO_DIR="$(cd "$APP_DIR/../.." && pwd)"
-SCHEME="OpenClicky"
-APP_NAME="OpenClicky"
+SCHEME="HiKlickey"
+APP_NAME="HiKlickey"
 BUILD_DIR="$APP_DIR/build"
 DERIVED_DATA="$BUILD_DIR/DerivedData"
 EXPORT_DIR="$BUILD_DIR/export"
-INSTALL_DIR="${OPENCLICKY_INSTALL_DIR:-/Applications}"
-TEAM_ID="${OPENCLICKY_TEAM_ID:-3U4384584Z}"
-SIGN_IDENTITY="${OPENCLICKY_SIGN_IDENTITY:-Apple Development}"
-NOTARY_PROFILE="${OPENCLICKY_NOTARY_PROFILE:-}"
-GITHUB_REPO="${OPENCLICKY_GITHUB_REPO:-prasanthsasikumar/openclicky}"
+INSTALL_DIR="${HiKlickey_INSTALL_DIR:-/Applications}"
+TEAM_ID="${HiKlickey_TEAM_ID:-3U4384584Z}"
+SIGN_IDENTITY="${HiKlickey_SIGN_IDENTITY:-Apple Development}"
+NOTARY_PROFILE="${HiKlickey_NOTARY_PROFILE:-}"
+GITHUB_REPO="${HiKlickey_GITHUB_REPO:-prasanthsasikumar/HiKlickey}"
 
 PUBLISH=0
 VERSION="$(tr -d '[:space:]' < "$APP_DIR/VERSION")"
@@ -131,14 +131,14 @@ sign_with_timestamp() {
   fi
   return 1
 }
-echo "▸ OpenClicky $VERSION (build $BUILD_NUMBER, $COMMIT) — signing as '$SIGN_IDENTITY' team $TEAM_ID"
+echo "▸ HiKlickey $VERSION (build $BUILD_NUMBER, $COMMIT) — signing as '$SIGN_IDENTITY' team $TEAM_ID"
 rm -rf "$EXPORT_DIR"
 mkdir -p "$EXPORT_DIR"
 
 # 1. Build a Release app, signed. Signing here (not in an archive/export step) keeps the script
 #    dependency-free; hardened runtime is on so a Developer ID build can be notarized as-is.
 xcodebuild \
-  -project "$APP_DIR/OpenClicky.xcodeproj" \
+  -project "$APP_DIR/HiKlickey.xcodeproj" \
   -scheme "$SCHEME" \
   -configuration Release \
   -destination 'generic/platform=macOS' \
@@ -191,7 +191,7 @@ if [[ "$SIGN_IDENTITY" == Developer\ ID* ]]; then
     "$APP_PATH/Contents/Frameworks/libonnxruntime.dylib"; do
     [[ -e "$nested" ]] && sign_with_timestamp --sign "$SIGN_IDENTITY" "$nested"
   done
-  sign_with_timestamp --entitlements "$APP_DIR/OpenClicky/OpenClicky.entitlements" --sign "$SIGN_IDENTITY" "$APP_PATH"
+  sign_with_timestamp --entitlements "$APP_DIR/HiKlickey/HiKlickey.entitlements" --sign "$SIGN_IDENTITY" "$APP_PATH"
 fi
 
 echo "▸ verifying signature"
@@ -225,10 +225,10 @@ fi
 #     missing, so a build without them is still a build.
 SPARKLE_BIN="$DERIVED_DATA/SourcePackages/artifacts/sparkle/Sparkle/bin"
 APPCAST_PATH="$EXPORT_DIR/appcast.xml"
-# The private key as a file (OPENCLICKY_SPARKLE_KEY_FILE, default scripts/sparkle-ed25519.key, made
+# The private key as a file (HiKlickey_SPARKLE_KEY_FILE, default scripts/sparkle-ed25519.key, made
 # with `generate_keys -x`): generate_appcast reading it from the keychain asks for permission in a
 # dialog, which hangs an unattended build.
-SPARKLE_KEY_FILE="${OPENCLICKY_SPARKLE_KEY_FILE:-$SCRIPT_DIR/sparkle-ed25519.key}"
+SPARKLE_KEY_FILE="${HiKlickey_SPARKLE_KEY_FILE:-$SCRIPT_DIR/sparkle-ed25519.key}"
 SPARKLE_KEY_ARGS=()
 [[ -f "$SPARKLE_KEY_FILE" ]] && SPARKLE_KEY_ARGS=(--ed-key-file "$SPARKLE_KEY_FILE")
 if [[ -x "$SPARKLE_BIN/generate_appcast" ]] && { [[ -f "$SPARKLE_KEY_FILE" ]] || "$SPARKLE_BIN/generate_keys" -p >/dev/null 2>&1; }; then
@@ -242,7 +242,7 @@ if [[ -x "$SPARKLE_BIN/generate_appcast" ]] && { [[ -f "$SPARKLE_KEY_FILE" ]] ||
   if [[ $HAVE_NOTES -eq 1 ]]; then
     node "$NOTES_SCRIPT" html "$VERSION" --platform mac > "$RELEASE_NOTES"
   else
-    printf '<html><body><h2>OpenClicky %s</h2><p>Build %s (%s).</p></body></html>\n' "$VERSION" "$BUILD_NUMBER" "$COMMIT" > "$RELEASE_NOTES"
+    printf '<html><body><h2>HiKlickey %s</h2><p>Build %s (%s).</p></body></html>\n' "$VERSION" "$BUILD_NUMBER" "$COMMIT" > "$RELEASE_NOTES"
   fi
   "$SPARKLE_BIN/generate_appcast" ${SPARKLE_KEY_ARGS[@]+"${SPARKLE_KEY_ARGS[@]}"} \
     --download-url-prefix "https://github.com/$GITHUB_REPO/releases/download/$TAG/" \
@@ -265,7 +265,7 @@ if [[ -n "$INSTALL_DIR" ]]; then
   rm -rf "$INSTALL_DIR/$APP_NAME.app"
   ditto "$APP_PATH" "$INSTALL_DIR/$APP_NAME.app"
   xattr -dr com.apple.quarantine "$INSTALL_DIR/$APP_NAME.app" 2>/dev/null || true
-  # Build products elsewhere show up in Spotlight as extra "OpenClicky" entries; keep only this one.
+  # Build products elsewhere show up in Spotlight as extra "HiKlickey" entries; keep only this one.
   echo "▸ removing stray build copies"
   bash "$SCRIPT_DIR/clean-stray-builds.sh"
 fi
@@ -274,7 +274,7 @@ fi
 if [[ $PUBLISH -eq 1 ]]; then
   echo "▸ publishing $TAG to $GITHUB_REPO"
   if ! git -C "$REPO_DIR" rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
-    git -C "$REPO_DIR" tag -a "$TAG" -m "OpenClicky $VERSION"
+    git -C "$REPO_DIR" tag -a "$TAG" -m "HiKlickey $VERSION"
     git -C "$REPO_DIR" push -q origin "$TAG"
   fi
   # The page lists what's new by platform and a downloads table. Only the Mac is attached here; the
@@ -297,14 +297,14 @@ if [[ $PUBLISH -eq 1 ]]; then
     gh release upload "$TAG" "${RELEASE_ASSETS[@]}" --repo "$GITHUB_REPO" --clobber
     [[ -n "$APPCAST_PATH" ]] && gh release edit "$TAG" --repo "$GITHUB_REPO" --latest >/dev/null
   else
-    gh release create "$TAG" "${RELEASE_ASSETS[@]}" --repo "$GITHUB_REPO" "$LATEST_FLAG" --title "OpenClicky $VERSION" --notes-file "$NOTES_FILE"
+    gh release create "$TAG" "${RELEASE_ASSETS[@]}" --repo "$GITHUB_REPO" "$LATEST_FLAG" --title "HiKlickey $VERSION" --notes-file "$NOTES_FILE"
   fi
   [[ -z "$APPCAST_PATH" ]] && echo "▸ WARNING: no appcast.xml attached, so $TAG was NOT made latest; Macs keep the previous release"
   GITHUB_REPOSITORY="$GITHUB_REPO" "$REPO_DIR/scripts/keep-mac-latest.sh" --check || echo "▸ WARNING: the Mac update feed is broken; run scripts/keep-mac-latest.sh"
   gh release view "$TAG" --repo "$GITHUB_REPO" --json url --jq .url
   # The Homebrew cask (flowsxr/homebrew-tap) installs and checks the new dmg, then bumps
   # itself; this only starts it now instead of at its next six-hourly run.
-  gh workflow run bump-openclicky.yml --repo flowsxr/homebrew-tap >/dev/null 2>&1 \
+  gh workflow run bump-HiKlickey.yml --repo flowsxr/homebrew-tap >/dev/null 2>&1 \
     && echo "▸ Homebrew cask update started" \
     || echo "▸ Homebrew cask update not started; it runs on its own within six hours"
 fi

@@ -2,11 +2,11 @@
 // its voices are labelled, the rate and the picked voice it renders with, and that the setting
 // survives a round trip through shell.json's encoding.
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Tests.Speech;
+namespace HiKlickey.Core.Tests.Speech;
 
 public class SystemVoiceTests
 {
@@ -35,7 +35,7 @@ public class SystemVoiceTests
     [Fact]
     public void OnlyMacMeansThisPCsVoice()
     {
-        var settings = new OpenClickyShellSettings();
+        var settings = new HiKlickeyShellSettings();
         Assert.False(SystemVoice.IsChosen(settings));
         settings.SpeechVoice = "cloud";
         Assert.False(SystemVoice.IsChosen(settings));
@@ -65,7 +65,7 @@ public class SystemVoiceTests
     public async Task AudioIsRenderedWithThePickedVoiceAndTheRate()
     {
         var fake = new FakeSystemVoice();
-        var settings = new OpenClickyShellSettings { MacVoiceIdentifier = "libby" };
+        var settings = new HiKlickeyShellSettings { MacVoiceIdentifier = "libby" };
         var audio = await new SystemVoice(fake).AudioAsync("hello", settings, "en");
         Assert.Equal([1, 2, 3], audio);
         Assert.Equal(("hello", "en", "libby", 0.92), fake.LastRender);
@@ -75,8 +75,8 @@ public class SystemVoiceTests
     [Fact]
     public void TheVoiceChoiceRoundTripsThroughShellJSON()
     {
-        var settings = new OpenClickyShellSettings { SpeechVoice = "mac", MacVoiceIdentifier = "MSTTS_V110_enUS_AriaM" };
-        var decoded = OpenClickyShellSettings.Decode(settings.Encode());
+        var settings = new HiKlickeyShellSettings { SpeechVoice = "mac", MacVoiceIdentifier = "MSTTS_V110_enUS_AriaM" };
+        var decoded = HiKlickeyShellSettings.Decode(settings.Encode());
         Assert.Equal("mac", decoded.SpeechVoice);
         Assert.Equal("MSTTS_V110_enUS_AriaM", decoded.MacVoiceIdentifier);
     }

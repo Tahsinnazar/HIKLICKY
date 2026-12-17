@@ -1,6 +1,6 @@
 //
 //  CompanionManager.Teacher.cs
-//  OpenClicky (Windows port of CompanionManager.swift: the Teacher plugin's hooks)
+//  HiKlickey (Windows port of CompanionManager.swift: the Teacher plugin's hooks)
 //
 //  What the companion does for the Teacher plugin (Core/Plugins/Teacher): the pointer flies to
 //  each label as it is written, the board is cleared by esc and by every new question, a typed
@@ -10,11 +10,11 @@
 //  themselves (AskLane, Realtime).
 //
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Plugins.Teacher;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Plugins.Teacher;
 
-namespace OpenClicky.Core.Companion;
+namespace HiKlickey.Core.Companion;
 
 public sealed partial class CompanionManager
 {
@@ -45,12 +45,12 @@ public sealed partial class CompanionManager
         Plugins.DrawStage.DrawStageController.Shared.CloseRequested += () => services.MainThread.Post(CloseDrawing);
         // A quiz on the drawing: its Quiz me button (shown unless Settings turns quizzes off), and the lines a quiz says.
         Plugins.DrawStage.DrawStageController.Shared.OffersQuiz = () =>
-            Plugins.DrawStage.DrawStageLesson.QuizFrom(OpenClickyConfiguration.Settings.DrawingQuiz) != Plugins.DrawStage.DrawingQuiz.Off;
+            Plugins.DrawStage.DrawStageLesson.QuizFrom(HiKlickeyConfiguration.Settings.DrawingQuiz) != Plugins.DrawStage.DrawingQuiz.Off;
         Plugins.DrawStage.DrawStageController.Shared.QuizRequested += () => services.MainThread.Post(AskForQuiz);
         Plugins.DrawStage.DrawStageController.Shared.SayRequested += line => services.MainThread.Post(() => SayQuizLine(line));
         // 3D pieces a drawing asks for (f.piece), made by the maker Settings picks, the drawing model when it fails.
-        var pieceWorkshop = new Plugins.DrawStage.PieceWorkshop(() => Plugins.DrawStage.PieceMakers.For(Configuration.OpenClickyConfiguration.Settings,
-            Plugins.DrawStage.DrawStageLesson.WriterFor(Configuration.OpenClickyConfiguration.Settings, claudeAPI),
+        var pieceWorkshop = new Plugins.DrawStage.PieceWorkshop(() => Plugins.DrawStage.PieceMakers.For(Configuration.HiKlickeyConfiguration.Settings,
+            Plugins.DrawStage.DrawStageLesson.WriterFor(Configuration.HiKlickeyConfiguration.Settings, claudeAPI),
             () => Providers.ProviderRouter.CurrentCredentials().OpenAIKey));
         Plugins.DrawStage.DrawStageController.Shared.MakePiece = pieceWorkshop.MakeAsync;
         teacherSwitchObservation = preferences.Observe(TeacherPlugin.LessonsKey, () => services.MainThread.Post(TeacherSwitchMayHaveChanged));

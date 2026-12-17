@@ -1,6 +1,6 @@
 //
 //  AppleModelTakePolisher.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Clean-up on Apple's on-device model (Foundation Models, macOS 26 with Apple Intelligence on):
 //  free, no key, nothing leaves the Mac, and nothing added to the app's download. Tried before

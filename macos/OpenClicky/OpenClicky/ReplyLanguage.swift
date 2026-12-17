@@ -1,8 +1,8 @@
 //
 //  ReplyLanguage.swift
-//  OpenClicky
+//  HiKlickey
 //
-//  The one language OpenClicky speaks, from `language` in ~/.openclicky/shell.json (Settings →
+//  The one language HiKlickey speaks, from `language` in ~/.HiKlickey/shell.json (Settings →
 //  Voice → Language), English until another is chosen.
 //
 //  The Realtime prompt used to say "Speak English unless the user speaks another language", and
@@ -44,7 +44,7 @@ enum ReplyLanguage {
     /// The configured language as an ISO-639-1 code, which is what the transcription models take:
     /// "en-US" in shell.json is sent as "en".
     static var currentCode: String {
-        normalizedCode(OpenClickyConfiguration.settings.language)
+        normalizedCode(HiKlickeyConfiguration.settings.language)
     }
 
     nonisolated static func normalizedCode(_ configured: String?) -> String {
@@ -66,7 +66,7 @@ enum ReplyLanguage {
         return """
         Always speak and write in \(name). Every reply is in \(name): whatever language the user \
         seems to use, whatever language the transcript shows, and whatever language any earlier \
-        reply in this conversation was in. Only the user changes this, in OpenClicky's settings. \
+        reply in this conversation was in. Only the user changes this, in HiKlickey's settings. \
         If a turn is silent, only noise, or too short to make out, do not invent what was said: \
         say in \(name) that you did not catch that and ask them to say it again.
         """

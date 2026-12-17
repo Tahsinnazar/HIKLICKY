@@ -1,6 +1,6 @@
 //
 //  PlanCLIs.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The two command-line tools a person may already pay for through a plan rather than a key: the
 //  Claude Code CLI (`claude`, a Claude plan) and Codex (`codex`, a ChatGPT plan). This file finds
@@ -255,12 +255,12 @@ nonisolated enum PlanCLIs {
     // MARK: the environment a plan CLI runs in
 
     /// Environment variables that would make the CLI bill something other than the person's plan,
-    /// or that mark a nested Claude Code session (present when OpenClicky itself was started from a
+    /// or that mark a nested Claude Code session (present when HiKlickey itself was started from a
     /// terminal inside Claude Code) and would make `claude -p` talk to the outer session.
     static let environmentVariablesRemovedForPlanCLIs: [String] = [
         // An API key in the environment wins over the plan's sign-in in both CLIs.
         "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "OPENAI_API_KEY",
-        // Codex must use the person's own login (~/.codex), never OpenClicky's agent home.
+        // Codex must use the person's own login (~/.codex), never HiKlickey's agent home.
         "CODEX_HOME",
         "CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_CHILD_SESSION",
         "CLAUDE_CODE_SESSION_ATTENDED", "CLAUDE_CODE_MESSAGING_SOCKET", "CLAUDE_CODE_MESSAGING_TOKEN",
@@ -295,7 +295,7 @@ nonisolated enum PlanCLIs {
     /// home or ~/Documents. The caller removes it afterwards.
     static func makeScratchWorkingDirectory() throws -> URL {
         let scratchDirectory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("openclicky-plan-answers", isDirectory: true)
+            .appendingPathComponent("HiKlickey-plan-answers", isDirectory: true)
             .appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: scratchDirectory, withIntermediateDirectories: true)
         return scratchDirectory

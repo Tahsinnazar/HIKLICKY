@@ -4,13 +4,13 @@
 // browser's own keys do the rest. The pure parts are Core/Actions/BrowserControl.cs.
 
 using System.Windows.Automation;
-using OpenClicky.Core.Actions;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Pointing;
-using static OpenClicky.Windows.Platform.NativeMethods;
+using HiKlickey.Core.Actions;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Pointing;
+using static HiKlickey.Windows.Platform.NativeMethods;
 
-namespace OpenClicky.Windows.Platform;
+namespace HiKlickey.Windows.Platform;
 
 public sealed partial class DesktopActionExecutor
 {

@@ -1,6 +1,6 @@
 //
 //  CompanionPlatform.cs
-//  OpenClicky (Windows)
+//  HiKlickey (Windows)
 //
 //  What CompanionManager needs from outside Core: the OS services (Core/Platform interfaces the
 //  Windows exe implements), the shortcut source (GlobalPushToTalkShortcutMonitor's publishers),
@@ -8,15 +8,15 @@
 //  button on screen, quit). On the Mac CompanionManager reached all of these directly.
 //
 
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Core.Settings;
-using OpenClicky.Core.Shortcuts;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Core.Settings;
+using HiKlickey.Core.Shortcuts;
 
-namespace OpenClicky.Core.Companion;
+namespace HiKlickey.Core.Companion;
 
 /// <summary>
 /// The global shortcuts as GlobalPushToTalkShortcutMonitor publishes them: talk (Ctrl + Win)
@@ -51,7 +51,7 @@ public interface ICompanionShortcutSource
 /// <summary>What only the app's windows can do for the companion.</summary>
 public interface ICompanionHost
 {
-    /// <summary>OpenClicky's one window at a section or a settings page (a settings page wins).</summary>
+    /// <summary>HiKlickey's one window at a section or a settings page (a settings page wins).</summary>
     void ShowDictationWindow(DictationSection? section, DictationSettingsPage? settingsPage);
 
     /// <summary>Opens the window at General and plays the Settings tour.</summary>

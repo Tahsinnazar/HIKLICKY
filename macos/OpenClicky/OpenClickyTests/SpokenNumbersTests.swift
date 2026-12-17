@@ -1,9 +1,9 @@
 //
 //  SpokenNumbersTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 
-@testable import OpenClicky
+@testable import HiKlickey
 import Testing
 
 struct SpokenNumbersTests {

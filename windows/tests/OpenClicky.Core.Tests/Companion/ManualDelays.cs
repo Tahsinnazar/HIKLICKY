@@ -1,4 +1,4 @@
-namespace OpenClicky.Core.Tests.Companion;
+namespace HiKlickey.Core.Tests.Companion;
 
 /// <summary>A clock for the models' timers: delays finish only when the test advances time.</summary>
 internal sealed class ManualDelays

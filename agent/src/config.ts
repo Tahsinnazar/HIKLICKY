@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { parseAccess, type AccessMode } from "./access.js";
 
 export interface AgentConfig {
-  /** OpenClicky backend base URL (no trailing slash). */
+  /** HiKlickey backend base URL (no trailing slash). */
   backendUrl: string;
   /** Supabase JWT or exchanged session token presented to the backend. */
   token?: string;
@@ -90,32 +90,32 @@ function resolveCuaDriverBin(configured: string | undefined, home: string): stri
 export function resolveConfig(flags: Partial<AgentConfig> = {}, env: NodeJS.ProcessEnv = process.env): AgentConfig {
   const home = env.HOME ?? os.homedir();
   return {
-    backendUrl: stripSlash(flags.backendUrl ?? env.OPENCLICKY_BACKEND_URL ?? env.BACKEND_URL ?? "https://api.openclicky.org"),
-    token: flags.token ?? env.OPENCLICKY_TOKEN ?? undefined,
-    codexHome: flags.codexHome ?? env.OPENCLICKY_CODEX_HOME ?? path.join(home, ".openclicky", "codex-home"),
-    codexBin: flags.codexBin ?? env.OPENCLICKY_CODEX_BIN ?? "codex",
-    workspace: path.resolve(flags.workspace ?? env.OPENCLICKY_WORKSPACE ?? process.cwd()),
+    backendUrl: stripSlash(flags.backendUrl ?? env.HiKlickey_BACKEND_URL ?? env.BACKEND_URL ?? "https://api.HiKlickey.org"),
+    token: flags.token ?? env.HiKlickey_TOKEN ?? undefined,
+    codexHome: flags.codexHome ?? env.HiKlickey_CODEX_HOME ?? path.join(home, ".HiKlickey", "codex-home"),
+    codexBin: flags.codexBin ?? env.HiKlickey_CODEX_BIN ?? "codex",
+    workspace: path.resolve(flags.workspace ?? env.HiKlickey_WORKSPACE ?? process.cwd()),
     // The whole home folder by default: an assistant asked to "make a folder on the Desktop" or
     // "save this to Downloads" has to be able to write there, and a workspace-only sandbox refuses
     // silently (it cannot ask to escalate — the headless runs use approvalPolicy "never").
-    // `OPENCLICKY_WRITABLE_ROOTS` (comma-separated, `~` allowed) narrows or widens it; empty means
+    // `HiKlickey_WRITABLE_ROOTS` (comma-separated, `~` allowed) narrows or widens it; empty means
     // the workspace only.
-    writableRoots: flags.writableRoots ?? parseWritableRoots(env.OPENCLICKY_WRITABLE_ROOTS, home),
+    writableRoots: flags.writableRoots ?? parseWritableRoots(env.HiKlickey_WRITABLE_ROOTS, home),
     home,
-    access: flags.access ?? parseAccess(env.OPENCLICKY_ACCESS),
-    model: flags.model ?? env.OPENCLICKY_MODEL ?? undefined,
+    access: flags.access ?? parseAccess(env.HiKlickey_ACCESS),
+    model: flags.model ?? env.HiKlickey_MODEL ?? undefined,
     root: flags.root ?? repoRoot(),
-    verbose: flags.verbose ?? env.OPENCLICKY_VERBOSE === "1",
+    verbose: flags.verbose ?? env.HiKlickey_VERBOSE === "1",
     composioMcpUrl: flags.composioMcpUrl ?? env.COMPOSIO_MCP_URL ?? undefined,
     composioApiKey: flags.composioApiKey ?? env.COMPOSIO_API_KEY ?? undefined,
     cuaDriverBin: flags.cuaDriverBin ?? resolveCuaDriverBin(env.CUA_DRIVER_BIN, home),
-    ffmpegBin: flags.ffmpegBin ?? env.OPENCLICKY_FFMPEG_BIN ?? "ffmpeg",
-    userSkillsDir: path.resolve(flags.userSkillsDir ?? env.OPENCLICKY_USER_SKILLS_DIR ?? path.join(home, ".openclicky", "skills")),
-    openaiApiKey: flags.openaiApiKey ?? env.OPENCLICKY_OPENAI_KEY ?? undefined,
-    anthropicApiKey: flags.anthropicApiKey ?? env.OPENCLICKY_ANTHROPIC_KEY ?? undefined,
+    ffmpegBin: flags.ffmpegBin ?? env.HiKlickey_FFMPEG_BIN ?? "ffmpeg",
+    userSkillsDir: path.resolve(flags.userSkillsDir ?? env.HiKlickey_USER_SKILLS_DIR ?? path.join(home, ".HiKlickey", "skills")),
+    openaiApiKey: flags.openaiApiKey ?? env.HiKlickey_OPENAI_KEY ?? undefined,
+    anthropicApiKey: flags.anthropicApiKey ?? env.HiKlickey_ANTHROPIC_KEY ?? undefined,
     // 10 minutes by default (see codex.ts DEFAULT_RUN_TIMEOUT_MS): long enough for any real agent
     // task, short enough that a Codex bug which never emits a terminal event can't hang forever.
-    runTimeoutMs: flags.runTimeoutMs ?? parsePositiveInt(env.OPENCLICKY_RUN_TIMEOUT_MS) ?? 10 * 60 * 1000,
+    runTimeoutMs: flags.runTimeoutMs ?? parsePositiveInt(env.HiKlickey_RUN_TIMEOUT_MS) ?? 10 * 60 * 1000,
   };
 }
 

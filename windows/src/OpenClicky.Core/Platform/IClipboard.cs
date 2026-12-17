@@ -1,4 +1,4 @@
-namespace OpenClicky.Core.Platform;
+namespace HiKlickey.Core.Platform;
 
 /// <summary>One clipboard format's bytes (HGLOBAL-backed formats only; GDI handle formats are not copied).</summary>
 public sealed record ClipboardFormatData(uint FormatId, string? FormatName, byte[] Data);

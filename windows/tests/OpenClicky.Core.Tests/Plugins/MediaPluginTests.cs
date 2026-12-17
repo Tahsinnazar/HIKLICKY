@@ -1,11 +1,11 @@
 // Ports MediaPluginTests.swift: where the track is now, the clock, the app's name, the peek line, and a store that
 // follows the source, fetches artwork once per track, forwards commands and asks only while the plugin is on.
 
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Plugins;
-using OpenClicky.Core.Plugins.Media;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Plugins;
+using HiKlickey.Core.Plugins.Media;
 
-namespace OpenClicky.Core.Tests.Plugins;
+namespace HiKlickey.Core.Tests.Plugins;
 
 public class MediaPluginTests
 {

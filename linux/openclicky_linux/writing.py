@@ -4,7 +4,7 @@ accessibility (`accessibility.py`) when the question is asked, so the model gets
 The ask lane then offers the `write_in_place` tool, and its text replaces the old text straight away
 (ctrl+z undoes it), but only if the same box still holds the same text: a reply that arrives after
 the person moved on is spoken, never pasted somewhere new. The original is left on the clipboard.
-Password boxes and OpenClicky's own windows are never targets.
+Password boxes and HiKlickey's own windows are never targets.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ SELECTION, WHOLE_FIELD = "selection", "wholeField"
 
 PROMPT_INSTRUCTION = ("writing in place: when the user asks you to rephrase, rewrite, shorten, fix or translate the text quoted as "
                       "highlighted or in their text box, call write_in_place with the complete new text, and say only a few words about "
-                      "what you changed (for example \"made it warmer and shorter.\"). openclicky puts it in their email and tells them "
+                      "what you changed (for example \"made it warmer and shorter.\"). HiKlickey puts it in their email and tells them "
                       "how to undo it. never read the new text out.")
 NO_TARGET_PROMPT_INSTRUCTION = ("writing in place: no text to write over was found this time. if the user asks you to rephrase, rewrite, "
                                 "shorten, fix or translate text that was not quoted to you as highlighted or in their text box, do not read "
@@ -26,7 +26,7 @@ NO_TARGET_PROMPT_INSTRUCTION = ("writing in place: no text to write over was fou
 # Without the desktop's accessibility no box can be read at all: highlighting would not help.
 NO_ACCESSIBILITY_PROMPT_INSTRUCTION = ("writing in place: text boxes cannot be read on this computer. if the user asks you to rephrase, "
                                        "rewrite, shorten, fix or translate text in a text box, do not read a new version out: tell them "
-                                       "in one sentence that openclicky can write it in for them once \"read text boxes\" is on, in "
+                                       "in one sentence that HiKlickey can write it in for them once \"read text boxes\" is on, in "
                                        "settings, privacy.")
 
 REPLACED = "it's in place. press ctrl z if you want yours back."

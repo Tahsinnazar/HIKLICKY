@@ -1,6 +1,6 @@
 //
 //  HUDPlacement.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Where the island lives: hanging from the notch (the default), tucked against the left or right
 //  edge of the screen as a drawer, or nowhere at all while idle (shortcuts only: the busy strip,
@@ -15,7 +15,7 @@ enum HUDPlacement: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    static let defaultsKey = "openclicky.hudPlacement"
+    static let defaultsKey = "HiKlickey.hudPlacement"
 
     static var stored: HUDPlacement {
         UserDefaults.standard.string(forKey: defaultsKey).flatMap(HUDPlacement.init(rawValue:)) ?? .notch

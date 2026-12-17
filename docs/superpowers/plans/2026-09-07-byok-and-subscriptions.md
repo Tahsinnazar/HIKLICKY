@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Let any OpenClicky user either send their own provider keys with each request (no metering, they pay OpenAI/Anthropic) or use OpenClicky's keys under a monthly credit plan sold through Stripe, with the backend as the single door for both.
+**Goal:** Let any HiKlickey user either send their own provider keys with each request (no metering, they pay OpenAI/Anthropic) or use HiKlickey's keys under a monthly credit plan sold through Stripe, with the backend as the single door for both.
 
-**Architecture:** The backend keeps holding OpenClicky's keys. A request that carries `x-openclicky-openai-key` (and optionally `x-openclicky-anthropic-key`) is a BYOK request: the key is used for that request and never stored, and nothing is metered. A request without the header uses OpenClicky's keys and passes through a billing gate: look up the user's plan in Supabase (`oc_subscriptions`, `oc_plans`), refuse with 402 when the month's credits are spent, proxy, then record an `oc_usage_events` row with token counts parsed from the upstream response. Stripe Checkout sells plans; a Stripe webhook keeps `oc_subscriptions` current. The CLI forwards the user's keys as headers (Codex via `env_http_headers`), and the Mac app reads them from `~/.openclicky/shell.json`.
+**Architecture:** The backend keeps holding HiKlickey's keys. A request that carries `x-HiKlickey-openai-key` (and optionally `x-HiKlickey-anthropic-key`) is a BYOK request: the key is used for that request and never stored, and nothing is metered. A request without the header uses HiKlickey's keys and passes through a billing gate: look up the user's plan in Supabase (`oc_subscriptions`, `oc_plans`), refuse with 402 when the month's credits are spent, proxy, then record an `oc_usage_events` row with token counts parsed from the upstream response. Stripe Checkout sells plans; a Stripe webhook keeps `oc_subscriptions` current. The CLI forwards the user's keys as headers (Codex via `env_http_headers`), and the Mac app reads them from `~/.HiKlickey/shell.json`.
 
 **Tech Stack:** Hono backend (Node + Cloudflare Workers), Supabase self-hosted at `https://db.flowsxr.com` via PostgREST over `fetch`, Stripe REST API over `fetch` (no SDK), vitest, TypeScript CLI, Swift app.
 
@@ -15,12 +15,12 @@
 - Backend code must run unchanged on Node and Cloudflare Workers: `fetch`, WebCrypto, no Node-only modules in `backend/src` except in `node.ts`.
 - Provider keys never appear in logs, usage rows, or error messages.
 - A backend with no `SUPABASE_SERVICE_KEY` configured behaves exactly as today (no billing gate, no metering), so self-hosters are unaffected.
-- Header names: `x-openclicky-openai-key`, `x-openclicky-anthropic-key` (lowercase in code; HTTP headers are case-insensitive).
+- Header names: `x-HiKlickey-openai-key`, `x-HiKlickey-anthropic-key` (lowercase in code; HTTP headers are case-insensitive).
 - Table names are prefixed `oc_` in the `public` schema of the shared Supabase (SUPABASE.md option A).
 - Credit costs are constants in `backend/src/billing.ts` (see Task 3) and may be tuned later; plan allowances live in `oc_plans` rows.
 - Codex 0.152.1 is the agent runtime; it supports `env_http_headers` on `[model_providers.*]` (verified by inspecting the binary).
-- Another Claude session is editing `CompanionManager.swift`, `RealtimeVoiceClient.swift`, `NotchHUDPanels.swift`, and `OpenClickyApp.swift`; app-side tasks touch only `OpenClickyConfiguration.swift` and new files, plus a 3-line insertion in `NotchHUDPanels.swift` done last.
-- Tests: `npm test -w backend` (vitest), `npm test -w agent` (vitest), Swift via `xcodebuild build-for-testing` / `test-without-building -only-testing:OpenClickyTests CODE_SIGNING_ALLOWED=NO` in `macos/OpenClicky`.
+- Another Claude session is editing `CompanionManager.swift`, `RealtimeVoiceClient.swift`, `NotchHUDPanels.swift`, and `HiKlickeyApp.swift`; app-side tasks touch only `HiKlickeyConfiguration.swift` and new files, plus a 3-line insertion in `NotchHUDPanels.swift` done last.
+- Tests: `npm test -w backend` (vitest), `npm test -w agent` (vitest), Swift via `xcodebuild build-for-testing` / `test-without-building -only-testing:HiKlickeyTests CODE_SIGNING_ALLOWED=NO` in `macos/HiKlickey`.
 - Commit after every task; messages follow the repo's `feat(area): ...` / `fix(area): ...` style with the Claude co-author trailer.
 
 ---
@@ -41,10 +41,10 @@
 | `backend/test/keys.test.ts`, `billing.test.ts`, `stripe.test.ts` (new), `app.test.ts` | Tests. |
 | `agent/src/config.ts`, `agent/src/backendHeaders.ts` (new), `ask.ts`, `gate.ts`, `audio.ts`, `realtime.ts`, `cli.ts`, `codex.ts` | Forward BYOK keys. |
 | `config/codex-config.toml` | `env_http_headers` on the provider. |
-| `macos/OpenClicky/OpenClicky/OpenClickyConfiguration.swift` | `openaiApiKey` / `anthropicApiKey` settings, headers, CLI env. |
-| `macos/OpenClicky/OpenClicky/BillingStatus.swift` (new) | Fetches `/billing/me`; the Settings "Account" section view. |
-| `macos/OpenClicky/OpenClicky/NotchHUDPanels.swift` | Insert the Account section (3 lines). |
-| `README.md`, `macos/OpenClicky/AGENTS.md` | Docs. |
+| `macos/HiKlickey/HiKlickey/HiKlickeyConfiguration.swift` | `openaiApiKey` / `anthropicApiKey` settings, headers, CLI env. |
+| `macos/HiKlickey/HiKlickey/BillingStatus.swift` (new) | Fetches `/billing/me`; the Settings "Account" section view. |
+| `macos/HiKlickey/HiKlickey/NotchHUDPanels.swift` | Insert the Account section (3 lines). |
+| `README.md`, `macos/HiKlickey/AGENTS.md` | Docs. |
 
 ---
 
@@ -58,8 +58,8 @@
 **Interfaces:**
 - Produces:
   ```ts
-  export const OPENAI_KEY_HEADER = "x-openclicky-openai-key";
-  export const ANTHROPIC_KEY_HEADER = "x-openclicky-anthropic-key";
+  export const OPENAI_KEY_HEADER = "x-HiKlickey-openai-key";
+  export const ANTHROPIC_KEY_HEADER = "x-HiKlickey-anthropic-key";
   export interface ProviderKeys {
     /** True when the request brought its own OpenAI key: use it, meter nothing. */
     byok: boolean;
@@ -156,8 +156,8 @@ Expected: FAIL, cannot find module `../src/keys.js`.
 ```ts
 import type { Env } from "./env.js";
 
-export const OPENAI_KEY_HEADER = "x-openclicky-openai-key";
-export const ANTHROPIC_KEY_HEADER = "x-openclicky-anthropic-key";
+export const OPENAI_KEY_HEADER = "x-HiKlickey-openai-key";
+export const ANTHROPIC_KEY_HEADER = "x-HiKlickey-anthropic-key";
 
 export interface ProviderKeys {
   /** True when the request brought its own OpenAI key: use it, meter nothing. */
@@ -241,7 +241,7 @@ Append to `backend/test/app.test.ts` inside `describe("app")`:
     const token = await jwt();
     const r = await app.request(
       "/v1/chat/completions",
-      { ...json({ model: "default", messages: [], stream: true }, token), headers: { ...json({}, token).headers, "x-openclicky-openai-key": "sk-user" } },
+      { ...json({ model: "default", messages: [], stream: true }, token), headers: { ...json({}, token).headers, "x-HiKlickey-openai-key": "sk-user" } },
       { ...env, OPENAI_BASE_URL: upstreamUrl + "/wrong", BYOK_OPENAI_BASE_URL: upstreamUrl + "/v1" },
     );
     expect(r.status).toBe(200);
@@ -256,7 +256,7 @@ Append to `backend/test/app.test.ts` inside `describe("app")`:
     const token = await jwt();
     const r = await app.request(
       "/agent/realtime/session",
-      { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json", "x-openclicky-openai-key": "sk-user" }, body: "{}" },
+      { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json", "x-HiKlickey-openai-key": "sk-user" }, body: "{}" },
       { ...env, BYOK_OPENAI_BASE_URL: upstreamUrl + "/v1" },
     );
     expect(r.status).toBe(200);
@@ -265,14 +265,14 @@ Append to `backend/test/app.test.ts` inside `describe("app")`:
 
   it("BYOK: Anthropic lanes need the user's Anthropic key", async () => {
     const token = await jwt();
-    const headers = { authorization: `Bearer ${token}`, "content-type": "application/json", "x-openclicky-openai-key": "sk-user" };
+    const headers = { authorization: `Bearer ${token}`, "content-type": "application/json", "x-HiKlickey-openai-key": "sk-user" };
     const missing = await call("/v1/messages", { method: "POST", headers, body: JSON.stringify({ model: "default", messages: [] }) });
     expect(missing.status).toBe(402);
     expect(await missing.json()).toEqual({ error: "byok_missing_anthropic_key" });
 
     const withKey = await app.request(
       "/chat",
-      { method: "POST", headers: { ...headers, "x-openclicky-anthropic-key": "ak-user" }, body: JSON.stringify({ model: "default", messages: [] }) },
+      { method: "POST", headers: { ...headers, "x-HiKlickey-anthropic-key": "ak-user" }, body: JSON.stringify({ model: "default", messages: [] }) },
       { ...env, BYOK_ANTHROPIC_BASE_URL: upstreamUrl },
     );
     expect(withKey.status).toBe(200);
@@ -430,7 +430,7 @@ In `env.ts` add:
 `backend/supabase/schema.sql`:
 
 ```sql
--- OpenClicky billing tables (shared Supabase, "oc_" prefix in public). Idempotent.
+-- HiKlickey billing tables (shared Supabase, "oc_" prefix in public). Idempotent.
 create table if not exists public.oc_plans (
   id text primary key,
   name text not null,
@@ -478,7 +478,7 @@ on conflict (id) do nothing;
 Load it once (SUPABASE.md "load a schema file"):
 
 ```bash
-scp backend/supabase/schema.sql "$OPENCLICKY_SERVER":/tmp/oc_schema.sql && ssh "$OPENCLICKY_SERVER" 'docker cp /tmp/oc_schema.sql supabase-db:/tmp/ && docker exec supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f /tmp/oc_schema.sql'
+scp backend/supabase/schema.sql "$HiKlickey_SERVER":/tmp/oc_schema.sql && ssh "$HiKlickey_SERVER" 'docker cp /tmp/oc_schema.sql supabase-db:/tmp/ && docker exec supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f /tmp/oc_schema.sql'
 ```
 
 Then set the Stripe price ids on the `starter` and `pro` rows from Studio once Task 5 creates them.
@@ -542,7 +542,7 @@ describe("requireCredits + meterResponse", () => {
 
   it("skips the gate for BYOK requests", async () => {
     const store = new MemoryBillingStore();
-    const r = await appWith(store).request("/v1/chat", { method: "POST", headers: { "x-openclicky-openai-key": "sk-user" } });
+    const r = await appWith(store).request("/v1/chat", { method: "POST", headers: { "x-HiKlickey-openai-key": "sk-user" } });
     expect(r.status).toBe(200);
     expect(store.events).toHaveLength(0);
   });
@@ -863,7 +863,7 @@ Append to `backend/test/app.test.ts`:
       expect(blocked.status).toBe(402);
       const byok = await billed.request(
         "/v1/chat/completions",
-        { ...json({ model: "default", messages: [] }, token), headers: { ...json({}, token).headers, "x-openclicky-openai-key": "sk-user" } },
+        { ...json({ model: "default", messages: [] }, token), headers: { ...json({}, token).headers, "x-HiKlickey-openai-key": "sk-user" } },
         { ...env, BYOK_OPENAI_BASE_URL: upstreamUrl + "/v1" },
       );
       expect(byok.status).toBe(200);
@@ -872,7 +872,7 @@ Append to `backend/test/app.test.ts`:
 
     it("/billing/me reports byok for a request with its own key", async () => {
       const billed = createApp({ log: null, billingStore: new MemoryBillingStore() });
-      const me = await billed.request("/billing/me", { headers: { authorization: `Bearer ${await jwt()}`, "x-openclicky-openai-key": "sk-user" } }, env);
+      const me = await billed.request("/billing/me", { headers: { authorization: `Bearer ${await jwt()}`, "x-HiKlickey-openai-key": "sk-user" } }, env);
       expect(await me.json()).toMatchObject({ byok: true, plan: "byok" });
     });
   });
@@ -953,8 +953,8 @@ SUPABASE_SERVICE_KEY=<SUPABASE_SECRET_KEY from SUPABASE.md>
 Load the schema (command in Task 3 Step 2), rebuild and restart the service:
 
 ```bash
-npm run build -w backend && launchctl kickstart -k gui/$(id -u)/org.openclicky.backend
-curl -s -H "Authorization: Bearer $(python3 -c "import json;print(json.load(open('$HOME/.openclicky/shell.json'))['token'])")" http://localhost:8787/billing/me
+npm run build -w backend && launchctl kickstart -k gui/$(id -u)/org.HiKlickey.backend
+curl -s -H "Authorization: Bearer $(python3 -c "import json;print(json.load(open('$HOME/.HiKlickey/shell.json'))['token'])")" http://localhost:8787/billing/me
 ```
 
 Expected: `{"byok":false,"plan":"free","status":"free","used":0,"limit":200,"periodEnd":"..."}` (used may be higher once the app has talked).
@@ -1177,8 +1177,8 @@ export async function createCheckoutSession(c: Context, store: BillingStore): Pr
     "line_items[0][quantity]": "1",
     client_reference_id: principal.sub,
     "subscription_data[metadata][user_id]": principal.sub,
-    success_url: env.STRIPE_SUCCESS_URL ?? "https://openclicky.app/subscribed",
-    cancel_url: env.STRIPE_CANCEL_URL ?? "https://openclicky.app/",
+    success_url: env.STRIPE_SUCCESS_URL ?? "https://HiKlickey.app/subscribed",
+    cancel_url: env.STRIPE_CANCEL_URL ?? "https://HiKlickey.app/",
     ...(principal.email ? { customer_email: principal.email } : {}),
   });
   const existing = await store.subscription(principal.sub);
@@ -1195,7 +1195,7 @@ export async function createPortalSession(c: Context, store: BillingStore): Prom
   const principal = c.get("principal") as Principal;
   const existing = await store.subscription(principal.sub);
   if (!existing?.stripe_customer_id) return c.json({ error: "no subscription" }, 404);
-  const form = new URLSearchParams({ customer: existing.stripe_customer_id, return_url: env.STRIPE_PORTAL_RETURN_URL ?? "https://openclicky.app/" });
+  const form = new URLSearchParams({ customer: existing.stripe_customer_id, return_url: env.STRIPE_PORTAL_RETURN_URL ?? "https://HiKlickey.app/" });
   const res = await stripe(env, "POST", "/v1/billing_portal/sessions", form);
   if (!res.ok) return c.json({ error: `stripe ${res.status}` }, 502);
   const { url } = (await res.json()) as { url: string };
@@ -1248,8 +1248,8 @@ git commit -m "feat(backend): Stripe checkout, customer portal, and subscription
 - Produces:
   ```ts
   // config.ts additions
-  openaiApiKey?: string;      // env OPENCLICKY_OPENAI_KEY
-  anthropicApiKey?: string;   // env OPENCLICKY_ANTHROPIC_KEY
+  openaiApiKey?: string;      // env HiKlickey_OPENAI_KEY
+  anthropicApiKey?: string;   // env HiKlickey_ANTHROPIC_KEY
   // backendHeaders.ts
   export function backendHeaders(cfg: Pick<AgentConfig, "token" | "openaiApiKey" | "anthropicApiKey">, extra?: Record<string, string>): Record<string, string>;
   ```
@@ -1269,12 +1269,12 @@ describe("backendHeaders", () => {
     expect(backendHeaders({ token: "t", openaiApiKey: "sk-user", anthropicApiKey: "ak-user" }, { "content-type": "application/json" })).toEqual({
       "content-type": "application/json",
       authorization: "Bearer t",
-      "x-openclicky-openai-key": "sk-user",
-      "x-openclicky-anthropic-key": "ak-user",
+      "x-HiKlickey-openai-key": "sk-user",
+      "x-HiKlickey-anthropic-key": "ak-user",
     });
   });
   it("reads the keys from the environment", () => {
-    const cfg = resolveConfig({}, { HOME: "/tmp", OPENCLICKY_OPENAI_KEY: "sk-env", OPENCLICKY_ANTHROPIC_KEY: "ak-env" } as NodeJS.ProcessEnv);
+    const cfg = resolveConfig({}, { HOME: "/tmp", HiKlickey_OPENAI_KEY: "sk-env", HiKlickey_ANTHROPIC_KEY: "ak-env" } as NodeJS.ProcessEnv);
     expect(cfg.openaiApiKey).toBe("sk-env");
     expect(cfg.anthropicApiKey).toBe("ak-env");
   });
@@ -1287,7 +1287,7 @@ In `agent/test/codexHome.test.ts` add:
 it("renders env_http_headers so Codex forwards the user's provider keys to the backend", () => {
   const template = fs.readFileSync(path.join(repoRoot(), "config", "codex-config.toml"), "utf8");
   const out = renderCodexConfig(template, { root: "/r", backendUrl: "http://b", workspace: "/w", userSkillsActive: "/s" });
-  expect(out).toContain('env_http_headers = { "x-openclicky-openai-key" = "OPENCLICKY_OPENAI_KEY", "x-openclicky-anthropic-key" = "OPENCLICKY_ANTHROPIC_KEY" }');
+  expect(out).toContain('env_http_headers = { "x-HiKlickey-openai-key" = "HiKlickey_OPENAI_KEY", "x-HiKlickey-anthropic-key" = "HiKlickey_ANTHROPIC_KEY" }');
 });
 ```
 
@@ -1312,8 +1312,8 @@ Expected: FAIL on the two new tests.
 and in `resolveConfig`:
 
 ```ts
-    openaiApiKey: flags.openaiApiKey ?? env.OPENCLICKY_OPENAI_KEY ?? undefined,
-    anthropicApiKey: flags.anthropicApiKey ?? env.OPENCLICKY_ANTHROPIC_KEY ?? undefined,
+    openaiApiKey: flags.openaiApiKey ?? env.HiKlickey_OPENAI_KEY ?? undefined,
+    anthropicApiKey: flags.anthropicApiKey ?? env.HiKlickey_ANTHROPIC_KEY ?? undefined,
 ```
 
 `agent/src/backendHeaders.ts`:
@@ -1326,30 +1326,30 @@ export function backendHeaders(cfg: Pick<AgentConfig, "token" | "openaiApiKey" |
   return {
     ...extra,
     authorization: `Bearer ${cfg.token ?? ""}`,
-    ...(cfg.openaiApiKey ? { "x-openclicky-openai-key": cfg.openaiApiKey } : {}),
-    ...(cfg.anthropicApiKey ? { "x-openclicky-anthropic-key": cfg.anthropicApiKey } : {}),
+    ...(cfg.openaiApiKey ? { "x-HiKlickey-openai-key": cfg.openaiApiKey } : {}),
+    ...(cfg.anthropicApiKey ? { "x-HiKlickey-anthropic-key": cfg.anthropicApiKey } : {}),
   };
 }
 ```
 
 Replace each `headers: { "content-type": "application/json", authorization: \`Bearer ${cfg.token}\` }` (ask.ts, gate.ts, audio.ts, realtime.ts, cli.ts skills create) with `headers: backendHeaders(cfg, { "content-type": "application/json" })` (ask.ts also keeps `accept: "text/event-stream"` in the extra map).
 
-`config/codex-config.toml`, inside `[model_providers.openclicky]` after `env_key`:
+`config/codex-config.toml`, inside `[model_providers.HiKlickey]` after `env_key`:
 
 ```toml
-# Bring your own key: when the user set OPENCLICKY_OPENAI_KEY / OPENCLICKY_ANTHROPIC_KEY, Codex sends them
+# Bring your own key: when the user set HiKlickey_OPENAI_KEY / HiKlickey_ANTHROPIC_KEY, Codex sends them
 # to the backend as headers and the backend uses them instead of its own (unset variables send nothing).
-env_http_headers = { "x-openclicky-openai-key" = "OPENCLICKY_OPENAI_KEY", "x-openclicky-anthropic-key" = "OPENCLICKY_ANTHROPIC_KEY" }
+env_http_headers = { "x-HiKlickey-openai-key" = "HiKlickey_OPENAI_KEY", "x-HiKlickey-anthropic-key" = "HiKlickey_ANTHROPIC_KEY" }
 ```
 
-`agent/src/codex.ts`: where the Codex child process env is built, add `...(cfg.openaiApiKey ? { OPENCLICKY_OPENAI_KEY: cfg.openaiApiKey } : {})` and the Anthropic equivalent (check the existing env construction and keep its shape).
+`agent/src/codex.ts`: where the Codex child process env is built, add `...(cfg.openaiApiKey ? { HiKlickey_OPENAI_KEY: cfg.openaiApiKey } : {})` and the Anthropic equivalent (check the existing env construction and keep its shape).
 
 - [ ] **Step 4: Run the agent suite and a headless check**
 
 Run: `npm test -w agent` → PASS. Then `npm run build -w agent` and:
 
 ```bash
-OPENCLICKY_OPENAI_KEY=sk-not-real node agent/dist/cli.js ask "say hi" 2>&1 | head -3
+HiKlickey_OPENAI_KEY=sk-not-real node agent/dist/cli.js ask "say hi" 2>&1 | head -3
 ```
 
 Expected: an upstream 401 from OpenAI reported by the backend (proves the header reached the vendor with the user's key rather than yours). Then without the env var the same command answers normally.
@@ -1366,21 +1366,21 @@ git commit -m "feat(agent): forward bring-your-own-key headers on every backend 
 ### Task 7: Mac app: keys in shell.json, headers, and the Account section
 
 **Files:**
-- Modify: `macos/OpenClicky/OpenClicky/OpenClickyConfiguration.swift` (settings struct, `authorize`, `cliProcessEnvironment`)
-- Create: `macos/OpenClicky/OpenClicky/BillingStatus.swift`
-- Modify: `macos/OpenClicky/OpenClicky/NotchHUDPanels.swift` (insert one `section("ACCOUNT")` block in `NotchSettingsView`, after the BACKEND section)
-- Test: `macos/OpenClicky/OpenClickyTests/OpenClickyConfigurationTests.swift`
+- Modify: `macos/HiKlickey/HiKlickey/HiKlickeyConfiguration.swift` (settings struct, `authorize`, `cliProcessEnvironment`)
+- Create: `macos/HiKlickey/HiKlickey/BillingStatus.swift`
+- Modify: `macos/HiKlickey/HiKlickey/NotchHUDPanels.swift` (insert one `section("ACCOUNT")` block in `NotchSettingsView`, after the BACKEND section)
+- Test: `macos/HiKlickey/HiKlickeyTests/HiKlickeyConfigurationTests.swift`
 
 **Interfaces:**
 - Consumes: `GET /billing/me`, `POST /billing/checkout`, `POST /billing/portal` (Tasks 4-5); headers from Task 1.
 - Produces:
   ```swift
-  // OpenClickyShellSettings
+  // HiKlickeyShellSettings
   var openaiApiKey: String? = nil
   var anthropicApiKey: String? = nil
-  // OpenClickyConfiguration
+  // HiKlickeyConfiguration
   static var usesOwnKeys: Bool
-  static func providerKeyHeaders() -> [String: String]     // the two x-openclicky-* headers when set
+  static func providerKeyHeaders() -> [String: String]     // the two x-HiKlickey-* headers when set
   // BillingStatus.swift
   struct BillingSummary: Decodable { let byok: Bool; let plan: String; let status: String; let used: Int; let limit: Int; let periodEnd: String }
   @MainActor final class BillingStatusModel: ObservableObject { @Published var summary: BillingSummary?; @Published var errorText: String?; func refresh(); func openCheckout(plan: String); func openPortal() }
@@ -1389,29 +1389,29 @@ git commit -m "feat(agent): forward bring-your-own-key headers on every backend 
 
 - [ ] **Step 1: Write the failing test**
 
-`OpenClickyConfigurationTests.swift`:
+`HiKlickeyConfigurationTests.swift`:
 
 ```swift
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
-struct OpenClickyConfigurationTests {
+struct HiKlickeyConfigurationTests {
     @Test func providerKeyHeadersComeFromTheSettings() {
-        var settings = OpenClickyShellSettings()
+        var settings = HiKlickeyShellSettings()
         settings.openaiApiKey = " sk-user "
         settings.anthropicApiKey = ""
-        let headers = OpenClickyConfiguration.providerKeyHeaders(from: settings)
-        #expect(headers == ["x-openclicky-openai-key": "sk-user"])
-        #expect(OpenClickyConfiguration.usesOwnKeys(settings))
-        #expect(!OpenClickyConfiguration.usesOwnKeys(OpenClickyShellSettings()))
+        let headers = HiKlickeyConfiguration.providerKeyHeaders(from: settings)
+        #expect(headers == ["x-HiKlickey-openai-key": "sk-user"])
+        #expect(HiKlickeyConfiguration.usesOwnKeys(settings))
+        #expect(!HiKlickeyConfiguration.usesOwnKeys(HiKlickeyShellSettings()))
     }
 
-    @Test func cliEnvironmentCarriesTheUserKeysUnderOpenClickyNames() {
-        var settings = OpenClickyShellSettings()
+    @Test func cliEnvironmentCarriesTheUserKeysUnderHiKlickeyNames() {
+        var settings = HiKlickeyShellSettings()
         settings.openaiApiKey = "sk-user"
-        let environment = OpenClickyConfiguration.cliProcessEnvironment(from: settings)
-        #expect(environment["OPENCLICKY_OPENAI_KEY"] == "sk-user")
+        let environment = HiKlickeyConfiguration.cliProcessEnvironment(from: settings)
+        #expect(environment["HiKlickey_OPENAI_KEY"] == "sk-user")
         #expect(environment["OPENAI_API_KEY"] == nil)
     }
 }
@@ -1419,22 +1419,22 @@ struct OpenClickyConfigurationTests {
 
 - [ ] **Step 2: Build the tests to see them fail**
 
-Run (in `macos/OpenClicky`): `xcodebuild -project OpenClicky.xcodeproj -scheme OpenClicky -destination 'platform=macOS' -derivedDataPath build/DerivedData build-for-testing CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|TEST BUILD"`
+Run (in `macos/HiKlickey`): `xcodebuild -project HiKlickey.xcodeproj -scheme HiKlickey -destination 'platform=macOS' -derivedDataPath build/DerivedData build-for-testing CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|TEST BUILD"`
 Expected: compile errors for `providerKeyHeaders(from:)`, `usesOwnKeys`, `cliProcessEnvironment(from:)`.
 
-- [ ] **Step 3: Implement in `OpenClickyConfiguration.swift`**
+- [ ] **Step 3: Implement in `HiKlickeyConfiguration.swift`**
 
-Add to `OpenClickyShellSettings`:
+Add to `HiKlickeyShellSettings`:
 
 ```swift
     /// Bring your own key: your OpenAI key (and optionally an Anthropic key for the Claude lanes).
-    /// Sent to the backend with every request in `x-openclicky-*` headers; the backend uses them
-    /// instead of its own and meters nothing. Leave empty to use OpenClicky's keys under your plan.
+    /// Sent to the backend with every request in `x-HiKlickey-*` headers; the backend uses them
+    /// instead of its own and meters nothing. Leave empty to use HiKlickey's keys under your plan.
     var openaiApiKey: String? = nil
     var anthropicApiKey: String? = nil
 ```
 
-Add to `OpenClickyConfiguration`:
+Add to `HiKlickeyConfiguration`:
 
 ```swift
     private static func cleaned(_ value: String?) -> String? {
@@ -1442,14 +1442,14 @@ Add to `OpenClickyConfiguration`:
         return trimmed.isEmpty ? nil : trimmed
     }
 
-    static func providerKeyHeaders(from settings: OpenClickyShellSettings = settings) -> [String: String] {
+    static func providerKeyHeaders(from settings: HiKlickeyShellSettings = settings) -> [String: String] {
         var headers: [String: String] = [:]
-        if let openaiApiKey = cleaned(settings.openaiApiKey) { headers["x-openclicky-openai-key"] = openaiApiKey }
-        if let anthropicApiKey = cleaned(settings.anthropicApiKey) { headers["x-openclicky-anthropic-key"] = anthropicApiKey }
+        if let openaiApiKey = cleaned(settings.openaiApiKey) { headers["x-HiKlickey-openai-key"] = openaiApiKey }
+        if let anthropicApiKey = cleaned(settings.anthropicApiKey) { headers["x-HiKlickey-anthropic-key"] = anthropicApiKey }
         return headers
     }
 
-    static func usesOwnKeys(_ settings: OpenClickyShellSettings = settings) -> Bool {
+    static func usesOwnKeys(_ settings: HiKlickeyShellSettings = settings) -> Bool {
         cleaned(settings.openaiApiKey) != nil
     }
     static var usesOwnKeys: Bool { usesOwnKeys(settings) }
@@ -1469,23 +1469,23 @@ Change `authorize` to add the key headers:
     }
 ```
 
-Refactor `cliProcessEnvironment` into `static func cliProcessEnvironment(from settings: OpenClickyShellSettings = settings) -> [String: String]` (keep the computed `static var cliProcessEnvironment: [String: String] { cliProcessEnvironment() }` so call sites compile) and add, before the `removeValue` lines:
+Refactor `cliProcessEnvironment` into `static func cliProcessEnvironment(from settings: HiKlickeyShellSettings = settings) -> [String: String]` (keep the computed `static var cliProcessEnvironment: [String: String] { cliProcessEnvironment() }` so call sites compile) and add, before the `removeValue` lines:
 
 ```swift
-        if let openaiApiKey = cleaned(settings.openaiApiKey) { environment["OPENCLICKY_OPENAI_KEY"] = openaiApiKey }
-        if let anthropicApiKey = cleaned(settings.anthropicApiKey) { environment["OPENCLICKY_ANTHROPIC_KEY"] = anthropicApiKey }
+        if let openaiApiKey = cleaned(settings.openaiApiKey) { environment["HiKlickey_OPENAI_KEY"] = openaiApiKey }
+        if let anthropicApiKey = cleaned(settings.anthropicApiKey) { environment["HiKlickey_ANTHROPIC_KEY"] = anthropicApiKey }
 ```
 
 Inside that function use `settings.token`/`backendUrl` derived from the passed settings (compute `token` and `backendBaseURL` locally from `settings` rather than the static ones so the test's settings are honoured).
 
-Also in `RealtimeVoiceClient.openConnection` the secret request already calls `OpenClickyConfiguration.authorize(&secretRequest)`, so BYOK covers Realtime with no change to that file.
+Also in `RealtimeVoiceClient.openConnection` the secret request already calls `HiKlickeyConfiguration.authorize(&secretRequest)`, so BYOK covers Realtime with no change to that file.
 
 - [ ] **Step 4: Create `BillingStatus.swift`**
 
 ```swift
 //
 //  BillingStatus.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The Settings "Account" section: whether this Mac uses its own provider keys, or which plan and
 //  how many credits are left this period (GET /billing/me), with Subscribe / Manage buttons that
@@ -1511,11 +1511,11 @@ final class BillingStatusModel: ObservableObject {
     @Published var isBusy = false
 
     func refresh() {
-        guard OpenClickyConfiguration.isConfigured else { errorText = "Sign in first"; return }
+        guard HiKlickeyConfiguration.isConfigured else { errorText = "Sign in first"; return }
         Task {
             do {
-                var request = URLRequest(url: URL(string: "\(OpenClickyConfiguration.backendBaseURL)/billing/me")!)
-                OpenClickyConfiguration.authorize(&request)
+                var request = URLRequest(url: URL(string: "\(HiKlickeyConfiguration.backendBaseURL)/billing/me")!)
+                HiKlickeyConfiguration.authorize(&request)
                 let (data, response) = try await URLSession.shared.data(for: request)
                 guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
                 summary = try JSONDecoder().decode(BillingSummary.self, from: data)
@@ -1534,11 +1534,11 @@ final class BillingStatusModel: ObservableObject {
         Task {
             defer { isBusy = false }
             do {
-                var request = URLRequest(url: URL(string: "\(OpenClickyConfiguration.backendBaseURL)\(path)")!)
+                var request = URLRequest(url: URL(string: "\(HiKlickeyConfiguration.backendBaseURL)\(path)")!)
                 request.httpMethod = "POST"
                 request.setValue("application/json", forHTTPHeaderField: "Content-Type")
                 request.httpBody = try JSONSerialization.data(withJSONObject: body)
-                OpenClickyConfiguration.authorize(&request)
+                HiKlickeyConfiguration.authorize(&request)
                 let (data, _) = try await URLSession.shared.data(for: request)
                 guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
                       let urlString = json["url"] as? String, let url = URL(string: urlString) else {
@@ -1561,9 +1561,9 @@ struct NotchAccountSection<Row: View, ActionRow: View>: View {
 
     var body: some View {
         Group {
-            if OpenClickyConfiguration.usesOwnKeys {
+            if HiKlickeyConfiguration.usesOwnKeys {
                 row("key.fill", "Keys", "your own (not metered)")
-                action("doc.text", "Change keys", "openaiApiKey / anthropicApiKey in shell.json") { OpenClickyConfiguration.revealSettingsFile() }
+                action("doc.text", "Change keys", "openaiApiKey / anthropicApiKey in shell.json") { HiKlickeyConfiguration.revealSettingsFile() }
             } else if let summary = model.summary {
                 row("creditcard", "Plan", summary.plan.capitalized + (summary.status == "free" ? "" : " · \(summary.status)"))
                 row("gauge", "Credits", "\(summary.used) / \(summary.limit) used · resets \(Self.shortDate(summary.periodEnd))")
@@ -1572,7 +1572,7 @@ struct NotchAccountSection<Row: View, ActionRow: View>: View {
                 } else {
                     action("person.crop.circle", "Manage subscription", "Invoices, upgrade, cancel") { model.openPortal() }
                 }
-                action("key", "Use my own API key instead", "Add openaiApiKey to shell.json") { OpenClickyConfiguration.revealSettingsFile() }
+                action("key", "Use my own API key instead", "Add openaiApiKey to shell.json") { HiKlickeyConfiguration.revealSettingsFile() }
             } else {
                 row("creditcard", "Plan", model.errorText ?? "loading…")
             }
@@ -1603,18 +1603,18 @@ Check the exact signatures of `settingRow`/`actionRow` in that file first (they 
 - [ ] **Step 6: Build, run the tests, install**
 
 ```bash
-cd macos/OpenClicky
-xcodebuild -project OpenClicky.xcodeproj -scheme OpenClicky -destination 'platform=macOS' -derivedDataPath build/DerivedData build-for-testing CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|TEST BUILD"
-xcodebuild -project OpenClicky.xcodeproj -scheme OpenClicky -destination 'platform=macOS' -derivedDataPath build/DerivedData test-without-building -only-testing:OpenClickyTests CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E " failed|TEST EXECUTE"
+cd macos/HiKlickey
+xcodebuild -project HiKlickey.xcodeproj -scheme HiKlickey -destination 'platform=macOS' -derivedDataPath build/DerivedData build-for-testing CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|TEST BUILD"
+xcodebuild -project HiKlickey.xcodeproj -scheme HiKlickey -destination 'platform=macOS' -derivedDataPath build/DerivedData test-without-building -only-testing:HiKlickeyTests CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E " failed|TEST EXECUTE"
 cd ../.. && npm run release:mac
 ```
 
-Expected: TEST BUILD SUCCEEDED, TEST EXECUTE SUCCEEDED, app installed. Open Settings in the notch: the ACCOUNT section shows "Plan Free · Credits N / 200 used". Add `"openaiApiKey": "sk-..."` to `~/.openclicky/shell.json`, relaunch: it shows "Keys: your own (not metered)", and a talk turn works while `backend.log` shows no new `oc_usage_events` row (check Studio).
+Expected: TEST BUILD SUCCEEDED, TEST EXECUTE SUCCEEDED, app installed. Open Settings in the notch: the ACCOUNT section shows "Plan Free · Credits N / 200 used". Add `"openaiApiKey": "sk-..."` to `~/.HiKlickey/shell.json`, relaunch: it shows "Keys: your own (not metered)", and a talk turn works while `backend.log` shows no new `oc_usage_events` row (check Studio).
 
 - [ ] **Step 7: Commit**
 
 ```bash
-git add macos/OpenClicky/OpenClicky/OpenClickyConfiguration.swift macos/OpenClicky/OpenClicky/BillingStatus.swift macos/OpenClicky/OpenClicky/NotchHUDPanels.swift macos/OpenClicky/OpenClickyTests/OpenClickyConfigurationTests.swift
+git add macos/HiKlickey/HiKlickey/HiKlickeyConfiguration.swift macos/HiKlickey/HiKlickey/BillingStatus.swift macos/HiKlickey/HiKlickey/NotchHUDPanels.swift macos/HiKlickey/HiKlickeyTests/HiKlickeyConfigurationTests.swift
 git commit -m "feat(mac): bring-your-own-key settings and the Account section (plan, credits, subscribe)"
 ```
 
@@ -1623,7 +1623,7 @@ git commit -m "feat(mac): bring-your-own-key settings and the Account section (p
 ### Task 8: Docs
 
 **Files:**
-- Modify: `README.md` (backend section: BYOK headers, billing env vars, `/billing/*` routes, schema load), `macos/OpenClicky/AGENTS.md` (route table + key files rows for `BillingStatus.swift`; note that `OpenClickyConfiguration.authorize` adds key headers), `backend/wrangler.toml` comment listing the new secrets.
+- Modify: `README.md` (backend section: BYOK headers, billing env vars, `/billing/*` routes, schema load), `macos/HiKlickey/AGENTS.md` (route table + key files rows for `BillingStatus.swift`; note that `HiKlickeyConfiguration.authorize` adds key headers), `backend/wrangler.toml` comment listing the new secrets.
 
 - [ ] **Step 1: README additions**
 
@@ -1636,12 +1636,12 @@ Under the backend routes table add:
 | `POST /billing/portal` | token | `{ url }` Stripe customer portal |
 | `POST /billing/webhook` | Stripe signature | subscription lifecycle |
 
-And a "Bring your own key" paragraph: set `openaiApiKey` (and optionally `anthropicApiKey`) in `~/.openclicky/shell.json` or `OPENCLICKY_OPENAI_KEY` for the CLI; requests then carry `x-openclicky-openai-key` and are not metered. Plus the env list: `SUPABASE_SERVICE_KEY`, `FREE_MONTHLY_CREDITS`, `STRIPE_*`, `BYOK_*`.
+And a "Bring your own key" paragraph: set `openaiApiKey` (and optionally `anthropicApiKey`) in `~/.HiKlickey/shell.json` or `HiKlickey_OPENAI_KEY` for the CLI; requests then carry `x-HiKlickey-openai-key` and are not metered. Plus the env list: `SUPABASE_SERVICE_KEY`, `FREE_MONTHLY_CREDITS`, `STRIPE_*`, `BYOK_*`.
 
 - [ ] **Step 2: Commit**
 
 ```bash
-git add README.md macos/OpenClicky/AGENTS.md backend/wrangler.toml
+git add README.md macos/HiKlickey/AGENTS.md backend/wrangler.toml
 git commit -m "docs: bring-your-own-key, credits, and Stripe billing"
 ```
 

@@ -1,9 +1,9 @@
 ---
-name: openclicky-creative-studio
-description: "Route broad creative work to available OpenClicky capabilities: frontend polish, design critique, brand/social planning, document/PDF outputs, spreadsheet/table outputs, and existing visual artifact handling. Provider-backed image, video, motion, and new slide/deck generation are not shipped unless the runtime explicitly exposes those capabilities."
+name: HiKlickey-creative-studio
+description: "Route broad creative work to available HiKlickey capabilities: frontend polish, design critique, brand/social planning, document/PDF outputs, spreadsheet/table outputs, and existing visual artifact handling. Provider-backed image, video, motion, and new slide/deck generation are not shipped unless the runtime explicitly exposes those capabilities."
 ---
 
-# OpenClicky Creative Studio
+# HiKlickey Creative Studio
 
 Route creative work to the right available medium. Do not make everything an image prompt; choose the production path that gives the user a reliable artifact, and report blockers for unshipped provider-backed routes.
 
@@ -13,13 +13,13 @@ Route creative work to the right available medium. Do not make everything an ima
 - The task crosses multiple creative tools or formats.
 
 ## Do Not Use When
-- The task is only a website/app/dashboard implementation; use `openclicky-build-preview`.
-- The task is only opening or finding a finished creative artifact; use `openclicky-artifacts`.
-- The user asks for normal frontend animations inside a site/app; use `openclicky-build-preview` or `frontend-design` directly.
+- The task is only a website/app/dashboard implementation; use `HiKlickey-build-preview`.
+- The task is only opening or finding a finished creative artifact; use `HiKlickey-artifacts`.
+- The user asks for normal frontend animations inside a site/app; use `HiKlickey-build-preview` or `frontend-design` directly.
 
 ## Primary Path
 1. Choose the available medium:
-   - `openclicky-build-preview` and `frontend-design` for frontend/UI implementation, critique, and polish.
+   - `HiKlickey-build-preview` and `frontend-design` for frontend/UI implementation, critique, and polish.
    - `pdf`, `doc`, and `spreadsheet` for document/report/table outputs.
    - Report missing runtime capability for provider-backed image generation, provider-backed video generation, dedicated motion/video generation, or new slide/deck generation unless those skills/tools are actually exposed.
    - For new deck requests in this release, offer an outline, speaker notes, Markdown/PDF report, DOCX brief, or frontend-style visual artifact instead of trying image-rendered slides.
@@ -39,7 +39,7 @@ Route creative work to the right available medium. Do not make everything an ima
 
 ## Artifacts
 - Save under `output/creative/<slug>/` or the owning workflow's stable output folder depending on medium.
-- Use `openclicky-artifacts` to open/reveal final files. For deck/image/video outputs, only do this when the artifact already exists or a real runtime created it.
+- Use `HiKlickey-artifacts` to open/reveal final files. For deck/image/video outputs, only do this when the artifact already exists or a real runtime created it.
 
 ## Verification
 - Inspect generated images or key frames.

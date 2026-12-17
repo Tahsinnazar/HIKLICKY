@@ -107,8 +107,8 @@ export async function createCheckoutSession(c: Context, store: BillingStore): Pr
     "line_items[0][quantity]": "1",
     client_reference_id: principal.sub,
     "subscription_data[metadata][user_id]": principal.sub,
-    success_url: env.STRIPE_SUCCESS_URL ?? "https://openclicky.app/subscribed",
-    cancel_url: env.STRIPE_CANCEL_URL ?? "https://openclicky.app/",
+    success_url: env.STRIPE_SUCCESS_URL ?? "https://HiKlickey.app/subscribed",
+    cancel_url: env.STRIPE_CANCEL_URL ?? "https://HiKlickey.app/",
     ...(principal.email ? { customer_email: principal.email } : {}),
   });
   const existing = await store.subscription(principal.sub);
@@ -132,7 +132,7 @@ export async function createPortalSession(c: Context, store: BillingStore): Prom
   const principal = c.get("principal") as Principal;
   const existing = await store.subscription(principal.sub);
   if (!existing?.stripe_customer_id) return c.json({ error: "no subscription" }, 404);
-  const form = new URLSearchParams({ customer: existing.stripe_customer_id, return_url: env.STRIPE_PORTAL_RETURN_URL ?? "https://openclicky.app/" });
+  const form = new URLSearchParams({ customer: existing.stripe_customer_id, return_url: env.STRIPE_PORTAL_RETURN_URL ?? "https://HiKlickey.app/" });
   const res = await stripe(env, "POST", "/v1/billing_portal/sessions", form);
   if (!res.ok) return c.json({ error: `stripe ${res.status}` }, 502);
   const { url } = (await res.json()) as { url: string };

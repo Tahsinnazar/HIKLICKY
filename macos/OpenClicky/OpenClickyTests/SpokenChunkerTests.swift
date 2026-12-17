@@ -1,6 +1,6 @@
 import CoreGraphics
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct SpokenChunkerTests {
     @Test func theFirstSentenceIsReadyAsSoonAsItEnds() {

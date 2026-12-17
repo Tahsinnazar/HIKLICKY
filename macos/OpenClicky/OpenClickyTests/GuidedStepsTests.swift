@@ -1,6 +1,6 @@
 //
 //  GuidedStepsTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  Step by step guidance: the [NEXT] marker is found and never spoken, and a click, Return or Tab
 //  (not typing alone, not esc) is what moves a guide on. A click far from where the pointer pointed
@@ -9,7 +9,7 @@
 
 import AppKit
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct GuidedStepsTests {
     @Test func theMarkerIsFoundHoweverItIsWritten() {

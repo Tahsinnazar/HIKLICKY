@@ -1,4 +1,4 @@
-// Port of macos/OpenClicky/OpenClicky/SkillLibraryStore.swift
+// Port of macos/HiKlickey/HiKlickey/SkillLibraryStore.swift
 //
 // The user's skill library as the island HUD and the talk lanes see it. Reads and writes the same
 // files as the CLI (`agent/src/skillsLibrary.ts`):
@@ -28,7 +28,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace OpenClicky.Core.Skills;
+namespace HiKlickey.Core.Skills;
 
 public enum SkillLibraryErrorKind
 {
@@ -88,7 +88,7 @@ public sealed class SkillLibraryStore : INotifyPropertyChanged, IDisposable
     private readonly List<FileSystemWatcher> watchers = new();
     private Timer? reloadDebounce;
 
-    /// <param name="userSkillsDirectory">`%USERPROFILE%\.openclicky\skills` in the app.</param>
+    /// <param name="userSkillsDirectory">`%USERPROFILE%\.HiKlickey\skills` in the app.</param>
     /// <param name="appSkillsDirectory">`app-skills/` of the checkout.</param>
     /// <param name="watch">Watch the directories for changes made by the CLI or by hand.</param>
     /// <param name="now">Clock for activations.json's `updatedAt`.</param>
@@ -456,7 +456,7 @@ public sealed class SkillLibraryStore : INotifyPropertyChanged, IDisposable
     private void StartWatching()
     {
         // library/ for skills added or removed; the root for activations.json rewritten by the CLI
-        // (`openclicky skills activate|deactivate`) so the HUD toggles follow.
+        // (`HiKlickey skills activate|deactivate`) so the HUD toggles follow.
         TryWatch(LibraryDirectory, name => !name.StartsWith(".claim-", StringComparison.Ordinal));
         TryWatch(UserSkillsDirectory, name => name.StartsWith("activations.json", StringComparison.OrdinalIgnoreCase));
     }

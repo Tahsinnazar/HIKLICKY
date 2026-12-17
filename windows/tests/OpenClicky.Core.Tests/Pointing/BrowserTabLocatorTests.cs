@@ -2,15 +2,15 @@
 // the Mac's CG global space, so the z-order fixtures carry over unchanged; the capture mapping test is re-expressed
 // with the external display above the primary one at (-173, -1080).
 
-using OpenClicky.Core.Pointing;
+using HiKlickey.Core.Pointing;
 
-namespace OpenClicky.Core.Tests.Pointing;
+namespace HiKlickey.Core.Tests.Pointing;
 
 public class BrowserTabLocatorTests
 {
     private static readonly BrowserTab[] Tabs =
     {
-        BrowserTab.From("changelog — OpenClicky", "https://github.com/prasanthsasikumar/openclicky/commits"),
+        BrowserTab.From("changelog — HiKlickey", "https://github.com/prasanthsasikumar/HiKlickey/commits"),
         BrowserTab.From("Made a small ambient music website : r/VibeCodeDevs", "https://www.reddit.com/r/VibeCodeDevs/comments/1w8wc0e/"),
         BrowserTab.From("Usage - OpenAI API", "https://platform.openai.com/usage"),
         BrowserTab.From("GitHub", "https://github.com/"),

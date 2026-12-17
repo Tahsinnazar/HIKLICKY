@@ -1,6 +1,6 @@
 //
 //  CompanionManager.StandardHandsFree.cs
-//  OpenClicky (Windows port of the standard hands-free half of CompanionManager.swift and
+//  HiKlickey (Windows port of the standard hands-free half of CompanionManager.swift and
 //  StandardHandsFree.swift's listener)
 //
 //  Hands-free without fast voice: the microphone stays open on its own capture, UtteranceDetector cuts
@@ -9,12 +9,12 @@
 //  to, so it never answers its own voice. A whole turn of sign-off ("that's all, thanks") ends it.
 //
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Companion;
+namespace HiKlickey.Core.Companion;
 
 public sealed partial class CompanionManager
 {

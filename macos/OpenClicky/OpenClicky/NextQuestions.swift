@@ -1,6 +1,6 @@
 //
 //  NextQuestions.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Up to three short questions someone might ask next, offered as pills after an answer. The
 //  answer itself is left alone: once an exchange is remembered, one small text-only request
@@ -55,7 +55,7 @@ enum NextQuestions {
     /// Own key, model or plan only: the free account's allowance is never spent on these.
     static func mayAsk(route: ProviderRoute) -> Bool {
         switch route {
-        case .anthropicDirect, .answerProvider: return route.answeringSource != .openClickyAccount
+        case .anthropicDirect, .answerProvider: return route.answeringSource != .HiKlickeyAccount
         case .backend, .openAIDirect, .unavailable: return false
         }
     }
@@ -64,7 +64,7 @@ enum NextQuestions {
     @MainActor static func make(question: String, answer: String) async -> [String]? {
         guard isWorthOffering(question: question, answer: answer),
               mayAsk(route: ProviderRouter.route(for: .claude, credentials: ProviderRouter.currentCredentials())) else { return nil }
-        let answers = ClaudeAPI(currentProxyURL: { "\(OpenClickyConfiguration.backendBaseURL)/chat" })
+        let answers = ClaudeAPI(currentProxyURL: { "\(HiKlickeyConfiguration.backendBaseURL)/chat" })
         guard let reply = try? await answers.analyzeImage(images: [], systemPrompt: systemPrompt, userPrompt: userPrompt(question: question, answer: answer)) else { return nil }
         let questions = parse(reply.text)
         AppLog.append("next questions: \(questions.count) offered in \(String(format: "%.1f", reply.duration)) s")

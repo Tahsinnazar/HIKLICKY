@@ -1,4 +1,4 @@
-// Port of macos/OpenClicky/OpenClicky/GeminiAnswerProvider.swift
+// Port of macos/HiKlickey/HiKlickey/GeminiAnswerProvider.swift
 //
 // Answers through Google's Gemini API (`streamGenerateContent` with `alt=sse`). Gemini has its
 // own shapes: turns are `contents` with roles user/model, images are `inlineData`, tools are
@@ -9,10 +9,10 @@
 
 using System.Text;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Answers;
+namespace HiKlickey.Core.Answers;
 
 public sealed class GeminiAnswerProvider(string apiKey, string model, AnswerHttpTransport? transport = null) : IAnswerProvider
 {

@@ -1,6 +1,6 @@
 //
 //  HandheldModelDownloadTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The device's 3D model is not in the app: 13 MB that only an owner of the device would use.
 //  The Handheld page offers to download it, once, into the person's own folder.
@@ -8,7 +8,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 struct HandheldModelDownloadTests {
@@ -31,7 +31,7 @@ struct HandheldModelDownloadTests {
 
     @Test func theWhisPromptModelComesFromThisProjectsRepositoryWithAPinnedChecksum() throws {
         let download = try #require(WhisPromptHandheld.device.modelDownload)
-        #expect(download.url.absoluteString == "https://raw.githubusercontent.com/prasanthsasikumar/openclicky/main/assets/handheld/handheld-whisprompt.glb")
+        #expect(download.url.absoluteString == "https://raw.githubusercontent.com/prasanthsasikumar/HiKlickey/main/assets/handheld/handheld-whisprompt.glb")
         #expect(download.sha256 == "127ebaa8da72223825b3480511cca7a98f123377431c3b7f44a68e51ecddab28")
         #expect(download.bytes == 13_302_608)
         #expect(download.sizeText == "13 MB")
@@ -41,7 +41,7 @@ struct HandheldModelDownloadTests {
         let folder = try scratchFolder()
         defer { try? FileManager.default.removeItem(at: folder) }
         let (file, download) = try downloadedFile(in: folder, contents: "the model")
-        let destination = folder.appendingPathComponent("home/.openclicky/handheld/whisprompt.glb")
+        let destination = folder.appendingPathComponent("home/.HiKlickey/handheld/whisprompt.glb")
         let installer = HandheldModelInstaller(fetch: { _ in file })
         var finishedCount = 0
 
@@ -56,7 +56,7 @@ struct HandheldModelDownloadTests {
         let folder = try scratchFolder()
         defer { try? FileManager.default.removeItem(at: folder) }
         let (file, download) = try downloadedFile(in: folder, contents: "something else", claimedContents: "the model")
-        let destination = folder.appendingPathComponent("home/.openclicky/handheld/whisprompt.glb")
+        let destination = folder.appendingPathComponent("home/.HiKlickey/handheld/whisprompt.glb")
         let installer = HandheldModelInstaller(fetch: { _ in file })
 
         await installer.install(download, deviceID: "whisprompt", to: destination) {}

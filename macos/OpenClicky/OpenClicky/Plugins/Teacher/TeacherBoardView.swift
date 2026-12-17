@@ -1,6 +1,6 @@
 //
 //  TeacherBoardView.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  How a lesson is drawn: each stroke appears in order at a hand's pace (lines trace out, words
 //  write a letter at a time), with a slight wobble so it reads as drawn, not plotted. The

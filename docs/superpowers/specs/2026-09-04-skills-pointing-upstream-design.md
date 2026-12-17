@@ -1,7 +1,7 @@
 # Skills library, Realtime pointing, upstream watch — design (2026-09-04)
 
 Approved in chat on 2026-09-04: library + create + app skills; local storage under
-`~/.openclicky/skills`; multi-step `point_at` tool in the Realtime lane; daily GitHub Action that
+`~/.HiKlickey/skills`; multi-step `point_at` tool in the Realtime lane; daily GitHub Action that
 opens an issue per new HeyClicky release.
 
 ## 1. What HeyClicky ships (research summary)
@@ -9,7 +9,7 @@ opens an issue per new HeyClicky release.
 Sources: heyclicky.com/changelog (v1.0 → v1.0.48), the shipped v1.0.48 bundle recovered in
 `REVERSE-ENGINEERING.md` §8–9, github.com/farzaa/clicky-releases (Sparkle appcast).
 
-| Layer | Count | Where it lives upstream | OpenClicky today |
+| Layer | Count | Where it lives upstream | HiKlickey today |
 |---|---|---|---|
 | Bundled agent skills (Hermes `SKILL.md`) | 15 (14 MIT + proprietary `powerpoint`) | app bundle `ClickyBundledSkills/`, Codex `[[skills.config]]` | ported to `skills/` (14) |
 | App-teaching skills, injected by the program in front + browser-site matching (v1.0.26, v1.0.28) | 89 apps | server (`/programs`), text never shipped in the bundle | none |
@@ -31,7 +31,7 @@ GitHub releases of `farzaa/clicky-releases` (Atom: `/releases.atom`). Human feed
 ### 2.1 Three sources, one format
 
 All skills are Hermes-style `SKILL.md`: YAML frontmatter + Markdown body. Frontmatter keys used by
-OpenClicky (all optional except `name`, `description`):
+HiKlickey (all optional except `name`, `description`):
 
 ```yaml
 ---
@@ -47,14 +47,14 @@ surfaces: [talk, agent]            # default [talk, agent]; talk = injected into
 |---|---|---|---|---|
 | Built-in agent skills | `skills/` (repo) | maintainers | always on (`[[skills.config]]`) | not injected (they are routing docs for the agent) |
 | App-teaching skills | `app-skills/<id>/SKILL.md` (repo) | maintainers, contributors | not loaded | the one matching the frontmost app / site is injected per turn |
-| User library | `~/.openclicky/skills/library/<id>/SKILL.md` | the user (HUD "Create a skill", or drop a folder in) | activated ones only, via `~/.openclicky/skills/active/` | activated ones with `talk` in `surfaces`, capped |
+| User library | `~/.HiKlickey/skills/library/<id>/SKILL.md` | the user (HUD "Create a skill", or drop a folder in) | activated ones only, via `~/.HiKlickey/skills/active/` | activated ones with `talk` in `surfaces`, capped |
 
 Skills stay separate from app code: nothing is compiled into the binary or the backend beyond the
 existing generated manifest; the app and the CLI read the directories at run time.
 
 ### 2.2 Activation model
 
-`~/.openclicky/skills/activations.json`:
+`~/.HiKlickey/skills/activations.json`:
 
 ```json
 { "active": ["write-like-me", "yc-advice"], "updatedAt": "2026-09-04T10:00:00Z" }
@@ -78,10 +78,10 @@ path = "{{USER_SKILLS_ACTIVE}}"
 enabled = true
 ```
 
-rendered by `codexHome.ts` from `~/.openclicky/skills/active` (created empty if missing so Codex
+rendered by `codexHome.ts` from `~/.HiKlickey/skills/active` (created empty if missing so Codex
 never sees a dangling path).
 
-CLI: `openclicky skills list|activate <id>|deactivate <id>|create "<what it should do>"` (create calls
+CLI: `HiKlickey skills list|activate <id>|deactivate <id>|create "<what it should do>"` (create calls
 the backend, prints the id). This is the headless verification path.
 
 ### 2.3 Creating a skill
@@ -205,14 +205,14 @@ for email.
 ## 5. Files
 
 New: `agent/src/skillsLibrary.ts` (+ test), `backend/src/skillsCreate.ts` (+ test),
-`app-skills/**`, `macos/OpenClicky/OpenClicky/SkillLibraryStore.swift`, `AppSkillMatcher.swift`,
-`SkillPromptBuilder.swift`, tests in `OpenClickyTests`, `scripts/upstream-watch.mjs`,
+`app-skills/**`, `macos/HiKlickey/HiKlickey/SkillLibraryStore.swift`, `AppSkillMatcher.swift`,
+`SkillPromptBuilder.swift`, tests in `HiKlickeyTests`, `scripts/upstream-watch.mjs`,
 `reference/upstream/*`, `.github/workflows/upstream-watch.yml`, `docs/skills.md`.
 
 Changed: `config/codex-config.toml`, `agent/src/codexHome.ts`, `agent/src/cli.ts`,
 `backend/src/app.ts`, `backend/scripts/build-skills-manifest.mjs`, `RealtimeVoiceClient.swift`,
 `CompanionManager.swift`, `CompanionScreenCaptureUtility.swift`, `NotchHUDPanels.swift`,
-`README.md`, `macos/OpenClicky/OPENCLICKY.md`, `package.json`.
+`README.md`, `macos/HiKlickey/HiKlickey.md`, `package.json`.
 
 ## 6. Testing
 
@@ -221,7 +221,7 @@ Changed: `config/codex-config.toml`, `agent/src/codexHome.ts`, `agent/src/cli.ts
   missing key → 503), `upstream-watch` parsers on fixture appcast + changelog HTML.
 - Swift unit tests: SKILL.md frontmatter parsing, app/site matching, prompt budget, screenshot →
   screen point mapping.
-- Headless: `openclicky skills create "…"` then `openclicky skills list`; app
-  `--openclicky-smoke-talk-file` with an utterance like "how do i open a new tab" on a Safari screen
+- Headless: `HiKlickey skills create "…"` then `HiKlickey skills list`; app
+  `--HiKlickey-smoke-talk-file` with an utterance like "how do i open a new tab" on a Safari screen
   logs a `point_at` call; `xcodebuild … build` and `test`.
 - Manual (user): hold ctrl+option in Figma and ask where the export button is; the buddy flies there.

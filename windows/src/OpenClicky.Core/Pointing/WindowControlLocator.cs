@@ -1,6 +1,6 @@
 //
 //  WindowControlLocator.cs
-//  OpenClicky (Windows port of WindowControlLocator.swift)
+//  HiKlickey (Windows port of WindowControlLocator.swift)
 //
 //  `point_at` for a window's close, minimize and maximize buttons. They carry no caption a screenshot
 //  model can read reliably, so a guess lands anywhere (on the Mac, asked for the Terminal's yellow
@@ -12,7 +12,7 @@
 //  places them. Runs first in the pointing chain, before any guessing.
 //
 
-namespace OpenClicky.Core.Pointing;
+namespace HiKlickey.Core.Pointing;
 
 public enum WindowControl
 {

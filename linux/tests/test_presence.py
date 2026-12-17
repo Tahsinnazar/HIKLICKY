@@ -1,6 +1,6 @@
 """The Mac app's PointerPresenceTests, ported case for case, plus the Linux-only "whenAnswering"."""
 
-from openclicky_linux.presence import MouseShakeDetector, PointerPresenceTracker
+from HiKlickey_linux.presence import MouseShakeDetector, PointerPresenceTracker
 
 FRAME = 1.0 / 30.0
 

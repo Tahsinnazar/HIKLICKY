@@ -1,6 +1,6 @@
 //
 //  TeacherListening.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Whether the person can hear Clicky right now. In a loud room with the volume at 31 %, a
 //  student typed "please solve this equation on the screen" and the whole answer went to a voice

@@ -1,6 +1,6 @@
 //
 //  HandheldTabCyclingTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  Tab cycling: a button switches a mode on and off, and while it is on each click of the wheel
 //  is ⌃Tab (down, the next tab) or ⌃⇧Tab (up, the one before) in the app in front.
@@ -9,7 +9,7 @@
 import CoreGraphics
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 struct HandheldTabCyclingTests {

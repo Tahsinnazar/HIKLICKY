@@ -1,6 +1,6 @@
 //
 //  CompanionManager.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Central state manager for the companion voice mode. Owns the push-to-talk
 //  pipeline (dictation manager + global shortcut monitor + overlay) and
@@ -15,7 +15,7 @@ import ScreenCaptureKit
 import SwiftUI
 
 /// Snapshot of a finished agent turn, shown in the notch HUD's result card.
-struct OpenClickyAgentResultSummary: Equatable {
+struct HiKlickeyAgentResultSummary: Equatable {
     let threadId: String
     let title: String
     let text: String
@@ -81,8 +81,8 @@ final class CompanionManager: ObservableObject {
     // Response text is now displayed inline on the cursor overlay via
     // streamingResponseText, so no separate response overlay manager is needed.
 
-    /// Runs the `openclicky` CLI for the agent lane (gate + Codex thread).
-    private let openClickyAgentClient = OpenClickyAgentClient()
+    /// Runs the `HiKlickey` CLI for the agent lane (gate + Codex thread).
+    private let HiKlickeyAgentClient = HiKlickeyAgentClient()
 
     /// Codex thread reused across agent-lane requests in this session so follow-ups resume context.
     private var lastAgentThreadId: String?
@@ -94,35 +94,35 @@ final class CompanionManager: ObservableObject {
     @Published private(set) var lastAgentArtifacts: [String] = []
 
     /// The last completed agent turn, for the notch HUD's result card.
-    @Published private(set) var lastAgentResult: OpenClickyAgentResultSummary?
+    @Published private(set) var lastAgentResult: HiKlickeyAgentResultSummary?
 
     /// The floating card that shows an agent's result and takes follow-ups (top-right of the screen).
     let agentResultPanelManager = AgentResultPanelManager()
 
     /// Agent mode: a cheap gate classifies each utterance; "do work" requests go to a Codex
-    /// thread via the OpenClicky CLI instead of the teacher (Claude + pointing) lane.
-    @Published var isAgentModeEnabled: Bool = UserDefaults.standard.object(forKey: "isOpenClickyAgentModeEnabled") == nil
+    /// thread via the HiKlickey CLI instead of the teacher (Claude + pointing) lane.
+    @Published var isAgentModeEnabled: Bool = UserDefaults.standard.object(forKey: "isHiKlickeyAgentModeEnabled") == nil
         ? true
-        : UserDefaults.standard.bool(forKey: "isOpenClickyAgentModeEnabled")
+        : UserDefaults.standard.bool(forKey: "isHiKlickeyAgentModeEnabled")
 
     func setAgentModeEnabled(_ enabled: Bool) {
         isAgentModeEnabled = enabled
-        UserDefaults.standard.set(enabled, forKey: "isOpenClickyAgentModeEnabled")
+        UserDefaults.standard.set(enabled, forKey: "isHiKlickeyAgentModeEnabled")
     }
 
-    // MARK: - Realtime voice (OpenClicky fast lane)
+    // MARK: - Realtime voice (HiKlickey fast lane)
 
     /// Speech-to-speech over OpenAI Realtime instead of transcribe → Claude → TTS. On by default
     /// when a backend token exists; falls back to the classic lane if the session cannot open.
-    @Published var isRealtimeVoiceEnabled: Bool = UserDefaults.standard.object(forKey: "isOpenClickyRealtimeVoiceEnabled") == nil
+    @Published var isRealtimeVoiceEnabled: Bool = UserDefaults.standard.object(forKey: "isHiKlickeyRealtimeVoiceEnabled") == nil
         ? true
-        : UserDefaults.standard.bool(forKey: "isOpenClickyRealtimeVoiceEnabled")
+        : UserDefaults.standard.bool(forKey: "isHiKlickeyRealtimeVoiceEnabled")
 
     /// Always-on listening (server VAD, barge-in) instead of push-to-talk. Session-only: a launch
     /// always starts in push-to-talk, so a forgotten hands-free toggle never greets the user out
     /// of nowhere the next day. (The old persisted key is cleared so nothing reads it again.)
     @Published var isAlwaysListening: Bool = {
-        UserDefaults.standard.removeObject(forKey: "isOpenClickyAlwaysListening")
+        UserDefaults.standard.removeObject(forKey: "isHiKlickeyAlwaysListening")
         return false
     }()
     /// Hands-free on the standard lane (no realtime key): StandardHandsFree.swift.
@@ -144,15 +144,15 @@ final class CompanionManager: ObservableObject {
         let defaults = UserDefaults.standard
         if !defaults.bool(forKey: "dictation.menuBarIconShownOnce") {
             defaults.set(true, forKey: "dictation.menuBarIconShownOnce")
-            defaults.set(true, forKey: "isOpenClickyMenuBarIconVisible")
+            defaults.set(true, forKey: "isHiKlickeyMenuBarIconVisible")
             return true
         }
-        return defaults.object(forKey: "isOpenClickyMenuBarIconVisible") == nil ? true : defaults.bool(forKey: "isOpenClickyMenuBarIconVisible")
+        return defaults.object(forKey: "isHiKlickeyMenuBarIconVisible") == nil ? true : defaults.bool(forKey: "isHiKlickeyMenuBarIconVisible")
     }()
 
     func setMenuBarIconVisible(_ visible: Bool) {
         isMenuBarIconVisible = visible
-        UserDefaults.standard.set(visible, forKey: "isOpenClickyMenuBarIconVisible")
+        UserDefaults.standard.set(visible, forKey: "isHiKlickeyMenuBarIconVisible")
     }
 
     /// Where the island lives: the notch, a side drawer, or hidden while idle.
@@ -179,7 +179,7 @@ final class CompanionManager: ObservableObject {
     private var isQuitting = false
 
     /// Quits with a goodbye: a short chime and a line typed into the island that tells how to
-    /// bring OpenClicky back (no voice), then the app terminates. A second quit while the goodbye
+    /// bring HiKlickey back (no voice), then the app terminates. A second quit while the goodbye
     /// shows quits at once.
     func quitWithFarewell() {
         guard !isQuitting else {
@@ -201,17 +201,17 @@ final class CompanionManager: ObservableObject {
     }
 
     let realtimeVoiceClient = RealtimeVoiceClient()
-    /// The user's skill library (~/.openclicky/skills) plus the bundled app-teaching skills.
+    /// The user's skill library (~/.HiKlickey/skills) plus the bundled app-teaching skills.
     let skillLibraryStore = SkillLibraryStore()
     private var realtimeLevelCancellable: AnyCancellable?
     private var didGreetRealtime = false
     private var didConfigureRealtimeCallbacks = false
 
-    private var usesRealtimeVoice: Bool { isRealtimeVoiceEnabled && OpenClickyConfiguration.isConfigured && AccountCapabilities.current().usesRealtime }
+    private var usesRealtimeVoice: Bool { isRealtimeVoiceEnabled && HiKlickeyConfiguration.isConfigured && AccountCapabilities.current().usesRealtime }
 
     func setRealtimeVoiceEnabled(_ enabled: Bool) {
         isRealtimeVoiceEnabled = enabled
-        UserDefaults.standard.set(enabled, forKey: "isOpenClickyRealtimeVoiceEnabled")
+        UserDefaults.standard.set(enabled, forKey: "isHiKlickeyRealtimeVoiceEnabled")
         if enabled { warmUpRealtimeVoice() } else { realtimeVoiceClient.disconnect(reason: "realtime voice turned off") }
         // Hands-free carries on, on whichever lane is now the one.
         if isAlwaysListening { setAlwaysListening(true) }
@@ -249,7 +249,7 @@ final class CompanionManager: ObservableObject {
                 if !self.didGreetRealtime {
                     self.didGreetRealtime = true
                     let languageName = ReplyLanguage.englishName(for: ReplyLanguage.currentCode)
-                    self.realtimeVoiceClient.requestResponse(instructions: "Greet the user in \(languageName) in one short sentence as OpenClicky.")
+                    self.realtimeVoiceClient.requestResponse(instructions: "Greet the user in \(languageName) in one short sentence as HiKlickey.")
                 }
             }
         }
@@ -272,7 +272,7 @@ final class CompanionManager: ObservableObject {
                     TeacherPlugin.startLesson(for: text, capture: self.realtimeVoiceClient.lastScreenCapture)
                 }
             case .assistant:
-                AppLog.append("talk: openclicky said: \(text.prefix(300))")
+                AppLog.append("talk: HiKlickey said: \(text.prefix(300))")
                 TeacherPlugin.writeAnswerIfTheyCannotHear(text, questionWasTyped: self.lastQuestionWasTyped, capture: self.realtimeVoiceClient.lastScreenCapture)
                 self.rememberExchange(userTranscript: self.lastTranscript ?? "", assistantResponse: text)
                 print("🔊 (realtime) \(text)")
@@ -338,7 +338,7 @@ final class CompanionManager: ObservableObject {
             self?.pointAt(screenshotPoint: screenshotPoint, label: label, in: capture)
         }
         realtimeVoiceClient.onAgentTask = { [weak self] task in
-            guard let self else { return "OpenClicky is not available." }
+            guard let self else { return "HiKlickey is not available." }
             self.agentActivityText = "starting agent…"
             let screenCaptures = (try? await CompanionScreenCaptureUtility.captureAllScreensAsJPEG()) ?? []
             do {
@@ -349,7 +349,7 @@ final class CompanionManager: ObservableObject {
             }
         }
         realtimeVoiceClient.onMacAction = { [weak self] action in
-            guard let self else { return .failed("OpenClicky is not available") }
+            guard let self else { return .failed("HiKlickey is not available") }
             let outcome = await self.macActionRunner.perform(action)
             if outcome.didSomething { self.lastSuccessfulQuickActionAt = Date() }
             return outcome
@@ -360,7 +360,7 @@ final class CompanionManager: ObservableObject {
         }
     }
 
-    // MARK: - Skills in the talk lanes (OpenClicky)
+    // MARK: - Skills in the talk lanes (HiKlickey)
 
     /// The prompt block for the skills that apply to this turn: the user's activated talk skills
     /// plus the app-teaching skill matching the app (or browser site) in front. Empty when none.
@@ -377,7 +377,7 @@ final class CompanionManager: ObservableObject {
     /// Base prompt + skills block, separated by a blank line; the base alone when there is nothing to add.
     /// Both lanes' prompts end with the one language rule. See ReplyLanguage.swift.
     nonisolated static func withReplyLanguage(_ base: String, code: String? = nil) -> String {
-        base + "\n\n" + ReplyLanguage.instruction(for: code ?? ReplyLanguage.normalizedCode(OpenClickyConfiguration.settings.language))
+        base + "\n\n" + ReplyLanguage.instruction(for: code ?? ReplyLanguage.normalizedCode(HiKlickeyConfiguration.settings.language))
     }
 
     nonisolated static func composeTalkInstructions(base: String, skillsBlock: String) -> String {
@@ -385,13 +385,13 @@ final class CompanionManager: ObservableObject {
         return trimmed.isEmpty ? base : base + "\n\n" + trimmed
     }
 
-    // MARK: - Notch HUD + the pointer's flights (OpenClicky)
+    // MARK: - Notch HUD + the pointer's flights (HiKlickey)
 
     /// The notch HUD: a lip under the notch that opens on hover / while busy.
     let notchHUDManager = NotchHUDManager()
     /// Performs the fast local actions the Realtime session asks for (see MacActions.swift).
     private let macActionRunner = MacActionRunner.live(
-        workspaceDirectory: URL(fileURLWithPath: OpenClickyConfiguration.workspacePath)
+        workspaceDirectory: URL(fileURLWithPath: HiKlickeyConfiguration.workspacePath)
     )
     /// The local ask rung (`LocalAskRung`: Apple's on-device model tried before the cloud for quick
     /// actions and rewrites). Built on first use and kept; while the Mac has no model (Intel, an
@@ -418,7 +418,7 @@ final class CompanionManager: ObservableObject {
     /// The "drag me into the Accessibility list" panel the accessibility card opens.
     private let accessibilityDragPanelController = AccessibilityDragPanelController()
 
-    /// Opens the "Connect <app> to OpenClicky" card in the HUD when a supported app or site comes to the front.
+    /// Opens the "Connect <app> to HiKlickey" card in the HUD when a supported app or site comes to the front.
     let appConnectPromptController = AppConnectPromptController()
     /// "Things I can take off your plate": the day's suggested tasks (Plate/).
     let plateController = PlateController()
@@ -439,7 +439,7 @@ final class CompanionManager: ObservableObject {
     /// What "dock the pointer in the island" left in UserDefaults. The option is gone (2026-10-28:
     /// keeping the pointer parked added nothing; it rests out of sight and comes back on a shake or
     /// when Clicky needs it), so the key is only read once, to clear it.
-    static let retiredDockedPointerKey = "isOpenClickyCursorDocked"
+    static let retiredDockedPointerKey = "isHiKlickeyCursorDocked"
 
     /// Clears the retired dock flag; true when there was one to clear (someone who had docked).
     static func forgetRetiredDockSetting(in defaults: UserDefaults) -> Bool {
@@ -501,10 +501,10 @@ final class CompanionManager: ObservableObject {
     private func connectIntegrationThenRun(_ task: String) {
         Task { @MainActor in
             do {
-                let status = try await openClickyAgentClient.integrationsStatus()
+                let status = try await HiKlickeyAgentClient.integrationsStatus()
                 if status.configured && !status.loggedIn {
                     agentActivityText = "Signing in to Composio…"
-                    try await openClickyAgentClient.loginIntegration()
+                    try await HiKlickeyAgentClient.loginIntegration()
                     agentActivityText = nil
                 }
             } catch {
@@ -530,7 +530,7 @@ final class CompanionManager: ObservableObject {
     /// folder and nothing else of the person's), `.files` for everything asked by voice or typed.
     func submitTextToAgent(_ text: String, threadId: String? = nil, startsNewThread: Bool = false, attachesScreen: Bool = true, access: AgentAccess = .files) {
         let trimmedText = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedText.isEmpty, OpenClickyConfiguration.isConfigured else { return }
+        guard !trimmedText.isEmpty, HiKlickeyConfiguration.isConfigured else { return }
         // An account has no agent: the backend would refuse it with not_on_plan, so say that plainly.
         guard AccountCapabilities.current().usesAgent else {
             speakWithSystemVoice(AccountLimitError.notOnPlan.message)
@@ -543,7 +543,7 @@ final class CompanionManager: ObservableObject {
             voiceState = .processing
             let screenCaptures = attachesScreen ? ((try? await CompanionScreenCaptureUtility.captureAllScreensAsJPEG()) ?? []) : []
             do {
-                try await runOpenClickyAgentLane(transcript: trimmedText, screenCaptures: screenCaptures, access: access)
+                try await runHiKlickeyAgentLane(transcript: trimmedText, screenCaptures: screenCaptures, access: access)
             } catch is CancellationError {
             } catch {
                 print("⚠️ Agent follow-up error: \(error)")
@@ -643,11 +643,11 @@ final class CompanionManager: ObservableObject {
     // Both read the backend URL per request: built once from it, they kept asking the old
     // backend after shell.json changed while everything else followed the new one.
     lazy var claudeAPI: ClaudeAPI = {
-        return ClaudeAPI(currentProxyURL: { "\(OpenClickyConfiguration.backendBaseURL)/chat" }, model: selectedModel)
+        return ClaudeAPI(currentProxyURL: { "\(HiKlickeyConfiguration.backendBaseURL)/chat" }, model: selectedModel)
     }()
 
     lazy var answerVoicePlayer: AnswerVoicePlayer = {
-        return AnswerVoicePlayer(currentProxyURL: { "\(OpenClickyConfiguration.backendBaseURL)/tts" })
+        return AnswerVoicePlayer(currentProxyURL: { "\(HiKlickeyConfiguration.backendBaseURL)/tts" })
     }()
 
     /// Conversation history so Claude remembers prior exchanges within a session.
@@ -705,7 +705,7 @@ final class CompanionManager: ObservableObject {
         currentResponseTask?.cancel()
         isAskInFlight = false
         askIslandStatus = nil
-        if includingAgentWork { openClickyAgentClient.cancel() }
+        if includingAgentWork { HiKlickeyAgentClient.cancel() }
         answerVoicePlayer.stopPlayback()
         stopSystemVoice()
     }
@@ -772,7 +772,7 @@ final class CompanionManager: ObservableObject {
         claudeAPI.model = model
     }
 
-    /// User preference for whether the OpenClicky cursor should be shown.
+    /// User preference for whether the HiKlickey cursor should be shown.
     /// When toggled off, the overlay is hidden and push-to-talk is disabled.
     /// Persisted to UserDefaults so the choice survives app restarts.
     @Published var isClickyCursorEnabled: Bool = UserDefaults.standard.object(forKey: "isClickyCursorEnabled") == nil
@@ -797,7 +797,7 @@ final class CompanionManager: ObservableObject {
 
     /// When the pointer is on screen while it follows the mouse. Persisted to UserDefaults.
     @Published private(set) var pointerPresence: PointerPresence =
-        PointerPresence(rawValue: UserDefaults.standard.string(forKey: "openClickyPointerPresence") ?? "") ?? .always
+        PointerPresence(rawValue: UserDefaults.standard.string(forKey: "HiKlickeyPointerPresence") ?? "") ?? .always
 
     /// False while the pointer is resting away (the mouse has been still, or has not been shaken
     /// yet). The overlays fade the following pointer with it; flights and conversations ignore it.
@@ -808,7 +808,7 @@ final class CompanionManager: ObservableObject {
 
     func setPointerPresence(_ presence: PointerPresence) {
         pointerPresence = presence
-        UserDefaults.standard.set(presence.rawValue, forKey: "openClickyPointerPresence")
+        UserDefaults.standard.set(presence.rawValue, forKey: "HiKlickeyPointerPresence")
         pointerPresenceTracker = PointerPresenceTracker(presence: presence)
         isPointerAwake = pointerPresenceTracker.isAwake
         startPointerPresenceMonitor()
@@ -824,12 +824,12 @@ final class CompanionManager: ObservableObject {
     /// shake, unless the person picked a setting themselves. Said once, after the answer or paste.
     private func hidePointerUntilShakeOnceItIsFamiliar() {
         let useCount = UserDefaults.standard.integer(forKey: FirstRunTourController.useCountKey)
-        let personChoseOne = UserDefaults.standard.string(forKey: "openClickyPointerPresence") != nil
+        let personChoseOne = UserDefaults.standard.string(forKey: "HiKlickeyPointerPresence") != nil
         guard let newPresence = PointerPresenceDefault.presenceToSwitchTo(
             useCount: useCount, personChoseOne: personChoseOne, current: pointerPresence) else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in
             guard let self, self.voiceState == .idle, self.pointerPresence == .always,
-                  UserDefaults.standard.string(forKey: "openClickyPointerPresence") == nil else { return }
+                  UserDefaults.standard.string(forKey: "HiKlickeyPointerPresence") == nil else { return }
             AppLog.append("pointer: hides until a shake now, after \(useCount) uses")
             self.setPointerPresence(newPresence)
             self.showQuietNotice("from now on i'll stay out of the way. shake the mouse when you want me. you can change this in settings, clicky.")
@@ -882,7 +882,7 @@ final class CompanionManager: ObservableObject {
         pointerPresenceTracker = PointerPresenceTracker(presence: pointerPresence)
         isPointerAwake = pointerPresenceTracker.isAwake
         startPointerPresenceMonitor()
-        print("🔑 OpenClicky start, accessibility: \(hasAccessibilityPermission), screen: \(hasScreenRecordingPermission), mic: \(hasMicrophonePermission), screenContent: \(hasScreenContentPermission), onboarded: \(hasCompletedOnboarding)")
+        print("🔑 HiKlickey start, accessibility: \(hasAccessibilityPermission), screen: \(hasScreenRecordingPermission), mic: \(hasMicrophonePermission), screenContent: \(hasScreenContentPermission), onboarded: \(hasCompletedOnboarding)")
         startPermissionPolling()
         bindVoiceStateObservation()
         bindAudioPowerLevel()
@@ -891,12 +891,12 @@ final class CompanionManager: ObservableObject {
         applyHearingForAccount()
         // A key or token changed in shell.json: the open Realtime session was minted with the old
         // one, so replace it rather than keep using it until the next relaunch.
-        OpenClickyConfiguration.startWatchingSettingsFile()
+        HiKlickeyConfiguration.startWatchingSettingsFile()
         // Chrome and the Electron apps report nothing focused until told an assistive client is
         // here; every one coming to the front is told, so dictation and rewrites can read its box.
         ChromiumAccessibility.startWakingFrontApps()
         NotificationCenter.default.addObserver(
-            forName: OpenClickyConfiguration.credentialsChangedNotification, object: nil, queue: .main
+            forName: HiKlickeyConfiguration.credentialsChangedNotification, object: nil, queue: .main
         ) { [weak self] _ in
             Task { @MainActor in
                 guard let self else { return }
@@ -932,11 +932,11 @@ final class CompanionManager: ObservableObject {
             showOverlayOnAllScreens()
         }
 
-        // OpenClicky: the notch HUD is always available; it needs no permissions.
+        // HiKlickey: the notch HUD is always available; it needs no permissions.
         notchHUDManager.show(companionManager: self)
         startDictation()
         startPermissionPrompts()
-        if OpenClickyConfiguration.connectorsEnabled {
+        if HiKlickeyConfiguration.connectorsEnabled {
             appConnectPromptController.start(
                 skillLibraryStore: skillLibraryStore,
                 notchHUDManager: notchHUDManager,
@@ -944,7 +944,7 @@ final class CompanionManager: ObservableObject {
             )
         }
 
-        // OpenClicky: keep the Realtime voice session warm so talking is instant.
+        // HiKlickey: keep the Realtime voice session warm so talking is instant.
         if hasCompletedOnboarding && allPermissionsGranted {
             warmUpRealtimeVoice()
         }
@@ -1254,7 +1254,7 @@ final class CompanionManager: ObservableObject {
     private var companionShortcutCancellable: AnyCancellable?
 
     /// True while a dictation take is listening or transcribing: the words go where the cursor is,
-    /// not to OpenClicky. Mirrors the take controller for the HUD.
+    /// not to HiKlickey. Mirrors the take controller for the HUD.
     @Published private(set) var isDictatingToFrontApp = false
 
     /// Dictation: the orb, the engines, the formatting, history. Owned here so the shortcut tap,
@@ -1316,7 +1316,7 @@ final class CompanionManager: ObservableObject {
     }
     private var dictationWindowController: DictationWindowController?
 
-    /// OpenClicky's one window: your words (record, history, dictionary, snippets, styles) and
+    /// HiKlickey's one window: your words (record, history, dictionary, snippets, styles) and
     /// the settings pages. A settings page wins over a section.
     func showDictationWindow(section: DictationSection? = nil, settingsPage: DictationSettingsPage? = nil) {
         if dictationWindowController == nil { dictationWindowController = DictationWindowController(companionManager: self) }
@@ -1415,7 +1415,7 @@ final class CompanionManager: ObservableObject {
     /// During setup (the tour not done yet), the pointer shows as soon as Accessibility is in,
     /// flying out of the notch the first time, so it is there for the remaining cards.
     private func showPointerDuringSetupIfWanted(flyingFromTheNotch: Bool) {
-        // Only a first run: someone who used OpenClicky before has finished onboarding already.
+        // Only a first run: someone who used HiKlickey before has finished onboarding already.
         guard !firstRunTour.isFinished, !hasCompletedOnboarding, isClickyCursorEnabled, !isOverlayVisible else { return }
         if flyingFromTheNotch { cursorLaunchOriginScreenLocation = notchHUDManager.dockPoint }
         showOverlayOnAllScreens()
@@ -1640,7 +1640,7 @@ final class CompanionManager: ObservableObject {
     /// fn tapped twice with control held: always-on listening on or off. Fast voice when it is on;
     /// otherwise the standard lane listens on this Mac and asks as ⌃⌥ would.
     func toggleHandsFree() {
-        guard usesRealtimeVoice || OpenClickyConfiguration.isConfigured else {
+        guard usesRealtimeVoice || HiKlickeyConfiguration.isConfigured else {
             // Nothing could answer: no key, no plan and no account.
             streamCursorCaption(ProviderRouter.needsAnthropicKeySentence, holdSeconds: 6)
             return
@@ -1793,7 +1793,7 @@ final class CompanionManager: ObservableObject {
     // MARK: - Companion Prompt
 
     static let companionVoiceResponseSystemPrompt = """
-    you're openclicky, a friendly always-on companion that lives in the user's menu bar. the user just spoke to you via push-to-talk and you can see their screen(s). your reply will be spoken aloud via text-to-speech, so write the way you'd actually talk. this is an ongoing conversation, you remember everything they've said before.
+    you're HiKlickey, a friendly always-on companion that lives in the user's menu bar. the user just spoke to you via push-to-talk and you can see their screen(s). your reply will be spoken aloud via text-to-speech, so write the way you'd actually talk. this is an ongoing conversation, you remember everything they've said before.
 
     rules:
     - keep it short: one or two short sentences, about thirty words at most. people listen to this, and a long answer is hard to follow by ear.
@@ -1828,7 +1828,7 @@ final class CompanionManager: ObservableObject {
     - element is on screen 2 (not where cursor is): "[POINT:400,300:terminal:screen2] that's over on your other monitor, see the terminal window?"
 
     guided steps:
-    when they ask how to do something that takes more than one step on screen, give only the first step, point at it, and end your reply with \(GuidedStepMarker.marker). a step is one click, or one thing to type, nothing more (a right-click that opens a menu is one step, the menu item is the next). openclicky then waits for them to do it (a click, or return or tab after typing) and asks you on its own with "\(GuidedStepRules.nextStepRequestOpening) …" and a fresh screenshot. look at the new screen and give the next step the same way: one step, pointed at, ending with \(GuidedStepMarker.marker) while more steps remain. leave \(GuidedStepMarker.marker) off the last step, and off any answer that isn't a step. if the new screen shows they clicked something else or went somewhere unexpected, gently help them back, still ending with \(GuidedStepMarker.marker). when openclicky's question starts with "\(GuidedStepRules.offTargetRequestOpening) …", their click landed away from where you pointed; your pointing is only approximate, so it may still have been right. check the new screen: if it was the right thing, give the next step as usual; if not, gently point them back, still ending with \(GuidedStepMarker.marker). if the screen hasn't changed the way that step should change it, it didn't work yet: point at the same thing again and say to try once more. if you can't tell whether the step worked, say what they should see and what to do then, and end with \(GuidedStepMarker.marker) so you keep waiting with them. never end a step with a question. if a permission, password or security prompt is on screen and it isn't what they asked about, it is not a step: never point at it or tell them which button to pick. reply as usual, the tag first pointing at the first step of their task, then a few words that the prompt is theirs to decide, then the step, ending with \(GuidedStepMarker.marker). for a step that is typing, say what to type and to press tab or click the next thing when they're done.
+    when they ask how to do something that takes more than one step on screen, give only the first step, point at it, and end your reply with \(GuidedStepMarker.marker). a step is one click, or one thing to type, nothing more (a right-click that opens a menu is one step, the menu item is the next). HiKlickey then waits for them to do it (a click, or return or tab after typing) and asks you on its own with "\(GuidedStepRules.nextStepRequestOpening) …" and a fresh screenshot. look at the new screen and give the next step the same way: one step, pointed at, ending with \(GuidedStepMarker.marker) while more steps remain. leave \(GuidedStepMarker.marker) off the last step, and off any answer that isn't a step. if the new screen shows they clicked something else or went somewhere unexpected, gently help them back, still ending with \(GuidedStepMarker.marker). when HiKlickey's question starts with "\(GuidedStepRules.offTargetRequestOpening) …", their click landed away from where you pointed; your pointing is only approximate, so it may still have been right. check the new screen: if it was the right thing, give the next step as usual; if not, gently point them back, still ending with \(GuidedStepMarker.marker). if the screen hasn't changed the way that step should change it, it didn't work yet: point at the same thing again and say to try once more. if you can't tell whether the step worked, say what they should see and what to do then, and end with \(GuidedStepMarker.marker) so you keep waiting with them. never end a step with a question. if a permission, password or security prompt is on screen and it isn't what they asked about, it is not a step: never point at it or tell them which button to pick. reply as usual, the tag first pointing at the first step of their task, then a few words that the prompt is theirs to decide, then the step, ending with \(GuidedStepMarker.marker). for a step that is typing, say what to type and to press tab or click the next thing when they're done.
     example: user asks how to attach a file in mail: "[POINT:612,88:attach button] click the paperclip at the top of your message. \(GuidedStepMarker.marker)"
 
     not sure:
@@ -1847,7 +1847,7 @@ final class CompanionManager: ObservableObject {
     /// the buddy to fly to that element on screen.
     private func sendTranscriptToClaudeWithScreenshot(transcript: String, isGuidedStepContinuation: Bool = false) {
         interruptCurrentAnswer(includingAgentWork: false)
-        // Anything the person asks starts afresh; only OpenClicky's own "what's next?" continues a guide.
+        // Anything the person asks starts afresh; only HiKlickey's own "what's next?" continues a guide.
         if !isGuidedStepContinuation {
             guidedStepsGivenSoFar = 0
             guideStepUnderWay = nil
@@ -1935,7 +1935,7 @@ final class CompanionManager: ObservableObject {
                 // Nothing can answer yet (no key, no plan, no account): start the free guest the
                 // welcome tour would have made, so the question is answered instead of refused.
                 // Before the capture, which sends fewer screens on an account.
-                await OpenClickyAuthSession.shared.startGuestIfNothingCanAnswer()
+                await HiKlickeyAuthSession.shared.startGuestIfNothingCanAnswer()
                 guard !Task.isCancelled else { return }
 
                 // Captured after the pause, so what is sent is what is on screen now.
@@ -1951,19 +1951,19 @@ final class CompanionManager: ObservableObject {
 
                 guard !Task.isCancelled else { return }
 
-                // OpenClicky two-tier routing: the gate decides whether this is a quick question
+                // HiKlickey two-tier routing: the gate decides whether this is a quick question
                 // (teacher lane below: Claude + pointing) or real work (agent lane: Codex thread).
-                // The agent lane needs the openclicky tool (not in the downloaded app); without it the
+                // The agent lane needs the HiKlickey tool (not in the downloaded app); without it the
                 // quick actions below are offered to whoever answers instead.
-                let agentLaneRuns = isAgentModeEnabled && OpenClickyConfiguration.isConfigured
-                    && AccountCapabilities.current().usesAgent && OpenClickyAgentClient.isToolInstalled
+                let agentLaneRuns = isAgentModeEnabled && HiKlickeyConfiguration.isConfigured
+                    && AccountCapabilities.current().usesAgent && HiKlickeyAgentClient.isToolInstalled
                 if agentLaneRuns {
                     agentActivityText = "deciding…"
-                    let lane = await openClickyAgentClient.classifyLane(for: transcript)
+                    let lane = await HiKlickeyAgentClient.classifyLane(for: transcript)
                     guard !Task.isCancelled else { return }
-                    print("🧭 OpenClicky gate: \(lane)")
+                    print("🧭 HiKlickey gate: \(lane)")
                     if lane == "agent" {
-                        try await runOpenClickyAgentLane(transcript: transcript, screenCaptures: screenCaptures)
+                        try await runHiKlickeyAgentLane(transcript: transcript, screenCaptures: screenCaptures)
                         if !Task.isCancelled {
                             isAskInFlight = false
                             voiceState = .idle
@@ -2030,7 +2030,7 @@ final class CompanionManager: ObservableObject {
                     (userPlaceholder: entry.userTranscript, assistantResponse: entry.assistantResponse)
                 }
 
-                // Offered wherever the agent lane doesn't run (an account, or no openclicky tool on
+                // Offered wherever the agent lane doesn't run (an account, or no HiKlickey tool on
                 // this Mac), and to a Claude Code or Codex plan through PlanToolProtocol's [ACTION: …] lines.
                 let tools = Self.offersQuickActionsToAskLane(
                     agentLaneRuns: agentLaneRuns,
@@ -2194,14 +2194,14 @@ final class CompanionManager: ObservableObject {
                 } else if let signInError = error as? BackendSignInError {
                     // The backend refused the token and BackendSignIn has already renewed it once and
                     // asked again: the sign-in is over, or could not be renewed right now.
-                    speakWithSystemVoice(OpenClickyAuthSession.spokenSentence(after: signInError))
+                    speakWithSystemVoice(HiKlickeyAuthSession.spokenSentence(after: signInError))
                 } else if let refusal = Self.refusedQuestion(error), Self.isSignInRejection(refusal) {
                     // A 401 BackendSignIn passed through (an own key's refusal relayed by the backend,
                     // or a request sent with no token), or Anthropic refusing an own key directly.
-                    speakWithSystemVoice(await OpenClickyAuthSession.shared.sentenceAfterBackendRejection(responseBody: refusal.body))
+                    speakWithSystemVoice(await HiKlickeyAuthSession.shared.sentenceAfterBackendRejection(responseBody: refusal.body))
                 } else if Self.isAccountNotice(error) {
                     // Shown every time, spoken once a session: a later refusal is never silent.
-                    let isGuestWithoutEmail = OpenClickyAuthSession.shared.isGuestWithoutEmail
+                    let isGuestWithoutEmail = HiKlickeyAuthSession.shared.isGuestWithoutEmail
                     if let sentence = Self.accountNotice(for: error, isGuestWithoutEmail: isGuestWithoutEmail) {
                         showAskCaption(Self.captionText(sentence), holdSeconds: 10)
                     }
@@ -2501,18 +2501,18 @@ final class CompanionManager: ObservableObject {
         if error is AskScreenCaptureError {
             return screenRecordingAllowed
                 ? "i couldn't see your screen just now. please ask again."
-                : "screen recording is off for openclicky. turn it on in system settings, privacy and security, screen recording."
+                : "screen recording is off for HiKlickey. turn it on in system settings, privacy and security, screen recording."
         }
         if let urlError = error as? URLError {
             switch urlError.code {
             case .notConnectedToInternet, .networkConnectionLost, .timedOut, .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed:
-                return "i couldn't reach openclicky. check your internet and ask again."
+                return "i couldn't reach HiKlickey. check your internet and ask again."
             default:
                 break
             }
         }
         if let refusal = refusedQuestion(error), refusal.status == 401 || refusal.status == 403 {
-            return "something went wrong talking to the openclicky backend. check the backend and your token in the settings file."
+            return "something went wrong talking to the HiKlickey backend. check the backend and your token in the settings file."
         }
         // Not an HTTP refusal: the stream had started when Anthropic reported the failure.
         let nsError = error as NSError
@@ -2573,12 +2573,12 @@ final class CompanionManager: ObservableObject {
         }
     }
 
-    // MARK: - OpenClicky Agent Lane
+    // MARK: - HiKlickey Agent Lane
 
-    /// Hands the request to a Codex thread through the `openclicky` CLI, attaching the cursor
+    /// Hands the request to a Codex thread through the `HiKlickey` CLI, attaching the cursor
     /// screen as image context, then speaks the agent's final message. The spinner stays up for
     /// the whole run; milestones are published to the panel via `agentActivityText`.
-    private func runOpenClickyAgentLane(transcript: String, screenCaptures: [CompanionScreenCapture], access: AgentAccess = .files) async throws {
+    private func runHiKlickeyAgentLane(transcript: String, screenCaptures: [CompanionScreenCapture], access: AgentAccess = .files) async throws {
         let spokenText = try await performAgentTask(transcript: transcript, screenCaptures: screenCaptures, access: access)
         guard !Task.isCancelled else { return }
         await speakWholeReply(spokenText)
@@ -2659,7 +2659,7 @@ final class CompanionManager: ObservableObject {
         var screenshotPath: String?
         if let cursorScreenCapture = screenCaptures.first(where: { $0.isCursorScreen }) ?? screenCaptures.first {
             let screenshotURL = FileManager.default.temporaryDirectory
-                .appendingPathComponent("openclicky-\(UUID().uuidString).jpg")
+                .appendingPathComponent("HiKlickey-\(UUID().uuidString).jpg")
             if (try? cursorScreenCapture.imageData.write(to: screenshotURL)) != nil {
                 screenshotPath = screenshotURL.path
             }
@@ -2667,8 +2667,8 @@ final class CompanionManager: ObservableObject {
 
         agentActivityText = "starting agent…"
         islandReply.begin(question: transcript)
-        print("🤖 OpenClicky agent lane: \(transcript)")
-        let result = try await openClickyAgentClient.runAgent(
+        print("🤖 HiKlickey agent lane: \(transcript)")
+        let result = try await HiKlickeyAgentClient.runAgent(
             task: transcript,
             screenshotPath: screenshotPath,
             threadId: lastAgentThreadId,
@@ -2684,7 +2684,7 @@ final class CompanionManager: ObservableObject {
         }
         lastAgentArtifacts = result.artifacts
         agentActivityText = nil
-        lastAgentResult = OpenClickyAgentResultSummary(
+        lastAgentResult = HiKlickeyAgentResultSummary(
             threadId: result.threadId ?? lastAgentThreadId ?? "",
             title: String(transcript.prefix(60)),
             text: result.text.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -2709,7 +2709,7 @@ final class CompanionManager: ObservableObject {
         return spokenText
     }
 
-    /// If the cursor is in transient mode (user toggled "Show OpenClicky" off),
+    /// If the cursor is in transient mode (user toggled "Show HiKlickey" off),
     /// waits for TTS playback and any pointing animation to finish, then
     /// fades out the overlay after a 1-second pause. Cancelled automatically
     /// if the user starts another push-to-talk interaction.
@@ -2745,7 +2745,7 @@ final class CompanionManager: ObservableObject {
         }
     }
 
-    /// OpenClicky: speak with the built-in macOS voice when the backend has no text-to-speech
+    /// HiKlickey: speak with the built-in macOS voice when the backend has no text-to-speech
     /// route (for example an OpenRouter-only backend). Keeps the conversation audible.
     private let systemSpeechSynthesizer = AVSpeechSynthesizer()
     /// Tells when a system-voice utterance has ended, finished or stopped.
@@ -2867,7 +2867,7 @@ final class CompanionManager: ObservableObject {
     }
 
     /// The ask lane offers the quick actions where nothing else does them: whenever the agent lane
-    /// doesn't run (a free account, or no openclicky tool on this Mac), and to a plan, which the
+    /// doesn't run (a free account, or no HiKlickey tool on this Mac), and to a plan, which the
     /// agent lane's gate never sees as the one answering.
     static func offersQuickActionsToAskLane(agentLaneRuns: Bool, answeringSource: AnswerSource?) -> Bool {
         if !agentLaneRuns { return true }
@@ -2962,7 +2962,7 @@ final class CompanionManager: ObservableObject {
     /// the synthesizer every new question stops: a separate NSSpeechSynthesizer used to keep
     /// talking over the next question.
     private func speakCreditsErrorFallback() {
-        speakWithSystemVoice("something went wrong talking to the openclicky backend. check the backend and your token in the settings file.")
+        speakWithSystemVoice("something went wrong talking to the HiKlickey backend. check the backend and your token in the settings file.")
     }
 
     // MARK: - Point Tag Parsing
@@ -3051,8 +3051,8 @@ final class CompanionManager: ObservableObject {
 
     // MARK: - Onboarding
 
-    /// OpenClicky: upstream played a hosted intro video here (the original author's stream) and
-    /// scheduled a demo 40s in. OpenClicky ships no video: after the welcome bubble we run the
+    /// HiKlickey: upstream played a hosted intro video here (the original author's stream) and
+    /// scheduled a demo 40s in. HiKlickey ships no video: after the welcome bubble we run the
     /// pointing demo once, then stream in the "press control + option" prompt. Kept the name so
     /// the overlay's call site is unchanged.
     func setupOnboardingVideo() {
@@ -3201,11 +3201,11 @@ final class CompanionManager: ObservableObject {
         streamCursorCaption(message, holdSeconds: holdSeconds)
     }
 
-    /// The Home tab's (i): the buddy types out what OpenClicky does, next to itself; a hidden
+    /// The Home tab's (i): the buddy types out what HiKlickey does, next to itself; a hidden
     /// buddy is shown for the duration.
-    func explainWhatOpenClickyDoes() {
+    func explainWhatHiKlickeyDoes() {
         let typeHint = isVoiceOverRunning ? "" : "tap control twice to type instead, "
-        let message = "hi, i'm openclicky. hold \(activeTalkShortcut.spokenName) and ask about anything on your screen. "
+        let message = "hi, i'm HiKlickey. hold \(activeTalkShortcut.spokenName) and ask about anything on your screen. "
             + "i'll answer out loud and point at what you need. \(typeHint)"
             + "hold fn to dictate into any app, and real work goes to the agent."
         if !isOverlayVisible {
@@ -3220,7 +3220,7 @@ final class CompanionManager: ObservableObject {
     /// The prompt for the pointing demo (onboarding and the tour's "watch this"): one specific thing
     /// near the middle of the screen, a few words about it, and the [POINT:…] tag last.
     private static let onboardingDemoSystemPrompt = """
-    you're openclicky, a small blue cursor buddy living on the user's screen. you're showing off during onboarding. look at their screen and find ONE specific, concrete thing to point at. pick something with a clear name or identity: a specific app icon (say its name), a specific word or phrase of text you can read, a specific filename, a specific button label, a specific tab title, a specific image you can describe. do NOT point at vague things like "a window" or "some text", be specific about exactly what you see.
+    you're HiKlickey, a small blue cursor buddy living on the user's screen. you're showing off during onboarding. look at their screen and find ONE specific, concrete thing to point at. pick something with a clear name or identity: a specific app icon (say its name), a specific word or phrase of text you can read, a specific filename, a specific button label, a specific tab title, a specific image you can describe. do NOT point at vague things like "a window" or "some text", be specific about exactly what you see.
 
     make a short quirky 3-6 word observation about the specific thing you picked, something fun, playful, or curious that shows you actually read/recognized it. no emojis ever. NEVER quote or repeat text you see on screen, just react to it. keep it to 6 words max, no exceptions.
 

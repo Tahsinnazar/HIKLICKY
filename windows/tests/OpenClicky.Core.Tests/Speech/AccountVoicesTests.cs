@@ -3,10 +3,10 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Tests.Speech;
+namespace HiKlickey.Core.Tests.Speech;
 
 public class AccountVoicesTests
 {
@@ -55,16 +55,16 @@ public class AccountVoicesTests
     [Fact]
     public void TheChosenVoiceSurvivesSavingTheSettings()
     {
-        var settings = new OpenClickyShellSettings { AccountVoiceId = "JBFqnCBsd6RMkjVDRZzb" };
+        var settings = new HiKlickeyShellSettings { AccountVoiceId = "JBFqnCBsd6RMkjVDRZzb" };
         var json = JsonSerializer.Serialize(settings);
         Assert.Contains("\"accountVoiceID\"", json);
-        Assert.Equal("JBFqnCBsd6RMkjVDRZzb", JsonSerializer.Deserialize<OpenClickyShellSettings>(json)!.AccountVoiceId);
+        Assert.Equal("JBFqnCBsd6RMkjVDRZzb", JsonSerializer.Deserialize<HiKlickeyShellSettings>(json)!.AccountVoiceId);
     }
 
     [Fact]
     public void ChoosingAVoiceAlsoMakesTheFreeVoiceSpeak()
     {
-        var settings = new OpenClickyShellSettings { SpeechVoice = "openai" };
+        var settings = new HiKlickeyShellSettings { SpeechVoice = "openai" };
         var river = List().Resolved("SAz9YHcvj6GT2YYXdXww");
         AccountVoiceChoice.Apply(river, settings);
         Assert.Equal(river.Id, settings.AccountVoiceId);

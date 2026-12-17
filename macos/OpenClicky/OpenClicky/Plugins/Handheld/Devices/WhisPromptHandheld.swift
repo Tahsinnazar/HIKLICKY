@@ -1,6 +1,6 @@
 //
 //  WhisPromptHandheld.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The WhisPrompt handheld: three keys, a wheel with a button in it and a touch pad on a USB
 //  receiver, with its own microphone. Measured 2026-11-27 with its maker's app quit: the keys and
@@ -41,7 +41,7 @@ enum WhisPromptHandheld {
         modelPartNameByControlID: ["keyA": "按键1", "keyB": "按键2", "keyC": "按键3", "wheelButton": "金属滑轮"],
         // The file in `assets/handheld/` of this repository; its README says what to do when it changes.
         modelDownload: HandheldModelDownload(
-            url: URL(string: "https://raw.githubusercontent.com/prasanthsasikumar/openclicky/main/assets/handheld/handheld-whisprompt.glb")!,
+            url: URL(string: "https://raw.githubusercontent.com/prasanthsasikumar/HiKlickey/main/assets/handheld/handheld-whisprompt.glb")!,
             sha256: "127ebaa8da72223825b3480511cca7a98f123377431c3b7f44a68e51ecddab28",
             bytes: 13_302_608)
     )

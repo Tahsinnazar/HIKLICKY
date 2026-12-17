@@ -1,6 +1,6 @@
 # The drawing stage (Windows)
 
-Ask "how does this work?" about a rocket, a 3D printer, a heart, and OpenClicky answers by **drawing on your
+Ask "how does this work?" about a rocket, a 3D printer, a heart, and HiKlickey answers by **drawing on your
 screen while it talks**: a hand-drawn diagram that appears stroke by stroke, each beat in step with the sentence
 being spoken. Machines, bodies and boards come as turning 3D models (cut open to show their inside) that you can
 drag, zoom and click to ask about a part, and a real photo can sit beside the drawing. Mark part of the screen first
@@ -9,7 +9,7 @@ show it in 3D", "what does the turbine do?") and the answer builds on it. Drag t
 of the way, and drag its corner grip (or use the wheel over it) to make it bigger or smaller. Say "save it", or click
 its Picture or Video button, and it is saved as a picture, a video with its voice, or both.
 
-This is the same kind of feature HeyClicky ships as "draw and explain". It is written from scratch for OpenClicky:
+This is the same kind of feature HeyClicky ships as "draw and explain". It is written from scratch for HiKlickey:
 no HeyClicky code, prompts or assets are used.
 
 | | | |
@@ -20,9 +20,9 @@ no HeyClicky code, prompts or assets are used.
 
 ```
  the model's answer (a small program, streamed)
-        │  DrawStageController.Feed(programSoFar, done)          OpenClicky.Core/Plugins/DrawStage
+        │  DrawStageController.Feed(programSoFar, done)          HiKlickey.Core/Plugins/DrawStage
         ▼
- DrawStageWindow  ── PostWebMessageAsJson ──►  Assets/DrawStage/stage.js       OpenClicky.Windows/Plugins/DrawStage
+ DrawStageWindow  ── PostWebMessageAsJson ──►  Assets/DrawStage/stage.js       HiKlickey.Windows/Plugins/DrawStage
  (Win32 popup, no redirection surface,          │  finds each complete statement as the text streams in
   Windows.UI.Composition visual tree,           ▼
   WebView2 in visual-hosting mode,           stage-worker.js  runs one statement at a time → marks (plain data)
@@ -404,7 +404,7 @@ Samples: `cell-animal.js`, `cell-plant-animal.js`, `cell-bacterium.js`.
 ## Saving a drawing
 
 "Save it" (`DrawStageLesson.SaveRequestKind`) or the Picture and Video buttons in the drawing's corner save the
-drawing up to `Videos\OpenClicky` (`DrawingRecorder`). "Save the picture" or the Picture button saves only the PNG;
+drawing up to `Videos\HiKlickey` (`DrawingRecorder`). "Save the picture" or the Picture button saves only the PNG;
 "save the video" or the Video button only the MP4; "save it" both.
 
 - **a PNG** of the drawing as it is, cut to its box: its cards, photos, 3D figures and their tags, on paper. Marks that
@@ -450,9 +450,9 @@ the screen that scrolled: a mark there glides by the shift (an ease of about a f
 above it stays, and one that the shift takes out of that part has scrolled out of sight: it fades and is forgotten.
 Columns do the same for a sideways scroll. A move is only believed up to 1.5 s after the person's last input (a wheel
 turned, a key, the mouse), so a video or an animation under a mark moves nothing; while the person does nothing the
-strips are grabbed twice a second. When OpenClicky's windows are let into screen captures
-(`--openclicky-capturable-windows`) the grab would see the drawing itself, so marks stay where they were drawn.
-`--openclicky-drawstage-smoke --scroll <folder>` checks it with a test page that scrolls by itself (before.png,
+strips are grabbed twice a second. When HiKlickey's windows are let into screen captures
+(`--HiKlickey-capturable-windows`) the grab would see the drawing itself, so marks stay where they were drawn.
+`--HiKlickey-drawstage-smoke --scroll <folder>` checks it with a test page that scrolls by itself (before.png,
 after.png and the log go in the folder).
 
 ## Marking part of the screen
@@ -461,7 +461,7 @@ The island's marker button (or Ctrl+Alt+M) dims the screen under the pointer a l
 yellow marker round some code, part of a photo or a chart. The mark stays while the next question is answered: the
 question carries where it is and a close-up of it, and a drawing answer is made on that screen so it can point at it.
 A mark nobody asks about goes after three minutes. Esc takes one thing at a time: a drawing (or an answer) first, then
-on the next press the mark. `--openclicky-marker-smoke` draws one by itself.
+on the next press the mark. `--HiKlickey-marker-smoke` draws one by itself.
 
 Ctrl+Alt+M is held only while drawn answers are on (the Teacher plugin and its drawing stage), so otherwise the keys
 stay the other apps' (Word inserts a comment with them). Settings → Clicky → Drawings → "Mark the screen with" picks
@@ -526,7 +526,7 @@ The program is model-written code, so:
 
 | Phase | |
 |---|---|
-| 0 ✓ | the stage window, the message bridge, the page with streaming execution, the worker sandbox, the pen, captions and both pacing clocks; `--openclicky-drawstage-smoke` |
+| 0 ✓ | the stage window, the message bridge, the page with streaming execution, the worker sandbox, the pen, captions and both pacing clocks; `--HiKlickey-drawstage-smoke` |
 | **1 (this)** | questions answered by drawing in the ask lane, with any answer model; the drawing prompt; the screenshot as the canvas; speech pacing from `SpeechQueue`; falling back to words |
 | 1.x | the Realtime voice lane; a Settings switch; a model-callable tool for questions the heuristic misses |
 | 2 ✓ | `figure()` 3D figures with three.js r172 (`figure3d.js`, `vendor/three`): box, cyl, cone, sphere, torus, capsule, tube, lathe, extrude, spring, gear, arrow; real materials; parts growing in on their line; labels that follow their part; spin, stroke, bob, pulse, orbit, move |
@@ -538,20 +538,20 @@ The program is model-written code, so:
 
 ```powershell
 cd windows
-dotnet build OpenClicky.Windows.sln
-.\src\OpenClicky.Windows\bin\Debug\net8.0-windows10.0.19041.0\OpenClicky.exe --openclicky-drawstage-smoke
-.\src\OpenClicky.Windows\bin\Debug\net8.0-windows10.0.19041.0\OpenClicky.exe --openclicky-drawstage-smoke my-program.js --speech --shot stage.png
+dotnet build HiKlickey.Windows.sln
+.\src\HiKlickey.Windows\bin\Debug\net8.0-windows10.0.19041.0\HiKlickey.exe --HiKlickey-drawstage-smoke
+.\src\HiKlickey.Windows\bin\Debug\net8.0-windows10.0.19041.0\HiKlickey.exe --HiKlickey-drawstage-smoke my-program.js --speech --shot stage.png
 # the 3D samples: samples\heart-blob-3d.js, samples\jet-engine-cutaway-3d.js, samples\board-3d.js, samples\rocket-engine-3d.js, samples\heart-photo-3d.js
-.\src\OpenClicky.Windows\bin\Debug\net8.0-windows10.0.19041.0\OpenClicky.exe --openclicky-drawstage-smoke src\OpenClicky.Windows\Assets\DrawStage\samples\jet-engine-cutaway-3d.js
+.\src\HiKlickey.Windows\bin\Debug\net8.0-windows10.0.19041.0\HiKlickey.exe --HiKlickey-drawstage-smoke src\HiKlickey.Windows\Assets\DrawStage\samples\jet-engine-cutaway-3d.js
 # a whole drawing answer on a screenshot of your screen: a written reply, or your answer model's own (needs a key)
-.\src\OpenClicky.Windows\bin\Debug\net8.0-windows10.0.19041.0\OpenClicky.exe --openclicky-drawstage-smoke reply:src\OpenClicky.Windows\Assets\DrawStage\samples\heart-reply.md --voice
-.\src\OpenClicky.Windows\bin\Debug\net8.0-windows10.0.19041.0\OpenClicky.exe --openclicky-drawstage-smoke "lesson:how does a jet engine work?" --voice
-# a follow-up that adds to the drawing, then saving it (a PNG and an MP4 in Videos\OpenClicky)
-.\src\OpenClicky.Windows\bin\Debug\net8.0-windows10.0.19041.0\OpenClicky.exe --openclicky-drawstage-smoke reply:src\OpenClicky.Windows\Assets\DrawStage\samples\jet-engine-cutaway-3d.js --then reply:src\OpenClicky.Windows\Assets\DrawStage\samples\jet-engine-followup-reply.md --voice --save
+.\src\HiKlickey.Windows\bin\Debug\net8.0-windows10.0.19041.0\HiKlickey.exe --HiKlickey-drawstage-smoke reply:src\HiKlickey.Windows\Assets\DrawStage\samples\heart-reply.md --voice
+.\src\HiKlickey.Windows\bin\Debug\net8.0-windows10.0.19041.0\HiKlickey.exe --HiKlickey-drawstage-smoke "lesson:how does a jet engine work?" --voice
+# a follow-up that adds to the drawing, then saving it (a PNG and an MP4 in Videos\HiKlickey)
+.\src\HiKlickey.Windows\bin\Debug\net8.0-windows10.0.19041.0\HiKlickey.exe --HiKlickey-drawstage-smoke reply:src\HiKlickey.Windows\Assets\DrawStage\samples\jet-engine-cutaway-3d.js --then reply:src\HiKlickey.Windows\Assets\DrawStage\samples\jet-engine-followup-reply.md --voice --save
 # marks pointing at the screen follow a test page as it scrolls (before.png, after.png and log.txt in the folder)
-.\src\OpenClicky.Windows\bin\Debug\net8.0-windows10.0.19041.0\OpenClicky.exe --openclicky-drawstage-smoke --scroll scroll-test
+.\src\HiKlickey.Windows\bin\Debug\net8.0-windows10.0.19041.0\HiKlickey.exe --HiKlickey-drawstage-smoke --scroll scroll-test
 ```
 
-Set `OPENCLICKY_DRAWSTAGE_DEVTOOLS=1` to allow the page's dev tools and context menu. To preview the page in an
+Set `HiKlickey_DRAWSTAGE_DEVTOOLS=1` to allow the page's dev tools and context menu. To preview the page in an
 ordinary browser, serve `Assets/DrawStage` over http and call
 `drawStage.handle({type: 'beginStream', w: 1280, h: 720})`, then `drawStage.handle({type: 'feed', code, done: true})`.

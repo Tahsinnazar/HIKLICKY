@@ -1,11 +1,11 @@
 // Ports IslandHomeLayoutTests.swift and IslandStyleTests.swift's style half: home's columns and the island's size for
 // them, the island's style with its old-slider fallback, and the hover's direction.
 
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Pointing;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Pointing;
 
-namespace OpenClicky.Core.Tests.Companion;
+namespace HiKlickey.Core.Tests.Companion;
 
 public class IslandHomeLayoutTests
 {

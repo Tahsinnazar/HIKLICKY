@@ -1,4 +1,4 @@
-// Port of macos/OpenClicky/OpenClickyTests/MacActionsTests.swift (MacActionsTests,
+// Port of macos/HiKlickey/HiKlickeyTests/MacActionsTests.swift (MacActionsTests,
 // MacActionRunnerTests, MacActionParsingTests, FastActionToolDefinitionTests) and the MacAction.parse
 // round trip from PlanToolProtocolTests.swift. The fast lane's pure core: which folder a spoken
 // location means, which names and URLs are allowed through, and the one sentence the assistant
@@ -6,16 +6,16 @@
 // (Speech). Added: the Windows name rules and the reveal_in_finder alias.
 
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Actions;
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Actions;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Tests.Actions;
+namespace HiKlickey.Core.Tests.Actions;
 
 public class DesktopActionsTests
 {
     private static readonly string HomeDirectory = Path.Combine("C:", "Users", "tester");
-    private static readonly string WorkspaceDirectory = Path.Combine("C:", "Users", "tester", "OpenClicky");
+    private static readonly string WorkspaceDirectory = Path.Combine("C:", "Users", "tester", "HiKlickey");
 
     [Fact]
     public void LocationsResolveToTheFoldersTheyName()
@@ -137,7 +137,7 @@ public class DesktopActionsTests
     public void TheSpokenLocationNameReadsNaturally()
     {
         Assert.Equal("your Desktop", DesktopActionLocation.Desktop.SpokenName());
-        Assert.Equal("your OpenClicky folder", DesktopActionLocation.Workspace.SpokenName());
+        Assert.Equal("your HiKlickey folder", DesktopActionLocation.Workspace.SpokenName());
         Assert.Equal("your home folder", DesktopActionLocation.Home.SpokenName());
     }
 
@@ -239,7 +239,7 @@ public sealed class DesktopActionRunnerTests : IDisposable
     }
 
     private DesktopActionRunner MakeRunner(bool usesKnownFolders = false) =>
-        new(recorder, root, Path.Combine(root, "OpenClicky"), usesKnownFolders);
+        new(recorder, root, Path.Combine(root, "HiKlickey"), usesKnownFolders);
 
     [Fact]
     public async Task OpeningAnInstalledAppLaunchesItAndSaysSo()
@@ -274,7 +274,7 @@ public sealed class DesktopActionRunnerTests : IDisposable
     {
         var outcome = await MakeRunner().PerformAsync(new DesktopAction.CreateFolder("Notes", DesktopActionLocation.Workspace));
         Assert.Equal(new DesktopActionOutcome.CreatedFolder("Notes", DesktopActionLocation.Workspace), outcome);
-        Assert.True(Directory.Exists(Path.Combine(root, "OpenClicky", "Notes")));
+        Assert.True(Directory.Exists(Path.Combine(root, "HiKlickey", "Notes")));
     }
 
     [Fact]

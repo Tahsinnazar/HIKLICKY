@@ -1,17 +1,17 @@
 // The OS side of GuidedStepWatcher (GuidedSteps.swift's global monitor): clicks (left button up)
 // from a WH_MOUSE_LL hook on its own message-loop thread, and key downs from the keyboard monitor
-// that already runs for the shortcuts. Only while a step waits; OpenClicky's own windows don't count
+// that already runs for the shortcuts. Only while a step waits; HiKlickey's own windows don't count
 // (a click on the island, keys typed into the composer).
 
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Windows.Platform;
-using static OpenClicky.Windows.Platform.NativeMethods;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Windows.Platform;
+using static HiKlickey.Windows.Platform.NativeMethods;
 
-namespace OpenClicky.Windows.Companion;
+namespace HiKlickey.Windows.Companion;
 
 public sealed class GuidedStepInputSource : IGuidedStepInputSource, IDisposable
 {
@@ -38,7 +38,7 @@ public sealed class GuidedStepInputSource : IGuidedStepInputSource, IDisposable
         {
             if (mouseHook != 0) return;
             keyboardMonitor.KeyEvent += OnKeyEvent;
-            hookThread = new MessageLoopThread("OpenClicky guided-step mouse hook");
+            hookThread = new MessageLoopThread("HiKlickey guided-step mouse hook");
             mouseProcedure = MouseCallback;
             mouseHook = hookThread.Invoke(() => SetWindowsHookEx(WH_MOUSE_LL, mouseProcedure!, GetModuleHandle(null), 0));
             if (mouseHook == 0) Core.Configuration.AppLog.Write($"guide: couldn't install the mouse hook (error {Marshal.GetLastPInvokeError()})");

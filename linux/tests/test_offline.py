@@ -14,9 +14,9 @@ from pathlib import Path
 
 import pytest
 
-from openclicky_linux import offline
-from openclicky_linux.config import LinuxSettings
-from openclicky_linux.transcriber import TranscriptionError, engine_for
+from HiKlickey_linux import offline
+from HiKlickey_linux.config import LinuxSettings
+from HiKlickey_linux.transcriber import TranscriptionError, engine_for
 
 # MARK: which engine
 

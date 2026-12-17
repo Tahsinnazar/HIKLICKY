@@ -1,6 +1,6 @@
 //
 //  AccessibleElementLocatorTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  `point_at` for a caption that appears more than once. OCR sees three identical "Edit" buttons and
 //  can only rank them by distance, which the model's own 30–100 px error decides. Accessibility knows
@@ -10,7 +10,7 @@
 import CoreGraphics
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct AccessibleElementLocatorTests {
     private func candidate(_ title: String, role: String = "AXButton", rows: [String] = [], x: CGFloat, y: CGFloat) -> AccessibleElementCandidate {
@@ -21,7 +21,7 @@ struct AccessibleElementLocatorTests {
     private var repositoryRows: [AccessibleElementCandidate] {
         [
             candidate("Edit", rows: ["clicky-experiments", "Your repositories"], x: 900, y: 300),
-            candidate("Edit", rows: ["openclicky", "Your repositories"], x: 900, y: 420),
+            candidate("Edit", rows: ["HiKlickey", "Your repositories"], x: 900, y: 420),
             candidate("Edit", rows: ["dotfiles", "Your repositories"], x: 900, y: 540),
         ]
     }
@@ -29,10 +29,10 @@ struct AccessibleElementLocatorTests {
     @Test func theRowNamedInTheRequestWinsOverTheNearerRow() {
         // The guess sits on the first row, but the user said which repository they meant.
         let match = AccessibleElementLocator.bestMatch(
-            hint: "Edit", userRequest: "how do I edit the openclicky repository",
+            hint: "Edit", userRequest: "how do I edit the HiKlickey repository",
             near: CGPoint(x: 880, y: 320), in: repositoryRows, maxDistance: 400, ambiguityMargin: 128
         )
-        #expect(match?.containerTitles.first == "openclicky")
+        #expect(match?.containerTitles.first == "HiKlickey")
     }
 
     @Test func withoutDistinguishingContextSimilarCandidatesStayUnresolved() {

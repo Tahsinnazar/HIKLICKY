@@ -1,10 +1,10 @@
 using System.IO;
 using System.Diagnostics;
 using System.Windows.Automation;
-using OpenClicky.Core.Platform;
-using static OpenClicky.Windows.Platform.NativeMethods;
+using HiKlickey.Core.Platform;
+using static HiKlickey.Windows.Platform.NativeMethods;
 
-namespace OpenClicky.Windows.Platform;
+namespace HiKlickey.Windows.Platform;
 
 /// <summary>
 /// What the person is looking at: the foreground window → pid → process, and for browsers the
@@ -28,7 +28,7 @@ public sealed class FrontmostAppObserver : IFrontmostAppObserver
     public void Start()
     {
         if (hookThread is not null) return;
-        hookThread = new MessageLoopThread("OpenClicky foreground hook");
+        hookThread = new MessageLoopThread("HiKlickey foreground hook");
         winEventProcedure = OnWinEvent;
         winEventHook = hookThread.Invoke(() => SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND, 0, winEventProcedure,
             0, 0, WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS));
@@ -78,7 +78,7 @@ public sealed class FrontmostAppObserver : IFrontmostAppObserver
         return info with { Url = url };
     }
 
-    /// <summary>The foreground window, or — when it is OpenClicky's own — the next visible window of another process down the z-order.</summary>
+    /// <summary>The foreground window, or — when it is HiKlickey's own — the next visible window of another process down the z-order.</summary>
     private static nint ExternalForegroundWindow()
     {
         var windowHandle = GetForegroundWindow();

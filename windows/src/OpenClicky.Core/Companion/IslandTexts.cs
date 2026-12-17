@@ -1,17 +1,17 @@
 //
 //  IslandTexts.cs
-//  OpenClicky (Windows port of the words in NotchHUD.swift and NotchHUDPanels.swift)
+//  HiKlickey (Windows port of the words in NotchHUD.swift and NotchHUDPanels.swift)
 //
 //  What the island says, as pure functions so the views and the sizing agree and the tests can
 //  pin them: the busy strip's status and caption line, the band's pointer status, the dock
 //  button, the shortcut grid (Windows keys, PORTING.md), the engine warning, the explanation (i).
 //
 
-using OpenClicky.Core.Localization;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Core.Shortcuts;
+using HiKlickey.Core.Localization;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Core.Shortcuts;
 
-namespace OpenClicky.Core.Companion;
+namespace HiKlickey.Core.Companion;
 
 /// <summary>One cell of the panel's 2 × 2 shortcut grid.</summary>
 public sealed record IslandShortcut(string Title, IReadOnlyList<string> Keys, string Gesture, bool IsLive)
@@ -51,7 +51,7 @@ public static class IslandTexts
         {
             case CompanionVoiceState.Idle:
                 if (agentActivityText is not null) return L.T("an agent is working");
-                return isAlwaysListening ? L.T("hands-free · just talk") : "openclicky";
+                return isAlwaysListening ? L.T("hands-free · just talk") : "HiKlickey";
             case CompanionVoiceState.Listening:
                 if (isDictatingToFrontApp) return L.T("dictating");
                 return isAlwaysListening ? L.T("listening · hands-free") : L.T("listening");
@@ -129,10 +129,10 @@ public static class IslandTexts
         _ => "R Ctrl",
     };
 
-    /// <summary>The (i): what OpenClicky does, typed out beside the pointer (CompanionManager.explainWhatOpenClickyDoes,
+    /// <summary>The (i): what HiKlickey does, typed out beside the pointer (CompanionManager.explainWhatHiKlickeyDoes,
     /// with the Windows keys).</summary>
     public static string ExplainMessage(DictationHotkey dictationKey) =>
-        L.F("hi, i'm openclicky. hold {0} and ask about anything on your screen. i'll answer out loud and point at what you need. "
+        L.F("hi, i'm HiKlickey. hold {0} and ask about anything on your screen. i'll answer out loud and point at what you need. "
             + "tap control twice to type instead, hold {1} to dictate into any app, and real work goes to the agent.",
             dictationKey.TalkKeysText(), dictationKey.DisplayName());
 
@@ -145,8 +145,8 @@ public static class IslandTexts
 
     public static string InfoToolTip => L.T("what can you do?");
     public static string SettingsToolTip => L.T("settings");
-    public static string QuitToolTip => L.T("quit openclicky");
-    public static string PermissionLaterToolTip => L.T("hide these cards until openclicky next opens");
+    public static string QuitToolTip => L.T("quit HiKlickey");
+    public static string PermissionLaterToolTip => L.T("hide these cards until HiKlickey next opens");
 
     /// <summary>The voice pill's hover text while the engine can run.</summary>
     public static string VoicePillToolTip(string engineDisplayName) =>

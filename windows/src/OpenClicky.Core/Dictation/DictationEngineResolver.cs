@@ -3,11 +3,11 @@
 // chosen engine is built as, which model polishes takes and answers Hey Clicky, and whether a take's
 // words may go to a model at all.
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Dictation;
+namespace HiKlickey.Core.Dictation;
 
 /// <summary>
 /// Builds each engine's transcription provider (Core/Speech's DictationProviderFactory is the real
@@ -24,7 +24,7 @@ public interface IDictationProviderFactory
     /// <summary>Sarvam, reading the dictation language when a take starts.</summary>
     IBuddyTranscriptionProvider MakeSarvam(Func<DictationLanguage> language);
     /// <summary>Upload transcription (OpenAI, or the backend's /agent/transcribe); the bare language read when a take starts, null = detect.</summary>
-    IBuddyTranscriptionProvider MakeOpenClicky(Func<string?> bareLanguageCode);
+    IBuddyTranscriptionProvider MakeHiKlickey(Func<string?> bareLanguageCode);
     /// <summary>AssemblyAI streaming; the bare language read when a take starts, null = detect.</summary>
     IBuddyTranscriptionProvider MakeAssemblyAI(Func<string?> bareLanguageCode);
     /// <summary>The person's own speech server (SpeechServer); the bare language read when a take starts, null = detect.</summary>
@@ -42,20 +42,20 @@ public static class DictationEngineResolver
             DictationEngineChoice.Parakeet => factory.MakeParakeet(() => settings.Language.BareCode),
             DictationEngineChoice.Sarvam => factory.MakeSarvam(() => settings.Language),
             // The styles page's language, read when a take starts; auto sends none so the model detects it.
-            DictationEngineChoice.OpenClicky => factory.MakeOpenClicky(() => settings.Language.BareCode),
-            // The person's own server: nothing of OpenClicky's in between.
+            DictationEngineChoice.HiKlickey => factory.MakeHiKlickey(() => settings.Language.BareCode),
+            // The person's own server: nothing of HiKlickey's in between.
             DictationEngineChoice.Server => factory.MakeServer(() => settings.Language.BareCode),
             _ => factory.MakeAssemblyAI(() => settings.Language.BareCode),
         };
 
     /// <summary>Null when the engine can be used; otherwise one line saying what is missing.</summary>
     public static string? UnavailableReason(DictationEngineChoice choice) =>
-        UnavailableReason(choice, AccountCapabilities.Current().Kind, OpenClickyConfiguration.IsConfigured,
-            OpenClickyConfiguration.HasAccountToken, OpenClickyConfiguration.Settings.SarvamKey);
+        UnavailableReason(choice, AccountCapabilities.Current().Kind, HiKlickeyConfiguration.IsConfigured,
+            HiKlickeyConfiguration.HasAccountToken, HiKlickeyConfiguration.Settings.SarvamKey);
 
     /// <summary>
     /// The backend engines hear through OpenAI (/agent/transcribe, or OpenAI itself on an own key) and
-    /// AssemblyAI (/transcribe-token, minted on OpenClicky's key: account only), neither of which a
+    /// AssemblyAI (/transcribe-token, minted on HiKlickey's key: account only), neither of which a
     /// free account's grant covers.
     /// </summary>
     public static string? UnavailableReason(DictationEngineChoice choice, AccountKind kind, bool isConfigured, bool signedIn, string? sarvamKey,
@@ -75,11 +75,11 @@ public static class DictationEngineResolver
             case DictationEngineChoice.Sarvam:
                 return SarvamUnavailableReason(sarvamKey);
             case DictationEngineChoice.Server:
-                return SpeechServer.Hears(OpenClickyConfiguration.Settings) ? null : SpeechServer.NeedsServerSentence;
+                return SpeechServer.Hears(HiKlickeyConfiguration.Settings) ? null : SpeechServer.NeedsServerSentence;
             default:
-                if (!isConfigured) return "needs an openclicky account or your openai key";
+                if (!isConfigured) return "needs an HiKlickey account or your openai key";
                 if (kind == AccountKind.Account) return "needs your own key";
-                if (choice == DictationEngineChoice.AssemblyAI && !signedIn) return "needs an openclicky account: assemblyai runs on openclicky's key";
+                if (choice == DictationEngineChoice.AssemblyAI && !signedIn) return "needs an HiKlickey account: assemblyai runs on HiKlickey's key";
                 return null;
         }
     }
@@ -115,7 +115,7 @@ public static class DictationEngineResolver
         string.IsNullOrWhiteSpace(sarvamKey) ? "needs your sarvam key" : null;
 
     /// <summary>The ways to get a model, for a Hey Clicky edit or a history question asked with none set up.</summary>
-    public const string HowToGetAModelSentence = "one of your own keys (settings → account), or an openclicky account";
+    public const string HowToGetAModelSentence = "one of your own keys (settings → account), or an HiKlickey account";
 
     /// <summary>
     /// The model that polishes takes and answers Hey Clicky: Sarvam with a key, else the person's
@@ -123,7 +123,7 @@ public static class DictationEngineResolver
     /// account, else none. (The Mac asks Apple's on-device model first; Windows has none.)
     /// </summary>
     public static ITakePolisher? MakePolisher() =>
-        MakePolisher(OpenClickyConfiguration.Settings.SarvamKey, ProviderRouter.CurrentCredentials(), AccountCapabilities.Current().Kind);
+        MakePolisher(HiKlickeyConfiguration.Settings.SarvamKey, ProviderRouter.CurrentCredentials(), AccountCapabilities.Current().Kind);
 
     public static ITakePolisher? MakePolisher(string? sarvamKey, ProviderCredentials credentials, AccountKind kind)
     {

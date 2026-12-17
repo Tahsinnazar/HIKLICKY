@@ -2,13 +2,13 @@
 // which words get the highlighter. Plus the catalog's own rules (relevance, every page has rows,
 // ids are unique) that the Mac checked by drawing the pages.
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Settings;
-using OpenClicky.Core.Shortcuts;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Settings;
+using HiKlickey.Core.Shortcuts;
 
-namespace OpenClicky.Core.Tests.Settings;
+namespace HiKlickey.Core.Tests.Settings;
 
 public sealed class SettingsSearchTests
 {
@@ -20,7 +20,7 @@ public sealed class SettingsSearchTests
     [Fact]
     public void MatchesTitleDetailKeywordsAndPageCaseInsensitively()
     {
-        var openAtLogin = Item("login", DictationSettingsPage.General, "Startup", "Open at login", "Start OpenClicky when you log in.", ["startup"]);
+        var openAtLogin = Item("login", DictationSettingsPage.General, "Startup", "Open at login", "Start HiKlickey when you log in.", ["startup"]);
         Assert.True(openAtLogin.Matches("Login"));
         Assert.True(openAtLogin.Matches("log in"));
         Assert.True(openAtLogin.Matches("startup"));
@@ -102,8 +102,8 @@ public sealed class SettingsSearchTests
 
     // MARK: the catalog
 
-    private static SettingsCatalog Catalog(DictationSettings settings, OpenClickyShellSettings? shell = null, AccountKind kind = AccountKind.SignedOut) =>
-        new(settings, () => shell ?? new OpenClickyShellSettings(), () => new AccountCapabilities(kind));
+    private static SettingsCatalog Catalog(DictationSettings settings, HiKlickeyShellSettings? shell = null, AccountKind kind = AccountKind.SignedOut) =>
+        new(settings, () => shell ?? new HiKlickeyShellSettings(), () => new AccountCapabilities(kind));
 
     [Fact]
     public void EveryItemIdIsUniqueAndEveryPageHasRows()
@@ -164,7 +164,7 @@ public sealed class SettingsSearchTests
     {
         var settings = new DictationSettings(Preferences.InMemory());
         Assert.DoesNotContain(Catalog(settings).PageItems(DictationSettingsPage.Account), item => item.Id == "account.usage.sarvam");
-        var shell = new OpenClickyShellSettings { SarvamKey = "sk_123" };
+        var shell = new HiKlickeyShellSettings { SarvamKey = "sk_123" };
         Assert.Contains(Catalog(settings, shell).PageItems(DictationSettingsPage.Account), item => item.Id == "account.usage.sarvam");
     }
 

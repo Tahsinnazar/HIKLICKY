@@ -1,17 +1,17 @@
-"""The agent lane: "make / fix / run…" handed to a Codex thread through the `openclicky` CLI
-(`agent/`), as the Mac's `OpenClickyAgentClient.swift` does.
+"""The agent lane: "make / fix / run…" handed to a Codex thread through the `HiKlickey` CLI
+(`agent/`), as the Mac's `HiKlickeyAgentClient.swift` does.
 
-- `classify_lane(question)`: `openclicky do <question> --gate-only --events` → "ask" or "agent".
+- `classify_lane(question)`: `HiKlickey do <question> --gate-only --events` → "ask" or "agent".
   The CLI asks a cheap gate model and falls back to its own heuristic without one; a CLI that
   cannot run at all leaves the question to the ask lane.
-- `run_agent(task, screenshot_path, thread_id, on_event)`: `openclicky run <task> --events --cwd
+- `run_agent(task, screenshot_path, thread_id, on_event)`: `HiKlickey run <task> --events --cwd
   <workspace>` with the screenshot attached and the last thread resumed. Milestones arrive as they
   happen (`on_event`), and the result has the final message, the thread and any files it saved.
 - `cancel()`: a new question or esc interrupts the run (SIGINT, then SIGTERM after 2 s).
 
-The CLI reads the same shell.json; own keys reach it as `OPENCLICKY_OPENAI_KEY` /
-`OPENCLICKY_ANTHROPIC_KEY` (never `OPENAI_API_KEY`, which Codex would use behind its back), and the
-account as `OPENCLICKY_TOKEN`. Work happens in `~/OpenClicky` (shell.json `workspace`).
+The CLI reads the same shell.json; own keys reach it as `HiKlickey_OPENAI_KEY` /
+`HiKlickey_ANTHROPIC_KEY` (never `OPENAI_API_KEY`, which Codex would use behind its back), and the
+account as `HiKlickey_TOKEN`. Work happens in `~/HiKlickey` (shell.json `workspace`).
 """
 
 from __future__ import annotations
@@ -27,9 +27,9 @@ from pathlib import Path
 from typing import Callable
 
 from . import applog
-from .config import LinuxSettings, load_settings, openclicky_directory
+from .config import LinuxSettings, load_settings, HiKlickey_directory
 
-TOOL_MISSING = ("agents run through the openclicky command-line tool, which isn't on this computer. "
+TOOL_MISSING = ("agents run through the HiKlickey command-line tool, which isn't on this computer. "
                 "questions, pointing and quick actions still work.")
 GATE_TIMEOUT_SECONDS = 30
 
@@ -50,46 +50,46 @@ class AgentRunResult:
 
 def _raw_shell_json() -> dict:
     try:
-        value = json.loads((openclicky_directory() / "shell.json").read_text(encoding="utf-8"))
+        value = json.loads((HiKlickey_directory() / "shell.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
     return value if isinstance(value, dict) else {}
 
 
 def cli_command(raw: dict | None = None, environment: dict[str, str] | None = None) -> list[str]:
-    """`OPENCLICKY_SHELL_CLI`, else shell.json's `cliCommand` (the Mac's key), else `openclicky`."""
+    """`HiKlickey_SHELL_CLI`, else shell.json's `cliCommand` (the Mac's key), else `HiKlickey`."""
     environment = os.environ if environment is None else environment
-    if environment.get("OPENCLICKY_SHELL_CLI"):
-        return environment["OPENCLICKY_SHELL_CLI"].split()
+    if environment.get("HiKlickey_SHELL_CLI"):
+        return environment["HiKlickey_SHELL_CLI"].split()
     raw = _raw_shell_json() if raw is None else raw
     command = raw.get("cliCommand")
     if isinstance(command, list) and command and all(isinstance(part, str) for part in command):
         return [str(Path(part).expanduser()) if part.startswith("~") else part for part in command]
-    return ["openclicky"]
+    return ["HiKlickey"]
 
 
 def workspace_path(raw: dict | None = None, environment: dict[str, str] | None = None) -> Path:
     environment = os.environ if environment is None else environment
     raw = _raw_shell_json() if raw is None else raw
-    workspace = environment.get("OPENCLICKY_WORKSPACE") or (raw.get("workspace") if isinstance(raw.get("workspace"), str) else None)
-    return Path(workspace or "~/OpenClicky").expanduser()
+    workspace = environment.get("HiKlickey_WORKSPACE") or (raw.get("workspace") if isinstance(raw.get("workspace"), str) else None)
+    return Path(workspace or "~/HiKlickey").expanduser()
 
 
 def cli_environment(settings: LinuxSettings, raw: dict | None = None, base: dict[str, str] | None = None) -> dict[str, str]:
-    """The Mac's `cliProcessEnvironment`: the backend, the account, own keys under OpenClicky's names,
+    """The Mac's `cliProcessEnvironment`: the backend, the account, own keys under HiKlickey's names,
     the workspace, and the usual places the CLI, codex and node live on a PATH a desktop may not set."""
     raw = _raw_shell_json() if raw is None else raw
     environment = dict(os.environ if base is None else base)
     environment["BACKEND_URL"] = settings.backend_url
     if settings.account_token:
-        environment["OPENCLICKY_TOKEN"] = settings.account_token
+        environment["HiKlickey_TOKEN"] = settings.account_token
     if isinstance(raw.get("model"), str) and raw["model"].strip():
-        environment["OPENCLICKY_MODEL"] = raw["model"].strip()
-    environment["OPENCLICKY_WORKSPACE"] = str(workspace_path(raw, environment))
+        environment["HiKlickey_MODEL"] = raw["model"].strip()
+    environment["HiKlickey_WORKSPACE"] = str(workspace_path(raw, environment))
     if settings.openai_api_key:
-        environment["OPENCLICKY_OPENAI_KEY"] = settings.openai_api_key
+        environment["HiKlickey_OPENAI_KEY"] = settings.openai_api_key
     if settings.anthropic_api_key:
-        environment["OPENCLICKY_ANTHROPIC_KEY"] = settings.anthropic_api_key
+        environment["HiKlickey_ANTHROPIC_KEY"] = settings.anthropic_api_key
     environment.pop("OPENAI_API_KEY", None)
     environment.pop("ANTHROPIC_API_KEY", None)
     home = str(Path.home())
@@ -210,7 +210,7 @@ class AgentClient:
         reader.join(timeout=1)
         result = parse_events(stdout_lines)
         if process.returncode != 0 and result.error_message is None:
-            result.error_message = stderr_lines[-1] if stderr_lines else f"openclicky exited with status {process.returncode}"
+            result.error_message = stderr_lines[-1] if stderr_lines else f"HiKlickey exited with status {process.returncode}"
         if process.returncode != 0:
             raise AgentError(result.error_message or "the agent stopped")
         return result

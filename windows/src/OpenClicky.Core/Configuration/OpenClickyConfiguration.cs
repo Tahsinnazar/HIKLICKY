@@ -1,19 +1,19 @@
-// Ports OpenClickyConfiguration.swift: where the backend lives, the user's token, and how to run
-// the `openclicky` CLI. Read from %USERPROFILE%\.openclicky\shell.json (shared with the CLI) with
+// Ports HiKlickeyConfiguration.swift: where the backend lives, the user's token, and how to run
+// the `HiKlickey` CLI. Read from %USERPROFILE%\.HiKlickey\shell.json (shared with the CLI) with
 // environment overrides. The app never holds provider keys for the backend — only the user's
-// OpenClicky token, which the backend verifies; own keys go straight to their vendors.
+// HiKlickey token, which the backend verifies; own keys go straight to their vendors.
 
 using System.Collections;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Configuration;
+namespace HiKlickey.Core.Configuration;
 
-public static class OpenClickyConfiguration
+public static class HiKlickeyConfiguration
 {
     /// <summary>Where the app talks to unless shell.json says otherwise.</summary>
-    public const string HostedBackendUrl = "https://api.openclicky.org";
+    public const string HostedBackendUrl = "https://api.HiKlickey.org";
 
     /// <summary>
     /// Connectors (Composio app connections). Off for 0.8.0; a later release turns them back on by
@@ -34,16 +34,16 @@ public static class OpenClickyConfiguration
         }
     }
 
-    public static string SettingsFilePath => OpenClickyPaths.ShellSettingsFile;
+    public static string SettingsFilePath => HiKlickeyPaths.ShellSettingsFile;
 
     private static readonly object SettingsLock = new();
-    private static OpenClickyShellSettings? settings;
+    private static HiKlickeyShellSettings? settings;
 
     /// <summary>
     /// The settings now (file, then environment overrides). A snapshot: never mutate it, change
     /// shell.json through `Update`.
     /// </summary>
-    public static OpenClickyShellSettings Settings
+    public static HiKlickeyShellSettings Settings
     {
         get
         {
@@ -55,7 +55,7 @@ public static class OpenClickyConfiguration
     }
 
     /// <summary>The Swift name for `Settings`.</summary>
-    public static OpenClickyShellSettings Current => Settings;
+    public static HiKlickeyShellSettings Current => Settings;
 
     /// <summary>Raised after every reload (the app's own writes and edits made by hand).</summary>
     public static event Action? SettingsChanged;
@@ -77,7 +77,7 @@ public static class OpenClickyConfiguration
     }
 
     /// <summary>What a live session was opened with. When this changes, the session is stale.</summary>
-    public static IReadOnlyList<string> CredentialFingerprint(OpenClickyShellSettings shellSettings) =>
+    public static IReadOnlyList<string> CredentialFingerprint(HiKlickeyShellSettings shellSettings) =>
         [shellSettings.BackendUrl, shellSettings.Token, shellSettings.OpenaiApiKey ?? "", shellSettings.AnthropicApiKey ?? "",
          shellSettings.GeminiApiKey ?? "", shellSettings.RealtimeProvider ?? ""];
 
@@ -167,16 +167,16 @@ public static class OpenClickyConfiguration
     // MARK: - Reading
 
     /// <summary>
-    /// File settings, then environment overrides: OPENCLICKY_SHELL_CLI ("node C:\path\cli.js"),
-    /// BACKEND_URL, OPENCLICKY_TOKEN, OPENCLICKY_WORKSPACE, OPENCLICKY_MODEL,
-    /// OPENCLICKY_TRANSCRIPTION_PROVIDER. The overrides live only in memory: `Update` starts from
+    /// File settings, then environment overrides: HiKlickey_SHELL_CLI ("node C:\path\cli.js"),
+    /// BACKEND_URL, HiKlickey_TOKEN, HiKlickey_WORKSPACE, HiKlickey_MODEL,
+    /// HiKlickey_TRANSCRIPTION_PROVIDER. The overrides live only in memory: `Update` starts from
     /// the file alone, so it never writes them.
     /// </summary>
-    public static OpenClickyShellSettings Load() => Load(SettingsFilePath, ProcessEnvironment());
+    public static HiKlickeyShellSettings Load() => Load(SettingsFilePath, ProcessEnvironment());
 
-    public static OpenClickyShellSettings Load(string filePath, IReadOnlyDictionary<string, string> environment)
+    public static HiKlickeyShellSettings Load(string filePath, IReadOnlyDictionary<string, string> environment)
     {
-        var loadedSettings = new OpenClickyShellSettings();
+        var loadedSettings = new HiKlickeyShellSettings();
         var reading = ReadSettingsFile(filePath);
         switch (reading)
         {
@@ -192,13 +192,13 @@ public static class OpenClickyConfiguration
                 NoteUnreadableSettingsFile(unreadable.Reason, filePath);
                 break;
         }
-        if (environment.TryGetValue("OPENCLICKY_SHELL_CLI", out var cli) && cli.Length > 0)
+        if (environment.TryGetValue("HiKlickey_SHELL_CLI", out var cli) && cli.Length > 0)
             loadedSettings.CliCommand = cli.Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
         if (environment.TryGetValue("BACKEND_URL", out var backendUrl) && backendUrl.Length > 0) loadedSettings.BackendUrl = backendUrl;
-        if (environment.TryGetValue("OPENCLICKY_TOKEN", out var token) && token.Length > 0) loadedSettings.Token = token;
-        if (environment.TryGetValue("OPENCLICKY_WORKSPACE", out var workspace) && workspace.Length > 0) loadedSettings.Workspace = workspace;
-        if (environment.TryGetValue("OPENCLICKY_MODEL", out var model) && model.Length > 0) loadedSettings.Model = model;
-        if (environment.TryGetValue("OPENCLICKY_TRANSCRIPTION_PROVIDER", out var provider) && provider.Length > 0) loadedSettings.TranscriptionProvider = provider;
+        if (environment.TryGetValue("HiKlickey_TOKEN", out var token) && token.Length > 0) loadedSettings.Token = token;
+        if (environment.TryGetValue("HiKlickey_WORKSPACE", out var workspace) && workspace.Length > 0) loadedSettings.Workspace = workspace;
+        if (environment.TryGetValue("HiKlickey_MODEL", out var model) && model.Length > 0) loadedSettings.Model = model;
+        if (environment.TryGetValue("HiKlickey_TRANSCRIPTION_PROVIDER", out var provider) && provider.Length > 0) loadedSettings.TranscriptionProvider = provider;
         return loadedSettings;
     }
 
@@ -209,7 +209,7 @@ public static class OpenClickyConfiguration
     public abstract record SettingsFileReading
     {
         public sealed record Missing : SettingsFileReading;
-        public sealed record Readable(OpenClickyShellSettings Settings, JsonObject JsonObject) : SettingsFileReading;
+        public sealed record Readable(HiKlickeyShellSettings Settings, JsonObject JsonObject) : SettingsFileReading;
         public sealed record Unreadable(string Reason) : SettingsFileReading;
     }
 
@@ -226,7 +226,7 @@ public static class OpenClickyConfiguration
             return new SettingsFileReading.Unreadable($"it can't be opened ({exception.Message})");
         }
         // An empty file has nothing in it to lose.
-        if (string.IsNullOrWhiteSpace(text)) return new SettingsFileReading.Readable(new OpenClickyShellSettings(), new JsonObject());
+        if (string.IsNullOrWhiteSpace(text)) return new SettingsFileReading.Readable(new HiKlickeyShellSettings(), new JsonObject());
         JsonObject? jsonObject;
         try
         {
@@ -239,7 +239,7 @@ public static class OpenClickyConfiguration
         if (jsonObject is null) return new SettingsFileReading.Unreadable("it isn't valid json");
         try
         {
-            return new SettingsFileReading.Readable(OpenClickyShellSettings.Decode(text), jsonObject);
+            return new SettingsFileReading.Readable(HiKlickeyShellSettings.Decode(text), jsonObject);
         }
         catch (JsonException exception) when (!string.IsNullOrEmpty(exception.Path))
         {
@@ -256,7 +256,7 @@ public static class OpenClickyConfiguration
     public static string? SettingsFileProblem { get; private set; }
 
     public static string UnreadableSettingsFileSentence(string reason) =>
-        $"your settings file (%USERPROFILE%\\.openclicky\\shell.json) has a mistake in it: {reason}. openclicky won't change it until it's fixed.";
+        $"your settings file (%USERPROFILE%\\.HiKlickey\\shell.json) has a mistake in it: {reason}. HiKlickey won't change it until it's fixed.";
 
     private static bool IsRealSettingsFile(string filePath) =>
         string.Equals(Path.GetFullPath(filePath), Path.GetFullPath(SettingsFilePath), StringComparison.OrdinalIgnoreCase);
@@ -284,7 +284,7 @@ public static class OpenClickyConfiguration
         }
         try
         {
-            WriteShellSettingsData(SortedIndentedJson(JsonNode.Parse(new OpenClickyShellSettings().Encode())!.AsObject()), SettingsFilePath);
+            WriteShellSettingsData(SortedIndentedJson(JsonNode.Parse(new HiKlickeyShellSettings().Encode())!.AsObject()), SettingsFilePath);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -295,7 +295,7 @@ public static class OpenClickyConfiguration
     // MARK: - Writing
 
     /// <summary>Changes shell.json in place (sign-in writes the session here) and reloads the settings.</summary>
-    public static void Update(Action<OpenClickyShellSettings> change)
+    public static void Update(Action<HiKlickeyShellSettings> change)
     {
         Update(SettingsFilePath, change);
         Reload();
@@ -307,9 +307,9 @@ public static class OpenClickyConfiguration
     /// and values the change left alone, stay exactly as they were written. A file that exists but
     /// does not read is never written. Returns whether the file was written.
     /// </summary>
-    public static bool Update(string filePath, Action<OpenClickyShellSettings> change)
+    public static bool Update(string filePath, Action<HiKlickeyShellSettings> change)
     {
-        var fileSettings = new OpenClickyShellSettings();
+        var fileSettings = new HiKlickeyShellSettings();
         var fileJsonObject = new JsonObject();
         switch (ReadSettingsFile(filePath))
         {
@@ -359,7 +359,7 @@ public static class OpenClickyConfiguration
             JsonArray arrayNode => new JsonArray(arrayNode.Select(Sorted).ToArray()),
             _ => node?.DeepClone(),
         };
-        return Sorted(jsonObject)!.ToJsonString(new JsonSerializerOptions(OpenClickyShellSettings.JsonOptions) { WriteIndented = true });
+        return Sorted(jsonObject)!.ToJsonString(new JsonSerializerOptions(HiKlickeyShellSettings.JsonOptions) { WriteIndented = true });
     }
 
     /// <summary>
@@ -406,13 +406,13 @@ public static class OpenClickyConfiguration
 
     public static string? Token => Cleaned(Settings.Token);
 
-    /// <summary>True when this PC is signed in to an OpenClicky account (a token in shell.json).</summary>
+    /// <summary>True when this PC is signed in to an HiKlickey account (a token in shell.json).</summary>
     public static bool HasAccountToken => Token is not null;
 
     /// <summary>True when model calls can be made at all: an own key, a plan, or an account.</summary>
     public static bool IsConfigured => IsConfiguredFor(Settings);
 
-    public static bool IsConfiguredFor(OpenClickyShellSettings shellSettings)
+    public static bool IsConfiguredFor(HiKlickeyShellSettings shellSettings)
     {
         var credentials = ProviderCredentials.FromSettings(shellSettings);
         // An account, an OpenAI key (it also covers speech and dictation), or anything that can answer.
@@ -428,11 +428,11 @@ public static class OpenClickyConfiguration
 
     public static IReadOnlyList<string> CuaDriverCandidates =>
     [
-        Path.Combine(OpenClickyPaths.HomeDirectory, ".local", "bin", "cua-driver.exe"),
-        Path.Combine(OpenClickyPaths.LocalAppDataDirectory, "Programs", "CuaDriver", "cua-driver.exe"),
+        Path.Combine(HiKlickeyPaths.HomeDirectory, ".local", "bin", "cua-driver.exe"),
+        Path.Combine(HiKlickeyPaths.LocalAppDataDirectory, "Programs", "CuaDriver", "cua-driver.exe"),
     ];
 
-    public static string? ResolveCuaDriverBin(OpenClickyShellSettings shellSettings, IReadOnlyDictionary<string, string> environment,
+    public static string? ResolveCuaDriverBin(HiKlickeyShellSettings shellSettings, IReadOnlyDictionary<string, string> environment,
                                               Func<string, bool>? isExecutable = null)
     {
         if (shellSettings.CuaDriverBin is { } configured)
@@ -450,7 +450,7 @@ public static class OpenClickyConfiguration
     }
 
     public static IReadOnlyList<string> CliCommand => Settings.CliCommand;
-    public static string WorkspacePath => OpenClickyPaths.ExpandTilde(Settings.Workspace);
+    public static string WorkspacePath => HiKlickeyPaths.ExpandTilde(Settings.Workspace);
     public static string? AgentModelOverride => string.IsNullOrEmpty(Settings.Model) ? null : Settings.Model;
 
     /// <summary>The fast voice vendor the person picked in Settings → Voice; null is automatic.</summary>
@@ -465,26 +465,26 @@ public static class OpenClickyConfiguration
     {
         get
         {
-            var overridePath = Environment.GetEnvironmentVariable("OPENCLICKY_USER_SKILLS_DIR");
-            if (!string.IsNullOrEmpty(overridePath)) return OpenClickyPaths.ExpandTilde(overridePath);
-            return OpenClickyPaths.UserSkillsDirectory;
+            var overridePath = Environment.GetEnvironmentVariable("HiKlickey_USER_SKILLS_DIR");
+            if (!string.IsNullOrEmpty(overridePath)) return HiKlickeyPaths.ExpandTilde(overridePath);
+            return HiKlickeyPaths.UserSkillsDirectory;
         }
     }
 
     /// <summary>
     /// App-teaching skills: `appSkillsPath` from shell.json, else derived from the CLI path
-    /// (`…\agent\dist\cli.js` → `…\app-skills`), else %USERPROFILE%\.openclicky\app-skills.
+    /// (`…\agent\dist\cli.js` → `…\app-skills`), else %USERPROFILE%\.HiKlickey\app-skills.
     /// </summary>
     public static string AppSkillsDirectory => AppSkillsDirectoryFor(Settings);
 
-    public static string AppSkillsDirectoryFor(OpenClickyShellSettings shellSettings)
+    public static string AppSkillsDirectoryFor(HiKlickeyShellSettings shellSettings)
     {
         var configured = shellSettings.AppSkillsPath?.Trim();
-        if (!string.IsNullOrEmpty(configured)) return OpenClickyPaths.ExpandTilde(configured);
+        if (!string.IsNullOrEmpty(configured)) return HiKlickeyPaths.ExpandTilde(configured);
         var cliPath = shellSettings.CliCommand.LastOrDefault();
         if (cliPath is not null && cliPath.EndsWith(".js", StringComparison.OrdinalIgnoreCase))
         {
-            var cliFullPath = Path.GetFullPath(OpenClickyPaths.ExpandTilde(cliPath));
+            var cliFullPath = Path.GetFullPath(HiKlickeyPaths.ExpandTilde(cliPath));
             // agent\dist\cli.js → agent\dist → agent → repo root
             var root = Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(cliFullPath)));
             if (root is not null)
@@ -493,7 +493,7 @@ public static class OpenClickyConfiguration
                 if (Directory.Exists(candidate)) return candidate;
             }
         }
-        return OpenClickyPaths.AppSkillsFallbackDirectory;
+        return HiKlickeyPaths.AppSkillsFallbackDirectory;
     }
 
     // MARK: - Bring your own key
@@ -505,7 +505,7 @@ public static class OpenClickyConfiguration
     }
 
     /// <summary>True when this PC pays its own provider bills: an OpenAI key is set in shell.json.</summary>
-    public static bool UsesOwnKeysFor(OpenClickyShellSettings shellSettings) => Cleaned(shellSettings.OpenaiApiKey) is not null;
+    public static bool UsesOwnKeysFor(HiKlickeyShellSettings shellSettings) => Cleaned(shellSettings.OpenaiApiKey) is not null;
     public static bool UsesOwnKeys => UsesOwnKeysFor(Settings);
 
     /// <summary>
@@ -523,32 +523,32 @@ public static class OpenClickyConfiguration
     }
 
     /// <summary>
-    /// Environment for the `openclicky` CLI subprocess. Provider keys are stripped on purpose; the
-    /// user's own keys travel under OpenClicky names so the CLI forwards them as headers.
+    /// Environment for the `HiKlickey` CLI subprocess. Provider keys are stripped on purpose; the
+    /// user's own keys travel under HiKlickey names so the CLI forwards them as headers.
     /// </summary>
     public static Dictionary<string, string> CliProcessEnvironment => CliProcessEnvironmentFor(Settings);
 
-    public static Dictionary<string, string> CliProcessEnvironmentFor(OpenClickyShellSettings shellSettings,
+    public static Dictionary<string, string> CliProcessEnvironmentFor(HiKlickeyShellSettings shellSettings,
                                                                       IReadOnlyDictionary<string, string>? baseEnvironment = null)
     {
         var environment = new Dictionary<string, string>(baseEnvironment ?? ProcessEnvironment(), EnvironmentComparer);
         environment["BACKEND_URL"] = TrimmedBackendUrl(shellSettings.BackendUrl);
-        if (Cleaned(shellSettings.Token) is { } token) environment["OPENCLICKY_TOKEN"] = token;
-        if (Cleaned(shellSettings.Model) is { } model) environment["OPENCLICKY_MODEL"] = model;
-        environment["OPENCLICKY_WORKSPACE"] = OpenClickyPaths.ExpandTilde(shellSettings.Workspace);
-        if (shellSettings.WritableRoots is { } writableRoots) environment["OPENCLICKY_WRITABLE_ROOTS"] = string.Join(",", writableRoots);
+        if (Cleaned(shellSettings.Token) is { } token) environment["HiKlickey_TOKEN"] = token;
+        if (Cleaned(shellSettings.Model) is { } model) environment["HiKlickey_MODEL"] = model;
+        environment["HiKlickey_WORKSPACE"] = HiKlickeyPaths.ExpandTilde(shellSettings.Workspace);
+        if (shellSettings.WritableRoots is { } writableRoots) environment["HiKlickey_WRITABLE_ROOTS"] = string.Join(",", writableRoots);
 #pragma warning disable CS0162
         if (ConnectorsEnabled && !string.IsNullOrEmpty(shellSettings.ComposioMcpUrl)) environment["COMPOSIO_MCP_URL"] = shellSettings.ComposioMcpUrl;
         if (ConnectorsEnabled && !string.IsNullOrEmpty(shellSettings.ComposioApiKey)) environment["COMPOSIO_API_KEY"] = shellSettings.ComposioApiKey;
 #pragma warning restore CS0162
         if (!string.IsNullOrEmpty(shellSettings.CuaDriverBin)) environment["CUA_DRIVER_BIN"] = shellSettings.CuaDriverBin;
-        if (Cleaned(shellSettings.OpenaiApiKey) is { } openaiApiKey) environment["OPENCLICKY_OPENAI_KEY"] = openaiApiKey;
-        if (Cleaned(shellSettings.AnthropicApiKey) is { } anthropicApiKey) environment["OPENCLICKY_ANTHROPIC_KEY"] = anthropicApiKey;
+        if (Cleaned(shellSettings.OpenaiApiKey) is { } openaiApiKey) environment["HiKlickey_OPENAI_KEY"] = openaiApiKey;
+        if (Cleaned(shellSettings.AnthropicApiKey) is { } anthropicApiKey) environment["HiKlickey_ANTHROPIC_KEY"] = anthropicApiKey;
         environment.Remove("OPENAI_API_KEY");
         environment.Remove("ANTHROPIC_API_KEY");
         // An app started from the Start menu may miss per-user tool folders; add the usual CLI
-        // locations so `openclicky`, `codex`, `node`, `ffmpeg` resolve.
-        var homeDirectory = OpenClickyPaths.HomeDirectory;
+        // locations so `HiKlickey`, `codex`, `node`, `ffmpeg` resolve.
+        var homeDirectory = HiKlickeyPaths.HomeDirectory;
         var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
         var extraPathEntries = new List<string>
         {

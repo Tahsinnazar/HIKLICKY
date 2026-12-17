@@ -1,4 +1,4 @@
-// Ports the window half of Dictation/UI/DictationWindow.swift: OpenClicky's one window. A Fluent
+// Ports the window half of Dictation/UI/DictationWindow.swift: HiKlickey's one window. A Fluent
 // NavigationView lists six pages — Dictation, Clicky, Island, Keys & Account, Privacy, General — with
 // a search over every setting at the top and incognito and the account at the foot. Rows on a page
 // open the pages under it (Your words, How it writes and The orb under Dictation; Calendars under
@@ -15,18 +15,18 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Settings;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Settings;
 using WpfUi = Wpf.Ui.Controls;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Windows.AppWindow;
+namespace HiKlickey.Windows.AppWindow;
 
 public sealed class DictationWindow : WpfUi.FluentWindow, IMainWindowActions
 {
     /// <summary>Where the window was, in DIPs ("left,top,width,height"), the Mac's frame autosave name.</summary>
-    public const string FramePreferenceKey = "openclicky.window.frame";
+    public const string FramePreferenceKey = "HiKlickey.window.frame";
 
     public static readonly Size MinimumSize = new(860, 560);
 
@@ -65,7 +65,7 @@ public sealed class DictationWindow : WpfUi.FluentWindow, IMainWindowActions
         rowFactory = new SettingsRowFactory(services, this);
         Tour = new SettingsTourController(services.Preferences, services.TourPointer, services.TourNarrator);
 
-        Title = OpenClicky.Core.Configuration.ProductIdentity.Name;
+        Title = HiKlickey.Core.Configuration.ProductIdentity.Name;
         ExtendsContentIntoTitleBar = true;
         WindowBackdropType = WpfUi.WindowBackdropType.Mica;
         WindowCornerPreference = WpfUi.WindowCornerPreference.Round;
@@ -84,8 +84,8 @@ public sealed class DictationWindow : WpfUi.FluentWindow, IMainWindowActions
         // The icon follows the colour picked in General (the taskbar shows the window's icon).
         void ShowAppIcon()
         {
-            Icon = OpenClickyMarkDrawing.AppIconBitmap(64, services.Settings.AppIconColor);
-            titleBarIcon.Source = OpenClickyMarkDrawing.AppIconImage(services.Settings.AppIconColor);
+            Icon = HiKlickeyMarkDrawing.AppIconBitmap(64, services.Settings.AppIconColor);
+            titleBarIcon.Source = HiKlickeyMarkDrawing.AppIconImage(services.Settings.AppIconColor);
         }
         ShowAppIcon();
         services.Settings.PropertyChanged += (_, arguments) =>
@@ -169,12 +169,12 @@ public sealed class DictationWindow : WpfUi.FluentWindow, IMainWindowActions
         Model.PropertyChanged += OnModelChanged;
         services.Settings.PropertyChanged += (_, _) => Dispatcher.BeginInvoke(RefreshIfRowsChanged);
         void OnShellChanged() => Dispatcher.BeginInvoke(() => { RefreshIfRowsChanged(); RenderFooterAccount(); });
-        OpenClickyConfiguration.SettingsChanged += OnShellChanged;
+        HiKlickeyConfiguration.SettingsChanged += OnShellChanged;
         ShellSettingsRevision.Changed += OnShellChanged;
         services.Auth.PropertyChanged += (_, _) => Dispatcher.BeginInvoke(RenderFooterAccount);
         Closed += (_, _) =>
         {
-            OpenClickyConfiguration.SettingsChanged -= OnShellChanged;
+            HiKlickeyConfiguration.SettingsChanged -= OnShellChanged;
             ShellSettingsRevision.Changed -= OnShellChanged;
         };
 

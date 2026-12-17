@@ -1,6 +1,6 @@
 //
 //  EmailActions.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  "Check my email" and "draft an email to Ana saying…", in Apple Mail or Gmail. Apple Mail is
 //  scripted (unread list, a new message left open); Gmail is opened in the browser (the inbox, a
@@ -47,7 +47,7 @@ nonisolated struct UnreadMail: Equatable {
 }
 
 nonisolated enum MailScriptError: Error, Equatable {
-    /// Apple's -1743: the person said no to "OpenClicky wants to control Mail", or was never asked.
+    /// Apple's -1743: the person said no to "HiKlickey wants to control Mail", or was never asked.
     case notAllowed
     case timedOut
     /// The message was made and is open, but Mail refused the recipient.
@@ -98,7 +98,7 @@ nonisolated enum MailScripts {
 
     /// A new message, open and in front, with the recipient, subject and body filled in. An
     /// address goes in as an address; a name goes in as a name, and Mail offers its own contact
-    /// matches when the person clicks the field (OpenClicky never reads Contacts).
+    /// matches when the person clicks the field (HiKlickey never reads Contacts).
     /// Capped at five seconds (Mail launching, a first-use Automation prompt). A recipient Mail
     /// refuses does not throw the open message away: the script answers "no-recipient" instead.
     static func draftSource(to recipient: String, subject: String, body: String) -> String {

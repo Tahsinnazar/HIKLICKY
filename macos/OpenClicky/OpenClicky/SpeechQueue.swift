@@ -1,6 +1,6 @@
 //
 //  SpeechQueue.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Speaks an answer piece by piece while the rest is still being written. A piece's audio is
 //  requested up to two pieces ahead of the one playing, so the next piece is usually ready by the

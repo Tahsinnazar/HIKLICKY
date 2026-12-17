@@ -1,48 +1,48 @@
-# OpenClicky for Windows — porting guide
+# HiKlickey for Windows — porting guide
 
-The Windows app is a port of `macos/OpenClicky` (Swift/SwiftUI, ~35k lines) to **C# / .NET 8 / WPF**.
+The Windows app is a port of `macos/HiKlickey` (Swift/SwiftUI, ~35k lines) to **C# / .NET 8 / WPF**.
 Goal: **the same features, in Windows idioms**. Every Swift file has a home below. When porting a file,
-read the Swift source (and its tests in `macos/OpenClicky/OpenClickyTests/`) and keep its behaviour,
+read the Swift source (and its tests in `macos/HiKlickey/HiKlickeyTests/`) and keep its behaviour,
 its rules and its numbers (timeouts, limits, thresholds, prompts, sentences shown to the person).
 Prompts and user-facing sentences are copied verbatim unless they name a Mac thing (then say the
 Windows thing: "control + windows" instead of "control + option", "the tray" instead of "the menu bar").
 
 `agent/` and `backend/` (TypeScript) are unchanged and already run on Windows; the app drives the
-`openclicky` CLI exactly as the Mac app does.
+`HiKlickey` CLI exactly as the Mac app does.
 
 ## Layout
 
 ```
 windows/
-  OpenClicky.Windows.sln
+  HiKlickey.Windows.sln
   Directory.Build.props            shared: nullable, implicit usings, LangVersion latest, warnings
-  src/OpenClicky.Core/             net8.0 class library — all logic with no Win32/WPF in it
-  src/OpenClicky.Windows/          net8.0-windows10.0.19041.0, WPF (+ WinForms only for NotifyIcon); the exe
-  tests/OpenClicky.Core.Tests/     xUnit; ports of the Swift unit tests for Core
+  src/HiKlickey.Core/             net8.0 class library — all logic with no Win32/WPF in it
+  src/HiKlickey.Windows/          net8.0-windows10.0.19041.0, WPF (+ WinForms only for NotifyIcon); the exe
+  tests/HiKlickey.Core.Tests/     xUnit; ports of the Swift unit tests for Core
   installer/                       Velopack packaging + release script
 ```
 
 Core may not reference WPF, WinForms, WinRT or P/Invoke. Anything that needs the OS is an interface
-in `OpenClicky.Core/Platform/` implemented in `OpenClicky.Windows/Platform/`.
+in `HiKlickey.Core/Platform/` implemented in `HiKlickey.Windows/Platform/`.
 
 ### Namespaces / folders (Core)
 
-| Folder (`OpenClicky.Core.*`) | Swift sources it ports |
+| Folder (`HiKlickey.Core.*`) | Swift sources it ports |
 |---|---|
-| `Configuration` | OpenClickyConfiguration, AppBundleConfiguration, ReplyLanguage, AppRegion, DeviceIdentity, AppLog (logic), Preferences (UserDefaults replacement) |
-| `Providers` | ProviderRoute (ProviderRouter, DirectProviderRequests, ProviderCredentials), BackendSignIn, OpenClickyAuthSession, BillingStatus, AccountCapabilities, ClickyAnalytics |
+| `Configuration` | HiKlickeyConfiguration, AppBundleConfiguration, ReplyLanguage, AppRegion, DeviceIdentity, AppLog (logic), Preferences (UserDefaults replacement) |
+| `Providers` | ProviderRoute (ProviderRouter, DirectProviderRequests, ProviderCredentials), BackendSignIn, HiKlickeyAuthSession, BillingStatus, AccountCapabilities, ClickyAnalytics |
 | `Answers` | AnswerProvider, AnswerProviderFactory, AnswerSourceCheck, ClaudeAPI, OpenAIChatAnswerProvider, GeminiAnswerProvider, ClaudeCodeAnswerProvider, CodexAnswerProvider, PlanCLIs, PlanToolProtocol, GuidedSteps (rules), SpokenChunker, WriteInPlace (logic), Farewell |
 | `Speech` | BuddyTranscriptionProvider (interfaces), AssemblyAI / OpenAI upload / Sarvam providers, SarvamSpeechClient, BuddyAudioConversionSupport (PCM16, WAV, silence gate), RealtimeVoiceClient (protocol + session logic), SpeechVoices (CloudVoiceRequests, AWSSignatureV4, SpeechVoiceChoice), SpeechQueue, AnswerVoicePlayer (logic), SpokenStretches, Sherpa/Kokoro/Parakeet (logic + model download) |
 | `Dictation` | DictationSettings, DictationSpace, DictationHotkey (Windows keys), TakeFormatter, SpokenNumbers, TakePolishers, TakeStore (SQLite), TakeAudioStore, LiveTyping (pure parts), DictationTakeController, DictationEngineResolver, HeyClickyEditor, DictationCapturing seams |
 | `Shortcuts` | CompanionShortcutRecognizer (pure state machine, Windows keys) |
 | `Skills` | SkillFile, SkillLibraryStore, AppSkillMatcher, SkillPromptBuilder |
-| `Agent` | OpenClickyAgentClient, AppConnectPrompt (logic) |
+| `Agent` | HiKlickeyAgentClient, AppConnectPrompt (logic) |
 | `Pointing` | CursorFlightPlanner, ScreenTextLocator (ranking), ScreenElementGrounder, AccessibleElementLocator (ranking), BrowserTabLocator (ranking), SystemPromptGuard (rules), PointerPresence, HUDPlacement, NotchGeometry→IslandGeometry |
 | `Actions` | MacActions → `DesktopActions` (open_app, open_url, create_folder, reveal_in_finder→reveal_in_explorer, set_volume, media_control) — schemas + validation; execution through `IDesktopActionExecutor` |
 | `Companion` | CompanionManager (the orchestrator), CompanionVoiceState, FirstRunTour (state/logic), SettingsTour (steps), PermissionPrompt (logic) |
 | `Platform` | the OS interfaces (below) |
 
-### Folders (Windows exe, `OpenClicky.Windows.*`)
+### Folders (Windows exe, `HiKlickey.Windows.*`)
 
 | Folder | What |
 |---|---|
@@ -53,18 +53,18 @@ in `OpenClicky.Core/Platform/` implemented in `OpenClicky.Windows/Platform/`.
 | `MainWindow` | DictationWindow, every Settings page, WordsPage, WritingPage, AccountSheet, EmailAccountForm, KeyboardSketch, SettingsTour targets |
 | `Tour` | FirstRunTour cards + views |
 | `Tray` | MenuBarPanelManager → NotifyIcon + context menu |
-| `Theme` | DesignSystem, OpenClickyMark, SettingsLook, icons |
+| `Theme` | DesignSystem, HiKlickeyMark, SettingsLook, icons |
 | root | `App.xaml(.cs)`, `Program.cs` (single instance, helper-process flags, smoke flags), composition root |
 
 ## Mac → Windows mapping
 
 | Mac | Windows |
 |---|---|
-| `~/.openclicky/shell.json` (shared with the CLI) | `%USERPROFILE%\.openclicky\shell.json` — same file, same keys |
-| `~/.openclicky/dictation`, `~/.openclicky/skills` | same under `%USERPROFILE%\.openclicky\` |
-| `~/Library/Application Support/OpenClicky/` (dictation.sqlite, models) | `%LOCALAPPDATA%\OpenClicky\` |
-| `~/Library/Logs/OpenClicky/app.log` | `%LOCALAPPDATA%\OpenClicky\Logs\app.log` (same 2 MB truncation) |
-| UserDefaults | `Preferences` — JSON at `%LOCALAPPDATA%\OpenClicky\preferences.json`, same key names |
+| `~/.HiKlickey/shell.json` (shared with the CLI) | `%USERPROFILE%\.HiKlickey\shell.json` — same file, same keys |
+| `~/.HiKlickey/dictation`, `~/.HiKlickey/skills` | same under `%USERPROFILE%\.HiKlickey\` |
+| `~/Library/Application Support/HiKlickey/` (dictation.sqlite, models) | `%LOCALAPPDATA%\HiKlickey\` |
+| `~/Library/Logs/HiKlickey/app.log` | `%LOCALAPPDATA%\HiKlickey\Logs\app.log` (same 2 MB truncation) |
+| UserDefaults | `Preferences` — JSON at `%LOCALAPPDATA%\HiKlickey\preferences.json`, same key names |
 | Menu bar `NSStatusItem` + `NSMenu` | tray `NotifyIcon` + context menu (same items) |
 | The notch island | a top-center island on each monitor; collapsed it is the Mac's "thin handle line on displays without a notch" |
 | ⌃ control | Ctrl |
@@ -89,7 +89,7 @@ in `OpenClicky.Core/Platform/` implemented in `OpenClicky.Windows/Platform/`.
 | AVAudioPlayer | NAudio `WaveOutEvent` / `WasapiOut` |
 | Realtime echo cancellation (voice processing) | WASAPI communications capture (`AudioCategory_Communications`) when available, plain capture as fallback |
 | Apple Speech (offline engine) | `Windows.Media.SpeechRecognition` (continuous dictation, needs the language pack) |
-| Parakeet / Kokoro via sherpa-onnx dylib | sherpa-onnx's .NET package (`org.k2fsa.sherpa.onnx`), in the same helper-process design: the exe re-launched with `--openclicky-kokoro-helper` / `--openclicky-parakeet-helper` / `--openclicky-moonshine-helper`, one JSON line each way. Moonshine tiny (English) ships inside the app (`Assets\Models`, fetched by `scripts/fetch-speech-model.ps1`) and is the default dictation engine until Parakeet downloads |
+| Parakeet / Kokoro via sherpa-onnx dylib | sherpa-onnx's .NET package (`org.k2fsa.sherpa.onnx`), in the same helper-process design: the exe re-launched with `--HiKlickey-kokoro-helper` / `--HiKlickey-parakeet-helper` / `--HiKlickey-moonshine-helper`, one JSON line each way. Moonshine tiny (English) ships inside the app (`Assets\Models`, fetched by `scripts/fetch-speech-model.ps1`) and is the default dictation engine until Parakeet downloads |
 | Apple Foundation Models polish | none on Windows: skip that rung of the polish ladder |
 | AVSpeechSynthesizer ("this Mac" voice) | `Windows.Media.SpeechSynthesis.SpeechSynthesizer` (OneCore voices) rendered to a WAV stream → same SpeechQueue — called "this PC" |
 | Sparkle updates | Velopack (`UpdateManager` against GitHub Releases) |
@@ -116,16 +116,16 @@ in `OpenClicky.Core/Platform/` implemented in `OpenClicky.Windows/Platform/`.
 - Swift `@Published` state → `CommunityToolkit.Mvvm` `ObservableObject` + `[ObservableProperty]`.
 - `HttpClient`: one shared instance per vendor (the Mac's shared-URLSession lesson applies to `ClientWebSocket` reconnection too).
 - JSON: `System.Text.Json` with the exact property names the Mac app writes (camelCase), so shell.json and the dictation JSON files are interchangeable between platforms.
-- Every Swift unit test that tests logic now in Core gets an xUnit twin in `tests/OpenClicky.Core.Tests`.
+- Every Swift unit test that tests logic now in Core gets an xUnit twin in `tests/HiKlickey.Core.Tests`.
 - Logs: `AppLog.Write("route: …")` with the same line prefixes as the Mac (`route:`, `point_at`, `voice:`, `write in place:`…). Never log key material or dictated words.
 
 ## Build
 
 ```powershell
 cd windows
-dotnet build OpenClicky.Windows.sln -c Debug
-dotnet test tests/OpenClicky.Core.Tests
-dotnet run --project src/OpenClicky.Windows
+dotnet build HiKlickey.Windows.sln -c Debug
+dotnet test tests/HiKlickey.Core.Tests
+dotnet run --project src/HiKlickey.Windows
 ```
 
 ## Mac parity since the port (updated 2026-10-28)
@@ -141,10 +141,10 @@ What the Mac gained after the port (git log da71df7..HEAD -- macos), and where W
 | Plugin: Shelf (drop on the island, drag out, copy) | Done (`Core/Plugins/Shelf`, `Windows/Plugins/Shelf`; the collapsed island catches drags with an alpha-1 rectangle only while the Shelf is on) |
 | Plugin: Coding agents (Claude Code / Codex sessions, plan limits) | Done (`Core/Plugins/CodingAgents`, `Windows/Plugins/CodingAgents`): logs under `%USERPROFILE%\.claude\projects` and `.codex\sessions`; plan limits from Claude Code's `.credentials.json` (the Mac's Keychain item); the peek line names a live session |
 | Plugin: Now playing (artwork, progress, controls) | Done: Windows' media sessions, so every player that reports to Windows (`Core/Plugins/Media`, `Windows/Plugins/Media`) |
-| Plugin: Teacher (draws lessons on screen) | Done (`Core/Plugins/Teacher`, `Windows/Plugins/Teacher`; both lanes' tools, early lessons, written answers when they cannot hear; handwriting in Ink Free; `--openclicky-teacher-smoke`) |
-| Island: glass under the open panel | Done as the three styles (`Core/Companion/IslandAppearance.cs`, `openclicky.island.style`, Liquid Glass by default): a layered window cannot blur, so glass and blend are dark see-through tints, not frosted |
+| Plugin: Teacher (draws lessons on screen) | Done (`Core/Plugins/Teacher`, `Windows/Plugins/Teacher`; both lanes' tools, early lessons, written answers when they cannot hear; handwriting in Ink Free; `--HiKlickey-teacher-smoke`) |
+| Island: glass under the open panel | Done as the three styles (`Core/Companion/IslandAppearance.cs`, `HiKlickey.island.style`, Liquid Glass by default): a layered window cannot blur, so glass and blend are dark see-through tints, not frosted |
 | Island: home dashboard (PR #36): now playing, calendar, weather and System tiles side by side, the island growing to fit | Done (`Core/Companion/IslandHome.cs`, `Windows/Island/IslandHomeView.cs`); home is the default component and the moment while music plays; the capsule leaves out the tools and what home shows |
-| Island: hover grows sideways (or downwards) | Done: sideways is a wide 22-high strip along the top edge (no camera to split around), `openclicky.island.peekDirection` |
+| Island: hover grows sideways (or downwards) | Done: sideways is a wide 22-high strip along the top edge (no camera to split around), `HiKlickey.island.peekDirection` |
 | Island tools: Shelf, Clipboard, Notes, Timer as round buttons in the band | Done (`Core/Plugins/{ClipboardList,Notes,FocusTimer}`, `Windows/Plugins/…`); Notes borrows the keyboard like the composer; the clipboard list skips copies marked private (and the dictation paste) |
 | Home: Weather tile (Open-Meteo) | Done (`Core/Plugins/Weather`): location from `Windows.Devices.Geolocation` (no prompt for an unpackaged app; refused opens the privacy page), or a typed city; the town is named only when the location provider gives a civic address |
 | Home: Calendar column | Done, read-only (`Core/Plugins/Calendar`, `Windows/Plugins/Calendar/WindowsCalendarSource.cs`, the appointment store, checked unpackaged on Windows 11 2026-10-30); no quick add (Windows lets only packaged apps write appointments); a click brings the Calendar app forward (no link to one event); refused or unavailable says so |
@@ -161,8 +161,8 @@ What the Mac gained after the port (git log da71df7..HEAD -- macos), and where W
 | Hands-free ends on a goodbye | Done: the standard lane by fixed sign-offs (`HandsFreeSignOff`); fast voice (OpenAI and Gemini Live) offers `stop_listening` in hands-free only, and ends after the goodbye has played (`RealtimeVoiceClient`, `CompanionManager.EndHandsFreeBySignOff`); unverified live |
 | Esc stops the fast voice lane: a reply, or an action still working on its look (a429390, b9dbcc8) | Done (`RealtimeVoiceClient.IsBusy` / turn generation, `CompanionManager.EscStopsFastVoice`), OpenAI and Gemini Live alike; a dictation take still keeps esc first |
 | Rephrase in place | Done: the ask lane had it; fast voice now gets `write_in_place` and its turn quotes the highlight or text box (`RealtimeVoiceClient.ScreenCaption`), OpenAI and Gemini Live alike. A web page with nothing clicked (UIA Document whose text is read-only or mixed) is no longer a text box (`Core/Platform/FocusedFieldEditability.cs`); a terminal is never copied from. With nothing highlighted, an editable box that reports no text (the Mac's Apple Mail body; here a Document or generic element UIA gives no text for) is read by the model from the screenshot and selected and replaced only when it rewrites (`WritingSource.ScreenOnly`). Classic Outlook's and Chromium's boxes usually report their text, so this is the fallback. Unverified live |
-| Voice: click, scroll, open folders, look for files and words on the page (009fe3d, issue #27) | Done (`Core/Actions/ScreenNavigation.cs`, `DesktopActions.cs`, `RealtimeVoiceClient` `click` with point_at's chain factored into `LocateElementAsync`; `Windows/Platform/DesktopActionExecutor.Navigation.cs`), OpenAI and Gemini Live alike. Windows: SendInput wheel notches (about 100 DIPs each) instead of pixel events; Windows Search (`SystemIndex` over ADO, no package) else a bounded walk of the home folder, AppData in place of ~/Library; Ctrl+F is never pressed in Outlook (it forwards); "not allowed" is an app running as administrator (UIPI); the own-window check is WindowFromPoint. Tabs from a8295bf (`Core/Actions/BrowserControl.cs`, `Windows/Platform/DesktopActionExecutor.Browser.cs`): a click on a web link in the browser in front is followed in its own tab (the Hyperlink among the element's first six UI Automation ancestors, its Value pattern the href, http(s) only; loaded by Ctrl+L, the address typed as live dictation types once the focus is in the address bar, Delete for an inline completion, Enter; anything else stays a mouse click); `new_tab` on `click` is Ctrl+Shift+click on a link (a new selected tab, with no typing and no blank tab left behind if a step fails) and Ctrl+click on anything else; `switch_tab` (named / next / previous / newest / first) reads the window's TabItems, selects through SelectionItem, else Ctrl+1…8 / Ctrl+9 / Ctrl+Tab while the browser is in front. Windows: no AppleScript, so only the selected tab's URL is known (the address bar) and a named tab also matches its title with the words run together ("you tube"); Chrome's hover-card suffixes (" - Memory usage - 244 MB") are cut from titles; a browser running as administrator is "not allowed". switch_tab live-checked with `--openclicky-action-smoke` in Chrome (next, previous, named, no match; selected through UI Automation); following a link and new_tab need a live check. Click fixes from 5602681: `accept` is not a risky word (cookie banners); text snapping prefers a line that is the words over a sentence mentioning them; a target Claude located counts as located and is clicked, as on the Mac; a label naming a video, thumbnail or picture (`NamesAPicture`) skips text snapping and UI Automation and takes Claude's point as-is; a spot outside the monitor's work area (the taskbar; the Mac's visible frame) is not clicked and the model is told to scroll a little and click again, except under a window that fills the monitor (full screen hides the taskbar). Scroll, open_folder and find_files checked with `--openclicky-action-smoke`; click and find_on_page need a live check |
-| Voice: scroll down slowly, keep scrolling until stop (a6d4ba4, issue #29) | Done (`ScreenNavigation.GlideSteps`, `ContinuousUnitsDue`, `ContinuousScrollShouldStop`; `DesktopActions` `stop_scrolling`; `DesktopActionExecutor.Navigation.cs`; esc in `CompanionManager.Voice.cs`). Windows: a slow scroll is the page's wheel units in 45 smoothstep steps of less than a notch (Chrome and Edge move a fraction of a notch for a fraction of 120); a continuous scroll is 3 wheel units every 40 ms (about 62 DIPs a second in Chrome), timed by the clock on a background thread, so a list that only moves on whole notches moves three lines every second and a half; OpenClicky's own window coming forward does not end it (the Mac counts any other app). A click, a new scroll, esc, another app in front or the pointer moving 40 px ends it; ten minutes at most. Needs a live check |
+| Voice: click, scroll, open folders, look for files and words on the page (009fe3d, issue #27) | Done (`Core/Actions/ScreenNavigation.cs`, `DesktopActions.cs`, `RealtimeVoiceClient` `click` with point_at's chain factored into `LocateElementAsync`; `Windows/Platform/DesktopActionExecutor.Navigation.cs`), OpenAI and Gemini Live alike. Windows: SendInput wheel notches (about 100 DIPs each) instead of pixel events; Windows Search (`SystemIndex` over ADO, no package) else a bounded walk of the home folder, AppData in place of ~/Library; Ctrl+F is never pressed in Outlook (it forwards); "not allowed" is an app running as administrator (UIPI); the own-window check is WindowFromPoint. Tabs from a8295bf (`Core/Actions/BrowserControl.cs`, `Windows/Platform/DesktopActionExecutor.Browser.cs`): a click on a web link in the browser in front is followed in its own tab (the Hyperlink among the element's first six UI Automation ancestors, its Value pattern the href, http(s) only; loaded by Ctrl+L, the address typed as live dictation types once the focus is in the address bar, Delete for an inline completion, Enter; anything else stays a mouse click); `new_tab` on `click` is Ctrl+Shift+click on a link (a new selected tab, with no typing and no blank tab left behind if a step fails) and Ctrl+click on anything else; `switch_tab` (named / next / previous / newest / first) reads the window's TabItems, selects through SelectionItem, else Ctrl+1…8 / Ctrl+9 / Ctrl+Tab while the browser is in front. Windows: no AppleScript, so only the selected tab's URL is known (the address bar) and a named tab also matches its title with the words run together ("you tube"); Chrome's hover-card suffixes (" - Memory usage - 244 MB") are cut from titles; a browser running as administrator is "not allowed". switch_tab live-checked with `--HiKlickey-action-smoke` in Chrome (next, previous, named, no match; selected through UI Automation); following a link and new_tab need a live check. Click fixes from 5602681: `accept` is not a risky word (cookie banners); text snapping prefers a line that is the words over a sentence mentioning them; a target Claude located counts as located and is clicked, as on the Mac; a label naming a video, thumbnail or picture (`NamesAPicture`) skips text snapping and UI Automation and takes Claude's point as-is; a spot outside the monitor's work area (the taskbar; the Mac's visible frame) is not clicked and the model is told to scroll a little and click again, except under a window that fills the monitor (full screen hides the taskbar). Scroll, open_folder and find_files checked with `--HiKlickey-action-smoke`; click and find_on_page need a live check |
+| Voice: scroll down slowly, keep scrolling until stop (a6d4ba4, issue #29) | Done (`ScreenNavigation.GlideSteps`, `ContinuousUnitsDue`, `ContinuousScrollShouldStop`; `DesktopActions` `stop_scrolling`; `DesktopActionExecutor.Navigation.cs`; esc in `CompanionManager.Voice.cs`). Windows: a slow scroll is the page's wheel units in 45 smoothstep steps of less than a notch (Chrome and Edge move a fraction of a notch for a fraction of 120); a continuous scroll is 3 wheel units every 40 ms (about 62 DIPs a second in Chrome), timed by the clock on a background thread, so a list that only moves on whole notches moves three lines every second and a half; HiKlickey's own window coming forward does not end it (the Mac counts any other app). A click, a new scroll, esc, another app in front or the pointer moving 40 px ends it; ten minutes at most. Needs a live check |
 | Voice: click on the ask lane (Windows only) | A free account has no fast voice, so `click` is also an ask-lane tool (`Core/Actions/AskLaneClick.cs`, `CompanionManager.ClickForAskLaneAsync`): Claude's point as for a [POINT] tag, the same risky-word refusal and `ClickAsync` (links in their own tab, the taskbar check); no look after the click |
 
 ## Status (2026-10-14)
@@ -184,7 +184,7 @@ Every Swift file has its Windows home (tables above). The last pieces landed in 
   (`IslandVoiceDestination`), the orb adapter for the take controller (`OrbModelDictationAdapter`), the
   window's live services (`Core/Settings/LiveSettingsServices.cs`: Test buttons, voice picker and preview,
   Kokoro/Parakeet download rows, the recorded tour narration).
-- **Windows glue** (`OpenClicky.Windows/Companion/`): `GlobalShortcutMonitor` (keyboard hook →
+- **Windows glue** (`HiKlickey.Windows/Companion/`): `GlobalShortcutMonitor` (keyboard hook →
   `CompanionShortcutRecognizer`; Start / menu-bar suppression for Ctrl+Win and Right Alt; Caps Lock swallowed
   while it dictates), `GuidedStepInputSource` (WH_MOUSE_LL + the keyboard hook, own windows ignored),
   `WriteInPlaceHost` and `BrowserTabSource` adapters, `VelopackAppUpdater` (GitHub Releases).
@@ -196,10 +196,10 @@ Every Swift file has its Windows home (tables above). The last pieces landed in 
 
 ### Verified live (ARM64, one 3024×1964 monitor at 200 %, no microphone or speakers)
 
-Screenshots in `docs/screenshots/app-*.png` (taken with `--openclicky-capturable-windows`; the floating
+Screenshots in `docs/screenshots/app-*.png` (taken with `--HiKlickey-capturable-windows`; the floating
 windows are otherwise excluded from screen captures):
 
-- Starts without exceptions (`launch: ready` in `%LOCALAPPDATA%\OpenClicky\Logs\app.log`); the island at the
+- Starts without exceptions (`launch: ready` in `%LOCALAPPDATA%\HiKlickey\Logs\app.log`); the island at the
   top, the pointer overlay following the mouse, the tray icon and its menu (right click).
 - A second launch forwards to the first, which opens the window (`app-window-from-second-launch.png`).
 - Ctrl tapped twice (SendInput) opens the composer; a typed question goes down the ask lane (screenshot →
@@ -207,7 +207,7 @@ windows are otherwise excluded from screen captures):
 - Ctrl+Win held starts the talk lane; with no microphone the caption says so (`app-talk-no-microphone.png`);
   letting go of Win did not open Start.
 - Quit from the tray: the goodbye types into the island, then the app and its Kokoro helper exit.
-- `installer/build-release.ps1 -Runtimes win-arm64` produced `Releases\win-arm64\OpenClicky.Windows-win-arm64-Setup.exe`
+- `installer/build-release.ps1 -Runtimes win-arm64` produced `Releases\win-arm64\HiKlickey.Windows-win-arm64-Setup.exe`
   (+ full nupkg and portable zip). Setup.exe was not run here.
 - `dotnet build` clean; `dotnet test` 1025 passing.
 
@@ -219,10 +219,10 @@ windows are otherwise excluded from screen captures):
 - Tray **left click** from the notification-area overflow shows only the tooltip; right click opens the menu.
 - `OrbSettings` (Core/Companion/OrbModel.cs) still reads the orb's keys itself instead of binding
   `DictationSettings` (same preference keys, so they agree).
-- The Mac's DEBUG `UITour.swift` is not ported (`--openclicky-ui-demo` and `--openclicky-window-demo --shots`
-  cover it), nor `--openclicky-smoke-talk(-file)`.
+- The Mac's DEBUG `UITour.swift` is not ported (`--HiKlickey-ui-demo` and `--HiKlickey-window-demo --shots`
+  cover it), nor `--HiKlickey-smoke-talk(-file)`.
 - No speech-recognition, Accessibility, Screen Recording or Screen Content cards, no fn freeing: Windows has
   only the microphone card.
-- Velopack installs into `%LOCALAPPDATA%\OpenClicky.Windows` (pack id `OpenClicky.Windows`) and deletes that
-  folder on uninstall, so the pack id must not be `OpenClicky`, whose folder holds the app's data and models.
+- Velopack installs into `%LOCALAPPDATA%\HiKlickey.Windows` (pack id `HiKlickey.Windows`) and deletes that
+  folder on uninstall, so the pack id must not be `HiKlickey`, whose folder holds the app's data and models.
 - No code signing yet (`vpk pack` warns; SmartScreen asks on first run).

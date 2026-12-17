@@ -2,12 +2,12 @@
 // the choice is stored. Windows virtual keys: F13 = 0x7C; the presets are right Ctrl 0xA3, left Ctrl
 // 0xA2, right Alt 0xA5, right Shift 0xA1 and Caps Lock 0x14.
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Shortcuts;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Shortcuts;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Tests.Shortcuts;
+namespace HiKlickey.Core.Tests.Shortcuts;
 
 /// <summary>The tests that set <see cref="CustomDictationKey.Current"/> (a static) run one at a time.</summary>
 [CollectionDefinition(Name)]
@@ -115,9 +115,9 @@ public class CustomDictationKeyTests
     public void TheSettingsHintNamesTheKeypadTwin()
     {
         CustomDictationKey.Current = CustomDictationKey.FromVirtualKey(0x24);
-        Assert.Contains("number pad", OpenClicky.Core.Settings.SettingsCatalog.DictationKeyDetail(DictationHotkey.Custom));
+        Assert.Contains("number pad", HiKlickey.Core.Settings.SettingsCatalog.DictationKeyDetail(DictationHotkey.Custom));
         CustomDictationKey.Current = CustomDictationKey.FromVirtualKey(F13);
-        Assert.DoesNotContain("number pad", OpenClicky.Core.Settings.SettingsCatalog.DictationKeyDetail(DictationHotkey.Custom));
+        Assert.DoesNotContain("number pad", HiKlickey.Core.Settings.SettingsCatalog.DictationKeyDetail(DictationHotkey.Custom));
     }
 
     [Fact]

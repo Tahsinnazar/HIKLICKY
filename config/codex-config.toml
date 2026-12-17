@@ -1,28 +1,28 @@
-# OpenClicky Codex CLI config template (derived from reference/codex-config.toml, HeyClicky v1.0.48).
+# HiKlickey Codex CLI config template (derived from reference/codex-config.toml, HeyClicky v1.0.48).
 #
-# Rendered by agent/src/codexHome.ts into $OPENCLICKY_CODEX_HOME/config.toml on every run.
-# Placeholders (double-brace): MODEL_LINE, OPENCLICKY_ROOT, PROVIDER_ROUTE, WORKSPACE, MCP_SERVERS, USER_SKILLS_ACTIVE.
+# Rendered by agent/src/codexHome.ts into $HiKlickey_CODEX_HOME/config.toml on every run.
+# Placeholders (double-brace): MODEL_LINE, HiKlickey_ROOT, PROVIDER_ROUTE, WORKSPACE, MCP_SERVERS, USER_SKILLS_ACTIVE.
 #
 # Verified against Codex CLI 0.152.1 (`codex app-server --strict-config`).
 
 {{MODEL_LINE}}
-model_provider = "openclicky"
+model_provider = "HiKlickey"
 {{DEFAULT_PERMISSIONS}}
 
 # The product's behavior contract (routing doctrine, approval gate, style rules).
-model_instructions_file = "{{OPENCLICKY_ROOT}}/skills/ModelInstructions.md"
+model_instructions_file = "{{HiKlickey_ROOT}}/skills/ModelInstructions.md"
 
 # HeyClicky set these as top-level keys (Codex 0.132); in Codex 0.152 they are feature flags.
 [features]
 js_repl = true
 multi_agent = true
 
-# Own keys first. With the person's own OpenAI key (OPENCLICKY_OPENAI_KEY) Codex calls OpenAI directly
-# with it, and nothing goes through OpenClicky's servers. Without one, Codex calls the OpenClicky
-# backend with the account's token (`Authorization: Bearer $OPENCLICKY_SESSION_TOKEN`) and the
+# Own keys first. With the person's own OpenAI key (HiKlickey_OPENAI_KEY) Codex calls OpenAI directly
+# with it, and nothing goes through HiKlickey's servers. Without one, Codex calls the HiKlickey
+# backend with the account's token (`Authorization: Bearer $HiKlickey_SESSION_TOKEN`) and the
 # backend's key does the work. The two lines below are filled in by agent/src/codexHome.ts.
-[model_providers.openclicky]
-name = "OpenClicky"
+[model_providers.HiKlickey]
+name = "HiKlickey"
 {{PROVIDER_ROUTE}}
 # Codex 0.152.x rejects `wire_api = "chat"`; both routes speak the Responses API (/v1/responses).
 wire_api = "responses"
@@ -33,10 +33,10 @@ supports_websockets = false
 url = "https://developers.openai.com/mcp"
 
 [[skills.config]]
-path = "{{OPENCLICKY_ROOT}}/skills"
+path = "{{HiKlickey_ROOT}}/skills"
 enabled = true
 
-# User library (HUD "Add skills" / `openclicky skills`): symlinks to activated skills only.
+# User library (HUD "Add skills" / `HiKlickey skills`): symlinks to activated skills only.
 [[skills.config]]
 path = "{{USER_SKILLS_ACTIVE}}"
 enabled = true
@@ -53,11 +53,11 @@ enabled = true
 trust_level = "trusted"
 
 # Where the workspace-write sandbox may write outside the workspace (agent/src/config.ts,
-# OPENCLICKY_WRITABLE_ROOTS / `writableRoots` in shell.json). Without it Codex can only write inside
+# HiKlickey_WRITABLE_ROOTS / `writableRoots` in shell.json). Without it Codex can only write inside
 # the thread's cwd, so "make a folder on my Desktop" is refused with no way to ask permission.
 {{SANDBOX_WRITABLE_ROOTS}}
 
 # What a job may touch (agent/src/access.ts). A thread runs under one of these, never under both:
-# `openclicky-files` has the person's folders and no network; `openclicky-web` has the network and
+# `HiKlickey-files` has the person's folders and no network; `HiKlickey-web` has the network and
 # only the work folder. Used on macOS; elsewhere threads use the sandbox section above.
 {{PERMISSION_PROFILES}}

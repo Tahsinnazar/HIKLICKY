@@ -1,7 +1,7 @@
 // The static half of KokoroVoice.swift: Kokoro's speakers and language hints. The rest (download,
 // helper, speaking) is in KokoroVoice.cs.
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 public sealed partial class KokoroVoice
 {

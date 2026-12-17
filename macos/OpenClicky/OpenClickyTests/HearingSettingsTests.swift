@@ -1,6 +1,6 @@
 //
 //  HearingSettingsTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  One setting, every reader: the microphone chosen in settings reaches every engine that opens
 //  the microphone (F-13, F-21), the styles page's language reaches every dictation engine (F-16),
@@ -13,7 +13,7 @@ import CoreAudio
 import Foundation
 import AVFoundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct HearingSettingsTests {
 
@@ -142,13 +142,13 @@ struct HearingSettingsTests {
         let settings = DictationSettings(defaults: ScratchDefaults.make())
         settings.languageCode = "hi-IN"
 
-        let openClicky = try #require(DictationEngineResolver.makeProvider(for: .openclicky, settings: settings) as? OpenAIAudioTranscriptionProvider)
+        let HiKlickey = try #require(DictationEngineResolver.makeProvider(for: .HiKlickey, settings: settings) as? OpenAIAudioTranscriptionProvider)
         let assemblyAI = try #require(DictationEngineResolver.makeProvider(for: .assemblyai, settings: settings) as? AssemblyAIStreamingTranscriptionProvider)
-        #expect(openClicky.language() == "hi")
+        #expect(HiKlickey.language() == "hi")
         #expect(assemblyAI.language() == "hi")
 
         settings.languageCode = "auto"
-        #expect(openClicky.language() == nil)
+        #expect(HiKlickey.language() == nil)
         #expect(assemblyAI.language() == nil)
     }
 

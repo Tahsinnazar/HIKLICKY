@@ -1,4 +1,4 @@
-"""A free OpenClicky account by email, as on the Mac (`OpenClickyAuthSession.swift`): no password.
+"""A free HiKlickey account by email, as on the Mac (`HiKlickeyAuthSession.swift`): no password.
 
 - `start(email)`: a new email is signed in at once as a guest (unconfirmed; the email holds a
   6-digit code to confirm it); an email that already has an account gets a 6-digit code instead.
@@ -34,11 +34,11 @@ REFRESH_LEAD_SECONDS = 600
 # How often the running app checks whether the session needs renewing (the Mac's 5-minute timer).
 REFRESH_CHECK_SECONDS = 300
 
-UNREACHABLE = "couldn't reach openclicky right now, try again in a minute."
+UNREACHABLE = "couldn't reach HiKlickey right now, try again in a minute."
 BAD_CODE = "that code didn't work. check it, or ask for a new one."
-ACCOUNTS_UNAVAILABLE = "openclicky's accounts are having trouble right now, try again in a few minutes."
-ACCOUNTS_FULL = "openclicky's free accounts are full right now, you can use your own key instead."
-DEVICE_LIMIT = "this computer already has two openclicky accounts, sign in with one of them."
+ACCOUNTS_UNAVAILABLE = "HiKlickey's accounts are having trouble right now, try again in a few minutes."
+ACCOUNTS_FULL = "HiKlickey's free accounts are full right now, you can use your own key instead."
+DEVICE_LIMIT = "this computer already has two HiKlickey accounts, sign in with one of them."
 SESSION_EXPIRED = "your sign-in expired, sign in again with your email."
 
 
@@ -49,7 +49,7 @@ def device_hash(machine_id_paths: tuple[str, ...] = ("/etc/machine-id", "/var/li
         except OSError:
             continue
         if machine_id:
-            return hashlib.sha256(f"openclicky-device-v1:{machine_id}".encode()).hexdigest()
+            return hashlib.sha256(f"HiKlickey-device-v1:{machine_id}".encode()).hexdigest()
     return None
 
 
@@ -142,7 +142,7 @@ def start(email: str, backend_url: str | None = None) -> Outcome:
 
 
 def start_guest(backend_url: str | None = None) -> Outcome:
-    """No email at all: a guest made from this computer's device hash, on OpenClicky's free credits
+    """No email at all: a guest made from this computer's device hash, on HiKlickey's free credits
     (pooled per computer, so reinstalling never refills them). The email can come later through
     `start`, whose guest replaces this one. Fails with "email_needed" when the backend wants one."""
     device = device_hash()

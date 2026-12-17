@@ -1,9 +1,9 @@
 // AskLaneClick: the ask lane's click tool reads its arguments the way the providers pass them, and
 // says what happened in a few words.
 
-using OpenClicky.Core.Actions;
+using HiKlickey.Core.Actions;
 
-namespace OpenClicky.Core.Tests.Actions;
+namespace HiKlickey.Core.Tests.Actions;
 
 public class AskLaneClickTests
 {

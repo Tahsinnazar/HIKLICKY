@@ -1,6 +1,6 @@
 //
 //  AgentSessionNotifierTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  Notices for coding agents in a terminal: one when a session finishes, one when it has sat on
 //  a single step long enough that it may be waiting for the person; never a flood.
@@ -8,7 +8,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 struct AgentSessionNotifierTests {
@@ -31,7 +31,7 @@ struct AgentSessionNotifierTests {
             now: { [recorder] in recorder.currentTime })
     }
 
-    private func session(_ id: String, agent: AgentKind = .claudeCode, project: String = "openclicky",
+    private func session(_ id: String, agent: AgentKind = .claudeCode, project: String = "HiKlickey",
                          activity: AgentActivity, secondsSinceLastEvent: TimeInterval = 1) -> AgentSession {
         AgentSession(id: id, agent: agent, project: project, title: nil, activity: activity,
                      lastEventAt: recorder.currentTime.addingTimeInterval(-secondsSinceLastEvent))
@@ -60,7 +60,7 @@ struct AgentSessionNotifierTests {
         notifier.observe([session("a", activity: .idle)])
         #expect(recorder.notices.count == 1)
         #expect(recorder.notices.first?.title == "Claude Code finished")
-        #expect(recorder.notices.first?.detail == "openclicky")
+        #expect(recorder.notices.first?.detail == "HiKlickey")
         #expect(recorder.notices.first?.tone == .done)
         #expect(recorder.notices.first?.actionTitle == "Go to it")
 
@@ -95,7 +95,7 @@ struct AgentSessionNotifierTests {
         notifier.observe([session("a", agent: .codex, activity: runningACommand, secondsSinceLastEvent: AgentSessionNotifier.stalledAfterSeconds)])
         #expect(recorder.notices.count == 1)
         #expect(recorder.notices.first?.title == "Codex may be waiting for you")
-        #expect(recorder.notices.first?.detail == "openclicky · running: npm test")
+        #expect(recorder.notices.first?.detail == "HiKlickey · running: npm test")
         #expect(notifier.newestSessionNeedingAttention?.id == "a")
 
         // The same step, twenty seconds on.
@@ -180,23 +180,23 @@ struct AgentSessionNotifierTests {
     @Test func theTerminalWindowNamingTheProjectWins() {
         let windows = [
             window("Terminal", pid: 10, "notes — zsh — 80×24", bundleID: "com.apple.Terminal"),
-            window("iTerm2", pid: 20, "✳ openclicky — claude", bundleID: "com.googlecode.iterm2"),
+            window("iTerm2", pid: 20, "✳ HiKlickey — claude", bundleID: "com.googlecode.iterm2"),
         ]
-        #expect(TerminalWindowFinder.bestWindow(forProject: "openclicky", among: windows)?.ownerPID == 20)
+        #expect(TerminalWindowFinder.bestWindow(forProject: "HiKlickey", among: windows)?.ownerPID == 20)
     }
 
     @Test func noTerminalNamingTheProjectIsNoWindow() {
         let windows = [window("Terminal", pid: 10, "notes — zsh", bundleID: "com.apple.Terminal")]
-        #expect(TerminalWindowFinder.bestWindow(forProject: "openclicky", among: windows) == nil)
+        #expect(TerminalWindowFinder.bestWindow(forProject: "HiKlickey", among: windows) == nil)
     }
 
     @Test func aBrowserTabNamingTheProjectIsIgnored() {
-        let windows = [window("Safari", pid: 30, "openclicky · GitHub", bundleID: "com.apple.Safari")]
-        #expect(TerminalWindowFinder.bestWindow(forProject: "openclicky", among: windows) == nil)
+        let windows = [window("Safari", pid: 30, "HiKlickey · GitHub", bundleID: "com.apple.Safari")]
+        #expect(TerminalWindowFinder.bestWindow(forProject: "HiKlickey", among: windows) == nil)
     }
 
     @Test func aProjectNameInsideALongerWordDoesNotMatch() {
-        let windows = [window("Terminal", pid: 10, "openclicky-site — zsh", bundleID: "com.apple.Terminal")]
+        let windows = [window("Terminal", pid: 10, "HiKlickey-site — zsh", bundleID: "com.apple.Terminal")]
         #expect(TerminalWindowFinder.bestWindow(forProject: "open", among: windows) == nil)
     }
 }

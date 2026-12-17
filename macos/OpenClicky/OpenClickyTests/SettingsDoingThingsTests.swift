@@ -1,13 +1,13 @@
 //
 //  SettingsDoingThingsTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The two rows "do things for me" adds to Settings: which inbox (Clicky › More) and own Spotify
 //  credentials (Keys & Account). The views themselves are not tested; their pure mappings are.
 //
 
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 struct SettingsDoingThingsTests {
@@ -25,7 +25,7 @@ struct SettingsDoingThingsTests {
         #expect(KeyProvider.allCases.contains(.spotify))
         #expect(KeyProvider.spotify.title == "Spotify")
         #expect(KeyProvider.spotify.placeholder == "id:secret")
-        #expect(KeyProvider.spotify.keyPath == \OpenClickyShellSettings.spotifyCredentials)
+        #expect(KeyProvider.spotify.keyPath == \HiKlickeyShellSettings.spotifyCredentials)
         #expect(KeyProvider.spotify.answerSource == nil)
         #expect(KeyProvider.spotify.speechVoice == nil)
         #expect(KeyProvider.spotify.detail.contains("developer.spotify.com"))

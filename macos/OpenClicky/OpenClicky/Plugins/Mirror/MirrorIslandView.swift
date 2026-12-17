@@ -1,6 +1,6 @@
 //
 //  MirrorIslandView.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The Mirror tool (id `mirror`): a quick look at yourself before a call. Its band button opens
 //  the island with the camera's picture, flipped the way a mirror is. The camera runs only while
@@ -34,7 +34,7 @@ enum MirrorPermissionNote {
     static func text(for status: AVAuthorizationStatus) -> String? {
         switch status {
         case .authorized, .notDetermined: return nil
-        case .denied: return "Camera access is off for OpenClicky. Turn it on in System Settings › Privacy & Security › Camera."
+        case .denied: return "Camera access is off for HiKlickey. Turn it on in System Settings › Privacy & Security › Camera."
         case .restricted: return "The camera is not allowed on this Mac."
         @unknown default: return "The camera is not available."
         }
@@ -56,7 +56,7 @@ final class MirrorCamera: ObservableObject {
     /// Cleared by the ✕, the button again, or the picture leaving the screen (the island closing).
     @Published private(set) var isWanted = false
     private var isConfigured = false
-    private let sessionQueue = DispatchQueue(label: "org.openclicky.mirror")
+    private let sessionQueue = DispatchQueue(label: "org.HiKlickey.mirror")
 
     func toggle() {
         isWanted.toggle()

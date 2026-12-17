@@ -1,6 +1,6 @@
 //
 //  AppBundleConfiguration.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Shared helper for reading runtime configuration from the built app bundle.
 //

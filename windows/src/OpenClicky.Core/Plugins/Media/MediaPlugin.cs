@@ -1,20 +1,20 @@
 //
 //  MediaPlugin.cs
-//  OpenClicky (Windows port of Plugins/Media/MediaSnapshot.swift and MediaStore.swift)
+//  HiKlickey (Windows port of Plugins/Media/MediaSnapshot.swift and MediaStore.swift)
 //
 //  The Now playing plugin's picture of the track (which app, playing or paused, title and artist,
 //  where in the track it was at the last read and where it is now), and the store that asks for it:
 //  every 2 s while a Now playing row is on screen, every 5 s while the plugin is merely on (so the
 //  island can switch to it and the peek line can name the track), never while off. The Mac asks
 //  Music and Spotify through their scripts; Windows asks its media sessions, which every player that
-//  shows in the volume flyout reports (OpenClicky.Windows/Plugins/Media/WindowsMediaSource.cs).
+//  shows in the volume flyout reports (HiKlickey.Windows/Plugins/Media/WindowsMediaSource.cs).
 //
 
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Core.Plugins.Media;
+namespace HiKlickey.Core.Plugins.Media;
 
 /// <summary>The plugin's component: what is playing, with controls.</summary>
 public static class MediaPlugin

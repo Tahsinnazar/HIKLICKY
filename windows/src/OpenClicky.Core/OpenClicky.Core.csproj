@@ -12,7 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="OpenClicky.Core.Tests" />
+    <InternalsVisibleTo Include="HiKlickey.Core.Tests" />
   </ItemGroup>
 
   <ItemGroup>

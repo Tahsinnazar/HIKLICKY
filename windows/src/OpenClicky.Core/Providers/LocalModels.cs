@@ -6,7 +6,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace OpenClicky.Core.Providers;
+namespace HiKlickey.Core.Providers;
 
 public static class LocalModels
 {

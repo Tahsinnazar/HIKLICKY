@@ -1,6 +1,6 @@
 //
 //  PointerPresence.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  When the Clicky pointer is on screen while it follows the mouse. Over a video the system
 //  cursor slips away once the mouse rests and comes back on a nudge; the pointer can do the same,
@@ -29,7 +29,7 @@ enum PointerPresence: String, CaseIterable, Identifiable {
     }
 }
 
-/// The pointer's default: on screen all the time while someone is learning OpenClicky, then out of
+/// The pointer's default: on screen all the time while someone is learning HiKlickey, then out of
 /// sight until a shake once they've used it a few times. Someone who picked a setting keeps it.
 enum PointerPresenceDefault {
     /// Uses (a dictation with words, a spoken answer) before the pointer starts hiding until a shake.

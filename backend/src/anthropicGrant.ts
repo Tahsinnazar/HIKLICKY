@@ -11,7 +11,7 @@ const MAX_TOKENS_CAP = 1024;
 const DRAWING_TOKENS_CAP = 8192;
 const MAX_IMAGES = 2;
 
-/** The output cap for a request, from its X-OpenClicky-Purpose header ("drawing" or nothing). */
+/** The output cap for a request, from its X-HiKlickey-Purpose header ("drawing" or nothing). */
 export function outputTokenCap(purposeHeader: string | undefined): number {
   return purposeHeader?.trim().toLowerCase() === "drawing" ? DRAWING_TOKENS_CAP : MAX_TOKENS_CAP;
 }
@@ -131,7 +131,7 @@ export async function proxyAnthropicOnGrant(c: Context, ledger: SpendLedger, pur
   if (!isGrantModel(model)) return c.json({ error: "model is not priced" }, 500);
   let raw: Record<string, unknown> = {};
   try { raw = JSON.parse((await c.req.text()) || "{}"); } catch { return c.json({ error: "body must be JSON" }, 400); }
-  const prepared = prepareGrantBody(raw, model, outputTokenCap(c.req.header("x-openclicky-purpose")));
+  const prepared = prepareGrantBody(raw, model, outputTokenCap(c.req.header("x-HiKlickey-purpose")));
   if ("error" in prepared) return c.json(prepared, 400);
   if (estimateInputTokens(prepared) > MAX_INPUT_TOKENS) return c.json({ error: "request too large" }, 413);
   const estimate = estimateMicroUsd(model, prepared)!;

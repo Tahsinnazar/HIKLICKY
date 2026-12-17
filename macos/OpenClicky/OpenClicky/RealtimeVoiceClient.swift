@@ -1,6 +1,6 @@
 //
 //  RealtimeVoiceClient.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The fast voice lane (HeyClicky's RealtimeVoiceClient): speech in, speech out over one
 //  OpenAI Realtime WebSocket, no transcribe → think → synthesize chain.
@@ -8,7 +8,7 @@
 //  - The backend mints a short-lived client secret (`POST /agent/realtime/session`); the real
 //    key never reaches the app.
 //  - AVAudioEngine with Apple's voice-processing unit gives acoustic echo cancellation, so the
-//    mic can stay open while OpenClicky talks (full duplex, barge-in).
+//    mic can stay open while HiKlickey talks (full duplex, barge-in).
 //  - Push-to-talk: audio streams while the shortcut is held; on release a 400 ms tail is kept,
 //    then the buffer is committed and a response requested. Always-on: server VAD turns.
 //  - `send_to_agent` tool calls hand real work to the Codex agent lane and speak the result.
@@ -248,7 +248,7 @@ final class RealtimeVoiceClient: NSObject, ObservableObject {
     private static let sampleRate: Double = RealtimeAudioEngine.sampleRate
 
     static let defaultInstructions = """
-    You are OpenClicky, a friendly, fast macOS voice assistant. \
+    You are HiKlickey, a friendly, fast macOS voice assistant. \
     Keep spoken replies short (one or two sentences). Every request comes with a screenshot of the user's current screen \
     (with the pointer position noted): "this", "here", "that" refer to what is on screen, usually near the pointer. Look \
     at the screenshot and answer about it directly; never say you cannot see the screen and never mention a camera. \
@@ -491,10 +491,10 @@ final class RealtimeVoiceClient: NSObject, ObservableObject {
     }
 
     private func openConnection(mode: TurnMode) async throws {
-        guard OpenClickyConfiguration.isConfigured else { throw RealtimeVoiceError.notConfigured }
+        guard HiKlickeyConfiguration.isConfigured else { throw RealtimeVoiceError.notConfigured }
         let connectInstructions = currentInstructions()
         let credentials = ProviderRouter.currentCredentials()
-        let provider = RealtimeVoiceProvider.choose(credentials: credentials, preferred: OpenClickyConfiguration.preferredRealtimeProvider)
+        let provider = RealtimeVoiceProvider.choose(credentials: credentials, preferred: HiKlickeyConfiguration.preferredRealtimeProvider)
         if provider == .gemini, let geminiKey = credentials.geminiKey {
             try await openGeminiConnection(key: geminiKey, mode: mode, instructions: connectInstructions)
             return
@@ -514,13 +514,13 @@ final class RealtimeVoiceClient: NSObject, ObservableObject {
         case .backend, .anthropicDirect, .answerProvider:
             // backendBaseURL is user-configurable (shell.json or an environment override), not a
             // compile-time literal, so a malformed value must throw instead of crashing the app.
-            guard let secretRequestURL = URL(string: "\(OpenClickyConfiguration.backendBaseURL)/agent/realtime/session") else {
-                throw RealtimeVoiceError.invalidURL("OpenClicky backend URL is invalid: \(OpenClickyConfiguration.backendBaseURL)")
+            guard let secretRequestURL = URL(string: "\(HiKlickeyConfiguration.backendBaseURL)/agent/realtime/session") else {
+                throw RealtimeVoiceError.invalidURL("HiKlickey backend URL is invalid: \(HiKlickeyConfiguration.backendBaseURL)")
             }
             var secretRequest = URLRequest(url: secretRequestURL)
             secretRequest.httpMethod = "POST"
             secretRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            OpenClickyConfiguration.authorize(&secretRequest)
+            HiKlickeyConfiguration.authorize(&secretRequest)
             secretRequest.httpBody = try JSONSerialization.data(withJSONObject: ["voice": voice as Any, "instructions": connectInstructions].compactMapValues { $0 })
             (secretData, secretResponse) = try await BackendSignIn.send(secretRequest) { [urlSession] in try await urlSession.data(for: $0) }
         }
@@ -590,7 +590,7 @@ final class RealtimeVoiceClient: NSObject, ObservableObject {
     /// Whether connecting also sets up the audio graph. Not for push-to-talk: the graph carries
     /// Apple's voice-processing unit, which turns every other app's sound down for as long as it
     /// exists, paused or not. Built at launch and only paused, it kept headphones quiet until
-    /// OpenClicky quit (2026-10-24); the idle release in `scheduleIdlePauseIfNeeded` only follows a
+    /// HiKlickey quit (2026-10-24); the idle release in `scheduleIdlePauseIfNeeded` only follows a
     /// turn. The first press after launch now opens the microphone cold (~0.7 s instead of ~0.1 s),
     /// as every press after half a minute idle already did.
     nonisolated static func startsAudioWhileConnecting(mode: TurnMode) -> Bool {
@@ -668,7 +668,7 @@ final class RealtimeVoiceClient: NSObject, ObservableObject {
         let detail = stated.flatMap { $0.isEmpty ? nil : $0 } ?? "no client secret"
         switch statusCode {
         case 401, 403:
-            return "the backend refused (\(statusCode)): \(detail). Check your sign-in, or your own OpenAI key in ~/.openclicky/shell.json."
+            return "the backend refused (\(statusCode)): \(detail). Check your sign-in, or your own OpenAI key in ~/.HiKlickey/shell.json."
         case 0:
             return detail
         default:
@@ -696,7 +696,7 @@ final class RealtimeVoiceClient: NSObject, ObservableObject {
         let tool: [String: Any] = [
             "type": "function",
             "name": "send_to_agent",
-            "description": "Hand a task that requires doing work (files, code, commands, apps, research) to the OpenClicky agent. Returns a short result summary.",
+            "description": "Hand a task that requires doing work (files, code, commands, apps, research) to the HiKlickey agent. Returns a short result summary.",
             "parameters": ["type": "object", "properties": ["task": ["type": "string", "description": "A clear, self-contained description of what to do."]], "required": ["task"]],
         ]
         let pointTool: [String: Any] = [
@@ -1015,7 +1015,7 @@ final class RealtimeVoiceClient: NSObject, ObservableObject {
                 recordPermission: AVAudioApplication.shared.recordPermission))
         }
         guard microphoneAuthorization != .denied, microphoneAuthorization != .restricted else {
-            throw RealtimeVoiceError.audio("microphone access is denied for OpenClicky (System Settings → Privacy & Security → Microphone)")
+            throw RealtimeVoiceError.audio("microphone access is denied for HiKlickey (System Settings → Privacy & Security → Microphone)")
         }
         if !isAudioWired {
             isAudioWired = true
@@ -1052,7 +1052,7 @@ final class RealtimeVoiceClient: NSObject, ObservableObject {
         isCapturing = true
     }
 
-    /// Test hook (`--openclicky-smoke-talk-file`): feed PCM16 mono 24 kHz as if the microphone
+    /// Test hook (`--HiKlickey-smoke-talk-file`): feed PCM16 mono 24 kHz as if the microphone
     /// produced it, through the same forwarding path.
     func injectMicrophoneAudio(pcm16: Data) {
         guard isForwardingMicrophone else { return }
@@ -1072,7 +1072,7 @@ final class RealtimeVoiceClient: NSObject, ObservableObject {
         pushToTalkTurnAudioBytes += pcm16.count
     }
 
-    /// The microphone line in the log. Run straight from a terminal (`--openclicky-smoke-talk`),
+    /// The microphone line in the log. Run straight from a terminal (`--HiKlickey-smoke-talk`),
     /// macOS attributes the microphone to the terminal, so this process reads "not determined"
     /// while audio is captured fine; the line said "0 (3 = authorized)", which looked like a fault.
     nonisolated static func microphoneAuthorizationDescription(
@@ -1344,7 +1344,7 @@ final class RealtimeVoiceClient: NSObject, ObservableObject {
                 await previousAction?.value
                 guard !Task.isCancelled, let self else { return }
                 let startedAt = Date()
-                let outcome = await self.onMacAction?(action) ?? .failed("OpenClicky is not available")
+                let outcome = await self.onMacAction?(action) ?? .failed("HiKlickey is not available")
                 if outcome.thenLooksAtScreen {
                     if outcome.looksWithoutWaitingForAPage {
                         try? await Task.sleep(nanoseconds: 400_000_000)
@@ -1509,8 +1509,8 @@ final class RealtimeVoiceClient: NSObject, ObservableObject {
                         clickLog = "refused, under the Dock or menu bar"
                         clickOutput = "Not clicked: \(label) is at the edge of the screen, under the Dock or the menu bar. Call scroll with amount little (down if it is near the bottom, up if near the top), then call click again for it without asking."
                     case .ownWindow:
-                        clickLog = "refused, OpenClicky's own window"
-                        clickOutput = "Not clicked: that spot is on OpenClicky's own window."
+                        clickLog = "refused, HiKlickey's own window"
+                        clickOutput = "Not clicked: that spot is on HiKlickey's own window."
                     case .notAllowed:
                         clickLog = "refused, no Accessibility permission"
                         clickOutput = MacActionOutcome.needsAccessibility.spokenSentence
@@ -1738,7 +1738,7 @@ enum RealtimeVoiceError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .notConfigured: return "OpenClicky backend token is not configured."
+        case .notConfigured: return "HiKlickey backend token is not configured."
         case .notConnected: return "Realtime session is not connected."
         case .backend(let message): return "Realtime session could not be created: \(message)"
         case .audio(let message): return "Audio setup failed: \(message)"
@@ -1781,7 +1781,7 @@ nonisolated final class RealtimeAudioEngine: @unchecked Sendable {
         }
     }
 
-    private let queue = DispatchQueue(label: "org.openclicky.realtime.audio")
+    private let queue = DispatchQueue(label: "org.HiKlickey.realtime.audio")
     /// `os_unfair_lock` rather than `NSLock`: it donates priority, so the app thread holding it for
     /// three pointer loads cannot invert the priority of the real-time audio thread waiting on it.
     private let microphoneCapture = OSAllocatedUnfairLock<MicrophoneCapture?>(initialState: nil)
@@ -1836,7 +1836,7 @@ nonisolated final class RealtimeAudioEngine: @unchecked Sendable {
         }
     }
 
-    /// One-line capture statistics (for --openclicky-smoke-talk and bug reports).
+    /// One-line capture statistics (for --HiKlickey-smoke-talk and bug reports).
     func debugSummary() async -> String {
         await withCheckedContinuation { continuation in
             queue.async {
@@ -1983,7 +1983,7 @@ nonisolated final class RealtimeAudioEngine: @unchecked Sendable {
         if voiceProcessing {
             try inputNode.setVoiceProcessingEnabled(true)
             // Apple's voice-processing unit ducks every other app's audio while it runs (the user's
-            // music went quiet or silent whenever OpenClicky listened or spoke). Keep echo
+            // music went quiet or silent whenever HiKlickey listened or spoke). Keep echo
             // cancellation, drop the ducking to its minimum and skip the "advanced" (harder) ducking.
             inputNode.voiceProcessingOtherAudioDuckingConfiguration = AVAudioVoiceProcessingOtherAudioDuckingConfiguration(
                 enableAdvancedDucking: false,

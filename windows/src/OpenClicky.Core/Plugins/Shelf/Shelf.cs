@@ -1,23 +1,23 @@
 //
 //  Shelf.cs
-//  OpenClicky (Windows port of Plugins/Shelf/ShelfStore.swift and the policies in ShelfIslandView.swift
+//  HiKlickey (Windows port of Plugins/Shelf/ShelfStore.swift and the policies in ShelfIslandView.swift
 //  and IslandDrop.swift)
 //
 //  The shelf: what a drop on the island becomes, and the store that keeps the items across launches.
 //  Files are referenced, never copied: dragging one out moves or copies as the destination decides,
 //  the shelf only hands the path over. Images dropped as data and the file icons rendered at drop
-//  time are the only files written, under %LOCALAPPDATA%\OpenClicky\Shelf. Reading the drag data and
-//  drawing the tiles is OpenClicky.Windows/Plugins/Shelf.
+//  time are the only files written, under %LOCALAPPDATA%\HiKlickey\Shelf. Reading the drag data and
+//  drawing the tiles is HiKlickey.Windows/Plugins/Shelf.
 //
 
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Core.Plugins.Shelf;
+namespace HiKlickey.Core.Plugins.Shelf;
 
 /// <summary>The plugin's component: drop things on the island, reach for them later.</summary>
 public static class ShelfPlugin
@@ -78,7 +78,7 @@ public sealed class ShelfStore
 {
     public const int MaximumItems = 40;
 
-    public static string DefaultDirectory => Path.Combine(OpenClickyPaths.AppDataDirectory, "Shelf");
+    public static string DefaultDirectory => Path.Combine(HiKlickeyPaths.AppDataDirectory, "Shelf");
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -264,7 +264,7 @@ public static class ShelfDragPolicy
 {
     /// <summary>Rides along with every tile dragged out, so the island knows its own (dropping one back would
     /// re-add it and then delete it).</summary>
-    public const string MarkerFormat = "OpenClicky.ShelfItem";
+    public const string MarkerFormat = "HiKlickey.ShelfItem";
 
     /// <summary>Drops land only with the shelf switched on, and never the island's own tiles.</summary>
     public static bool Accepts(IReadOnlySet<string> enabledComponentIds, IEnumerable<string> formats) =>

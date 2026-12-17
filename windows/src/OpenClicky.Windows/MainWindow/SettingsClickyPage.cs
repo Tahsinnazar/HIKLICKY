@@ -8,16 +8,16 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Settings;
-using OpenClicky.Core.Shortcuts;
-using OpenClicky.Core.Speech;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Settings;
+using HiKlickey.Core.Shortcuts;
+using HiKlickey.Core.Speech;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Windows.AppWindow;
+namespace HiKlickey.Windows.AppWindow;
 
 internal sealed partial class SettingsRowFactory
 {
@@ -68,11 +68,11 @@ internal sealed partial class SettingsRowFactory
             case "clicky.agentMode":
                 return CompanionToggle(item, query, () => companion.IsAgentModeEnabled, companion.SetAgentModeEnabled, nameof(ICompanionSettings.IsAgentModeEnabled));
             case "clicky.workspace":
-                return new LiveContent(() => Ui.Card(Ui.Row(item.Title, SettingsCatalog.DisplayPath(OpenClickyConfiguration.WorkspacePath), query,
+                return new LiveContent(() => Ui.Card(Ui.Row(item.Title, SettingsCatalog.DisplayPath(HiKlickeyConfiguration.WorkspacePath), query,
                     Ui.HStack(8, Ui.Button(L.T("Show in Explorer"), () =>
                     {
-                        Directory.CreateDirectory(OpenClickyConfiguration.WorkspacePath);
-                        Ui.RevealInExplorer(OpenClickyConfiguration.WorkspacePath);
+                        Directory.CreateDirectory(HiKlickeyConfiguration.WorkspacePath);
+                        Ui.RevealInExplorer(HiKlickeyConfiguration.WorkspacePath);
                     }), Ui.Button(L.T("Change…"), ChooseWorkspaceFolder)))), Changes.Shell);
             default:
                 return null;
@@ -86,20 +86,20 @@ internal sealed partial class SettingsRowFactory
     private LiveContent CompanionToggle(SettingsItem item, string query, Func<bool> read, Action<bool> write, string propertyName) =>
         new(() => Ui.Card(Ui.Row(item.Title, item.Detail, query, Ui.Toggle(read(), write))), Changes.Of(services.Companion, propertyName));
 
-    /// <summary>The assistant's name: saved when the field loses focus or Enter is pressed; blank goes back to OpenClicky.</summary>
+    /// <summary>The assistant's name: saved when the field loses focus or Enter is pressed; blank goes back to HiKlickey.</summary>
     private static Grid AssistantNameRow(SettingsItem item, string query)
     {
         var field = new Wpf.Ui.Controls.TextBox
         {
-            Width = 190, Text = AssistantName.Cleaned(OpenClickyConfiguration.Settings.AssistantName) ?? "", PlaceholderText = AssistantName.Default,
+            Width = 190, Text = AssistantName.Cleaned(HiKlickeyConfiguration.Settings.AssistantName) ?? "", PlaceholderText = AssistantName.Default,
             MaxLength = AssistantName.MaximumLength, VerticalAlignment = VerticalAlignment.Center,
         };
         Ui.AutomationProperties(field, L.T("Assistant name"));
         void Save()
         {
             var name = AssistantName.Cleaned(field.Text);
-            if (name == AssistantName.Cleaned(OpenClickyConfiguration.Settings.AssistantName)) return;
-            OpenClickyConfiguration.Update(shell => shell.AssistantName = name);
+            if (name == AssistantName.Cleaned(HiKlickeyConfiguration.Settings.AssistantName)) return;
+            HiKlickeyConfiguration.Update(shell => shell.AssistantName = name);
             ShellSettingsRevision.NoteChanged();
             field.Text = name ?? "";
         }
@@ -113,14 +113,14 @@ internal sealed partial class SettingsRowFactory
     {
         var credentials = ProviderCredentials.Current();
         var available = credentials.AnswerSourcesInOrder;
-        var picked = AnswerSources.FromRawValue(OpenClickyConfiguration.Settings.AnswerSource);
+        var picked = AnswerSources.FromRawValue(HiKlickeyConfiguration.Settings.AnswerSource);
         var options = new List<(string Id, string Title)> { ("auto", L.T("Automatic")) };
         options.AddRange(available.Select(source => (source.Id(), source.DisplayName())));
         // A pick that is no longer set up stays visible, so the menu does not jump.
         if (picked is { } stale && !available.Contains(stale)) options.Add((stale.Id(), L.F("{0} (not set up)", stale.DisplayName())));
         var picker = Ui.Picker(options, picked?.Id() ?? "auto", choice =>
         {
-            OpenClickyConfiguration.Update(shell => shell.AnswerSource = choice == "auto" ? null : choice);
+            HiKlickeyConfiguration.Update(shell => shell.AnswerSource = choice == "auto" ? null : choice);
             ShellSettingsRevision.NoteChanged();
         }, 220);
         return Ui.Row(item.Title, L.F("Now: {0}", AccountRows.NowAnswering(credentials)), query, picker);
@@ -131,10 +131,10 @@ internal sealed partial class SettingsRowFactory
         var dialog = new Microsoft.Win32.OpenFolderDialog
         {
             Title = L.T("Choose the agents' workspace"),
-            InitialDirectory = Directory.Exists(OpenClickyConfiguration.WorkspacePath) ? OpenClickyConfiguration.WorkspacePath : OpenClickyPaths.HomeDirectory,
+            InitialDirectory = Directory.Exists(HiKlickeyConfiguration.WorkspacePath) ? HiKlickeyConfiguration.WorkspacePath : HiKlickeyPaths.HomeDirectory,
         };
         if (dialog.ShowDialog(actions.OwnerWindow) != true) return;
-        OpenClickyConfiguration.Update(shell => shell.Workspace = dialog.FolderName);
+        HiKlickeyConfiguration.Update(shell => shell.Workspace = dialog.FolderName);
         ShellSettingsRevision.NoteChanged();
     }
 
@@ -157,7 +157,7 @@ internal sealed partial class SettingsRowFactory
                     return Ui.Card(Ui.Row(item.Title, L.T("Clicky speaks and listens in this. Dictation has its own, on the Dictation page."), query,
                         Ui.Picker(ReplyLanguage.ChoicesFor(Settings.Region, currentCode).Select(choice => (choice.Code, choice.Name)), currentCode, code =>
                         {
-                            OpenClickyConfiguration.Update(shell => shell.Language = code);
+                            HiKlickeyConfiguration.Update(shell => shell.Language = code);
                             ShellSettingsRevision.NoteChanged();
                         }, 150)));
                 }, Changes.Shell, Changes.Of(Settings, nameof(Core.Dictation.DictationSettings.Region)));
@@ -188,11 +188,11 @@ internal sealed partial class SettingsRowFactory
                 // emailApp in shell.json: automatic saves nothing; anything unknown (the Mac's "mail") shows as automatic.
                 return new LiveContent(() =>
                 {
-                    var picked = Core.Actions.EmailApps.Named(OpenClickyConfiguration.Settings.EmailApp)?.RawValue() ?? "auto";
+                    var picked = Core.Actions.EmailApps.Named(HiKlickeyConfiguration.Settings.EmailApp)?.RawValue() ?? "auto";
                     return Ui.Card(Ui.Row(item.Title, item.Detail, query,
                         Ui.Picker(new[] { ("auto", L.T("Automatic")), ("gmail", "Gmail"), ("outlook", "Outlook") }, picked, choice =>
                         {
-                            OpenClickyConfiguration.Update(shell => shell.EmailApp = choice == "auto" ? null : choice);
+                            HiKlickeyConfiguration.Update(shell => shell.EmailApp = choice == "auto" ? null : choice);
                             ShellSettingsRevision.NoteChanged();
                         }, 150)));
                 }, Changes.Shell);
@@ -202,9 +202,9 @@ internal sealed partial class SettingsRowFactory
                 return CompanionToggle(item, query, () => companion.IsAlwaysListening, companion.SetAlwaysListening, nameof(ICompanionSettings.IsAlwaysListening));
             case "clicky.realtimeProvider":
                 return new LiveContent(() => Ui.Card(Ui.Row(item.Title, item.Detail, query,
-                    Ui.Picker(SettingsCatalog.RealtimeProviderChoices, SettingsCatalog.RealtimeProviderChoice(OpenClickyConfiguration.Settings.RealtimeProvider), choice =>
+                    Ui.Picker(SettingsCatalog.RealtimeProviderChoices, SettingsCatalog.RealtimeProviderChoice(HiKlickeyConfiguration.Settings.RealtimeProvider), choice =>
                     {
-                        OpenClickyConfiguration.Update(shell => shell.RealtimeProvider = choice == "auto" ? null : choice);
+                        HiKlickeyConfiguration.Update(shell => shell.RealtimeProvider = choice == "auto" ? null : choice);
                         ShellSettingsRevision.NoteChanged();
                         companion.RealtimeProviderChanged();
                     }, 170))), Changes.Shell);
@@ -231,12 +231,12 @@ internal sealed partial class SettingsRowFactory
                 voices.PickVoice(voiceId);
                 ShellSettingsRevision.NoteChanged();
             }, 200))));
-        if (AccountVoiceChoice.GalleryIsShown(OpenClickyConfiguration.HasAccountToken, SpeechVoiceChoices.Current()))
+        if (AccountVoiceChoice.GalleryIsShown(HiKlickeyConfiguration.HasAccountToken, SpeechVoiceChoices.Current()))
         {
             stack.Children.Add(AccountVoiceTiles.Card(voices, services.AudioPlayer, freeVoiceSpeaks: true));
         }
         if (picker.ShowsKokoroRows) foreach (var row in KokoroRows()) stack.Children.Add(row);
-        if (!string.IsNullOrWhiteSpace(OpenClickyConfiguration.Settings.GeminiApiKey)) stack.Children.Add(GeminiVoiceRow());
+        if (!string.IsNullOrWhiteSpace(HiKlickeyConfiguration.Settings.GeminiApiKey)) stack.Children.Add(GeminiVoiceRow());
         if (picker.ShowsSystemVoiceRow) foreach (var row in SystemVoiceRows()) stack.Children.Add(row);
         if (picker.HasMoreVoices)
         {
@@ -253,11 +253,11 @@ internal sealed partial class SettingsRowFactory
     /// The same voice speaks for the fast voice on Gemini.</summary>
     private UIElement GeminiVoiceRow()
     {
-        var shell = OpenClickyConfiguration.Settings;
+        var shell = HiKlickeyConfiguration.Settings;
         var current = CloudVoiceRequests.GeminiVoiceFor(shell);
         var picker = Ui.Picker(CloudVoiceRequests.GeminiVoices.Select(voice => (voice.Name, $"{voice.Name} · {voice.Trait}")), current, name =>
         {
-            OpenClickyConfiguration.Update(saved => saved.GeminiVoice = name);
+            HiKlickeyConfiguration.Update(saved => saved.GeminiVoice = name);
             ShellSettingsRevision.NoteChanged();
             _ = services.Services.PreviewVoiceAsync("gemini");
         }, 200, maxWidth: 240);
@@ -299,19 +299,19 @@ internal sealed partial class SettingsRowFactory
                     speakers.Count > 0
                         ? Ui.Picker(speakers.Select(speaker => (speaker.Id, speaker.Title)), current ?? "", speakerId =>
                         {
-                            if (int.TryParse(speakerId, out var speakerNumber)) OpenClickyConfiguration.Update(shell => shell.KokoroSpeaker = speakerNumber);
+                            if (int.TryParse(speakerId, out var speakerNumber)) HiKlickeyConfiguration.Update(shell => shell.KokoroSpeaker = speakerNumber);
                             ShellSettingsRevision.NoteChanged();
                             _ = services.Services.PreviewVoiceAsync("kokoro");
                         }, 180, maxWidth: 220)
                         : null,
                     Ui.Button(L.T("Preview"), () => _ = services.Services.PreviewVoiceAsync("kokoro")));
                 yield return Ui.Card(Ui.Row(L.T("Kokoro voice"), L.T("The first answer after launch takes a few seconds while the model loads."), "", speakerControls));
-                yield return Ui.Card(Ui.Row(L.T("Kokoro download"), L.T("About 400 MB in %LOCALAPPDATA%\\OpenClicky."), "", Ui.Button(L.T("Remove"), () =>
+                yield return Ui.Card(Ui.Row(L.T("Kokoro download"), L.T("About 400 MB in %LOCALAPPDATA%\\HiKlickey."), "", Ui.Button(L.T("Remove"), () =>
                 {
                     kokoro.Remove();
-                    if (OpenClickyConfiguration.Settings.SpeechVoice == "kokoro")
+                    if (HiKlickeyConfiguration.Settings.SpeechVoice == "kokoro")
                     {
-                        OpenClickyConfiguration.Update(shell => shell.SpeechVoice = null);
+                        HiKlickeyConfiguration.Update(shell => shell.SpeechVoice = null);
                         ShellSettingsRevision.NoteChanged();
                     }
                 })));
@@ -331,16 +331,16 @@ internal sealed partial class SettingsRowFactory
             AppLog.Write($"voice: couldn't list this PC's voices: {error.Message}");
             installed = [];
         }
-        var pickedId = OpenClickyConfiguration.Settings.MacVoiceIdentifier;
+        var pickedId = HiKlickeyConfiguration.Settings.MacVoiceIdentifier;
         var current = installed.Count == 0 ? null : systemVoice.CurrentVoice(language, pickedId);
         var picker = Ui.Picker(installed.Select(voice => (voice.Id, voice.Name)), current?.Id ?? "", voiceId =>
         {
-            OpenClickyConfiguration.Update(shell => shell.MacVoiceIdentifier = voiceId);
+            HiKlickeyConfiguration.Update(shell => shell.MacVoiceIdentifier = voiceId);
             ShellSettingsRevision.NoteChanged();
             _ = PreviewSystemVoiceAsync(voiceId);
         }, 200, maxWidth: 240);
         yield return Ui.Card(Ui.Row(L.T("This PC’s voice"), installed.Count == 0 ? L.T("No voice for this language is installed yet.") : L.T("Picking one says a line in it."), "",
-            Ui.HStack(8, picker, Ui.Button(L.T("Preview"), () => _ = PreviewSystemVoiceAsync(OpenClickyConfiguration.Settings.MacVoiceIdentifier)))));
+            Ui.HStack(8, picker, Ui.Button(L.T("Preview"), () => _ = PreviewSystemVoiceAsync(HiKlickeyConfiguration.Settings.MacVoiceIdentifier)))));
         yield return Ui.Card(Ui.Row(L.T("Better voices"),
             L.T("Windows downloads more natural voices once, then they run offline. Get Voices opens Settings › Time & language › Speech."), "",
             Ui.Button(L.T("Get Voices…"), () => Ui.OpenExternal("ms-settings:speech"))));

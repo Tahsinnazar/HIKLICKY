@@ -1,10 +1,10 @@
 // The Parakeet helper's request and reply (ParakeetEngine.Request/Reply in ParakeetEngine.swift).
-// The engine itself runs in the helper process (OpenClicky.Windows/Speech/SherpaHelperMain.cs).
+// The engine itself runs in the helper process (HiKlickey.Windows/Speech/SherpaHelperMain.cs).
 
 using System.Buffers.Binary;
 using System.Text.Json.Serialization;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 /// <param name="Pcm16Base64">16 kHz mono 16-bit little-endian PCM, base64. Empty: only load the model.</param>
 public sealed record ParakeetEngineRequest(

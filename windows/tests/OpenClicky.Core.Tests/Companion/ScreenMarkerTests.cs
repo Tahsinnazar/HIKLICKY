@@ -1,12 +1,12 @@
 // Marking part of the screen before asking: where the mark is in a screenshot, its close-up, how long it waits for
 // its question, and what the question then says.
 
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Plugins.DrawStage;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Plugins.DrawStage;
 
-namespace OpenClicky.Core.Tests.Companion;
+namespace HiKlickey.Core.Tests.Companion;
 
 public class ScreenMarkerTests
 {

@@ -11,13 +11,13 @@ describe("backendHeaders", () => {
     expect(backendHeaders({ token: "t", openaiApiKey: "sk-user", anthropicApiKey: "ak-user" }, { "content-type": "application/json" })).toEqual({
       "content-type": "application/json",
       authorization: "Bearer t",
-      "x-openclicky-openai-key": "sk-user",
-      "x-openclicky-anthropic-key": "ak-user",
+      "x-HiKlickey-openai-key": "sk-user",
+      "x-HiKlickey-anthropic-key": "ak-user",
     });
   });
 
   it("sends no Authorization header for an own key with no account (issue #4)", () => {
-    expect(backendHeaders({ openaiApiKey: "sk-user" })).toEqual({ "x-openclicky-openai-key": "sk-user" });
+    expect(backendHeaders({ openaiApiKey: "sk-user" })).toEqual({ "x-HiKlickey-openai-key": "sk-user" });
     expect(backendHeaders({ token: "" })).toEqual({});
     expect(canCallBackend({ openaiApiKey: "sk-user" })).toBe(true);
     expect(canCallBackend({ token: "t" })).toBe(true);
@@ -28,9 +28,9 @@ describe("backendHeaders", () => {
     const template = fs.readFileSync(path.join(repoRoot(), "config", "codex-config.toml"), "utf8");
     const base = { root: "/r", backendUrl: "http://b/", workspace: "/w", userSkillsActive: "/s" };
     const viaBackend = renderCodexConfig(template, base);
-    expect(viaBackend).toContain('base_url = "http://b/v1"\nenv_key = "OPENCLICKY_SESSION_TOKEN"');
+    expect(viaBackend).toContain('base_url = "http://b/v1"\nenv_key = "HiKlickey_SESSION_TOKEN"');
     const direct = renderCodexConfig(template, { ...base, ownOpenAIKey: true });
-    expect(direct).toContain('base_url = "https://api.openai.com/v1"\nenv_key = "OPENCLICKY_OPENAI_KEY"');
+    expect(direct).toContain('base_url = "https://api.openai.com/v1"\nenv_key = "HiKlickey_OPENAI_KEY"');
     expect(direct).not.toContain("http://b");
     // Own keys never travel to the backend as headers any more.
     expect(direct).not.toContain("env_http_headers");
@@ -39,7 +39,7 @@ describe("backendHeaders", () => {
   });
 
   it("reads the keys from the environment", () => {
-    const cfg = resolveConfig({}, { HOME: "/tmp", OPENCLICKY_OPENAI_KEY: "sk-env", OPENCLICKY_ANTHROPIC_KEY: "ak-env" });
+    const cfg = resolveConfig({}, { HOME: "/tmp", HiKlickey_OPENAI_KEY: "sk-env", HiKlickey_ANTHROPIC_KEY: "ak-env" });
     expect(cfg.openaiApiKey).toBe("sk-env");
     expect(cfg.anthropicApiKey).toBe("ak-env");
     expect(resolveConfig({}, { HOME: "/tmp" }).openaiApiKey).toBeUndefined();

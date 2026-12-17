@@ -1,9 +1,9 @@
 // The update flow's rules (Core/Updates/UpdateFlow): the update window's steps and words, when the ready card shows after
 // Later, and the note on the first start of a new version.
 
-using OpenClicky.Core.Updates;
+using HiKlickey.Core.Updates;
 
-namespace OpenClicky.Core.Tests.Updates;
+namespace HiKlickey.Core.Tests.Updates;
 
 public class UpdateFlowTests
 {
@@ -50,11 +50,11 @@ public class UpdateFlowTests
         Assert.True(UpdateReadyCard.ShouldShow("0.12.4", "0.12.3", Now.AddHours(-3), Now));
         // A clock set back (Later "in the future") doesn't hide it for good.
         Assert.True(UpdateReadyCard.ShouldShow("0.12.3", "0.12.3", Now.AddDays(3), Now));
-        Assert.Equal("OpenClicky 0.12.3 is ready", UpdateReadyCard.Title("0.12.3"));
+        Assert.Equal("HiKlickey 0.12.3 is ready", UpdateReadyCard.Title("0.12.3"));
     }
 
     [Theory]
-    [InlineData("0.12.2", "0.12.3", "OpenClicky was updated to 0.12.3")]
+    [InlineData("0.12.2", "0.12.3", "HiKlickey was updated to 0.12.3")]
     [InlineData("0.12.3", "0.12.3", null)]
     [InlineData(null, "0.12.3", null)]
     [InlineData("0.12.2", null, null)]
@@ -64,5 +64,5 @@ public class UpdateFlowTests
 
     [Fact]
     public void ReleaseNotesAreTheVersionsReleasePage() =>
-        Assert.Equal("https://github.com/x/openclicky/releases/tag/v0.12.3", UpdateFlow.ReleaseNotesUrl("https://github.com/x/openclicky/", "0.12.3"));
+        Assert.Equal("https://github.com/x/HiKlickey/releases/tag/v0.12.3", UpdateFlow.ReleaseNotesUrl("https://github.com/x/HiKlickey/", "0.12.3"));
 }

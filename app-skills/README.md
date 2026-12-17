@@ -1,6 +1,6 @@
 # App-teaching skills
 
-Short teaching notes about one application or website. When the user talks to OpenClicky, the
+Short teaching notes about one application or website. When the user talks to HiKlickey, the
 app looks at what is in front (frontmost app bundle id, or the browser's current URL) and injects
 the matching skill into the voice prompt so the answer and the pointing are specific to that tool.
 These skills are not loaded by the Codex agent lane; they only shape talk replies.
@@ -39,7 +39,7 @@ surfaces: [talk]
   searched for the site string as a fallback (browsers only; other apps match by bundle id).
 - `integration`: the Composio toolkit slug (`gmail`, `youtube`, `github`, `slack`, `figma`, `googledocs`)
   when the app has an account worth connecting. Only skills with this key get the "Connect <app> to
-  OpenClicky" card in the notch HUD; leave it out for plain apps (Terminal, Finder, Xcode…).
+  HiKlickey" card in the notch HUD; leave it out for plain apps (Terminal, Finder, Xcode…).
 - `surfaces`: keep `[talk]` for app skills. (`agent` would expose the file to the Codex agent lane,
   which app-teaching notes are not written for.)
 - Precedence: a matching site skill wins over the browser's own app skill, so a Gmail tab in Safari
@@ -76,4 +76,4 @@ are no links, code blocks or shell commands.
    "Embed app skills" build phase), so a release carries them to everyone. While developing, the app
    also reads this folder at run time (next voice turn, no rebuild): its skills add to the bundled
    ones and win over a bundled skill with the same folder id. A person without a checkout can do the
-   same in `~/.openclicky/app-skills/<id>/SKILL.md`.
+   same in `~/.HiKlickey/app-skills/<id>/SKILL.md`.

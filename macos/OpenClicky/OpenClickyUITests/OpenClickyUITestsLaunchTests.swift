@@ -1,13 +1,13 @@
 //
-//  OpenClickyUITestsLaunchTests.swift
-//  OpenClickyUITests
+//  HiKlickeyUITestsLaunchTests.swift
+//  HiKlickeyUITests
 //
 //  Created by thorfinn on 3/2/26.
 //
 
 import XCTest
 
-final class OpenClickyUITestsLaunchTests: XCTestCase {
+final class HiKlickeyUITestsLaunchTests: XCTestCase {
 
     override class var runsForEachTargetApplicationUIConfiguration: Bool {
         true

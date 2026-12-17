@@ -1,6 +1,6 @@
 //
 //  CompanionManager.cs
-//  OpenClicky (Windows port of CompanionManager.swift)
+//  HiKlickey (Windows port of CompanionManager.swift)
 //
 //  Central state manager for the companion. Owns the push-to-talk pipeline (dictation manager +
 //  global shortcut monitor + overlay), the answer client, the voices, the Realtime session, the
@@ -11,7 +11,8 @@
 //    CompanionManager.cs             state, settings (ICompanionSettings), start/stop, permissions
 //    CompanionManager.Voice.cs       the shortcuts, push-to-talk into the ask lane, hands-free, typed requests
 //    CompanionManager.AskLane.cs     screenshot → Claude → spoken answer, guided steps, notices
-//    CompanionManager.AgentLane.cs   the openclicky CLI's Codex threads and the result card
+//    CompanionManager.AgentLane.cs   the HiKlickey CLI's Codex threads and the result card
+//    CompanionManager.TeamRuntime.cs a typed request on the Team island goes to the integrated runtime
 //    CompanionManager.Realtime.cs    the OpenAI Realtime session's wiring
 //    CompanionManager.Pointing.cs    pointAt, the [POINT] tag, the demos, the Settings tour's pointer
 //    CompanionManager.Captions.cs    captions, notices, (i), pointer presence, quitting
@@ -25,34 +26,34 @@
 //
 
 using CommunityToolkit.Mvvm.ComponentModel;
-using OpenClicky.Core.Actions;
-using OpenClicky.Core.Agent;
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Settings;
-using OpenClicky.Core.Skills;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Actions;
+using HiKlickey.Core.Agent;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Settings;
+using HiKlickey.Core.Skills;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Companion;
+namespace HiKlickey.Core.Companion;
 
-/// <summary>Snapshot of a finished agent turn, shown in the result card (OpenClickyAgentResultSummary).</summary>
-public sealed record OpenClickyAgentResultSummary(string ThreadId, string Title, string Text, IReadOnlyList<string> Artifacts, string Status, DateTimeOffset FinishedAt);
+/// <summary>Snapshot of a finished agent turn, shown in the result card (HiKlickeyAgentResultSummary).</summary>
+public sealed record HiKlickeyAgentResultSummary(string ThreadId, string Title, string Text, IReadOnlyList<string> Artifacts, string Status, DateTimeOffset FinishedAt);
 
 public sealed partial class CompanionManager : ObservableObject, ICompanionSettings, IDisposable
 {
     // MARK: - Preference keys (the Mac's UserDefaults names)
 
-    public const string AgentModeEnabledKey = "isOpenClickyAgentModeEnabled";
-    public const string RealtimeVoiceEnabledKey = "isOpenClickyRealtimeVoiceEnabled";
-    public const string AlwaysListeningKey = "isOpenClickyAlwaysListening";
+    public const string AgentModeEnabledKey = "isHiKlickeyAgentModeEnabled";
+    public const string RealtimeVoiceEnabledKey = "isHiKlickeyRealtimeVoiceEnabled";
+    public const string AlwaysListeningKey = "isHiKlickeyAlwaysListening";
     public const string TrayIconShownOnceKey = "dictation.menuBarIconShownOnce";
-    public const string TrayIconVisibleKey = "isOpenClickyMenuBarIconVisible";
+    public const string TrayIconVisibleKey = "isHiKlickeyMenuBarIconVisible";
     public const string SelectedModelKey = "selectedClaudeModel";
-    public const string PointerPresenceKey = "openClickyPointerPresence";
+    public const string PointerPresenceKey = "HiKlickeyPointerPresence";
     public const string HasCompletedOnboardingKey = "hasCompletedOnboarding";
 
     private readonly CompanionServices services;
@@ -99,12 +100,12 @@ public sealed partial class CompanionManager : ObservableObject, ICompanionSetti
     /// <summary>Latest milestone from a running agent turn ("ran: …"), shown in the island.</summary>
     [ObservableProperty] private string? agentActivityText;
     [ObservableProperty] private IReadOnlyList<string> lastAgentArtifacts = [];
-    [ObservableProperty] private OpenClickyAgentResultSummary? lastAgentResult;
+    [ObservableProperty] private HiKlickeyAgentResultSummary? lastAgentResult;
     /// <summary>True when the last question ended in a failure sentence instead of an answer (the tour must not count it).</summary>
     [ObservableProperty] private bool lastQuestionFailed;
     /// <summary>When a quick action last did what was asked; the tour's "hand me a task" step watches it.</summary>
     [ObservableProperty] private DateTimeOffset? lastSuccessfulQuickActionAt;
-    /// <summary>A dictation take is listening or transcribing: the words go where the cursor is, not to OpenClicky.</summary>
+    /// <summary>A dictation take is listening or transcribing: the words go where the cursor is, not to HiKlickey.</summary>
     [ObservableProperty] private bool isDictatingToFrontApp;
 
     partial void OnLastTranscriptChanged(string? value) => Island.LastTranscript = value;
@@ -132,7 +133,7 @@ public sealed partial class CompanionManager : ObservableObject, ICompanionSetti
 
     // MARK: - The parts
 
-    private readonly OpenClickyAgentClient openClickyAgentClient;
+    private readonly HiKlickeyAgentClient HiKlickeyAgentClient;
     private readonly DesktopActionRunner desktopActionRunner;
     private readonly ClaudeAPI claudeAPI;
     private readonly AnswerVoicePlayer answerVoicePlayer;
@@ -173,19 +174,19 @@ public sealed partial class CompanionManager : ObservableObject, ICompanionSetti
         pointerPresence = PointerPresenceExtensions.FromRawValue(preferences.GetString(PointerPresenceKey)) ?? PointerPresence.Always;
         pointerPresenceTracker = new PointerPresenceTracker(pointerPresence);
 
-        openClickyAgentClient = new OpenClickyAgentClient(services.Processes);
+        HiKlickeyAgentClient = new HiKlickeyAgentClient(services.Processes);
         desktopActionRunner = DesktopActionRunner.Live(services.DesktopActions);
         // Both read the backend URL per request: built once from it, they kept asking the old
         // backend after shell.json changed while everything else followed the new one.
-        claudeAPI = new ClaudeAPI(() => $"{OpenClickyConfiguration.BackendBaseUrl}/chat", selectedModel);
-        answerVoicePlayer = new AnswerVoicePlayer(services.CreateAudioPlayer(), () => $"{OpenClickyConfiguration.BackendBaseUrl}/tts");
+        claudeAPI = new ClaudeAPI(() => $"{HiKlickeyConfiguration.BackendBaseUrl}/chat", selectedModel);
+        answerVoicePlayer = new AnswerVoicePlayer(services.CreateAudioPlayer(), () => $"{HiKlickeyConfiguration.BackendBaseUrl}/tts");
         noticePlayer = services.CreateAudioPlayer();
         systemVoice = new SystemVoice(services.SystemVoice);
         // The lines whose Mac recording names Mac keys are said the Windows way by this PC's voice.
         RecordedVoice = new RecordedVoice(services.CreateAudioPlayer(),
             windowsSentence: line => Speech.RecordedVoice.WindowsSentence(line,
                 Speech.RecordedVoice.DictateKeySpoken(DictationSettings.DictationKey),
-                global::OpenClicky.Core.Shortcuts.DictationHotkeys.TalkKeysSpoken(DictationSettings.DictationKey)),
+                global::HiKlickey.Core.Shortcuts.DictationHotkeys.TalkKeysSpoken(DictationSettings.DictationKey)),
             renderSentence: (sentence, cancellationToken) => systemVoice.AudioAsync(sentence, cancellationToken: cancellationToken),
             dictationKey: () => DictationSettings.DictationKey);
         BuddyDictationManager = new BuddyDictationManager(
@@ -197,8 +198,8 @@ public sealed partial class CompanionManager : ObservableObject, ICompanionSetti
             services.TextRecognizer,
             services.MicrophonePermission);
         SkillLibraryStore = new SkillLibraryStore(
-            OpenClickyConfiguration.UserSkillsDirectory,
-            OpenClickyConfiguration.AppSkillsDirectory,
+            HiKlickeyConfiguration.UserSkillsDirectory,
+            HiKlickeyConfiguration.AppSkillsDirectory,
             post: action => services.MainThread.Post(action));
         PermissionPromptController = new PermissionPromptController();
         AppConnectPromptController = new AppConnectPromptController(preferences, services.MainThread);
@@ -239,6 +240,7 @@ public sealed partial class CompanionManager : ObservableObject, ICompanionSetti
     private void WireIslandButtons()
     {
         Island.ComposerSubmitted += SubmitTypedRequest;
+        Island.TeamComposerSubmitted += SubmitTeamInstruction;
         ObserveIslandContext();
         Island.SettingsRequested += destination => ShowSettings(destination switch
         {
@@ -367,7 +369,7 @@ public sealed partial class CompanionManager : ObservableObject, ICompanionSetti
         claudeAPI.Model = model;
     }
 
-    /// <summary>"Show OpenClicky": off means transient cursor mode.</summary>
+    /// <summary>"Show HiKlickey": off means transient cursor mode.</summary>
     public bool IsClickyCursorEnabled => Overlay.IsClickyCursorEnabled;
 
     public void SetClickyCursorEnabled(bool isEnabled) => Overlay.SetClickyCursorEnabled(isEnabled);
@@ -462,7 +464,7 @@ public sealed partial class CompanionManager : ObservableObject, ICompanionSetti
     /// <summary>What decides who hears: the reply language, and the speech server's address and hearing model.</summary>
     private static string HearingKey()
     {
-        var server = SpeechServer.From(OpenClickyConfiguration.Settings);
+        var server = SpeechServer.From(HiKlickeyConfiguration.Settings);
         return server?.HearingModel is { } model ? $"{ReplyLanguage.CurrentCode}|{server.BaseUrl}|{model}" : ReplyLanguage.CurrentCode;
     }
 
@@ -472,7 +474,7 @@ public sealed partial class CompanionManager : ObservableObject, ICompanionSetti
     private void ApplyHearingForAccount()
     {
         hearingLanguage = HearingKey();
-        if (SpeechServer.Hears(OpenClickyConfiguration.Settings))
+        if (SpeechServer.Hears(HiKlickeyConfiguration.Settings))
         {
             AppLog.Write("transcription: the speech server hears");
             BuddyDictationManager.ReplaceTranscriptionProvider(new SpeechServerTranscriptionProvider());
@@ -512,8 +514,8 @@ public sealed partial class CompanionManager : ObservableObject, ICompanionSetti
         catch (Exception error) { AppLog.Write($"shortcuts: couldn't start the keyboard hook: {error.Message}"); }
         ApplyHearingForAccount();
         // A key or token changed in shell.json: the open Realtime session was minted with the old one.
-        OpenClickyConfiguration.CredentialsChanged += OnCredentialsChanged;
-        OpenClickyConfiguration.SettingsChanged += OnSettingsChangedForHearing;
+        HiKlickeyConfiguration.CredentialsChanged += OnCredentialsChanged;
+        HiKlickeyConfiguration.SettingsChanged += OnSettingsChangedForHearing;
         AccountProfileStore.ProfileChanged += OnAccountProfileChanged;
         AccountProfileStore.Shared.ShowNotice = notice => services.MainThread.Post(() => ShowQuietNotice(notice));
         AccountProfileStore.Shared.Start();
@@ -566,8 +568,8 @@ public sealed partial class CompanionManager : ObservableObject, ICompanionSetti
         permissionPolling?.Cancel();
         pointerPresenceTimer?.Dispose();
         pointerPresenceTimer = null;
-        OpenClickyConfiguration.CredentialsChanged -= OnCredentialsChanged;
-        OpenClickyConfiguration.SettingsChanged -= OnSettingsChangedForHearing;
+        HiKlickeyConfiguration.CredentialsChanged -= OnCredentialsChanged;
+        HiKlickeyConfiguration.SettingsChanged -= OnSettingsChangedForHearing;
         AccountProfileStore.ProfileChanged -= OnAccountProfileChanged;
     }
 

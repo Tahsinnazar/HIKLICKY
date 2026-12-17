@@ -1,6 +1,6 @@
 //
 //  WriteInPlaceTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  "Rephrase this": which text a rewrite replaces, that it is never pasted once focus has moved,
 //  and what the model is told.
@@ -8,7 +8,7 @@
 
 import AppKit
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct WriteInPlaceTests {
     private func field(value: String? = nil, selected: String? = nil, editable: Bool = true, secure: Bool = false,
@@ -18,13 +18,13 @@ struct WriteInPlaceTests {
     }
 
     @Test func aHighlightIsTheTarget() {
-        let target = WritingTarget.target(in: field(value: "Hi Ravi, see you at 5. Amma", selected: "see you at 5."), ownBundleID: "org.openclicky.app")
+        let target = WritingTarget.target(in: field(value: "Hi Ravi, see you at 5. Amma", selected: "see you at 5."), ownBundleID: "org.HiKlickey.app")
         #expect(target?.scope == .selection)
         #expect(target?.text == "see you at 5.")
     }
 
     @Test func withoutAHighlightTheWholeBoxIsTheTarget() {
-        let target = WritingTarget.target(in: field(value: "Hi Ravi,\nsee you at 5.\nAmma"), ownBundleID: "org.openclicky.app")
+        let target = WritingTarget.target(in: field(value: "Hi Ravi,\nsee you at 5.\nAmma"), ownBundleID: "org.HiKlickey.app")
         #expect(target?.scope == .wholeField)
         #expect(target?.text == "Hi Ravi,\nsee you at 5.\nAmma")
     }
@@ -33,7 +33,7 @@ struct WriteInPlaceTests {
         #expect(WritingTarget.target(in: field(value: "   "), ownBundleID: "x") == nil)
         #expect(WritingTarget.target(in: field(value: "secret", secure: true), ownBundleID: "x") == nil)
         #expect(WritingTarget.target(in: field(value: "a page", editable: false), ownBundleID: "x") == nil)
-        #expect(WritingTarget.target(in: field(value: "my own window", app: "org.openclicky.app"), ownBundleID: "org.openclicky.app") == nil)
+        #expect(WritingTarget.target(in: field(value: "my own window", app: "org.HiKlickey.app"), ownBundleID: "org.HiKlickey.app") == nil)
         #expect(WritingTarget.target(in: field(value: String(repeating: "a", count: WritingTarget.maximumCharacters + 1)), ownBundleID: "x") == nil)
     }
 
@@ -87,7 +87,7 @@ struct WriteInPlaceTests {
     }
 
     @Test func aCopiedHighlightIsTheTargetWhenAccessibilityReadsNothing() {
-        let target = WritingTarget.target(in: nothingReadable(), copiedSelection: "see you at 5.", ownBundleID: "org.openclicky.app")
+        let target = WritingTarget.target(in: nothingReadable(), copiedSelection: "see you at 5.", ownBundleID: "org.HiKlickey.app")
         #expect(target?.scope == .selection)
         #expect(target?.source == .clipboard)
         #expect(target?.text == "see you at 5.")
@@ -104,7 +104,7 @@ struct WriteInPlaceTests {
         // A readable element that is not editable (words selected on a web page): nothing to write over.
         #expect(WritingTarget.target(in: field(value: "a page", editable: false), copiedSelection: "a page", ownBundleID: "x") == nil)
         #expect(WritingTarget.target(in: field(value: "secret", secure: true), copiedSelection: "secret", ownBundleID: "x") == nil)
-        #expect(WritingTarget.target(in: nothingReadable(app: "org.openclicky.app"), copiedSelection: "mine", ownBundleID: "org.openclicky.app") == nil)
+        #expect(WritingTarget.target(in: nothingReadable(app: "org.HiKlickey.app"), copiedSelection: "mine", ownBundleID: "org.HiKlickey.app") == nil)
         #expect(WritingTarget.target(in: nothingReadable(), copiedSelection: " \n", ownBundleID: "x") == nil)
         #expect(WritingTarget.target(in: nothingReadable(), copiedSelection: nil, ownBundleID: "x") == nil)
         #expect(WritingTarget.target(in: nothingReadable(), copiedSelection: String(repeating: "a", count: WritingTarget.maximumCharacters + 1), ownBundleID: "x") == nil)
@@ -171,7 +171,7 @@ struct UnreadableBoxWriteInPlaceTests {
 
     @Test func anEditableWebBoxWithNoReadableTextIsTheWholeBoxReadFromTheScreen() {
         for body in [mailBody(), mailBody(value: nil), mailBody(role: "AXGroup")] {
-            let target = WritingTarget.target(in: body, copiedSelection: nil, ownBundleID: "org.openclicky.app")
+            let target = WritingTarget.target(in: body, copiedSelection: nil, ownBundleID: "org.HiKlickey.app")
             #expect(target?.source == .screenOnly)
             #expect(target?.scope == .wholeField)
             #expect(target?.appBundleID == "com.apple.mail")

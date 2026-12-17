@@ -3,10 +3,10 @@
 // composition, the provider factory, Sarvam's upload pieces, and the offline engine's languages.
 
 using System.Buffers.Binary;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Tests.Speech;
+namespace HiKlickey.Core.Tests.Speech;
 
 public class SpokenStretchesTests
 {
@@ -32,7 +32,7 @@ public class SpokenStretchesTests
 
 public class TranscriptionEchoTests
 {
-    private const string Prompt = "This is a short push-to-talk transcript for a coding and product app. Expect product names, technical terms, and app-specific vocabulary such as: OpenClicky, Codex, Claude, Anthropic, OpenAI, SwiftUI, Xcode, Vercel, Next.js, localhost.";
+    private const string Prompt = "This is a short push-to-talk transcript for a coding and product app. Expect product names, technical terms, and app-specific vocabulary such as: HiKlickey, Codex, Claude, Anthropic, OpenAI, SwiftUI, Xcode, Vercel, Next.js, localhost.";
 
     [Fact]
     public void VerbatimPromptIsAnEcho() => Assert.True(OpenAIAudioTranscriptionProvider.LooksLikeEchoedPrompt(Prompt, Prompt));
@@ -40,21 +40,21 @@ public class TranscriptionEchoTests
     [Fact]
     public void NearVerbatimPromptIsAnEcho()
     {
-        const string echoed = "This is a short push to talk transcript for a coding and product app, expect product names and technical terms such as OpenClicky, Codex, Claude.";
+        const string echoed = "This is a short push to talk transcript for a coding and product app, expect product names and technical terms such as HiKlickey, Codex, Claude.";
         Assert.True(OpenAIAudioTranscriptionProvider.LooksLikeEchoedPrompt(echoed, Prompt));
     }
 
     [Fact]
     public void RealSpeechMentioningKeytermsIsKept()
     {
-        const string spoken = "Please open the OpenClicky settings and turn on hands-free mode before I deploy to Vercel.";
+        const string spoken = "Please open the HiKlickey settings and turn on hands-free mode before I deploy to Vercel.";
         Assert.False(OpenAIAudioTranscriptionProvider.LooksLikeEchoedPrompt(spoken, Prompt));
     }
 
     [Fact]
     public void ShortTranscriptsAndNoPromptAreKept()
     {
-        Assert.False(OpenAIAudioTranscriptionProvider.LooksLikeEchoedPrompt("OpenClicky Codex Claude", Prompt));
+        Assert.False(OpenAIAudioTranscriptionProvider.LooksLikeEchoedPrompt("HiKlickey Codex Claude", Prompt));
         Assert.False(OpenAIAudioTranscriptionProvider.LooksLikeEchoedPrompt(Prompt, null));
     }
 
@@ -149,12 +149,12 @@ public class AssemblyAIStreamingTests
     [Fact]
     public void TheSocketUrlAsksForPcm16FormattedTurnsAndTheKeyterms()
     {
-        var url = AssemblyAIStreamingTranscriptionProvider.MakeWebsocketUrl("tok en", [" OpenClicky ", "", "Next.js"]);
+        var url = AssemblyAIStreamingTranscriptionProvider.MakeWebsocketUrl("tok en", [" HiKlickey ", "", "Next.js"]);
         Assert.Equal("wss", url.Scheme);
         Assert.Equal("streaming.assemblyai.com", url.Host);
         Assert.Equal("/v3/ws", url.AbsolutePath);
         Assert.Equal(
-            "?sample_rate=16000&encoding=pcm_s16le&format_turns=true&speech_model=u3-rt-pro&keyterms_prompt=%5B%22OpenClicky%22%2C%22Next.js%22%5D&token=tok%20en",
+            "?sample_rate=16000&encoding=pcm_s16le&format_turns=true&speech_model=u3-rt-pro&keyterms_prompt=%5B%22HiKlickey%22%2C%22Next.js%22%5D&token=tok%20en",
             url.Query);
         var withoutKeyterms = AssemblyAIStreamingTranscriptionProvider.MakeWebsocketUrl("t", []);
         Assert.DoesNotContain("keyterms_prompt", withoutKeyterms.Query);

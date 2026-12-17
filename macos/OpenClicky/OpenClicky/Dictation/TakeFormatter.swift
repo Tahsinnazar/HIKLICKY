@@ -1,6 +1,6 @@
 //
 //  TakeFormatter.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Raw transcript → the text that is pasted. Two passes: local rules that always run (spoken
 //  shortcuts, dictionary terms, fillers, sentence case) and, when a model is configured and the
@@ -32,7 +32,7 @@ struct FormattedTake: Equatable {
 
 /// A model that can rewrite a take. `DictationEngineResolver.makePolisher` picks one: Apple's
 /// on-device model (`AppleModelTakePolisher`), else Sarvam, OpenAI, Anthropic or another answer key
-/// of the person's own, else the OpenClicky backend on an account (all but Apple's in `TakePolishers.swift`).
+/// of the person's own, else the HiKlickey backend on an account (all but Apple's in `TakePolishers.swift`).
 protocol TakePolisher: Sendable {
     var displayName: String { get }
     func polish(system: String, user: String) async throws -> String

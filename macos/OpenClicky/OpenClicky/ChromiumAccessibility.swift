@@ -1,6 +1,6 @@
 //
 //  ChromiumAccessibility.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Chrome, Edge, Brave, Arc and every Electron app keep their web accessibility tree switched off
 //  until an assistive client announces itself. Until then Accessibility reports nothing focused in

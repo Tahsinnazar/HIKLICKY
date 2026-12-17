@@ -5,7 +5,7 @@ Date: 2026-10-20. Scope: the macOS app's notch island (`NotchHUD.swift`, `NotchH
 
 ## Intent
 
-The island is OpenClicky's home on screen, and today it is a flat black panel that opens on hover with
+The island is HiKlickey's home on screen, and today it is a flat black panel that opens on hover with
 one hard-wired row. This refresh gives it the finish of a first-class notch surface and a body that can
 grow: hovering only teases, a click opens the panel, the panel is black around the camera and melts into
 glass below, its corners follow the notch housing, it unfolds on springs, and its body is a slot that
@@ -27,7 +27,7 @@ dictation stats) can occupy, picked by the moment or by the user.
    progress while an agent runs, back to the default afterwards); the user picks the default and the
    order in Settings; a small navigation capsule under the panel flips between the components available
    right now.
-5. **Compact like a phone's island.** While OpenClicky listens, thinks or speaks, the compact strip puts
+5. **Compact like a phone's island.** While HiKlickey listens, thinks or speaks, the compact strip puts
    its indicator left of the camera and its words right of it, with black between where the notch is.
 
 ## Non-goals
@@ -107,7 +107,7 @@ The island body is two layers inside the shape's clip:
 **Glass level** (Settings → General, island section): a slider from 0 to 1, default 0.6. It scales how
 far the black reaches: at 0 the panel is all black (today's look, and the material layer is not created
 at all); at 1 the black ends right under the band row. Values in between move `glassStart` between the
-panel's bottom and the band row. Stored under `openclicky.island.glassLevel`.
+panel's bottom and the band row. Stored under `HiKlickey.island.glassLevel`.
 
 Band controls (pills, round buttons) keep their raised fills. Tiles that sit on the glass band (the dock
 button, the (i), the capsule) use a translucent white fill (white 14 %, white 22 % hovered) instead of
@@ -170,9 +170,9 @@ round button per available component, the active one on a white 18 % disc; the c
 margin). Clicking a button makes that component active until the context changes. Keyboard: none (the
 panel is not key).
 
-**Settings → General, island section** (next to "where openclicky lives"): "Default component" (a
+**Settings → General, island section** (next to "where HiKlickey lives"): "Default component" (a
 picker of the registered ids) and "Component order" (a reorderable list). Stored as
-`openclicky.island.defaultComponent` and `openclicky.island.componentOrder`; unknown ids are ignored,
+`HiKlickey.island.defaultComponent` and `HiKlickey.island.componentOrder`; unknown ids are ignored,
 missing ids are appended in registration order.
 
 ### Compact strip layout
@@ -212,7 +212,7 @@ shadow and springs; the frosted `hudWindow` fallback before macOS 26.
 
 ## Testing
 
-Pure logic gets unit tests in `OpenClickyTests`: the model's hover → peek and click → full rules
+Pure logic gets unit tests in `HiKlickeyTests`: the model's hover → peek and click → full rules
 (including speaking, guide, setup and composer precedence), peek and full sizes, the radius and flare
 functions, the gradient stops from a glass level, `IslandComponentSelector` (contextual precedence,
 user order, unknown ids, capsule visibility), and the Settings persistence round trip. Visual results

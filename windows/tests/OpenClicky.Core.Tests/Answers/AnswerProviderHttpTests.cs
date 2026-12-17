@@ -1,4 +1,4 @@
-// Port of macos/OpenClicky/OpenClickyTests/AnswerProviderHTTPTests.swift.
+// Port of macos/HiKlickey/HiKlickeyTests/AnswerProviderHTTPTests.swift.
 //
 // The two HTTP answer providers: the OpenAI-compatible chat request (images as data URLs, history,
 // tools as functions, the OpenRouter headers, the token-limit field) and Gemini's (inlineData,
@@ -10,11 +10,11 @@
 using System.Net;
 using System.Text;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Tests.Providers;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Tests.Providers;
 
-namespace OpenClicky.Core.Tests.Answers;
+namespace HiKlickey.Core.Tests.Answers;
 
 /// <summary>Tests that swap the shared HttpClient's handler run alone, after everything else.</summary>
 [CollectionDefinition("HttpClients", DisableParallelization = true)]
@@ -184,8 +184,8 @@ public class AnswerProviderHttpTests
     {
         using var request = OpenAIChatAnswerProvider.MakeHttpRequest(AnswerSource.OpenRouter, "or-test", "anthropic/claude-sonnet-4.6", SampleRequest());
         Assert.Equal("openrouter.ai", request.RequestUri!.Host);
-        Assert.Equal("https://github.com/prasanthsasikumar/openclicky", request.HeaderValue("HTTP-Referer"));
-        Assert.Equal("OpenClicky", request.HeaderValue("X-Title"));
+        Assert.Equal("https://github.com/prasanthsasikumar/HiKlickey", request.HeaderValue("HTTP-Referer"));
+        Assert.Equal("HiKlickey", request.HeaderValue("X-Title"));
         Assert.Equal("Bearer or-test", request.HeaderValue("Authorization"));
     }
 

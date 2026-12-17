@@ -5,9 +5,9 @@
 // drawings) until it is switched off, by asking or in Settings → Clicky → How it answers.
 
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Configuration;
+using HiKlickey.Core.Configuration;
 
-namespace OpenClicky.Core.Answers;
+namespace HiKlickey.Core.Answers;
 
 public enum AnswerStyleChoice
 {
@@ -72,7 +72,7 @@ public static class AnswerStyle
         return AllCases.Where(on.Contains).ToList();
     }
 
-    public static IReadOnlyList<AnswerStyleChoice> Current => Pinned ?? From(OpenClickyConfiguration.Settings.AnswerStyle);
+    public static IReadOnlyList<AnswerStyleChoice> Current => Pinned ?? From(HiKlickeyConfiguration.Settings.AnswerStyle);
 
     /// <summary>Tests pin this so the machine's own shell.json does not change their prompts.</summary>
     internal static IReadOnlyList<AnswerStyleChoice>? Pinned { get; set; }
@@ -92,7 +92,7 @@ public static class AnswerStyle
     public static void Set(AnswerStyleChoice choice, bool on)
     {
         if (IsOn(choice) == on) return;
-        OpenClickyConfiguration.Update(saved => saved.AnswerStyle = Switched(saved.AnswerStyle, choice, on));
+        HiKlickeyConfiguration.Update(saved => saved.AnswerStyle = Switched(saved.AnswerStyle, choice, on));
     }
 
     // MARK: - Prompts

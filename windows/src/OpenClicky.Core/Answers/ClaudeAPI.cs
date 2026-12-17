@@ -1,4 +1,4 @@
-// Port of macos/OpenClicky/OpenClicky/ClaudeAPI.swift
+// Port of macos/HiKlickey/HiKlickey/ClaudeAPI.swift
 //
 // Claude API helper with streaming for progressive text display. The person's own Anthropic key
 // goes straight to Anthropic with the same Messages body /chat relays; without one, the backend's
@@ -15,10 +15,10 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Answers;
+namespace HiKlickey.Core.Answers;
 
 /// <summary>
 /// A failure inside ClaudeAPI that is not an HTTP refusal (Swift's NSError domain "ClaudeAPI"):
@@ -64,7 +64,7 @@ public sealed class ClaudeAPI
     public static Uri ResolvedApiUrl(string proxyUrl) =>
         Uri.TryCreate(proxyUrl, UriKind.Absolute, out var url) && (url.Scheme == Uri.UriSchemeHttps || url.Scheme == Uri.UriSchemeHttp)
             ? url
-            : new Uri($"{OpenClickyConfiguration.HostedBackendUrl}/chat");
+            : new Uri($"{HiKlickeyConfiguration.HostedBackendUrl}/chat");
 
     public ClaudeAPI(string proxyUrl, string model = DefaultModel) : this(() => proxyUrl, model) { }
 
@@ -84,7 +84,7 @@ public sealed class ClaudeAPI
         credentialsOverride = currentCredentials;
         this.signIn = signIn;
         this.makeAnswerProvider = makeAnswerProvider ?? ((source, credentials, cancellationToken) =>
-            AnswerProviderFactory.MakeAsync(source, credentials, OpenClickyConfiguration.Settings.AnswerModels ?? [], cancellationToken: cancellationToken));
+            AnswerProviderFactory.MakeAsync(source, credentials, HiKlickeyConfiguration.Settings.AnswerModels ?? [], cancellationToken: cancellationToken));
         // Fire a lightweight HEAD request in the background to pre-establish the TLS connection,
         // so the first real API call (which carries a large image payload) doesn't need a cold
         // TLS handshake.
@@ -119,7 +119,7 @@ public sealed class ClaudeAPI
                 throw new ProviderRouteUnavailableException(ProviderCapability.Claude, $"{route.Source!.Value.DisplayName()} answers through its own provider");
             default:
                 var request = new HttpRequestMessage(HttpMethod.Post, ApiUrl) { Content = DirectProviderRequests.JsonContent(body) };
-                OpenClickyConfiguration.Authorize(request, credentials.AccountToken);
+                HiKlickeyConfiguration.Authorize(request, credentials.AccountToken);
                 return (request, true);
         }
     }
@@ -300,7 +300,7 @@ public sealed class ClaudeAPI
         var (request, goesToBackend) = MakeApiRequest(route, Credentials(), body);
         using var _ = request;
         // Only a request that names itself a drawing gets the backend's larger output cap.
-        if (forDrawing && goesToBackend) request.Headers.TryAddWithoutValidation("X-OpenClicky-Purpose", "drawing");
+        if (forDrawing && goesToBackend) request.Headers.TryAddWithoutValidation("X-HiKlickey-Purpose", "drawing");
         Debug.WriteLine($"🌐 Claude streaming request: {PayloadMegabytes(body)}MB, {images.Count} image(s)");
 
         // On the account's token a refused sign-in is renewed once and the question sent again,

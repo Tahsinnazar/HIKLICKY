@@ -1,5 +1,5 @@
 // The helper processes for Kokoro and Parakeet (KokoroHelper.swift, ParakeetEngine.swift's
-// ParakeetHelper, KokoroEngine.swift): OpenClicky.exe started with a flag, caught in Program.Main
+// ParakeetHelper, KokoroEngine.swift): HiKlickey.exe started with a flag, caught in Program.Main
 // before any UI exists. One JSON line each way over stdin/stdout (SherpaHelperProtocol); the
 // helper ends when the app closes its stdin, or after 180 s without a request (the app ends it
 // sooner itself; this is so an orphan never lingers).
@@ -9,10 +9,10 @@
 
 using System.IO;
 using System.Text;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Speech;
 using SherpaOnnx;
 
-namespace OpenClicky.Windows.Speech;
+namespace HiKlickey.Windows.Speech;
 
 public static class SherpaHelperMain
 {

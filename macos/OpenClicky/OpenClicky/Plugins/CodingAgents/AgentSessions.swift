@@ -1,6 +1,6 @@
 //
 //  AgentSessions.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The Coding agents component's eyes: what a Claude Code or Codex session is doing, read from
 //  the session's own log on disk (no network, nothing written), when a session counts as live,
@@ -171,12 +171,12 @@ enum AgentSessionParser {
         return parse
     }
 
-    /// OpenClicky's own plan answers run Codex in a scratch folder under the temporary
+    /// HiKlickey's own plan answers run Codex in a scratch folder under the temporary
     /// directory; they are not the user's sessions.
     static func isOwnScratchRollout(cwd: String?) -> Bool {
         guard let cwd else { return false }
-        let scratchRoot = FileManager.default.temporaryDirectory.appendingPathComponent("openclicky-plan-answers", isDirectory: true).path
-        return cwd.hasPrefix(scratchRoot) || cwd.contains("/openclicky-plan-answers/")
+        let scratchRoot = FileManager.default.temporaryDirectory.appendingPathComponent("HiKlickey-plan-answers", isDirectory: true).path
+        return cwd.hasPrefix(scratchRoot) || cwd.contains("/HiKlickey-plan-answers/")
     }
 
     // MARK: Pieces
@@ -320,7 +320,7 @@ final class AgentSessionWatcher: ObservableObject {
         for folder in subdirectories(of: roots.claudeProjects) {
             for file in recentFiles(in: folder, newerThan: cutoff) where file.url.pathExtension == "jsonl" {
                 let parse = AgentSessionParser.parseClaudeTail(tail(of: file.url))
-                // OpenClicky's own plan answers run Claude Code in the same scratch folder as Codex.
+                // HiKlickey's own plan answers run Claude Code in the same scratch folder as Codex.
                 if AgentSessionParser.isOwnScratchRollout(cwd: parse.cwd) { continue }
                 found.append(AgentSession(id: file.url.path, agent: .claudeCode, project: project(from: parse.cwd, fallback: "claude"), title: parse.title, activity: parse.activity, lastEventAt: file.modifiedAt))
             }

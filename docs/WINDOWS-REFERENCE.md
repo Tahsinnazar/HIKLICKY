@@ -1,8 +1,8 @@
 # Windows: what to build, from what already worked
 
-Research pass of 2026-09-13. The question behind it: OpenClicky is macOS-only; several people have
+Research pass of 2026-09-13. The question behind it: HiKlickey is macOS-only; several people have
 already tried to build this on Windows, so what did they learn, what is the platform good for now,
-and what should a Windows OpenClicky actually be?
+and what should a Windows HiKlickey actually be?
 
 Nothing here has been run — no Windows machine was involved. Every claim is either a code/doc
 citation from a cloned repo (`reference/windows/`, see its [README](../reference/windows/README.md))
@@ -38,9 +38,9 @@ Adjacent, and more mature than any of the ports:
 | [bytedance/UI-TARS-desktop](https://github.com/bytedance/UI-TARS-desktop) | Cross-platform GUI-agent stack + VLM operators | 38,941★ |
 | [Fluent](https://fluentforall.com/) | **Closed-source commercial**: Windows voice agent on the accessibility tree, explicitly "not a vision model — faster, cheaper, your screen stays on your machine". $20/$50/$99 per month, agent runs metered, speech + dictation + navigation free forever | HN 2026-07-31 |
 
-Fluent is the closest thing to a direct competitor for a Windows OpenClicky, and its pitch is worth
+Fluent is the closest thing to a direct competitor for a Windows HiKlickey, and its pitch is worth
 reading as a market signal: accessibility-tree-first, privacy-as-speed, and a free tier for exactly
-the parts (talk, dictate, navigate) that OpenClicky already gives away.
+the parts (talk, dictate, navigate) that HiKlickey already gives away.
 
 Also note where Microsoft itself is: Copilot Vision went from preview to a standard Windows 11
 feature around May 2026 and can highlight where to click; Click to Do and an "Ask Copilot" taskbar
@@ -64,10 +64,10 @@ blow their KV cache.
 
 Three data points is not proof, and 204 stars is a small sample. But the direction is consistent with
 who is on Windows: the audience skews toward people who will not attach a credit card to a desktop
-toy. OpenClicky's hosted-invite + BYOK model is a *harder* sell there than on macOS, and a Windows
+toy. HiKlickey's hosted-invite + BYOK model is a *harder* sell there than on macOS, and a Windows
 build that cannot do anything without a key is likely to stall the way two of three ports did.
 
-### 2.2 Everyone independently converged on the same pointing stack — and OpenClicky already has it
+### 2.2 Everyone independently converged on the same pointing stack — and HiKlickey already has it
 
 Nobody who shipped kept "ask the model for pixel coordinates" as the primary path:
 
@@ -89,7 +89,7 @@ The 2026 research agrees that crop-refinement is where the accuracy is: GUI-Owl-
 on ScreenSpot-Pro rising to 80.3 % with a two-stage crop-tool refinement, and recent papers
 (MEGA-GUI, UI-Zoomer) are explicitly multi-stage zoom-in grounders.
 
-**This is the same conclusion OpenClicky reached on macOS**, which is the good news:
+**This is the same conclusion HiKlickey reached on macOS**, which is the good news:
 `AccessibleElementLocator.swift` (AX role + container titles, written precisely because OCR cannot
 tell two identical "Edit" buttons apart), then `ScreenTextLocator.swift` (OCR snapping), then
 `ScreenElementGrounder.swift` (Claude Haiku on the 1280 px screenshot, measured ≤ 8 px). The Windows
@@ -141,7 +141,7 @@ a first-class contract. Its shape is worth stealing even if the implementation i
 - Unsafe routes exist but are explicit human opt-ins (`allow_parent_cursor`, `allow_parent_sendinput`,
   `unsafe_allow_foreground`).
 - The visible agent cursor is an **overlay that communicates intent** and is explicitly not the
-  hardware cursor — which is exactly OpenClicky's buddy, and means the buddy can keep flying while
+  hardware cursor — which is exactly HiKlickey's buddy, and means the buddy can keep flying while
   the real work happens without touching the user's pointer.
 - Two escape hatches for surfaces UIA cannot drive: a **child session**
   (`WTSGetChildSessionId` + an RDP ActiveX host with `ConnectToChildSession=true`, where hardware-style
@@ -205,8 +205,8 @@ Everything below cost somebody time. Copy this table into whatever plan comes ou
 
 | Trap | Detail |
 |---|---|
-| Plaintext API keys in `%APPDATA%` | Both ports ship it and both acknowledge it; one had a "Critical security issues" report filed. OpenClicky already fixed this class on macOS (0600 `shell.json`, Keychain migration pending) — do not regress it on Windows. |
-| MSIX sandboxing breaks child processes | Claude Desktop's Store build virtualises `%APPDATA%` and Electron in the MSIX sandbox does not inherit `PATH`, so absolute paths are required. Relevant if OpenClicky's Windows shell spawns the `openclicky` CLI or Codex. |
+| Plaintext API keys in `%APPDATA%` | Both ports ship it and both acknowledge it; one had a "Critical security issues" report filed. HiKlickey already fixed this class on macOS (0600 `shell.json`, Keychain migration pending) — do not regress it on Windows. |
+| MSIX sandboxing breaks child processes | Claude Desktop's Store build virtualises `%APPDATA%` and Electron in the MSIX sandbox does not inherit `PATH`, so absolute paths are required. Relevant if HiKlickey's Windows shell spawns the `HiKlickey` CLI or Codex. |
 | SmartScreen | A new signed app still warns until reputation accrues (weeks, hundreds of clean installs). Reputation attaches to the verified publisher identity, so it carries across builds. |
 | Local vision models OOM on 8 GB cards | KV-cache overflow needed an explicit `num_ctx`; a 7B vision model is a ~5 GB pull |
 | Python distribution is heavy | PyInstaller + Inno Setup works (python port does it) but the install is large and the tracker shows the usual "`.env` changes not picked up", "stuck on Listening…" class of packaging bugs |
@@ -231,18 +231,18 @@ factor, because the real constraint is tokens and the host's payload limit, not 
 
 UIA (via `comtypes` in Python, first-class in .NET/WinRT) is the backbone; `IAccessible2` for Firefox;
 CDP for Chromium and Electron. Windows-MCP's `use_dom=True` mode filters browser chrome out of the
-tree for web pages — the same trick OpenClicky's `BrowserTabLocator.swift` does on macOS.
+tree for web pages — the same trick HiKlickey's `BrowserTabLocator.swift` does on macOS.
 
 ### The Windows agent platform (new, and the strategically important part)
 
 - **MCP on Windows + the On-Device Agent Registry (ODR)**: an OS-level registry for discovering local
   and remote MCP servers, with per-server containment by default, user/admin (Intune) access control,
   logging, an `odr.exe` CLI, and in-box connectors (File Explorer, Settings). Docs are still marked
-  pre-release. Consequence: a Windows OpenClicky should *speak MCP in both directions* — register its
+  pre-release. Consequence: a Windows HiKlickey should *speak MCP in both directions* — register its
   own capabilities and consume ODR servers — rather than invent a private action protocol.
 - **App Actions on Windows** (shipping in the Windows SDK since 10.0.26100.4188): apps register units
   of behaviour that Windows and other apps can invoke, via URI activation or an `IActionProvider` COM
-  interface. **Requires MSIX package identity.** This is the native version of OpenClicky's fast
+  interface. **Requires MSIX package identity.** This is the native version of HiKlickey's fast
   local-action lane, and it is a reason to consider MSIX packaging.
 - **Microsoft Execution Containers / agent workspace, Entra agent identity, Windows 365 for Agents** —
   enterprise-shaped, Build-2026 announcements; not a dependency for a consumer tool, but they say
@@ -254,13 +254,13 @@ tree for web pages — the same trick OpenClicky's `BrowserTabLocator.swift` doe
   description, text intelligence. Use this instead of bundling Tesseract (the Python port needs a
   user-installed Tesseract binary on `PATH`) or RapidOCR, when available; keep an ONNX OCR fallback
   for non-Copilot+ machines.
-- **Phi Silica** — NPU-tuned SLM for the cheap classify/gate step (OpenClicky's router). Reported to
+- **Phi Silica** — NPU-tuned SLM for the cheap classify/gate step (HiKlickey's router). Reported to
   be superseded by "Aion Instruct" rolling out Oct–Nov 2026; verify before depending on the name.
 - **Foundry Local** (GA, SDKs for NuGet/pip/npm/Rust) and **Windows ML** for bring-your-own-model.
 
 ### Voice
 
-OpenClicky's in-process OpenAI Realtime session ports conceptually, but the free/local lane that the
+HiKlickey's in-process OpenAI Realtime session ports conceptually, but the free/local lane that the
 surviving Windows port leaned on is now good: **Parakeet TDT 0.6B v3** (CPU ONNX, very high RTFx) or
 `faster-whisper` for STT; **Kokoro-82M** or Piper for TTS (Edge TTS if a free cloud voice is
 acceptable); Porcupine/openWakeWord for a wake word. Audio itself is WASAPI — NAudio
@@ -291,7 +291,7 @@ code executes them, which is why the Windows work is mostly an input layer.
 Only the Swift shell is macOS-bound. `backend/` (Hono, Node or Workers) is platform-neutral.
 `agent/` has exactly one macOS dependency: `agent/src/screenshot.ts` shells out to `screencapture`
 (6 references, plus one `process.platform` check in `config.ts`). Skills already live in a
-platform-neutral `~/.openclicky/skills` layout shared by Swift and TS, and Codex runs on Windows.
+platform-neutral `~/.HiKlickey/skills` layout shared by Swift and TS, and Codex runs on Windows.
 
 So the Windows project is: **a native shell + a screenshot provider + a UIA locator**, talking to the
 backend and agent that already exist. Not a second product.
@@ -302,7 +302,7 @@ backend and agent that already exist. Not a second product.
 |---|---|---|
 | **C# / .NET** ✅ | UIA, WinRT, WGC, App Actions, Windows AI APIs, NAudio are all first-class and unwrapped; single self-contained exe; the only stack that reaches MSIX + App Actions + ODR cleanly; the two living Windows automation servers with the best UIA hygiene are Python-comtypes and C# | Nothing shared with the existing TS code; the one .NET Clicky port died (19★, but of neglect, not of technical failure — its README is a competent API map) |
 | Electron + TS | Maximum code reuse with `agent/`; fastest to a working HUD | The transparent/click-through/topmost overlay is the flakiest of the three (see §3); native input needs a bridge (their answer was a long-lived PowerShell process); heavy install; that port is dead |
-| Python + PyQt6 | The one that actually won an audience; `hybrid_pointer.py` is directly liftable | Runtime + PyInstaller + local-model bundle is a big install; the tracker is full of packaging bugs; nothing shared with OpenClicky's code |
+| Python + PyQt6 | The one that actually won an audience; `hybrid_pointer.py` is directly liftable | Runtime + PyInstaller + local-model bundle is a big install; the tracker is full of packaging bugs; nothing shared with HiKlickey's code |
 
 Pragmatic middle path if the C# cost looks too high: **write the locator/actions layer in C# as a
 small sidecar** (the thing that must be native — UIA, WGC, SendInput, WASAPI) and keep the HUD and
@@ -311,7 +311,7 @@ are, and it is testable headlessly.
 
 ### The HUD has no notch
 
-Windows has no notch to live in, and that is OpenClicky's whole visual identity (512×232 island,
+Windows has no notch to live in, and that is HiKlickey's whole visual identity (512×232 island,
 606×115 card). Options, in rough order of how native they feel: a top-centre floating pill that
 docks to the screen edge (closest to the current design, and Windows 11's rounded corners make it
 read as intentional); a taskbar-adjacent island near the system tray; tray icon + hotkey only, HUD
@@ -344,7 +344,7 @@ work that macOS would inherit too.
 
 ### Do not change
 
-The notch-style single-surface HUD idea, backend-holds-the-keys, skills in `~/.openclicky/skills`,
+The notch-style single-surface HUD idea, backend-holds-the-keys, skills in `~/.HiKlickey/skills`,
 and the buddy-as-intent-overlay (never the hardware cursor — trope-cua independently arrived at the
 same rule). And do not regress the secrets hygiene the macOS app just fixed.
 

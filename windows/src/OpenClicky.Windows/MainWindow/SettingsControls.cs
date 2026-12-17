@@ -12,11 +12,11 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Settings;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Settings;
 using WpfUi = Wpf.Ui.Controls;
 
-namespace OpenClicky.Windows.AppWindow;
+namespace HiKlickey.Windows.AppWindow;
 
 internal static class Ui
 {
@@ -445,13 +445,13 @@ internal static class Changes
     public static Func<Action, IDisposable> Shell => changed =>
     {
         void OnChanged() => changed();
-        OpenClickyConfiguration.SettingsChanged += OnChanged;
-        OpenClickyConfiguration.CredentialsChanged += OnChanged;
+        HiKlickeyConfiguration.SettingsChanged += OnChanged;
+        HiKlickeyConfiguration.CredentialsChanged += OnChanged;
         ShellSettingsRevision.Changed += OnChanged;
         return new Subscription(() =>
         {
-            OpenClickyConfiguration.SettingsChanged -= OnChanged;
-            OpenClickyConfiguration.CredentialsChanged -= OnChanged;
+            HiKlickeyConfiguration.SettingsChanged -= OnChanged;
+            HiKlickeyConfiguration.CredentialsChanged -= OnChanged;
             ShellSettingsRevision.Changed -= OnChanged;
         });
     };

@@ -1,6 +1,6 @@
 //
 //  SystemIslandView.cs
-//  OpenClicky (Windows port of Plugins/System/SystemIslandView.swift)
+//  HiKlickey (Windows port of Plugins/System/SystemIslandView.swift)
 //
 //  The System plugin's row: a ring per figure (CPU, memory, disk, battery) with its name and the
 //  long figure under it, fed by the app's one SystemStatsStore, which samples only while a row is
@@ -12,11 +12,11 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
-using OpenClicky.Core.Plugins.SystemStats;
-using OpenClicky.Windows.Island;
-using OpenClicky.Windows.Theme;
+using HiKlickey.Core.Plugins.SystemStats;
+using HiKlickey.Windows.Island;
+using HiKlickey.Windows.Theme;
 
-namespace OpenClicky.Windows.Plugins.SystemStats;
+namespace HiKlickey.Windows.Plugins.SystemStats;
 
 internal sealed class SystemIslandView : Grid, IIslandContent
 {

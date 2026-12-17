@@ -1,19 +1,19 @@
 //
 //  CompanionManager.Dictation.cs
-//  OpenClicky (Windows port of CompanionManager.swift's dictation wiring)
+//  HiKlickey (Windows port of CompanionManager.swift's dictation wiring)
 //
 //  Dictation: the orb, the engines, the formatting, history, owned here so the shortcut hook, the
 //  Realtime microphone and the window all meet in one place. The take controller itself is
 //  Core/Dictation/DictationTakeController; this file only connects it.
 //
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Settings;
-using OpenClicky.Core.Shortcuts;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Settings;
+using HiKlickey.Core.Shortcuts;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Companion;
+namespace HiKlickey.Core.Companion;
 
 public sealed partial class CompanionManager
 {

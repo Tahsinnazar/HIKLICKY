@@ -1,11 +1,11 @@
-// Port of macos/OpenClicky/OpenClickyTests/WindowControlLocatorTests.swift
+// Port of macos/HiKlickey/HiKlickeyTests/WindowControlLocatorTests.swift
 //
 // Which requests are about a window's close / minimize / maximize button, and where Windows puts
 // those buttons (top right, minimize | maximize | close). The Win32 / DWM reads are not tested here.
 
-using OpenClicky.Core.Pointing;
+using HiKlickey.Core.Pointing;
 
-namespace OpenClicky.Core.Tests.Pointing;
+namespace HiKlickey.Core.Tests.Pointing;
 
 public class WindowControlLocatorTests
 {

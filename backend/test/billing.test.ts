@@ -92,7 +92,7 @@ describe("requireCredits + meterResponse", () => {
 
   it("skips the gate for BYOK requests", async () => {
     const store = new MemoryBillingStore();
-    const r = await appWith(store).request("/v1/chat", { method: "POST", headers: { "x-openclicky-openai-key": "sk-user" } });
+    const r = await appWith(store).request("/v1/chat", { method: "POST", headers: { "x-HiKlickey-openai-key": "sk-user" } });
     expect(r.status).toBe(200);
     expect(store.events).toHaveLength(0);
   });

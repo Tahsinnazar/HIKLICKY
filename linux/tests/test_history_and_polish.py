@@ -9,11 +9,11 @@ from datetime import datetime
 
 import pytest
 
-from openclicky_linux import formatter, polish
-from openclicky_linux.config import LinuxSettings, load_settings, save_settings
-from openclicky_linux.history import TakeRecord, TakeStore
-from openclicky_linux.space import SEEDED_STYLES, DictationSpace, DictionaryTerm, SpokenShortcut, load_space, save_words
-from openclicky_linux.spoken_numbers import digitize
+from HiKlickey_linux import formatter, polish
+from HiKlickey_linux.config import LinuxSettings, load_settings, save_settings
+from HiKlickey_linux.history import TakeRecord, TakeStore
+from HiKlickey_linux.space import SEEDED_STYLES, DictationSpace, DictionaryTerm, SpokenShortcut, load_space, save_words
+from HiKlickey_linux.spoken_numbers import digitize
 
 
 @pytest.mark.parametrize("spoken, written", [
@@ -232,7 +232,7 @@ def test_a_question_about_the_history_is_answered_from_the_matching_takes(tmp_pa
 
 
 def test_a_failed_takes_audio_is_kept_within_bounds_and_its_retry_completes_it(tmp_path):
-    from openclicky_linux.history import TakeAudioStore
+    from HiKlickey_linux.history import TakeAudioStore
     audio = TakeAudioStore(tmp_path / "audio")
     audio.MAXIMUM_TAKES = 2
     for name in ("a", "b", "c"):
@@ -247,7 +247,7 @@ def test_a_failed_takes_audio_is_kept_within_bounds_and_its_retry_completes_it(t
 
 
 def test_a_copy_is_kept_unless_it_is_a_paste_a_secret_or_the_same_again():
-    from openclicky_linux.clipboard_history import should_record
+    from HiKlickey_linux.clipboard_history import should_record
     assert should_record("  a link  ", ["UTF8_STRING"], None, 10.0) == "a link"
     assert should_record("a link", ["UTF8_STRING"], None, 0.5) is None
     assert should_record("hunter2", ["UTF8_STRING", "x-kde-passwordManagerHint"], None, 10.0) is None
@@ -256,7 +256,7 @@ def test_a_copy_is_kept_unless_it_is_a_paste_a_secret_or_the_same_again():
 
 
 def test_the_week_chart_counts_words_dictated_each_day():
-    from openclicky_linux.words_window import words_per_day
+    from HiKlickey_linux.words_window import words_per_day
     now = datetime(2026, 10, 26, 12, 0)
     takes = [TakeRecord(raw_text="", formatted_text="one two three", created_at=now.timestamp()),
              TakeRecord(raw_text="", formatted_text="copied words here", mode="clipboard", created_at=now.timestamp()),
@@ -266,7 +266,7 @@ def test_the_week_chart_counts_words_dictated_each_day():
 
 
 def test_the_tones_are_short_and_the_dictation_switches_round_trip(tmp_path):
-    from openclicky_linux.earcons import SAMPLE_RATE, earcon_pcm
+    from HiKlickey_linux.earcons import SAMPLE_RATE, earcon_pcm
     assert len(earcon_pcm("start")) == 2 * (int(0.06 * SAMPLE_RATE) + int(0.09 * SAMPLE_RATE))
     shell = tmp_path / "shell.json"
     save_settings({"sounds": False, "quiet_minutes": "10", "keep_failed_audio": True, "clipboard_history": True}, shell)

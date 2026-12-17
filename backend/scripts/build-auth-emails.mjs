@@ -41,12 +41,12 @@ const tipsBlock = `
 </td></tr>`;
 
 function layout({ preheader, heading, middle }) {
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light only"><title>OpenClicky</title></head>
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light only"><title>HiKlickey</title></head>
 <body style="margin:0;padding:0;background:${paper}">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${preheader}</div>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:${paper}"><tr><td align="center" style="padding:32px 12px">
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:520px;background:#fff;border-radius:14px;font-family:${font};color:${ink}">
-<tr><td style="padding:28px 32px 0;font:700 17px/1 ${font};color:${ink}"><span style="color:${pointer}">●</span>&nbsp;openclicky</td></tr>
+<tr><td style="padding:28px 32px 0;font:700 17px/1 ${font};color:${ink}"><span style="color:${pointer}">●</span>&nbsp;HiKlickey</td></tr>
 <tr><td style="padding:22px 32px 26px">
   <h1 style="margin:0 0 18px;font:600 22px/1.3 ${font};color:${ink}">${heading}</h1>
   ${middle}
@@ -54,12 +54,12 @@ function layout({ preheader, heading, middle }) {
 ${tipsBlock}
 <tr><td style="padding:20px 32px 28px;border-top:1px solid ${line};font:14px/22px ${font};color:${muted}">
   Free and open source. Questions or ideas? Just reply, a person reads every one.<br>
-  <a href="https://openclicky.org" style="color:${ink}">Website</a> &nbsp;·&nbsp;
+  <a href="https://HiKlickey.org" style="color:${ink}">Website</a> &nbsp;·&nbsp;
   <a href="https://discord.gg/zGGERnM5eq" style="color:${ink}">Discord</a> &nbsp;·&nbsp;
-  <a href="https://github.com/prasanthsasikumar/openclicky" style="color:${ink}">GitHub</a>
+  <a href="https://github.com/prasanthsasikumar/HiKlickey" style="color:${ink}">GitHub</a>
 </td></tr>
 </table>
-<p style="margin:16px 0 0;font:12px/18px ${font};color:${muted}">You got this because someone typed this address into OpenClicky.<br>If it wasn't you, ignore it: nothing happens without the code.</p>
+<p style="margin:16px 0 0;font:12px/18px ${font};color:${muted}">You got this because someone typed this address into HiKlickey.<br>If it wasn't you, ignore it: nothing happens without the code.</p>
 </td></tr></table>
 </body></html>`;
 }
@@ -71,27 +71,27 @@ const codeBox = (lead) => `
 
 const templates = {
   magic_link: {
-    subject: "Your OpenClicky code",
+    subject: "Your HiKlickey code",
     html: layout({
       preheader: "{{ .Token }} is your sign-in code. It works for an hour.",
       heading: "Your sign-in code",
-      middle: codeBox("Type this into OpenClicky to sign in:"),
+      middle: codeBox("Type this into HiKlickey to sign in:"),
     }),
   },
   confirmation: {
-    subject: "Your OpenClicky code",
+    subject: "Your HiKlickey code",
     html: layout({
-      preheader: "{{ .Token }} is your code. Welcome to OpenClicky.",
-      heading: "Welcome to OpenClicky",
-      middle: codeBox("Type this code into OpenClicky to finish making your free account:"),
+      preheader: "{{ .Token }} is your code. Welcome to HiKlickey.",
+      heading: "Welcome to HiKlickey",
+      middle: codeBox("Type this code into HiKlickey to finish making your free account:"),
     }),
   },
   email_change: {
-    subject: "Your OpenClicky code",
+    subject: "Your HiKlickey code",
     html: layout({
-      preheader: "{{ .Token }} is your code. Welcome to OpenClicky.",
-      heading: "Welcome to OpenClicky",
-      middle: codeBox("Type this code into OpenClicky to confirm this email for your free account:"),
+      preheader: "{{ .Token }} is your code. Welcome to HiKlickey.",
+      heading: "Welcome to HiKlickey",
+      middle: codeBox("Type this code into HiKlickey to confirm this email for your free account:"),
     }),
   },
 };

@@ -1,6 +1,6 @@
 //
 //  DictationEarcons.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The short tones and trackpad taps around a take: start, stop, done, blocked, error. The tones
 //  are synthesised here (a sine with a soft envelope, two notes for the chords) so nothing has to

@@ -1,6 +1,6 @@
 //
 //  DiskImageSelfInstaller.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Launched from the disk image, the app offers to put itself in /Applications and run from
 //  there: one click instead of a drag, and the copy that gets the permissions is the one that
@@ -34,10 +34,10 @@ enum DiskImageSelfInstaller {
     static func offerToInstallIfNeeded() -> Bool {
         guard case let .install(destination, replacesExisting) = plan(bundlePath: Bundle.main.bundlePath) else { return false }
         let alert = NSAlert()
-        alert.messageText = "move openclicky to applications?"
+        alert.messageText = "move HiKlickey to applications?"
         alert.informativeText = replacesExisting
             ? "a copy is already in /Applications. this build replaces it, keeps your settings, and opens from there."
-            : "openclicky runs best from /Applications: the permissions you grant stay with the copy you keep."
+            : "HiKlickey runs best from /Applications: the permissions you grant stay with the copy you keep."
         alert.addButton(withTitle: replacesExisting ? "Replace and Open" : "Move to Applications")
         alert.addButton(withTitle: "Not Now")
         NSApp.activate(ignoringOtherApps: true)
@@ -46,8 +46,8 @@ enum DiskImageSelfInstaller {
             try install(from: Bundle.main.bundlePath, to: destination, replacesExisting: replacesExisting)
         } catch {
             let failure = NSAlert()
-            failure.messageText = "openclicky couldn't install itself"
-            failure.informativeText = "\(error.localizedDescription)\n\ndrag openclicky to applications instead."
+            failure.messageText = "HiKlickey couldn't install itself"
+            failure.informativeText = "\(error.localizedDescription)\n\ndrag HiKlickey to applications instead."
             failure.runModal()
             return false
         }

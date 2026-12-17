@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 /// The Gemini Live translation, against the message shapes gemini-3.8-live sent on 2026-10-28.
 struct RealtimeWireDialectTests {

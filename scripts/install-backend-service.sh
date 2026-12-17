@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Install (or refresh) a launchd user agent that keeps the OpenClicky backend running at login,
+# Install (or refresh) a launchd user agent that keeps the HiKlickey backend running at login,
 # so the menu-bar app works when launched from Spotlight. Reads backend/.dev.vars via node.ts.
 #   scripts/install-backend-service.sh            # install + start
 #   scripts/install-backend-service.sh --uninstall
 set -euo pipefail
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-LABEL="org.openclicky.backend"
+LABEL="org.HiKlickey.backend"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 NODE_BIN="$(command -v node)"
-LOG_DIR="$HOME/Library/Logs/OpenClicky"
+LOG_DIR="$HOME/Library/Logs/HiKlickey"
 mkdir -p "$LOG_DIR" "$HOME/Library/LaunchAgents"
 
 if [[ "${1:-}" == "--uninstall" ]]; then

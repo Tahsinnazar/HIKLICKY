@@ -1,6 +1,6 @@
 //
 //  HandheldTabCycling.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Tab cycling, a mode a handheld's button switches on and off (asked for on 2026-11-27). While
 //  it is on, each click of the wheel is ⌃Tab (down: the next tab) or ⌃⇧Tab (up: the one before)

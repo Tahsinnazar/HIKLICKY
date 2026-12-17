@@ -19,7 +19,7 @@ Base branch: `main` after `feature/voiceover-and-codex-prompt` merges (it also c
 - Mac refused keys: letters, digits, punctuation, space, return (36), keypad enter (76), tab (48), esc (53), delete (51), arrows (123–126), Caps Lock (57), both ⌃ (59, 62), Left ⌘ (55), Left ⇧ (56). fn (63) and the preset key codes select that preset instead.
 - Mac allowed: F1–F20 (122,120,99,118,96,97,98,100,101,109,103,111,105,107,113,106,64,79,80,90), Home 115, End 119, Page Up 116, Page Down 121, Help/Insert 114, Forward Delete 117, keypad digits/operators except Enter, Right ⇧ 60, Left ⌥ 58.
 - Windows refused: the same typing keys, both Win keys, Left Alt, Left Shift. Allowed: F1–F24, Insert/Home/End/Page Up/Page Down/Pause/Scroll Lock, Right Shift, Right Alt, plus the existing presets (selected as presets).
-- No new permission prompt. If the Mac tap can't be made active, fall back to listen-only and show: "Your key also does its usual job until OpenClicky has Accessibility."
+- No new permission prompt. If the Mac tap can't be made active, fall back to listen-only and show: "Your key also does its usual job until HiKlickey has Accessibility."
 - Recording times out after 10 s with: "Nothing came through from your keyboard. Some keyboards keep fn and media keys to themselves; try an F-key or a key on the right of the space bar."
 - Copy: picker item "Record a key…"; once recorded the picker shows the key's label and "Record a different key…". Sheet: "Press the key you want to hold to dictate. Esc cancels."
 - CHANGELOG `## Unreleased` gets one bullet under `### Mac` and one under `### Windows`.
@@ -37,9 +37,9 @@ Base branch: `main` after `feature/voiceover-and-codex-prompt` merges (it also c
 ### Task 1: Mac key model and catalogue
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/Dictation/CustomDictationKey.swift`
-- Modify: `macos/OpenClicky/OpenClicky/Dictation/DictationHotkey.swift`, `Dictation/DictationSettings.swift`
-- Test: `macos/OpenClicky/OpenClickyTests/CustomDictationKeyTests.swift`
+- Create: `macos/HiKlickey/HiKlickey/Dictation/CustomDictationKey.swift`
+- Modify: `macos/HiKlickey/HiKlickey/Dictation/DictationHotkey.swift`, `Dictation/DictationSettings.swift`
+- Test: `macos/HiKlickey/HiKlickeyTests/CustomDictationKeyTests.swift`
 
 **Interfaces:**
 - Produces:
@@ -59,7 +59,7 @@ Base branch: `main` after `feature/voiceover-and-codex-prompt` merges (it also c
   - `storedKeyRoundTrips` and `aStoredKeyThatIsNowRefusedLoadsAsFn` (store keyCode 0 by hand; `DictationSettings` loads `.fn`)
   - `presetSettingsLoadUnchanged`: stored `"rightOption"` loads `.rightOption`
 
-- [ ] **Step 2: Run, expect compile failure** — `xcodebuild test -project macos/OpenClicky/OpenClicky.xcodeproj -scheme OpenClicky -destination 'platform=macOS' -only-testing:OpenClickyTests/CustomDictationKeyTests` (default DerivedData; never `-derivedDataPath` under ~/Documents).
+- [ ] **Step 2: Run, expect compile failure** — `xcodebuild test -project macos/HiKlickey/HiKlickey.xcodeproj -scheme HiKlickey -destination 'platform=macOS' -only-testing:HiKlickeyTests/CustomDictationKeyTests` (default DerivedData; never `-derivedDataPath` under ~/Documents).
 - [ ] **Step 3: Implement** the types above; the catalogue is a `[UInt16: String]` of allowed codes → labels plus a refused set with reasons, from Global Constraints.
 - [ ] **Step 4: Run, expect PASS.**
 - [ ] **Step 5: Commit** `Mac: a recorded dictation key: model and allowed keys`
@@ -67,8 +67,8 @@ Base branch: `main` after `feature/voiceover-and-codex-prompt` merges (it also c
 ### Task 2: Mac recogniser path for a custom key
 
 **Files:**
-- Modify: `macos/OpenClicky/OpenClicky/CompanionShortcutRecognizer.swift`
-- Test: `macos/OpenClicky/OpenClickyTests/CompanionShortcutRecognizerCustomKeyTests.swift`
+- Modify: `macos/HiKlickey/HiKlickey/CompanionShortcutRecognizer.swift`
+- Test: `macos/HiKlickey/HiKlickeyTests/CompanionShortcutRecognizerCustomKeyTests.swift`
 
 **Interfaces:**
 - Consumes: `DictationHotkey.custom`, `CustomDictationKey.stored` (tests set it through the `defaults` seam).
@@ -90,24 +90,24 @@ Base branch: `main` after `feature/voiceover-and-codex-prompt` merges (it also c
 ### Task 3: Mac key watcher on its own thread, swallowing only the custom key
 
 **Files:**
-- Modify: `macos/OpenClicky/OpenClicky/GlobalPushToTalkShortcutMonitor.swift`
-- Test: `macos/OpenClicky/OpenClickyTests/DictationKeySwallowTests.swift`
+- Modify: `macos/HiKlickey/HiKlickey/GlobalPushToTalkShortcutMonitor.swift`
+- Test: `macos/HiKlickey/HiKlickeyTests/DictationKeySwallowTests.swift`
 
 **Interfaces:**
 - Produces: `struct DictationKeySwallow { static func shouldSwallow(eventType: CGEventType, keyCode: UInt16, swallowKeyCode: UInt16?, isLiveTyping: Bool) -> Bool }` (keyDown/keyUp of `swallowKeyCode` only, never live typing's own events; autorepeat swallowed too). The monitor keeps `swallowKeyCode` in an atomic (`Synchronization.Atomic<UInt32>`, 0 = none) set from the main actor whenever the dictation key changes.
 
 - [ ] **Step 1: Failing tests** for `shouldSwallow`: F13 keyDown/keyUp → true; F13 flagsChanged → false; another key → false; live-typing event → false; `swallowKeyCode == nil` → false.
 - [ ] **Step 2: Run, expect FAIL.**
-- [ ] **Step 3: Implement**: the tap and its run-loop source live on a dedicated `Thread` with its own `CFRunLoop` (name "OpenClicky key watcher", `.userInteractive`). `options` is `.defaultTap` when `swallowKeyCode != nil`, else `.listenOnly`; changing between them recreates the tap. The callback decides swallow with `shouldSwallow`, then hands the event's fields (type, key code, flags, uptime) to the main actor with `DispatchQueue.main.async` in order, where the recogniser runs as today. If `tapCreate` with `.defaultTap` returns nil, retry listen-only and publish `isSwallowUnavailable = true` for Task 4's notice. Keep `tapDisabledByTimeout` re-enable.
-- [ ] **Step 4: Run all Mac tests; expect PASS.** Then live: install with `macos/OpenClicky/scripts/release.sh --no-notarize`, choose F13 via defaults (`defaults write org.openclicky.app dictationCustomKey …`), post F13 with Quartz (`CGEventCreateKeyboardEvent` keycode 105) and confirm a take starts and TextEdit (a test document) receives nothing; type 200 chars with Quartz into the test document and confirm all arrive.
+- [ ] **Step 3: Implement**: the tap and its run-loop source live on a dedicated `Thread` with its own `CFRunLoop` (name "HiKlickey key watcher", `.userInteractive`). `options` is `.defaultTap` when `swallowKeyCode != nil`, else `.listenOnly`; changing between them recreates the tap. The callback decides swallow with `shouldSwallow`, then hands the event's fields (type, key code, flags, uptime) to the main actor with `DispatchQueue.main.async` in order, where the recogniser runs as today. If `tapCreate` with `.defaultTap` returns nil, retry listen-only and publish `isSwallowUnavailable = true` for Task 4's notice. Keep `tapDisabledByTimeout` re-enable.
+- [ ] **Step 4: Run all Mac tests; expect PASS.** Then live: install with `macos/HiKlickey/scripts/release.sh --no-notarize`, choose F13 via defaults (`defaults write org.HiKlickey.app dictationCustomKey …`), post F13 with Quartz (`CGEventCreateKeyboardEvent` keycode 105) and confirm a take starts and TextEdit (a test document) receives nothing; type 200 chars with Quartz into the test document and confirm all arrive.
 - [ ] **Step 5: Commit** `Mac: the key watcher runs on its own thread and swallows only a recorded key`
 
 ### Task 4: Mac recording UI
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/Dictation/UI/RecordDictationKeySheet.swift`
+- Create: `macos/HiKlickey/HiKlickey/Dictation/UI/RecordDictationKeySheet.swift`
 - Modify: `Dictation/UI/SettingsKeyboardPage.swift` (picker), `Dictation/UI/KeyboardSketch.swift` ("Your key: F13"), `CHANGELOG.md`
-- Test: `macos/OpenClicky/OpenClickyTests/RecordDictationKeyModelTests.swift`
+- Test: `macos/HiKlickey/HiKlickeyTests/RecordDictationKeyModelTests.swift`
 
 **Interfaces:**
 - Consumes: `CustomDictationKey.choice(forKeyCode:)`, the monitor's raw key stream (add `var onRawKeyDown: ((UInt16) -> Void)?` on `GlobalPushToTalkShortcutMonitor`, called on the main actor before the recogniser while recording).
@@ -122,16 +122,16 @@ Base branch: `main` after `feature/voiceover-and-codex-prompt` merges (it also c
 ### Task 5: Windows (whole half, one PR branch commit series)
 
 **Files:**
-- Modify: `windows/src/OpenClicky.Core/Shortcuts/DictationHotkey.cs`, `windows/src/OpenClicky.Core/Shortcuts/CompanionShortcutRecognizer.cs`, `windows/src/OpenClicky.Core/Dictation/DictationSettings.cs`, `windows/src/OpenClicky.Windows/Platform/GlobalKeyboardMonitor.cs`, `windows/src/OpenClicky.Windows/Companion/GlobalShortcutMonitor.cs`, `windows/src/OpenClicky.Core/Companion/CompanionManager.NoRightControl.cs`, `windows/src/OpenClicky.Core/Speech/RecordedVoice.cs`, the WPF Settings dictation page, `CHANGELOG.md`
-- Create: `windows/src/OpenClicky.Core/Shortcuts/CustomDictationKey.cs`
-- Test: `windows/tests/OpenClicky.Core.Tests/CustomDictationKeyTests.cs`, `…/CompanionShortcutRecognizerCustomKeyTests.cs`
+- Modify: `windows/src/HiKlickey.Core/Shortcuts/DictationHotkey.cs`, `windows/src/HiKlickey.Core/Shortcuts/CompanionShortcutRecognizer.cs`, `windows/src/HiKlickey.Core/Dictation/DictationSettings.cs`, `windows/src/HiKlickey.Windows/Platform/GlobalKeyboardMonitor.cs`, `windows/src/HiKlickey.Windows/Companion/GlobalShortcutMonitor.cs`, `windows/src/HiKlickey.Core/Companion/CompanionManager.NoRightControl.cs`, `windows/src/HiKlickey.Core/Speech/RecordedVoice.cs`, the WPF Settings dictation page, `CHANGELOG.md`
+- Create: `windows/src/HiKlickey.Core/Shortcuts/CustomDictationKey.cs`
+- Test: `windows/tests/HiKlickey.Core.Tests/CustomDictationKeyTests.cs`, `…/CompanionShortcutRecognizerCustomKeyTests.cs`
 
 **Interfaces:** mirror Tasks 1–4: `record CustomDictationKey(int VirtualKey, bool IsModifier, string Label)`, `CustomDictationKey.Choice(int vk)`, `DictationHotkey.Custom`. The monitor adds the custom VK to `swallowedKeys` only when it is not a modifier. Voice hint for Custom uses the generic recorded line; `NoRightControl` auto-switch does nothing when the key is Custom.
 
 - [ ] **Step 1:** Failing tests mirroring Task 1 and Task 2's lists with Windows VKs (F13 = 0x7C; refused: 'A' 0x41, space 0x20, return 0x0D, tab 0x09, esc 0x1B, back 0x08, arrows 0x25–0x28, LWin 0x5B, RWin 0x5C, LMenu 0xA4, LShift 0xA0; presets RControl 0xA3, LControl 0xA2, RMenu 0xA5, RShift 0xA1, Capital 0x14 → preset).
-- [ ] **Step 2:** `export PATH="$HOME/.dotnet:$PATH"; dotnet test windows/tests/OpenClicky.Core.Tests -c Release` → FAIL.
+- [ ] **Step 2:** `export PATH="$HOME/.dotnet:$PATH"; dotnet test windows/tests/HiKlickey.Core.Tests -c Release` → FAIL.
 - [ ] **Step 3:** Implement; WPF recording dialog mirrors the Mac copy.
-- [ ] **Step 4:** Tests PASS; `dotnet build windows/src/OpenClicky.Windows/OpenClicky.Windows.csproj -p:EnableWindowsTargeting=true` passes. Live on the PC (`ssh winpc`, GUI through `C:\oc-test\run-interactive.ps1`, screenshots with `shot.ps1`): build, run, record F13 with `SendInput`, confirm a take starts and Notepad gets nothing.
+- [ ] **Step 4:** Tests PASS; `dotnet build windows/src/HiKlickey.Windows/HiKlickey.Windows.csproj -p:EnableWindowsTargeting=true` passes. Live on the PC (`ssh winpc`, GUI through `C:\oc-test\run-interactive.ps1`, screenshots with `shot.ps1`): build, run, record F13 with `SendInput`, confirm a take starts and Notepad gets nothing.
 - [ ] **Step 5:** Commit `Windows: Record a key… for dictation`; CHANGELOG Windows bullet mirrors the Mac one.
 
 ### Task 6: Ship

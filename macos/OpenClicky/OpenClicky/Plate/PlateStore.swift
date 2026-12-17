@@ -1,8 +1,8 @@
 //
 //  PlateStore.swift
-//  OpenClicky
+//  HiKlickey
 //
-//  The day's cards on disk: `~/Library/Application Support/OpenClicky/Plate/today.json`, and the
+//  The day's cards on disk: `~/Library/Application Support/HiKlickey/Plate/today.json`, and the
 //  batch before it as `previous.json`, which is what the next morning's request reads back.
 //  `history.json` keeps what was said to each card for three weeks (`PlateLedger`), so a job that
 //  was done is not offered again two mornings later.
@@ -16,7 +16,7 @@ struct PlateStore {
     static var standard: PlateStore {
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support")
-        return PlateStore(folder: support.appendingPathComponent("OpenClicky/Plate", isDirectory: true))
+        return PlateStore(folder: support.appendingPathComponent("HiKlickey/Plate", isDirectory: true))
     }
 
     private var todayURL: URL { folder.appendingPathComponent("today.json") }

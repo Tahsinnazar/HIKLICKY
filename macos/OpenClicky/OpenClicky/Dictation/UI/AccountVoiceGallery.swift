@@ -1,6 +1,6 @@
 //
 //  AccountVoiceGallery.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Settings → Clicky → Voice: the free voice's gallery. A tile per voice (symbol, name, one-word
 //  trait); clicking one plays its bundled sample and makes it the free voice. Shown only while the
@@ -12,13 +12,13 @@ import SwiftUI
 
 /// What choosing a gallery voice changes in the settings.
 enum AccountVoiceChoice {
-    static func apply(_ voice: AccountVoice, to settings: inout OpenClickyShellSettings) {
+    static func apply(_ voice: AccountVoice, to settings: inout HiKlickeyShellSettings) {
         settings.accountVoiceID = voice.id
         settings.speechVoice = SpeechVoiceChoice.account.storedValue
     }
 
     static func choose(_ voice: AccountVoice) {
-        OpenClickyConfiguration.update { apply(voice, to: &$0) }
+        HiKlickeyConfiguration.update { apply(voice, to: &$0) }
         ShellSettingsRevision.shared.noteChanged()
     }
 }

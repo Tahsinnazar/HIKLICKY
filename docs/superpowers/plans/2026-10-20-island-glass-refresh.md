@@ -16,8 +16,8 @@
 - The island window stays a non-activating `NSPanel` at `.popUpMenu` level; no new key-window case; the app is never activated by the island.
 - No private API, no new packages, no sandbox or library-validation changes.
 - Nothing is drawn while idle except the notch itself (no outline, shadow or lip); no material view exists unless the panel is open or a card is up.
-- Copy, commit messages, comments and names describe OpenClicky's own features only; nothing names other products or research sources. Commit messages are plain sentences like the repo's (`git log`).
-- Tests: `cd macos/OpenClicky && xcodebuild test -project OpenClicky.xcodeproj -scheme OpenClicky -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO -only-testing:OpenClickyTests/<Suite>` (the suite name is the test struct's name).
+- Copy, commit messages, comments and names describe HiKlickey's own features only; nothing names other products or research sources. Commit messages are plain sentences like the repo's (`git log`).
+- Tests: `cd macos/HiKlickey && xcodebuild test -project HiKlickey.xcodeproj -scheme HiKlickey -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO -only-testing:HiKlickeyTests/<Suite>` (the suite name is the test struct's name).
 - Hand checks happen on this Mac (macOS 26): install with `scripts/release.sh --no-notarize`; never drive the user's pointer or keyboard with synthetic input.
 
 ## Review Focus
@@ -33,15 +33,15 @@
 ### Task 1: Island style maths (corners, glass stops, motion)
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/IslandStyle.swift`
-- Modify: `macos/OpenClicky/OpenClicky/DesignSystem.swift:42-65` (add tokens)
-- Test: `macos/OpenClicky/OpenClickyTests/IslandStyleTests.swift`
+- Create: `macos/HiKlickey/HiKlickey/IslandStyle.swift`
+- Modify: `macos/HiKlickey/HiKlickey/DesignSystem.swift:42-65` (add tokens)
+- Test: `macos/HiKlickey/HiKlickeyTests/IslandStyleTests.swift`
 
 **Interfaces:**
 - Produces:
   - `enum IslandCorners { static func bottomRadius(for expansion: NotchHUDExpansion, width: CGFloat) -> CGFloat; static func topFlare(for expansion: NotchHUDExpansion, isSideDrawer: Bool) -> CGFloat }`
   - `struct IslandGlassStops: Equatable { let start: CGFloat; let end: CGFloat }` (fractions of panel height, 0 = top)
-  - `enum IslandGlass { static let defaultsKey = "openclicky.island.glassLevel"; static let defaultLevel: Double = 0.6; static func stops(level: Double, bandBottom: CGFloat, panelHeight: CGFloat) -> IslandGlassStops?; static let wash: Double = 0.35 }` (nil when level ≤ 0)
+  - `enum IslandGlass { static let defaultsKey = "HiKlickey.island.glassLevel"; static let defaultLevel: Double = 0.6; static func stops(level: Double, bandBottom: CGFloat, panelHeight: CGFloat) -> IslandGlassStops?; static let wash: Double = 0.35 }` (nil when level ≤ 0)
   - `enum IslandMotion { static func unfoldWidth(reduceMotion: Bool) -> Animation; static func unfoldHeight(reduceMotion: Bool) -> Animation; static func peek(reduceMotion: Bool) -> Animation; static let heightDelay: TimeInterval = 0.06; static let pressScale: CGFloat; static func pressScale(reduceMotion: Bool) -> CGFloat; static let pressDuration: TimeInterval = 0.12 }`
   - `DS.HUD.glassTile = Color.white.opacity(0.14)`, `DS.HUD.glassTileHovered = Color.white.opacity(0.22)`, `DS.HUD.capsule = Color.black.opacity(0.6)`, `DS.HUD.capsuleActive = Color.white.opacity(0.18)`, `DS.HUD.shadow = (opacity: 0.35, radius: 14, y: 6)`.
 - Consumes: `NotchHUDExpansion` (Task 2 adds `.peek`; add the case in this task so the switch compiles, with no behaviour yet).
@@ -52,7 +52,7 @@
 import CoreGraphics
 import SwiftUI
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct IslandStyleTests {
     @Test func bottomRadiusFollowsTheState() {
@@ -98,7 +98,7 @@ struct IslandStyleTests {
 
 - [ ] **Step 2: Run the suite to verify it fails**
 
-Run: the Global Constraints test command with `-only-testing:OpenClickyTests/IslandStyleTests`
+Run: the Global Constraints test command with `-only-testing:HiKlickeyTests/IslandStyleTests`
 Expected: build failure, `IslandCorners` not found.
 
 - [ ] **Step 3: Implement `IslandStyle.swift` and the `DS.HUD` tokens**
@@ -112,7 +112,7 @@ Expected: 4 tests pass.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add macos/OpenClicky/OpenClicky/IslandStyle.swift macos/OpenClicky/OpenClicky/DesignSystem.swift macos/OpenClicky/OpenClicky/NotchHUD.swift macos/OpenClicky/OpenClickyTests/IslandStyleTests.swift
+git add macos/HiKlickey/HiKlickey/IslandStyle.swift macos/HiKlickey/HiKlickey/DesignSystem.swift macos/HiKlickey/HiKlickey/NotchHUD.swift macos/HiKlickey/HiKlickeyTests/IslandStyleTests.swift
 git commit -m "Island: corner, glass and motion maths with a peek state to hang them on"
 ```
 
@@ -121,8 +121,8 @@ git commit -m "Island: corner, glass and motion maths with a peek state to hang 
 ### Task 2: Hover teases, click opens (model rules and sizes)
 
 **Files:**
-- Modify: `macos/OpenClicky/OpenClicky/NotchHUD.swift:77-90` (expansion), `:97-230` (sizes), `:280-300` and `:367-400` (hover/pin), `:432-479` (`restingExpansion`, `reconcile`)
-- Test: `macos/OpenClicky/OpenClickyTests/NotchHUDModelTests.swift` (new)
+- Modify: `macos/HiKlickey/HiKlickey/NotchHUD.swift:77-90` (expansion), `:97-230` (sizes), `:280-300` and `:367-400` (hover/pin), `:432-479` (`restingExpansion`, `reconcile`)
+- Test: `macos/HiKlickey/HiKlickeyTests/NotchHUDModelTests.swift` (new)
 
 **Interfaces:**
 - Produces on `NotchHUDModel`: `var peekWidth: CGFloat` (= `geometry.notchWidth + 28`, or `collapsedWidth` in a drawer), `var peekHeight: CGFloat` (= `topBandHeight + 24`), `var compactHeight` (= `topBandHeight + 8 + (hasCompactDetailLine ? 26 : 0)`), `@Published private(set) var isPressed: Bool`, `func setPressed(_:)`, `func islandClicked()` (the one entry point for a click on the island body; replaces the inline `onTapGesture` logic), `var peekText: String` ("<pointer status> · click to open" is composed in the view; the model exposes nothing new for it).
@@ -133,7 +133,7 @@ git commit -m "Island: corner, glass and motion maths with a peek state to hang 
 ```swift
 import CoreGraphics
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 struct NotchHUDModelTests {
@@ -225,13 +225,13 @@ In `reconcile`: the hover branch yields `.full` only when `placement.isSideDrawe
 
 - [ ] **Step 4: Run the model suite and the existing island suites**
 
-Run with `-only-testing:OpenClickyTests/NotchHUDModelTests -only-testing:OpenClickyTests/NotchGeometryTests -only-testing:OpenClickyTests/HUDPlacementTests`
+Run with `-only-testing:HiKlickeyTests/NotchHUDModelTests -only-testing:HiKlickeyTests/NotchGeometryTests -only-testing:HiKlickeyTests/HUDPlacementTests`
 Expected: all pass.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add macos/OpenClicky/OpenClicky/NotchHUD.swift macos/OpenClicky/OpenClickyTests/NotchHUDModelTests.swift
+git add macos/HiKlickey/HiKlickey/NotchHUD.swift macos/HiKlickey/HiKlickeyTests/NotchHUDModelTests.swift
 git commit -m "Island: hovering only peeks, a click opens the panel"
 ```
 
@@ -240,8 +240,8 @@ git commit -m "Island: hovering only peeks, a click opens the panel"
 ### Task 3: Components: protocol, registry, selector, settings
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/IslandComponents.swift`
-- Test: `macos/OpenClicky/OpenClickyTests/IslandComponentSelectorTests.swift`
+- Create: `macos/HiKlickey/HiKlickey/IslandComponents.swift`
+- Test: `macos/HiKlickey/HiKlickeyTests/IslandComponentSelectorTests.swift`
 
 **Interfaces:**
 - Produces:
@@ -249,7 +249,7 @@ git commit -m "Island: hovering only peeks, a click opens the panel"
   - `protocol IslandComponent { var id: String { get }; var title: String { get }; var symbolName: String { get }; var preferredHeight: CGFloat { get }; func isAvailable(in context: IslandContext) -> Bool; @MainActor func makeView(companionManager: CompanionManager, model: NotchHUDModel) -> AnyView }`
   - `struct IslandComponentSelection: Equatable { let active: String; let available: [String] }`
   - `enum IslandComponentSelector { static func select(registry: [any IslandComponent], order: [String], defaultID: String, override: String?, context: IslandContext) -> IslandComponentSelection }` (pure; `override` wins when available; else the contextual key's component when registered and available; else `defaultID` when available; else the first available; `available` is the registry filtered by `isAvailable`, sorted by `order` with unknown ids ignored and missing ids appended in registry order; empty registry is a programmer error, `precondition`).
-  - `struct IslandComponentSettings { static let defaultKey = "openclicky.island.defaultComponent"; static let orderKey = "openclicky.island.componentOrder"; init(defaults: UserDefaults); var defaultID: String { get set }; var order: [String] { get set } }` (defaults: `"shortcuts"`, `[]`).
+  - `struct IslandComponentSettings { static let defaultKey = "HiKlickey.island.defaultComponent"; static let orderKey = "HiKlickey.island.componentOrder"; init(defaults: UserDefaults); var defaultID: String { get set }; var order: [String] { get set } }` (defaults: `"shortcuts"`, `[]`).
   - `enum IslandComponentRegistry { static let shortcutsID = "shortcuts", transcriptID = "transcript", agentID = "agent"; @MainActor static var all: [any IslandComponent] }` (filled in Task 6; this task registers three stub components whose `makeView` returns `AnyView(EmptyView())` so the selector tests run).
 
 - [ ] **Step 1: Write the failing tests**
@@ -257,7 +257,7 @@ git commit -m "Island: hovering only peeks, a click opens the panel"
 ```swift
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct IslandComponentSelectorTests {
     struct Stub: IslandComponent {
@@ -339,7 +339,7 @@ Expected: 6 tests pass.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add macos/OpenClicky/OpenClicky/IslandComponents.swift macos/OpenClicky/OpenClickyTests/IslandComponentSelectorTests.swift
+git add macos/HiKlickey/HiKlickey/IslandComponents.swift macos/HiKlickey/HiKlickeyTests/IslandComponentSelectorTests.swift
 git commit -m "Island: components, a selector that picks one by the moment or by choice, and their settings"
 ```
 
@@ -348,8 +348,8 @@ git commit -m "Island: components, a selector that picks one by the moment or by
 ### Task 4: The slot in the model
 
 **Files:**
-- Modify: `macos/OpenClicky/OpenClicky/NotchHUD.swift` (`NotchHUDModel`: sizes `:201-230`, new state next to `:148-165`)
-- Test: `macos/OpenClicky/OpenClickyTests/NotchHUDModelTests.swift` (extend)
+- Modify: `macos/HiKlickey/HiKlickey/NotchHUD.swift` (`NotchHUDModel`: sizes `:201-230`, new state next to `:148-165`)
+- Test: `macos/HiKlickey/HiKlickeyTests/NotchHUDModelTests.swift` (extend)
 
 **Interfaces:**
 - Produces on `NotchHUDModel`: `@Published private(set) var context: IslandContext`, `@Published private(set) var selection: IslandComponentSelection`, `var componentSettings: IslandComponentSettings` (injected, default `.init(defaults: .standard)`), `var registry: [any IslandComponent]` (default `IslandComponentRegistry.all`), `func setContext(_:)`, `func selectComponent(_ id: String)` (sets the override), `var showsCapsule: Bool` (`selection.available.count > 1`), `let capsuleRowHeight: CGFloat = 36` (28 + 8 gap), `var slotHeight: CGFloat` (the active component's `preferredHeight`; 45 for shortcuts in notch placement, 92 in a drawer, as today), `fullHeight = bandRowHeight + slotHeight + (showsCapsule ? capsuleRowHeight : 0)`.
@@ -397,7 +397,7 @@ Expected: pass.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add macos/OpenClicky/OpenClicky/NotchHUD.swift macos/OpenClicky/OpenClickyTests/NotchHUDModelTests.swift
+git add macos/HiKlickey/HiKlickey/NotchHUD.swift macos/HiKlickey/HiKlickeyTests/NotchHUDModelTests.swift
 git commit -m "Island: the panel body is a slot the moment or the user fills"
 ```
 
@@ -406,9 +406,9 @@ git commit -m "Island: the panel body is a slot the moment or the user fills"
 ### Task 5: The dress: glass, gradient-masked black, shadow, unfold and press
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/IslandComponentViews.swift` (start with `IslandGlassBackground` only)
-- Modify: `macos/OpenClicky/OpenClicky/NotchHUD.swift:985-1136` (`NotchHUDView`), `:1141-1171` (`NotchIslandShape` unchanged, reused)
-- Test: `macos/OpenClicky/OpenClickyTests/IslandStyleTests.swift` (one more test) + hand check
+- Create: `macos/HiKlickey/HiKlickey/IslandComponentViews.swift` (start with `IslandGlassBackground` only)
+- Modify: `macos/HiKlickey/HiKlickey/NotchHUD.swift:985-1136` (`NotchHUDView`), `:1141-1171` (`NotchIslandShape` unchanged, reused)
+- Test: `macos/HiKlickey/HiKlickeyTests/IslandStyleTests.swift` (one more test) + hand check
 
 **Interfaces:**
 - Produces: `struct IslandGlassBackground: NSViewRepresentable` (macOS 26: `NSGlassEffectView` with `cornerRadius = 0` and a dark tint; earlier: `NSVisualEffectView` `.hudWindow`/`.behindWindow`/`.active`; both overlaid by `Color.black.opacity(IslandGlass.wash)`), `struct IslandSurface: View` (the two layers clipped by `NotchIslandShape`, parameters `expansion`, `width`, `height`, `bandBottom`, `glassLevel`, `isSideDrawer`; `var hasGlassLayer: Bool` exposed for the test), `extension NotchHUDModel { var reduceMotion: Bool }` (read from `DictationSettings.reduceAnimation` through a closure the manager sets: `var reduceMotionProvider: () -> Bool = { false }`), `@Published var glassLevel: Double` on the model (manager sets it from `UserDefaults` key `IslandGlass.defaultsKey`).
@@ -438,12 +438,12 @@ Motion: wrap the width in its own `.frame(width:)` with `.animation(IslandMotion
 
 - [ ] **Step 4: Run the style suite, then build and hand-check**
 
-Run the test suite (pass), then `scripts/release.sh --no-notarize` and check on the built-in display: idle looks like the notch; hover peeks (one line, no glass); click unfolds width-then-height into a panel whose band row is black and whose lower part shows blurred wallpaper under a dark wash; a glass level of 0 (set with `defaults write com.openclicky.OpenClicky openclicky.island.glassLevel -float 0` using the app's real bundle id, then relaunch) gives the all-black panel; Reduce motion in Settings gives fades. Check the same on the external display. Note in the PR that the pre-26 material is untested here.
+Run the test suite (pass), then `scripts/release.sh --no-notarize` and check on the built-in display: idle looks like the notch; hover peeks (one line, no glass); click unfolds width-then-height into a panel whose band row is black and whose lower part shows blurred wallpaper under a dark wash; a glass level of 0 (set with `defaults write com.HiKlickey.HiKlickey HiKlickey.island.glassLevel -float 0` using the app's real bundle id, then relaunch) gives the all-black panel; Reduce motion in Settings gives fades. Check the same on the external display. Note in the PR that the pre-26 material is untested here.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add macos/OpenClicky/OpenClicky/IslandComponentViews.swift macos/OpenClicky/OpenClicky/NotchHUD.swift macos/OpenClicky/OpenClickyTests/IslandStyleTests.swift
+git add macos/HiKlickey/HiKlickey/IslandComponentViews.swift macos/HiKlickey/HiKlickey/NotchHUD.swift macos/HiKlickey/HiKlickeyTests/IslandStyleTests.swift
 git commit -m "Island: black melting into glass, notch-shaped corners, a spring unfold and a press"
 ```
 
@@ -452,7 +452,7 @@ git commit -m "Island: black melting into glass, notch-shaped corners, a spring 
 ### Task 6: The three components, the capsule and the full panel
 
 **Files:**
-- Modify: `macos/OpenClicky/OpenClicky/IslandComponentViews.swift` (add views), `macos/OpenClicky/OpenClicky/IslandComponents.swift` (replace the stubs with the real components), `macos/OpenClicky/OpenClicky/NotchHUDPanels.swift:21-36` (`NotchFullPanelView`), `:213-300` (tiles on glass), `:468-535` (result card visibility)
+- Modify: `macos/HiKlickey/HiKlickey/IslandComponentViews.swift` (add views), `macos/HiKlickey/HiKlickey/IslandComponents.swift` (replace the stubs with the real components), `macos/HiKlickey/HiKlickey/NotchHUDPanels.swift:21-36` (`NotchFullPanelView`), `:213-300` (tiles on glass), `:468-535` (result card visibility)
 - Test: hand check; `IslandComponentSelectorTests` keep passing with the real registry (add `@Test func theRealRegistryHasTheThreeBuiltInsInOrder()` asserting ids `["shortcuts", "transcript", "agent"]`).
 
 **Interfaces:**
@@ -476,7 +476,7 @@ Suite passes. Hand check: open the panel; dictate with the panel open: the slot 
 - [ ] **Step 4: Commit**
 
 ```bash
-git add macos/OpenClicky/OpenClicky/IslandComponentViews.swift macos/OpenClicky/OpenClicky/IslandComponents.swift macos/OpenClicky/OpenClicky/NotchHUDPanels.swift macos/OpenClicky/OpenClicky/NotchHUD.swift macos/OpenClicky/OpenClickyTests/IslandComponentSelectorTests.swift
+git add macos/HiKlickey/HiKlickey/IslandComponentViews.swift macos/HiKlickey/HiKlickey/IslandComponents.swift macos/HiKlickey/HiKlickey/NotchHUDPanels.swift macos/HiKlickey/HiKlickey/NotchHUD.swift macos/HiKlickey/HiKlickeyTests/IslandComponentSelectorTests.swift
 git commit -m "Island: shortcuts, the live transcript and the agent's progress as components, with a capsule to flip them"
 ```
 
@@ -485,8 +485,8 @@ git commit -m "Island: shortcuts, the live transcript and the agent's progress a
 ### Task 7: Context wiring and the compact strip beside the camera
 
 **Files:**
-- Modify: `macos/OpenClicky/OpenClicky/NotchHUD.swift:840-890` (manager subscriptions), `:1179-1285` (`NotchCompactStatusView`), `:1081-1091` (compact layout in `NotchHUDView`)
-- Test: `macos/OpenClicky/OpenClickyTests/IslandComponentSelectorTests.swift` (one more) + hand check
+- Modify: `macos/HiKlickey/HiKlickey/NotchHUD.swift:840-890` (manager subscriptions), `:1179-1285` (`NotchCompactStatusView`), `:1081-1091` (compact layout in `NotchHUDView`)
+- Test: `macos/HiKlickey/HiKlickeyTests/IslandComponentSelectorTests.swift` (one more) + hand check
 
 **Interfaces:**
 - Produces: `extension IslandContext { static func make(takeState: DictationTakeController.TakeState, lastTake: TakeRecord?, liveTranscript: String, agentActivityText: String?, isResultCardUp: Bool, engineCanRun: Bool, placement: HUDPlacement, now: Date) -> IslandContext }` (`isTakeLive` = `takeState != .idle`; `takeLandedAt` = `lastTake?.date`), `NotchCompactStatusView` gains `let notchWidth: CGFloat` and lays its indicator left and its words right of a `Spacer().frame(width: notchWidth + 16)`.
@@ -513,7 +513,7 @@ git commit -m "Island: shortcuts, the live transcript and the agent's progress a
 - [ ] **Step 4: Run all four island suites**, then commit:
 
 ```bash
-git add macos/OpenClicky/OpenClicky/NotchHUD.swift macos/OpenClicky/OpenClicky/IslandComponents.swift macos/OpenClicky/OpenClickyTests/IslandComponentSelectorTests.swift
+git add macos/HiKlickey/HiKlickey/NotchHUD.swift macos/HiKlickey/HiKlickey/IslandComponents.swift macos/HiKlickey/HiKlickeyTests/IslandComponentSelectorTests.swift
 git commit -m "Island: the slot follows takes and agents, and the busy strip sits beside the camera"
 ```
 
@@ -522,19 +522,19 @@ git commit -m "Island: the slot follows takes and agents, and the busy strip sit
 ### Task 8: Settings rows and the file table
 
 **Files:**
-- Modify: `macos/OpenClicky/OpenClicky/Dictation/UI/SettingsGeneralPage.swift:30-35` (add three items after `general.hudPlacement`), `:170-240` (rows), `macos/OpenClicky/AGENTS.md` (Dictation/HUD file table: the three new files and the changed behaviour; the "where openclicky lives" hover copy)
+- Modify: `macos/HiKlickey/HiKlickey/Dictation/UI/SettingsGeneralPage.swift:30-35` (add three items after `general.hudPlacement`), `:170-240` (rows), `macos/HiKlickey/AGENTS.md` (Dictation/HUD file table: the three new files and the changed behaviour; the "where HiKlickey lives" hover copy)
 - Test: hand check + the existing `SettingsCatalog` tests if any assert the item count (update them).
 
 - [ ] **Step 1: Add the items**: `general.islandGlass` ("Glass level", detail "Where the island's black melts into glass. Left is all black.", a `Slider` 0…1 writing `IslandGlass.defaultsKey`, keywords glass/blur/transparent/black/island); `general.islandDefault` ("Default component", a `Picker` over `IslandComponentRegistry.all` titles writing `IslandComponentSettings.defaultID`); `general.islandOrder` ("Component order", up/down buttons per row writing `order`). Update `HUDPlacement.settingsDetail` for `.notch` to "Hangs from the notch. Hover to peek, click to open."
 
 - [ ] **Step 2: Build, open Settings → General, move the slider**: the next panel open reflects it; pick "Agent" as default: the panel opens on it when no take is live.
 
-- [ ] **Step 3: Update `macos/OpenClicky/AGENTS.md`** rows for `NotchHUD.swift`, `NotchHUDPanels.swift`, and new rows for `IslandStyle.swift`, `IslandComponents.swift`, `IslandComponentViews.swift`, in the table's style (one or two sentences each).
+- [ ] **Step 3: Update `macos/HiKlickey/AGENTS.md`** rows for `NotchHUD.swift`, `NotchHUDPanels.swift`, and new rows for `IslandStyle.swift`, `IslandComponents.swift`, `IslandComponentViews.swift`, in the table's style (one or two sentences each).
 
 - [ ] **Step 4: Run every island suite once more and commit**
 
 ```bash
-git add macos/OpenClicky/OpenClicky/Dictation/UI/SettingsGeneralPage.swift macos/OpenClicky/AGENTS.md
+git add macos/HiKlickey/HiKlickey/Dictation/UI/SettingsGeneralPage.swift macos/HiKlickey/AGENTS.md
 git commit -m "Settings: glass level and the island's default component and order"
 ```
 

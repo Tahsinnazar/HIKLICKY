@@ -5,17 +5,17 @@
 
 using System.Text;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Plugins;
-using OpenClicky.Core.Plugins.Teacher;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Plugins;
+using HiKlickey.Core.Plugins.Teacher;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Tests.Plugins;
+namespace HiKlickey.Core.Tests.Plugins;
 
 public class TeacherPluginTests
 {
@@ -386,7 +386,7 @@ public class TeacherPluginTests
         Assert.Equal("commons.wikimedia.org", url.Host);
         var query = url.Query.TrimStart('?').Split('&').Select(pair => pair.Split('=')).ToDictionary(pair => pair[0], pair => Uri.UnescapeDataString(pair[1]));
         Assert.Equal("neuron diagram filetype:bitmap|drawing", query["gsrsearch"]);
-        Assert.Contains("OpenClicky", TeacherPictureFinder.UserAgent);
+        Assert.Contains("HiKlickey", TeacherPictureFinder.UserAgent);
     }
 
     // MARK: - tools

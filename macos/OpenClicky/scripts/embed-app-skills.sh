@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Copies the repository's app-teaching skills (app-skills/<id>/SKILL.md) into the app's
 # Contents/Resources/app-skills, so an install from the dmg has them (SkillLibraryStore reads
-# them through OpenClickyConfiguration.bundledAppSkillsDirectory). Run by the OpenClicky target's
+# them through HiKlickeyConfiguration.bundledAppSkillsDirectory). Run by the HiKlickey target's
 # "Embed app skills" build phase. Only SKILL.md files go in: the folder's README stays behind.
 set -euo pipefail
 

@@ -1,6 +1,6 @@
 //
 //  IslandReplyTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The reply card: the next questions read out of a model's reply and when they are asked for,
 //  a job's steps, what an answer shows as, the card's height, and where it ranks on the island.
@@ -9,7 +9,7 @@
 import CoreGraphics
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct NextQuestionsTests {
     @Test func readsUpToThreeShortLines() {
@@ -43,7 +43,7 @@ struct NextQuestionsTests {
         #expect(NextQuestions.mayAsk(route: .anthropicDirect))
         #expect(NextQuestions.mayAsk(route: .answerProvider(.claudeCodePlan)))
         #expect(NextQuestions.mayAsk(route: .answerProvider(.gemini)))
-        #expect(!NextQuestions.mayAsk(route: .answerProvider(.openClickyAccount)))
+        #expect(!NextQuestions.mayAsk(route: .answerProvider(.HiKlickeyAccount)))
         #expect(!NextQuestions.mayAsk(route: .backend))
         #expect(!NextQuestions.mayAsk(route: .unavailable("no key")))
     }

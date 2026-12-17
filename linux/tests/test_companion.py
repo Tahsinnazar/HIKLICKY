@@ -1,7 +1,7 @@
 """The ask controller with a fake pointer and desktop: timers and background work run when the test says."""
 
-from openclicky_linux.ask import AskError, Screenshot
-from openclicky_linux.companion import THINKING_CAPTION, AskController, AskHost
+from HiKlickey_linux.ask import AskError, Screenshot
+from HiKlickey_linux.companion import THINKING_CAPTION, AskController, AskHost
 
 
 class FakePointer:
@@ -165,7 +165,7 @@ def test_when_the_caption_runs_out_the_pointer_goes_home():
 
 # MARK: step by step guidance
 
-from openclicky_linux import guided  # noqa: E402
+from HiKlickey_linux import guided  # noqa: E402
 
 
 class ScriptedModel:
@@ -326,7 +326,7 @@ def test_the_marker_is_found_however_it_is_written():
 
 
 def test_a_trailing_point_tag_before_the_marker_still_points():
-    from openclicky_linux.pointing import parse_pointing
+    from HiKlickey_linux.pointing import parse_pointing
     result = parse_pointing(guided.removing_markers("click the paperclip at the top [POINT:612,88:attach] [NEXT]"))
     assert (result.x, result.y, result.text) == (612, 88, "click the paperclip at the top")
 
@@ -347,7 +347,7 @@ def test_the_next_step_request_repeats_the_goal():
 
 
 def test_the_ask_prompt_explains_the_marker():
-    from openclicky_linux.ask import SYSTEM_PROMPT
+    from HiKlickey_linux.ask import SYSTEM_PROMPT
     assert "[NEXT]" in SYSTEM_PROMPT and guided.NEXT_STEP_REQUEST_OPENING in SYSTEM_PROMPT
 
 
@@ -388,7 +388,7 @@ def test_a_failure_or_an_empty_answer_is_not_spoken():
     desktop.answer = "[POINT:10,20:save]"
     asking.submit("where?")
     desktop.run_everything()
-    from openclicky_linux.ask import AskError
+    from HiKlickey_linux.ask import AskError
     desktop.answer = AskError("couldn't reach openrouter.")
     asking.submit("again?")
     desktop.run_everything()
@@ -468,7 +468,7 @@ def test_a_streamed_answer_flies_as_soon_as_its_tag_is_complete_and_speaks_its_f
 # MARK: the person stays in charge (ask_lane.py)
 
 def test_with_the_pause_on_the_screen_waits_and_esc_calls_it_off_before_anything_is_captured():
-    from openclicky_linux import ask_lane
+    from HiKlickey_linux import ask_lane
     desktop, pointer, asking = make()
     asking.host.pause_before_sending = lambda: True
     captured = []
@@ -498,7 +498,7 @@ def test_an_unsure_answer_never_points_and_ends_the_guide():
 
 
 def test_the_question_says_where_the_mouse_is_with_a_close_up_and_when_it_was_just_asked():
-    from openclicky_linux import ask_lane
+    from HiKlickey_linux import ask_lane
     desktop, pointer, asking = make()
     asking.host.mouse_position = lambda: (200, 100)
     cut = []
@@ -516,7 +516,7 @@ def test_the_question_says_where_the_mouse_is_with_a_close_up_and_when_it_was_ju
 
 
 def test_a_point_on_a_password_prompt_is_not_shown():
-    from openclicky_linux.ask_lane import OnScreenWindow
+    from HiKlickey_linux.ask_lane import OnScreenWindow
     desktop, pointer, asking = make()
     asking.host.prompt_windows = lambda: [OnScreenWindow("gcr-prompter", 700, 450, 300, 200)]
     desktop.answer = "[POINT:392,245:unlock] type your password here."
@@ -527,7 +527,7 @@ def test_a_point_on_a_password_prompt_is_not_shown():
 
 
 def test_a_click_well_away_from_the_point_says_so_and_asks_the_model_to_check():
-    from openclicky_linux import ask_lane
+    from HiKlickey_linux import ask_lane
     desktop, pointer, asking, timers = guided_setup([
         "[POINT:100,40:settings] open settings first. [NEXT]",
         "[POINT:100,40:settings] that was the wrong spot; settings is here. [NEXT]",
@@ -549,8 +549,8 @@ def test_a_click_well_away_from_the_point_says_so_and_asks_the_model_to_check():
 # MARK: writing in place (writing.py)
 
 def test_a_question_about_a_text_box_carries_its_words_and_offers_the_rewrite_tool():
-    from openclicky_linux import writing
-    from openclicky_linux.accessibility import FocusedField
+    from HiKlickey_linux import writing
+    from HiKlickey_linux.accessibility import FocusedField
     desktop, pointer, asking = make()
     field = FocusedField("Thunderbird", "Write: hello", True, False, "hey can u send it", None, 17)
     asking.host.read_text_context = lambda: writing.TextContext(readable=True, target=writing.target_in(field))
@@ -567,7 +567,7 @@ def test_a_question_about_a_text_box_carries_its_words_and_offers_the_rewrite_to
 
 
 def test_without_a_box_to_read_the_model_is_told_not_to_read_a_rewrite_out():
-    from openclicky_linux import writing
+    from HiKlickey_linux import writing
     desktop, pointer, asking = make()
     asking.host.read_text_context = lambda: writing.TextContext(readable=False)
     asking.submit("rephrase this", asked_out_loud=True)
@@ -581,8 +581,8 @@ def test_without_a_box_to_read_the_model_is_told_not_to_read_a_rewrite_out():
 
 
 def test_a_target_is_never_a_password_box_and_must_still_be_there():
-    from openclicky_linux import writing
-    from openclicky_linux.accessibility import FocusedField
+    from HiKlickey_linux import writing
+    from HiKlickey_linux.accessibility import FocusedField
     password = FocusedField("Firefox", None, True, True, None, None, None)
     assert writing.target_in(password) is None
     highlighted = FocusedField("gedit", None, True, False, "one two three", (4, 7), 7)

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 struct AccountSheetTests {
@@ -49,9 +49,9 @@ struct AccountSheetTests {
     }
 
     @Test func aClosedSheetIsACancellationNotAFailure() {
-        #expect(OpenClickyAuthSession.isCancellation(CancellationError()))
-        #expect(OpenClickyAuthSession.isCancellation(URLError(.cancelled)))
-        #expect(!OpenClickyAuthSession.isCancellation(URLError(.notConnectedToInternet)))
+        #expect(HiKlickeyAuthSession.isCancellation(CancellationError()))
+        #expect(HiKlickeyAuthSession.isCancellation(URLError(.cancelled)))
+        #expect(!HiKlickeyAuthSession.isCancellation(URLError(.notConnectedToInternet)))
     }
 
     @Test func theFullAccountsSentenceIsNeverEmpty() {
@@ -69,7 +69,7 @@ struct AccountSheetTests {
 
     @Test func confirmEmailAndDeviceLimitHaveSentences() {
         #expect(AccountLimitError.confirmEmail.message == "confirm your email to keep going: type the code from the email in settings, account.")
-        #expect(AccountLimitError.deviceLimit.message == "this mac already has two openclicky accounts, sign in with one of them.")
+        #expect(AccountLimitError.deviceLimit.message == "this mac already has two HiKlickey accounts, sign in with one of them.")
         #expect(AccountLimitError.from(status: 402, body: Data(#"{"error":"confirm_email"}"#.utf8)) == .confirmEmail)
     }
 }

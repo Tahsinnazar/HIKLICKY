@@ -4,11 +4,11 @@
 // messages for measuring and recording it.
 
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Plugins.DrawStage;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Plugins.DrawStage;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Tests.Plugins;
+namespace HiKlickey.Core.Tests.Plugins;
 
 public partial class DrawingAnswerTests
 {

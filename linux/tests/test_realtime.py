@@ -4,10 +4,10 @@ import json
 import threading
 import time
 
-from openclicky_linux import realtime
-from openclicky_linux.config import LinuxSettings
-from openclicky_linux.gestures import DictationGestureRecognizer, DictationPressed, HandsFreeToggleRequested
-from openclicky_linux.realtime import RealtimeClient, ScreenContext, secret_request, session_update
+from HiKlickey_linux import realtime
+from HiKlickey_linux.config import LinuxSettings
+from HiKlickey_linux.gestures import DictationGestureRecognizer, DictationPressed, HandsFreeToggleRequested
+from HiKlickey_linux.realtime import RealtimeClient, ScreenContext, secret_request, session_update
 
 
 class FakeSocket:
@@ -21,7 +21,7 @@ class FakeSocket:
         self.sent.append(json.loads(text))
 
     def receive(self):
-        from openclicky_linux.websocket import Message
+        from HiKlickey_linux.websocket import Message
         with self.ready:
             self.ready.wait_for(lambda: self.inbox or self.closed, timeout=0.5)
             if not self.inbox:

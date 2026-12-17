@@ -1,10 +1,10 @@
 # The drawing stage
 
-Ask "how does this work?" about a rocket, a 3D printer, a heart, and OpenClicky answers by **drawing on your
+Ask "how does this work?" about a rocket, a 3D printer, a heart, and HiKlickey answers by **drawing on your
 screen while it talks**: a hand-drawn diagram that appears stroke by stroke, or a turning 3D model built part
 by part, each beat in step with the sentence being spoken.
 
-This folder is the stage itself, shared by every OpenClicky app: the page (`index.html`, `stage.js`,
+This folder is the stage itself, shared by every HiKlickey app: the page (`index.html`, `stage.js`,
 `stage.css`, with the pen's arithmetic in `stage-pen.js` and its sound in `stage-sound.js`), the sandboxed worker that runs the model's program (`stage-worker.js`), the 3D figure engine
 (`figure3d.js`, on three.js r172 in `vendor/three`, MIT, see its LICENSE), the sample programs
 (`samples/`) and the prompts that teach a model the drawing language (`prompt/`). An app loads the page in a
@@ -12,9 +12,9 @@ web view, feeds it the model's reply as it streams, speaks each `say()` line, an
 line starts and ends. The drawing language and the messages below are the contract between the apps and the
 page: nothing here may change in a way one app would not understand.
 
-Written by darkworks for OpenClicky's Windows app (PR #39), MIT, from scratch: no HeyClicky code, prompts or
+Written by darkworks for HiKlickey's Windows app (PR #39), MIT, from scratch: no HeyClicky code, prompts or
 assets are used. The Mac app loads this folder from its bundle (`Contents/Resources/draw-stage`); the
-Windows app keeps its own copy under `windows/src/OpenClicky.Windows/Assets/DrawStage` until it moves here.
+Windows app keeps its own copy under `windows/src/HiKlickey.Windows/Assets/DrawStage` until it moves here.
 
 ## How it works
 
@@ -365,4 +365,4 @@ outline of a stroke, the sound's curves), and `tests/stage-page.test.mjs` runs `
 on a stand-in page and a clock turned by hand (`tests/page-harness.mjs`), checking what the page schedules:
 that a sample draws to the end, strokes overlap, a line's marks end with it, the cursor's flights, Reduce
 Motion, and when sound is and is not scheduled. Nothing there renders or plays anything: how it looks and
-sounds is checked on a screen (`--openclicky-drawstage-smoke --sound` on the Mac).
+sounds is checked on a screen (`--HiKlickey-drawstage-smoke --sound` on the Mac).

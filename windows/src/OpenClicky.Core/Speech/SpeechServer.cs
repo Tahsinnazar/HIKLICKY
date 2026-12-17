@@ -6,10 +6,10 @@
 
 using System.Text;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 /// <summary>shell.json's speech server: its address (without /v1), an optional key, and the models that hear and speak
 /// (null: that half is off), with the voice the speaking model uses (null: the server's own default).</summary>
@@ -18,7 +18,7 @@ public sealed record SpeechServerSettings(string BaseUrl, string? Key, string? H
 public static class SpeechServer
 {
     /// <summary>The server in <paramref name="settings"/>; null when no address is set, or it isn't an http(s) one.</summary>
-    public static SpeechServerSettings? From(OpenClickyShellSettings settings)
+    public static SpeechServerSettings? From(HiKlickeyShellSettings settings)
     {
         if (ProviderCredentials.BaseUrl(settings.SpeechServerUrl) is not { } baseUrl) return null;
         static string? Trimmed(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
@@ -27,10 +27,10 @@ public static class SpeechServer
     }
 
     /// <summary>Whether a speech server is set up to hear (an address and a hearing model).</summary>
-    public static bool Hears(OpenClickyShellSettings settings) => From(settings)?.HearingModel is not null;
+    public static bool Hears(HiKlickeyShellSettings settings) => From(settings)?.HearingModel is not null;
 
     /// <summary>Whether a speech server is set up to speak (an address and a voice model).</summary>
-    public static bool Speaks(OpenClickyShellSettings settings) => From(settings)?.VoiceModel is not null;
+    public static bool Speaks(HiKlickeyShellSettings settings) => From(settings)?.VoiceModel is not null;
 
     /// <summary>The ways to set one up, for a row or the island that needs one.</summary>
     public const string NeedsServerSentence = "needs a speech server: settings → clicky → your models";
@@ -64,7 +64,7 @@ public static class SpeechServer
     public static HttpRequestMessage TranscriptionRequest(SpeechServerSettings server, string model, byte[] wav, string? language, string? prompt,
                                                           string? boundary = null)
     {
-        boundary ??= $"openclicky-{Guid.NewGuid():N}";
+        boundary ??= $"HiKlickey-{Guid.NewGuid():N}";
         var request = new HttpRequestMessage(HttpMethod.Post, $"{server.BaseUrl}/v1/audio/transcriptions");
         Authorize(request, server);
         using var body = new MemoryStream();
@@ -237,11 +237,11 @@ public static class SpeechServer
 
 /// <summary>Push-to-talk (and dictation, when picked there) heard by the person's speech server: the take is buffered and
 /// sent as one WAV on release, the same session as upload transcription.</summary>
-public sealed class SpeechServerTranscriptionProvider(Func<string?>? language = null, Func<OpenClickyShellSettings>? settings = null,
+public sealed class SpeechServerTranscriptionProvider(Func<string?>? language = null, Func<HiKlickeyShellSettings>? settings = null,
                                                        HttpClient? client = null) : IBuddyTranscriptionProvider
 {
     private readonly Func<string?> language = language ?? (() => ReplyLanguage.CurrentCode);
-    private readonly Func<OpenClickyShellSettings> settings = settings ?? (() => OpenClickyConfiguration.Settings);
+    private readonly Func<HiKlickeyShellSettings> settings = settings ?? (() => HiKlickeyConfiguration.Settings);
 
     public string DisplayName => "your speech server";
     public bool RequiresSpeechRecognitionPermission => false;

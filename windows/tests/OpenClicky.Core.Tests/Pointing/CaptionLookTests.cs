@@ -1,8 +1,8 @@
 // The caption's look (Pointing/CaptionLook): its colours and glows by stored name, the classic bubble for anything unknown.
 
-using OpenClicky.Core.Pointing;
+using HiKlickey.Core.Pointing;
 
-namespace OpenClicky.Core.Tests.Pointing;
+namespace HiKlickey.Core.Tests.Pointing;
 
 public class CaptionLookTests
 {

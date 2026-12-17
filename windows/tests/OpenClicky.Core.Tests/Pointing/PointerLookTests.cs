@@ -1,8 +1,8 @@
 // The pointer's look: stored colour names and hexes, and the shapes.
 
-using OpenClicky.Core.Pointing;
+using HiKlickey.Core.Pointing;
 
-namespace OpenClicky.Core.Tests.Pointing;
+namespace HiKlickey.Core.Tests.Pointing;
 
 public class PointerLookTests
 {

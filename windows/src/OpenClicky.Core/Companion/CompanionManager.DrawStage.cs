@@ -1,6 +1,6 @@
 //
 //  CompanionManager.DrawStage.cs
-//  OpenClicky (Windows; no Swift twin yet)
+//  HiKlickey (Windows; no Swift twin yet)
 //
 //  Answering by drawing (Core/Plugins/DrawStage): a question a picture answers is sent to the
 //  answer model, whichever source answers, with the drawing language as its system prompt, and
@@ -15,13 +15,13 @@
 //
 
 using System.Collections.Concurrent;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Plugins.DrawStage;
-using OpenClicky.Core.Plugins.Teacher;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Plugins.DrawStage;
+using HiKlickey.Core.Plugins.Teacher;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Companion;
+namespace HiKlickey.Core.Companion;
 
 public sealed partial class CompanionManager
 {
@@ -163,7 +163,7 @@ public sealed partial class CompanionManager
         activeAnswerSpeaker = null;
         activeAnswerPlayback = answerCancellation;
         var startedAt = DateTimeOffset.UtcNow;
-        var settings = OpenClickyConfiguration.Settings;
+        var settings = HiKlickeyConfiguration.Settings;
         var writer = DrawStageLesson.WriterFor(settings, claudeAPI);
         var detail = DrawStageLesson.DetailFrom(settings.DrawingDetail);
         try

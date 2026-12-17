@@ -11,15 +11,15 @@ set -euo pipefail
 
 TAG="${1:?usage: update-release-page.sh <tag> [--windows-signed]}"
 shift
-REPO="${GITHUB_REPOSITORY:-prasanthsasikumar/openclicky}"
+REPO="${GITHUB_REPOSITORY:-prasanthsasikumar/HiKlickey}"
 VERSION="${TAG#v}"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 ASSETS="$(gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].name')"
 PLATFORMS=()
-grep -qx "OpenClicky-$VERSION.dmg" <<<"$ASSETS" && PLATFORMS+=(mac)
-grep -q '^OpenClicky\.Windows-.*Setup\.exe$' <<<"$ASSETS" && PLATFORMS+=(windows)
-grep -q '^openclicky_linux-.*\.whl$' <<<"$ASSETS" && PLATFORMS+=(linux)
+grep -qx "HiKlickey-$VERSION.dmg" <<<"$ASSETS" && PLATFORMS+=(mac)
+grep -q '^HiKlickey\.Windows-.*Setup\.exe$' <<<"$ASSETS" && PLATFORMS+=(windows)
+grep -q '^HiKlickey_linux-.*\.whl$' <<<"$ASSETS" && PLATFORMS+=(linux)
 if [[ ${#PLATFORMS[@]} -eq 0 ]]; then
   echo "no platform files attached to $TAG yet; leaving its page alone" >&2
   exit 0

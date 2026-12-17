@@ -9,7 +9,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("prepareGrantBody", () => {
   const msgs = [{ role: "user", content: "hi" }];
-  it("caps max_tokens at 1,024, and at 8,192 for a drawing (the X-OpenClicky-Purpose header)", () => {
+  it("caps max_tokens at 1,024, and at 8,192 for a drawing (the X-HiKlickey-Purpose header)", () => {
     const capped = (max_tokens: number, purposeHeader?: string) =>
       (prepareGrantBody({ max_tokens, messages: msgs }, "claude-sonnet-5-5", outputTokenCap(purposeHeader)) as Record<string, unknown>).max_tokens;
     expect(capped(8192)).toBe(1024);

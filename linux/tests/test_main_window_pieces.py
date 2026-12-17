@@ -3,9 +3,9 @@ accounts, the automatic model download, the farewell, the agent's card."""
 
 import json
 
-from openclicky_linux import accounts, auto_download, offline
-from openclicky_linux.config import load_settings, save_settings
-from openclicky_linux.space import SEEDED_STYLES, load_space, save_styles
+from HiKlickey_linux import accounts, auto_download, offline
+from HiKlickey_linux.config import load_settings, save_settings
+from HiKlickey_linux.space import SEEDED_STYLES, load_space, save_styles
 
 
 def test_styles_are_saved_as_the_mac_writes_them_keeping_its_taglines(tmp_path):
@@ -46,7 +46,7 @@ def test_a_guest_starts_from_the_device_alone(monkeypatch, tmp_path):
 
 
 def test_models_download_on_their_own_only_when_wanted_unmetered_and_with_room(monkeypatch, tmp_path):
-    monkeypatch.setenv("OPENCLICKY_HOME", str(tmp_path))
+    monkeypatch.setenv("HiKlickey_HOME", str(tmp_path))
     monkeypatch.setattr(offline, "is_installed", lambda asset: False)
     monkeypatch.setattr(offline, "is_engine_available", lambda: True)
     monkeypatch.setattr(offline, "models_directory", lambda: tmp_path / "models")
@@ -60,11 +60,11 @@ def test_models_download_on_their_own_only_when_wanted_unmetered_and_with_room(m
 
 
 def test_the_farewell_says_how_to_come_back_and_the_card_says_how_it_went():
-    from openclicky_linux.agent import AgentRunResult
-    from openclicky_linux.farewell import FAREWELLS, farewell
-    assert farewell() in FAREWELLS and all("openclicky" in line for line in FAREWELLS)
+    from HiKlickey_linux.agent import AgentRunResult
+    from HiKlickey_linux.farewell import FAREWELLS, farewell
+    assert farewell() in FAREWELLS and all("HiKlickey" in line for line in FAREWELLS)
     import gi
     gi.require_version("Gtk", "3.0")
-    from openclicky_linux.result_card import card_title
+    from HiKlickey_linux.result_card import card_title
     assert card_title(AgentRunResult(status="completed")) == "the agent finished"
     assert card_title(AgentRunResult(status="failed", error_message="codex is not signed in")) == "the agent stopped: codex is not signed in"

@@ -1,6 +1,6 @@
 //
 //  DesignSystem.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The shared tokens the companion UI draws with: the overlay pointer and agent card colours, the
 //  notch island's always-dark palette and sizes, the pointer cursor every button shows, and
@@ -31,7 +31,7 @@ enum DS {
         /// The cursor/bubble color used in OverlayWindow.
         /// Kept distinct from the accent since it serves a different purpose
         /// (screen overlay vs in-app UI).
-        // OpenClicky: the buddy is red-orange like the current HeyClicky cursor (upstream was blue #3380FF).
+        // HiKlickey: the buddy is red-orange like the current HeyClicky cursor (upstream was blue #3380FF).
         static let overlayCursorColor = Color(hex: "#F0452B")
     }
 

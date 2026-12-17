@@ -1,6 +1,6 @@
 //
 //  ParakeetEngine.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  NVIDIA's Parakeet TDT 0.6B v3 (int8) through sherpa-onnx's offline recogniser. Only ever used
 //  inside Parakeet's helper process (ParakeetHelper below): the loaded model takes several hundred
@@ -117,7 +117,7 @@ nonisolated final class ParakeetEngine {
 
 /// Parakeet's helper process (SherpaHelperProcess.swift).
 nonisolated enum ParakeetHelper {
-    static let flag = "--openclicky-parakeet-helper"
+    static let flag = "--HiKlickey-parakeet-helper"
 
     static func run() -> Never {
         let engine = ParakeetEngine()

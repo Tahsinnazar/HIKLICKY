@@ -1,24 +1,24 @@
 //
 //  CompanionManager.AskLane.cs
-//  OpenClicky (Windows port of CompanionManager.swift: the AI response pipeline)
+//  HiKlickey (Windows port of CompanionManager.swift: the AI response pipeline)
 //
 //  Captures the screens, sends them with the question to Claude (or the answer source the router
 //  picks), speaks the answer while it is still being written, moves the pointer when the voice
 //  starts, runs the quick actions and write_in_place, and waits for a guided step to be done.
 //
 
-using OpenClicky.Core.Localization;
-using OpenClicky.Core.Actions;
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Plugins.DrawStage;
-using OpenClicky.Core.Plugins.Teacher;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Localization;
+using HiKlickey.Core.Actions;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Plugins.DrawStage;
+using HiKlickey.Core.Plugins.Teacher;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Companion;
+namespace HiKlickey.Core.Companion;
 
 public sealed partial class CompanionManager
 {
@@ -67,7 +67,11 @@ public sealed partial class CompanionManager
         currentResponseCancellation?.Cancel();
         IsAskInFlight = false;
         SetAskIslandStatus(null);
-        if (includingAgentWork) openClickyAgentClient.Cancel();
+        if (includingAgentWork)
+        {
+            HiKlickeyAgentClient.Cancel();
+            CancelTeamRuntimeWait();
+        }
         answerVoicePlayer.StopPlayback();
         StopSystemVoice();
     }
@@ -105,7 +109,7 @@ public sealed partial class CompanionManager
             return;
         }
         InterruptCurrentAnswer(includingAgentWork: false);
-        // Anything the person asks starts afresh; only OpenClicky's own "what's next?" continues a guide.
+        // Anything the person asks starts afresh; only HiKlickey's own "what's next?" continues a guide.
         if (!isGuidedStepContinuation)
         {
             guidedStepsGivenSoFar = 0;
@@ -170,7 +174,7 @@ public sealed partial class CompanionManager
         // Nothing can answer yet (no key, no plan, no account): start the free guest the welcome
         // tour would have made, so the question is answered instead of refused. Before the capture,
         // which sends fewer screens on an account.
-        await OpenClickyAuthSession.Shared.StartGuestIfNothingCanAnswerAsync();
+        await HiKlickeyAuthSession.Shared.StartGuestIfNothingCanAnswerAsync();
         cancellationToken.ThrowIfCancellationRequested();
 
         // Captured after the pause, so what is sent is what is on screen now.
@@ -202,20 +206,20 @@ public sealed partial class CompanionManager
         }
 
         // Two-tier routing: the gate decides whether this is a quick question (the ask lane below) or
-        // real work (the agent lane). The agent lane needs the openclicky tool; without it the quick
+        // real work (the agent lane). The agent lane needs the HiKlickey tool; without it the quick
         // actions are offered to whoever answers instead.
-        var agentLaneRuns = IsAgentModeEnabled && OpenClickyConfiguration.IsConfigured
-            && AccountCapabilities.Current().UsesAgent && openClickyAgentClient.IsToolInstalled;
+        var agentLaneRuns = IsAgentModeEnabled && HiKlickeyConfiguration.IsConfigured
+            && AccountCapabilities.Current().UsesAgent && HiKlickeyAgentClient.IsToolInstalled;
         if (agentLaneRuns)
         {
             AgentActivityText = "deciding…";
             DrawStageController.Shared.ClearIfShowing("a question for the agent");
-            var lane = await openClickyAgentClient.ClassifyLaneAsync(transcript, cancellationToken);
+            var lane = await HiKlickeyAgentClient.ClassifyLaneAsync(transcript, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             AppLog.Write($"agent: gate says {lane}");
             if (lane == "agent")
             {
-                await RunOpenClickyAgentLaneAsync(transcript, screenCaptures, cancellationToken);
+                await RunHiKlickeyAgentLaneAsync(transcript, screenCaptures, cancellationToken);
                 return;
             }
             AgentActivityText = null;
@@ -492,11 +496,11 @@ public sealed partial class CompanionManager
         }
         else if (error is BackendSignInException signInError)
         {
-            SpeakWithSystemVoice(OpenClickyAuthSession.SpokenSentence(signInError.Error));
+            SpeakWithSystemVoice(HiKlickeyAuthSession.SpokenSentence(signInError.Error));
         }
         else if (AskLaneFailures.RefusedQuestion(error) is { Status: 401 } refusal)
         {
-            SpeakWithSystemVoice(await OpenClickyAuthSession.Shared.SentenceAfterBackendRejectionAsync(refusal.Body));
+            SpeakWithSystemVoice(await HiKlickeyAuthSession.Shared.SentenceAfterBackendRejectionAsync(refusal.Body));
         }
         else if (IsAccountNotice(error))
         {
@@ -660,7 +664,7 @@ public sealed partial class CompanionManager
 
     /// <summary>Spoken when the agent lane fails (the synthesizer every new question stops).</summary>
     private void SpeakCreditsErrorFallback() =>
-        SpeakWithSystemVoice("something went wrong talking to the openclicky backend. check the backend and your token in the settings file.");
+        SpeakWithSystemVoice("something went wrong talking to the HiKlickey backend. check the backend and your token in the settings file.");
 
     // MARK: - Guided steps
 

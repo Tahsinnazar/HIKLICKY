@@ -1,6 +1,6 @@
 """The app's own state that is not a setting the Mac shares (the Mac keeps it in UserDefaults, Windows
 in preferences.json): whether the first-run setup and the tour are done, and the like. One JSON
-object at `$XDG_CONFIG_HOME/openclicky/preferences.json`, written atomically; unreadable is empty.
+object at `$XDG_CONFIG_HOME/HiKlickey/preferences.json`, written atomically; unreadable is empty.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ TOUR_DONE = "tourDone"
 
 def preferences_path() -> Path:
     base = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
-    return Path(base) / "openclicky" / "preferences.json"
+    return Path(base) / "HiKlickey" / "preferences.json"
 
 
 def load() -> dict[str, Any]:

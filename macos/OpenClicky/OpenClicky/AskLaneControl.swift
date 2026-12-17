@@ -1,6 +1,6 @@
 //
 //  AskLaneControl.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The person stays in charge of the ask lane. Esc stops it at any time: a press still listening,
 //  a question on its way, an answer being said, or a guide waiting for a click. A dictation take

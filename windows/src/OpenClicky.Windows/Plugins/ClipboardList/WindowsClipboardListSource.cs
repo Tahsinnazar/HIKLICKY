@@ -1,6 +1,6 @@
 //
 //  WindowsClipboardListSource.cs
-//  OpenClicky (Windows port of Plugins/Clipboard/ClipboardStore.swift's ClipboardPasteboard)
+//  HiKlickey (Windows port of Plugins/Clipboard/ClipboardStore.swift's ClipboardPasteboard)
 //
 //  Turns what is on the clipboard into a row of the Clipboard plugin, and puts one back. The
 //  sequence number and the password managers' "do not record" markers come from the raw Win32
@@ -11,10 +11,10 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Media.Imaging;
-using OpenClicky.Core.Plugins.ClipboardList;
-using OpenClicky.Windows.Platform;
+using HiKlickey.Core.Plugins.ClipboardList;
+using HiKlickey.Windows.Platform;
 
-namespace OpenClicky.Windows.Plugins.ClipboardList;
+namespace HiKlickey.Windows.Plugins.ClipboardList;
 
 internal sealed class WindowsClipboardListSource : IClipboardListSource
 {

@@ -1,10 +1,10 @@
 // Port of ScreenTextLocatorTests.swift. Not ported: recognizesSmallButtonCaptionInARenderedScreenshot — it renders a
 // caption with AppKit and runs Vision OCR; the Windows recogniser (Windows.Media.Ocr) is OS code in
-// OpenClicky.Windows and is not reachable from Core tests.
+// HiKlickey.Windows and is not reachable from Core tests.
 
-using OpenClicky.Core.Pointing;
+using HiKlickey.Core.Pointing;
 
-namespace OpenClicky.Core.Tests.Pointing;
+namespace HiKlickey.Core.Tests.Pointing;
 
 public class ScreenTextLocatorTests
 {

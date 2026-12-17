@@ -5,15 +5,15 @@
 
 using System.Windows;
 using System.Windows.Controls;
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Plugins.DrawStage;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Settings;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Plugins.DrawStage;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Settings;
 using WpfUi = Wpf.Ui.Controls;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Windows.AppWindow;
+namespace HiKlickey.Windows.AppWindow;
 
 internal sealed partial class SettingsRowFactory
 {
@@ -67,7 +67,7 @@ internal sealed partial class SettingsRowFactory
 
     private UIElement SelfHostedContent(AnswerSource source, SettingsItem item, string query, Action redraw)
     {
-        var shell = OpenClickyConfiguration.Settings;
+        var shell = HiKlickeyConfiguration.Settings;
         var savedUrl = ProviderCredentials.BaseUrl(SavedUrl(shell, source));
         var model = shell.AnswerModels is { } models && models.TryGetValue(source.Id(), out var picked) ? picked : null;
         var isConnecting = selfHosted.Connecting.Contains(source);
@@ -104,7 +104,7 @@ internal sealed partial class SettingsRowFactory
             {
                 var served = await LocalModels.ListAsync(baseUrl, key);
                 selfHosted.Models[source] = served;
-                OpenClickyConfiguration.Update(saved =>
+                HiKlickeyConfiguration.Update(saved =>
                 {
                     SetSavedUrl(saved, source, baseUrl);
                     if (source == AnswerSource.CustomOpenAI) saved.CustomOpenAIKey = string.IsNullOrEmpty(key) ? null : key;
@@ -150,7 +150,7 @@ internal sealed partial class SettingsRowFactory
             var options = known.Select(name => (name, LocalModels.LooksLikeItSeesImages(name) ? L.F("{0} (sees images)", name) : name)).ToList();
             modelPicker = Ui.Picker(options, model is not null && known.Contains(model) ? model : known[0], choice =>
             {
-                OpenClickyConfiguration.Update(saved =>
+                HiKlickeyConfiguration.Update(saved =>
                 {
                     saved.AnswerModels ??= [];
                     saved.AnswerModels[source.Id()] = choice;
@@ -161,7 +161,7 @@ internal sealed partial class SettingsRowFactory
         }
         var offButton = savedUrl is null ? null : Ui.Button(L.T("Turn off"), () =>
         {
-            OpenClickyConfiguration.Update(saved => SetSavedUrl(saved, source, null));
+            HiKlickeyConfiguration.Update(saved => SetSavedUrl(saved, source, null));
             ShellSettingsRevision.NoteChanged();
             selfHosted.Models.Remove(source);
             selfHosted.Status.Remove(source);
@@ -170,7 +170,7 @@ internal sealed partial class SettingsRowFactory
         return Ui.Row(item.Title, detail, query, Ui.HStack(8, urlField, keyField, modelPicker, connectButton, offButton));
     }
 
-    private static string? SavedUrl(OpenClickyShellSettings shell, AnswerSource source) => source switch
+    private static string? SavedUrl(HiKlickeyShellSettings shell, AnswerSource source) => source switch
     {
         AnswerSource.Ollama => shell.OllamaUrl,
         AnswerSource.LMStudio => shell.LMStudioUrl,
@@ -178,7 +178,7 @@ internal sealed partial class SettingsRowFactory
         _ => null,
     };
 
-    private static void SetSavedUrl(OpenClickyShellSettings shell, AnswerSource source, string? url)
+    private static void SetSavedUrl(HiKlickeyShellSettings shell, AnswerSource source, string? url)
     {
         switch (source)
         {
@@ -193,7 +193,7 @@ internal sealed partial class SettingsRowFactory
     /// <summary>Who writes drawings: the same source as answers, or any one set up, and a model of its own (blank: its usual one).</summary>
     private static Grid DrawingSourceRow(SettingsItem item, string query)
     {
-        var shell = OpenClickyConfiguration.Settings;
+        var shell = HiKlickeyConfiguration.Settings;
         var available = ProviderCredentials.Current().AnswerSourcesInOrder;
         var picked = AnswerSources.FromRawValue(shell.DrawingSource);
         var options = new List<(string Id, string Title)> { ("same", L.T("Same as answers")) };
@@ -201,7 +201,7 @@ internal sealed partial class SettingsRowFactory
         if (picked is { } stale && !available.Contains(stale)) options.Add((stale.Id(), L.F("{0} (not set up)", stale.DisplayName())));
         var picker = Ui.Picker(options, picked?.Id() ?? "same", choice =>
         {
-            OpenClickyConfiguration.Update(saved => saved.DrawingSource = choice == "same" ? null : choice);
+            HiKlickeyConfiguration.Update(saved => saved.DrawingSource = choice == "same" ? null : choice);
             ShellSettingsRevision.NoteChanged();
         }, 200);
         var modelField = new WpfUi.TextBox
@@ -212,8 +212,8 @@ internal sealed partial class SettingsRowFactory
         void SaveModel()
         {
             var typed = modelField.Text.Trim();
-            if (typed == (OpenClickyConfiguration.Settings.DrawingModel ?? "")) return;
-            OpenClickyConfiguration.Update(saved => saved.DrawingModel = typed.Length == 0 ? null : typed);
+            if (typed == (HiKlickeyConfiguration.Settings.DrawingModel ?? "")) return;
+            HiKlickeyConfiguration.Update(saved => saved.DrawingModel = typed.Length == 0 ? null : typed);
             ShellSettingsRevision.NoteChanged();
         }
         modelField.LostFocus += (_, _) => SaveModel();
@@ -224,13 +224,13 @@ internal sealed partial class SettingsRowFactory
     /// <summary>How detailed drawings are: simple, detailed or very detailed (DrawStageLesson.DetailFrom).</summary>
     private static Grid DrawingDetailRow(SettingsItem item, string query)
     {
-        var current = DrawStageLesson.DetailFrom(OpenClickyConfiguration.Settings.DrawingDetail);
+        var current = DrawStageLesson.DetailFrom(HiKlickeyConfiguration.Settings.DrawingDetail);
         var picker = Ui.Picker(
             [(DrawingDetail.Simple, L.T("Simple")), (DrawingDetail.Detailed, L.T("Detailed")), (DrawingDetail.VeryDetailed, L.T("Very detailed"))],
             current,
             choice =>
             {
-                OpenClickyConfiguration.Update(saved => saved.DrawingDetail = choice == DrawingDetail.Detailed ? null : DrawStageLesson.RawValue(choice));
+                HiKlickeyConfiguration.Update(saved => saved.DrawingDetail = choice == DrawingDetail.Detailed ? null : DrawStageLesson.RawValue(choice));
                 ShellSettingsRevision.NoteChanged();
             },
             200);
@@ -240,13 +240,13 @@ internal sealed partial class SettingsRowFactory
     /// <summary>A quiz after a drawing: off, a Quiz me button on it, or always (DrawStageLesson.QuizFrom).</summary>
     private static Grid DrawingQuizRow(SettingsItem item, string query)
     {
-        var current = DrawStageLesson.QuizFrom(OpenClickyConfiguration.Settings.DrawingQuiz);
+        var current = DrawStageLesson.QuizFrom(HiKlickeyConfiguration.Settings.DrawingQuiz);
         var picker = Ui.Picker(
             [(DrawingQuiz.Off, "Off"), (DrawingQuiz.Offer, "Offer (a Quiz me button)"), (DrawingQuiz.Always, "Always")],
             current,
             choice =>
             {
-                OpenClickyConfiguration.Update(saved => saved.DrawingQuiz = choice == DrawingQuiz.Offer ? null : DrawStageLesson.RawValue(choice));
+                HiKlickeyConfiguration.Update(saved => saved.DrawingQuiz = choice == DrawingQuiz.Offer ? null : DrawStageLesson.RawValue(choice));
                 ShellSettingsRevision.NoteChanged();
             },
             220);
@@ -257,7 +257,7 @@ internal sealed partial class SettingsRowFactory
     /// (its name in a box beside the picker).</summary>
     private static Grid ScriptFontRow(SettingsItem item, string query)
     {
-        var saved = OpenClickyConfiguration.Settings.DrawingScriptFont?.Trim();
+        var saved = HiKlickeyConfiguration.Settings.DrawingScriptFont?.Trim();
         var choice = saved switch { null or "" => "noto", "system" => "system", _ => "installed" };
         var nameField = new WpfUi.TextBox
         {
@@ -268,8 +268,8 @@ internal sealed partial class SettingsRowFactory
         void SaveName()
         {
             var typed = nameField.Text.Trim();
-            if (typed.Length == 0 || typed == OpenClickyConfiguration.Settings.DrawingScriptFont) return;
-            OpenClickyConfiguration.Update(shell => shell.DrawingScriptFont = typed);
+            if (typed.Length == 0 || typed == HiKlickeyConfiguration.Settings.DrawingScriptFont) return;
+            HiKlickeyConfiguration.Update(shell => shell.DrawingScriptFont = typed);
             ShellSettingsRevision.NoteChanged();
         }
         nameField.LostFocus += (_, _) => SaveName();
@@ -278,7 +278,7 @@ internal sealed partial class SettingsRowFactory
         {
             nameField.Visibility = picked == "installed" ? Visibility.Visible : Visibility.Collapsed;
             if (picked == "installed") { nameField.Focus(); return; }
-            OpenClickyConfiguration.Update(shell => shell.DrawingScriptFont = picked == "system" ? "system" : null);
+            HiKlickeyConfiguration.Update(shell => shell.DrawingScriptFont = picked == "system" ? "system" : null);
             ShellSettingsRevision.NoteChanged();
         }, 200);
         return Ui.Row(item.Title, item.Detail, query, Ui.HStack(8, picker, nameField));
@@ -288,10 +288,10 @@ internal sealed partial class SettingsRowFactory
     private static Grid MarkerShortcutRow(SettingsItem item, string query)
     {
         var picker = Ui.Picker(MarkerShortcuts.Choices.Select(each => (each.Shortcut, each.Title)),
-            MarkerShortcuts.From(OpenClickyConfiguration.Settings.MarkerShortcut),
+            MarkerShortcuts.From(HiKlickeyConfiguration.Settings.MarkerShortcut),
             choice =>
             {
-                OpenClickyConfiguration.Update(saved => saved.MarkerShortcut = MarkerShortcuts.RawValue(choice));
+                HiKlickeyConfiguration.Update(saved => saved.MarkerShortcut = MarkerShortcuts.RawValue(choice));
                 ShellSettingsRevision.NoteChanged();
             },
             200);
@@ -305,12 +305,12 @@ internal sealed partial class SettingsRowFactory
     /// graphics card suits.</summary>
     private static UIElement PieceMakerRow(SettingsItem item, string query)
     {
-        var shell = OpenClickyConfiguration.Settings;
+        var shell = HiKlickeyConfiguration.Settings;
         var kind = PieceMakers.KindFrom(shell.PieceMaker);
         var choice = PieceMakers.Choices.First(each => each.Kind == kind);
         var picker = Ui.Picker(PieceMakers.Choices.Select(each => (each.Kind, each.Title)), kind, picked =>
         {
-            OpenClickyConfiguration.Update(saved =>
+            HiKlickeyConfiguration.Update(saved =>
             {
                 saved.PieceMaker = picked == PieceMakerKind.DrawingModel ? null : PieceMakers.RawValue(picked);
                 // Each maker has its own address and model: a new one starts from its own defaults.
@@ -332,8 +332,8 @@ internal sealed partial class SettingsRowFactory
             void SaveUrl()
             {
                 var typed = urlField.Text.Trim();
-                if (typed == (OpenClickyConfiguration.Settings.PieceMakerUrl ?? "")) return;
-                OpenClickyConfiguration.Update(saved => saved.PieceMakerUrl = typed.Length == 0 ? null : typed);
+                if (typed == (HiKlickeyConfiguration.Settings.PieceMakerUrl ?? "")) return;
+                HiKlickeyConfiguration.Update(saved => saved.PieceMakerUrl = typed.Length == 0 ? null : typed);
                 ShellSettingsRevision.NoteChanged();
             }
             urlField.LostFocus += (_, _) => SaveUrl();
@@ -350,8 +350,8 @@ internal sealed partial class SettingsRowFactory
                 void SaveModel()
                 {
                     var typed = modelField.Text.Trim();
-                    if (typed == (OpenClickyConfiguration.Settings.PieceMakerModel ?? "")) return;
-                    OpenClickyConfiguration.Update(saved => saved.PieceMakerModel = typed.Length == 0 ? null : typed);
+                    if (typed == (HiKlickeyConfiguration.Settings.PieceMakerModel ?? "")) return;
+                    HiKlickeyConfiguration.Update(saved => saved.PieceMakerModel = typed.Length == 0 ? null : typed);
                     ShellSettingsRevision.NoteChanged();
                 }
                 modelField.LostFocus += (_, _) => SaveModel();
@@ -383,7 +383,7 @@ internal sealed partial class SettingsRowFactory
     {
         var box = new WpfUi.TextBox
         {
-            Text = OpenClickyConfiguration.Settings.DrawingInstructions ?? "",
+            Text = HiKlickeyConfiguration.Settings.DrawingInstructions ?? "",
             PlaceholderText = L.T("e.g. Use bright colours. Show what's inside with a cutaway. Explain for a 9-year-old."),
             AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 76, MaxHeight = 160,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto, MaxLength = DrawStageLesson.LongestInstructions,
@@ -393,8 +393,8 @@ internal sealed partial class SettingsRowFactory
         box.LostFocus += (_, _) =>
         {
             var typed = box.Text.Trim();
-            if (typed == (OpenClickyConfiguration.Settings.DrawingInstructions ?? "")) return;
-            OpenClickyConfiguration.Update(saved => saved.DrawingInstructions = typed.Length == 0 ? null : typed);
+            if (typed == (HiKlickeyConfiguration.Settings.DrawingInstructions ?? "")) return;
+            HiKlickeyConfiguration.Update(saved => saved.DrawingInstructions = typed.Length == 0 ? null : typed);
             ShellSettingsRevision.NoteChanged();
         };
         var stack = new StackPanel();

@@ -1,6 +1,6 @@
 //
 //  AskPointerContextTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  "What is this?" with the mouse on something: where the pointer is in the screenshot the model
 //  sees, the close-up around it, and the second ask of the same question in a row.
@@ -8,7 +8,7 @@
 
 import AppKit
 import Foundation
-@testable import OpenClicky
+@testable import HiKlickey
 import Testing
 
 @MainActor

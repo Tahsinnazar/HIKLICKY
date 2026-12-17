@@ -18,8 +18,8 @@ import { spawnTarget } from "./winSpawn.js";
 
 const program = new Command();
 program
-  .name("openclicky")
-  .description("OpenClicky headless agent: run tasks through Codex via the OpenClicky backend, or ask quick questions.")
+  .name("HiKlickey")
+  .description("HiKlickey headless agent: run tasks through Codex via the HiKlickey backend, or ask quick questions.")
   .version(readVersion());
 
 /**
@@ -63,8 +63,8 @@ const propagate = (e: unknown): never => {
 
 const withCommonOptions = (cmd: Command) =>
   cmd
-    .option("--backend-url <url>", "OpenClicky backend URL (env BACKEND_URL; default https://api.openclicky.org, the hosted backend — point it at http://localhost:8787 to use your own)")
-    .option("--token <token>", "Supabase JWT or session token (env OPENCLICKY_TOKEN)")
+    .option("--backend-url <url>", "HiKlickey backend URL (env BACKEND_URL; default https://api.HiKlickey.org, the hosted backend — point it at http://localhost:8787 to use your own)")
+    .option("--token <token>", "Supabase JWT or session token (env HiKlickey_TOKEN)")
     .option("--image <path>", "attach a local screenshot/image")
     .option("--screenshot", "capture the screen now (macOS screencapture, Windows, Linux grim/gnome-screenshot/spectacle/scrot/import) and attach it")
     .option("--json", "print the result as JSON")
@@ -77,8 +77,8 @@ const withCommonOptions = (cmd: Command) =>
 const withRunOptions = (cmd: Command) =>
   cmd
     .option("--thread <id>", "resume an existing thread")
-    .option("--cwd <dir>", "working directory for the agent (env OPENCLICKY_WORKSPACE; default: cwd)")
-    .option("--model <model>", "Codex model override (env OPENCLICKY_MODEL)")
+    .option("--cwd <dir>", "working directory for the agent (env HiKlickey_WORKSPACE; default: cwd)")
+    .option("--model <model>", "Codex model override (env HiKlickey_MODEL)")
     .option("--access <mode>", "what the job may touch: files (the person's folders, no network; default) or web (the network and the work folder only)")
     .option("--approve", "ask before running commands / changing files outside the sandbox (default: auto-accept)");
 
@@ -130,19 +130,19 @@ async function promptPassword(promptText: string): Promise<string> {
 
 /**
  * `--password` puts the password in shell history and in `ps` output for every user on the machine
- * for as long as the process runs. `OPENCLICKY_PASSWORD` (an env var is still readable by other
+ * for as long as the process runs. `HiKlickey_PASSWORD` (an env var is still readable by other
  * processes of the same user, but not by `ps` or a shell's saved history) and an interactive,
  * echo-off prompt are the safe paths and are preferred in that order; the flag still works — some
  * non-interactive scripting setups have no other way to supply it — but warns loudly when used.
  */
 async function resolvePassword(opts: Record<string, any>): Promise<string> {
   if (opts.password) {
-    process.stderr.write("warning: --password is insecure (visible in shell history and `ps`); prefer OPENCLICKY_PASSWORD or the interactive prompt\n");
+    process.stderr.write("warning: --password is insecure (visible in shell history and `ps`); prefer HiKlickey_PASSWORD or the interactive prompt\n");
     return opts.password;
   }
-  if (process.env.OPENCLICKY_PASSWORD) return process.env.OPENCLICKY_PASSWORD;
+  if (process.env.HiKlickey_PASSWORD) return process.env.HiKlickey_PASSWORD;
   if (process.stdin.isTTY) return promptPassword("password: ");
-  return fail("password required: set OPENCLICKY_PASSWORD, pass --password, or run `token` from an interactive terminal");
+  return fail("password required: set HiKlickey_PASSWORD, pass --password, or run `token` from an interactive terminal");
 }
 
 /** Interactive approval prompt on the terminal (stderr/stdin), used with --approve. */
@@ -315,15 +315,15 @@ withRunOptions(
 program
   .command("talk")
   .description("always-on voice conversation via OpenAI Realtime (mic → speech in/out); work is handed to a Codex thread")
-  .option("--backend-url <url>", "OpenClicky backend URL (env BACKEND_URL)")
-  .option("--token <token>", "Supabase JWT or session token (env OPENCLICKY_TOKEN)")
+  .option("--backend-url <url>", "HiKlickey backend URL (env BACKEND_URL)")
+  .option("--token <token>", "Supabase JWT or session token (env HiKlickey_TOKEN)")
   .option("--voice <name>", "Realtime voice (e.g. marin, cedar, alloy)")
   .option("--device <index>", "microphone: AVFoundation index (macOS), DirectShow index or name (Windows)", "0")
   .option("--cwd <dir>", "working directory for agent tasks")
   .option("--model <model>", "Codex model override for agent tasks")
   .option("--seconds <n>", "hang up after N seconds (default: until Ctrl-C)")
   .option("--no-agent", "answer only; never hand work to the agent")
-  .option("--full-duplex", "keep the mic open while OpenClicky speaks (use with a headset; enables barge-in)")
+  .option("--full-duplex", "keep the mic open while HiKlickey speaks (use with a headset; enables barge-in)")
   .option("--verbose")
   .action(async (opts) => {
     const cfg = configFrom(opts);
@@ -340,7 +340,7 @@ program
       fullDuplex: Boolean(opts.fullDuplex),
       micCommand: defaultMicCommand(cfg.ffmpegBin, resolveMicDevice(cfg.ffmpegBin, opts.device)),
       onEvent: note,
-      onTranscript: (role, text) => process.stdout.write(`${role === "user" ? "you" : "openclicky"}: ${text}\n`),
+      onTranscript: (role, text) => process.stdout.write(`${role === "user" ? "you" : "HiKlickey"}: ${text}\n`),
       onAgentTask: opts.agent === false
         ? undefined
         : (task) => {
@@ -381,7 +381,7 @@ program
     }
   });
 
-const threads = program.command("threads").description("inspect OpenClicky's Codex threads (isolated CODEX_HOME)");
+const threads = program.command("threads").description("inspect HiKlickey's Codex threads (isolated CODEX_HOME)");
 const withThreadAgent = async <T>(opts: Record<string, any>, fn: (agent: CodexAgent) => Promise<T>): Promise<T> => {
   const agent = new CodexAgent(configFrom(opts));
   try {
@@ -450,7 +450,7 @@ threads
 // calls these: `login` once per machine, then the agent's composio tools can connect single apps.
 const integrations = program.command("integrations").description("account integrations (Composio MCP through Codex OAuth)");
 
-/** `codex mcp <args>` against OpenClicky's CODEX_HOME; the config is (re)rendered first. */
+/** `codex mcp <args>` against HiKlickey's CODEX_HOME; the config is (re)rendered first. */
 async function codexMcp(cfg: AgentConfig, args: string[], onLine?: (line: string) => void): Promise<{ code: number; output: string }> {
   ensureCodexHome(cfg);
   const { spawn } = await import("node:child_process");
@@ -495,7 +495,7 @@ withCommonOptions(integrations.command("status").description("MCP servers and wh
       };
       if (opts.json) return void process.stdout.write(JSON.stringify(status, null, 2) + "\n");
       process.stdout.write(
-        !status.configured ? "Composio: not configured (set COMPOSIO_MCP_URL)\n" : status.loggedIn ? "Composio: logged in\n" : "Composio: configured, not logged in (run `openclicky integrations login`)\n",
+        !status.configured ? "Composio: not configured (set COMPOSIO_MCP_URL)\n" : status.loggedIn ? "Composio: logged in\n" : "Composio: configured, not logged in (run `HiKlickey integrations login`)\n",
       );
     } catch (e) {
       propagate(e);
@@ -533,7 +533,7 @@ withCommonOptions(
   }
 });
 
-const skills = program.command("skills").description("the user's skill library (~/.openclicky/skills): activated skills apply to talk and agent runs");
+const skills = program.command("skills").description("the user's skill library (~/.HiKlickey/skills): activated skills apply to talk and agent runs");
 
 skills
   .command("list")
@@ -558,9 +558,9 @@ skills.command("path").description("print the library directory").action(() => v
 
 program
   .command("token")
-  .description("sign in to Supabase with email/password and exchange the JWT for an OpenClicky session token")
+  .description("sign in to Supabase with email/password and exchange the JWT for an HiKlickey session token")
   .requiredOption("--email <email>")
-  .option("--password <password>", "insecure: visible in shell history and `ps`; prefer env OPENCLICKY_PASSWORD or the interactive prompt")
+  .option("--password <password>", "insecure: visible in shell history and `ps`; prefer env HiKlickey_PASSWORD or the interactive prompt")
   .option("--supabase-url <url>", "env SUPABASE_URL")
   .option("--anon-key <key>", "env SUPABASE_ANON_KEY")
   .option("--backend-url <url>", "env BACKEND_URL")

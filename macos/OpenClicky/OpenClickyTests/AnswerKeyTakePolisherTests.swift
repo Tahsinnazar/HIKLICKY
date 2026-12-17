@@ -1,11 +1,11 @@
 //
 //  AnswerKeyTakePolisherTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  Clean-up works on any answer key, not only Sarvam, OpenAI or Anthropic.
 //
 
-@testable import OpenClicky
+@testable import HiKlickey
 import Testing
 
 struct AnswerKeyTakePolisherTests {

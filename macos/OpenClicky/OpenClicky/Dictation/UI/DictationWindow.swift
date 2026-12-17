@@ -1,8 +1,8 @@
 //
 //  DictationWindow.swift
-//  OpenClicky
+//  HiKlickey
 //
-//  OpenClicky's one window. A native sidebar lists six pages, with no heading: Dictation, Clicky,
+//  HiKlickey's one window. A native sidebar lists six pages, with no heading: Dictation, Clicky,
 //  Island, Keys & Account, Privacy, General. Rows on a page open the pages under it (Your words,
 //  How it writes and The orb under Dictation; Calendars under Island), and the toolbar's back
 //  button returns. Every page is drawn the same native way, a search field filters every setting,
@@ -107,11 +107,11 @@ final class DictationWindowController: NSWindowController, NSWindowDelegate {
             contentRect: NSRect(origin: .zero, size: Self.startingSize),
             styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
             backing: .buffered, defer: false)
-        window.title = "OpenClicky"
-        window.setFrameAutosaveName("OpenClickyWindow")
+        window.title = "HiKlickey"
+        window.setFrameAutosaveName("HiKlickeyWindow")
         window.isReleasedWhenClosed = false
         // A toolbar lets the split view put the page title and the sidebar button in the title bar.
-        window.toolbar = NSToolbar(identifier: "OpenClickyMainToolbar")
+        window.toolbar = NSToolbar(identifier: "HiKlickeyMainToolbar")
         window.toolbarStyle = .unified
         super.init(window: window)
         window.delegate = self
@@ -122,7 +122,7 @@ final class DictationWindowController: NSWindowController, NSWindowDelegate {
         // Set after the content view controller, which replaces the window's minimum with its own.
         window.contentMinSize = Self.minimumSize
         window.setContentSize(Self.startingSize)
-        window.setFrameUsingName("OpenClickyWindow")
+        window.setFrameUsingName("HiKlickeyWindow")
         appearanceSubscription = window.followAppearanceSetting(of: companionManager.dictationSettings)
         if window.frame.origin == .zero { window.center() }
     }
@@ -191,7 +191,7 @@ struct DictationRootView: View {
     @ObservedObject private var spaceStore: DictationSpaceStore
     // Observed so rows whose relevance depends on them (the fn banner, the sign-in rows) refresh.
     @ObservedObject private var fnKeyState = FnKeyState.shared
-    @ObservedObject private var authSession = OpenClickyAuthSession.shared
+    @ObservedObject private var authSession = HiKlickeyAuthSession.shared
     @ObservedObject private var shellSettingsRevision = ShellSettingsRevision.shared
 
     init(model: DictationWindowModel, companionManager: CompanionManager) {
@@ -316,7 +316,7 @@ private struct SidebarFooter: View {
     @ObservedObject var settings: DictationSettings
     let companionManager: CompanionManager
     @ObservedObject var model: DictationWindowModel
-    @ObservedObject private var authSession = OpenClickyAuthSession.shared
+    @ObservedObject private var authSession = HiKlickeyAuthSession.shared
 
     var body: some View {
         VStack(spacing: 0) {

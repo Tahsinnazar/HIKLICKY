@@ -4,12 +4,12 @@
 // look, and the instructions that do commands and teach questions.
 
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Actions;
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Actions;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Tests.Actions;
+namespace HiKlickey.Core.Tests.Actions;
 
 public class VoiceActionsTests
 {

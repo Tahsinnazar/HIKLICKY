@@ -1,11 +1,11 @@
 // Fakes the take controller's tests drive it through: the capture side (a microphone and engine
 // that the test speaks for), a provider factory, and a TimeProvider whose clock moves by hand.
 
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Tests.Dictation;
+namespace HiKlickey.Core.Tests.Dictation;
 
 /// <summary>A provider known by its name. Its session answers <see cref="FinalText"/> when asked for the final words.</summary>
 internal sealed class NamedTranscriptionProvider(string displayName, string? finalText = null) : IBuddyTranscriptionProvider
@@ -50,7 +50,7 @@ internal sealed class FakeProviderFactory : IDictationProviderFactory
     public IBuddyTranscriptionProvider MakeMoonshine(Func<string?> bareLanguageCode) => Make("moonshine");
     public IBuddyTranscriptionProvider MakeParakeet(Func<string?> bareLanguageCode) => Make("parakeet");
     public IBuddyTranscriptionProvider MakeSarvam(Func<DictationLanguage> language) => Make("sarvam");
-    public IBuddyTranscriptionProvider MakeOpenClicky(Func<string?> bareLanguageCode) => Make("openclicky");
+    public IBuddyTranscriptionProvider MakeHiKlickey(Func<string?> bareLanguageCode) => Make("HiKlickey");
     public IBuddyTranscriptionProvider MakeAssemblyAI(Func<string?> bareLanguageCode) => Make("assemblyai");
     public IBuddyTranscriptionProvider MakeServer(Func<string?> bareLanguageCode) => Make("server");
 }

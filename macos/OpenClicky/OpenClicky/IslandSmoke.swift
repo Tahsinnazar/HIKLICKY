@@ -1,8 +1,8 @@
 //
 //  IslandSmoke.swift
-//  OpenClicky
+//  HiKlickey
 //
-//  `--openclicky-island-smoke`: the island's states played by the app itself, for a recording:
+//  `--HiKlickey-island-smoke`: the island's states played by the app itself, for a recording:
 //  listening, thinking, an agent working (two milestones), speaking, a finished-job card, then
 //  the pointer "resting" on the notch until the panel opens. No pointer or keyboard is used.
 //
@@ -34,7 +34,7 @@ enum IslandSmoke {
         }
         at(2.0, "idle, job-done card") {
             companionManager.voiceState = .idle
-            companionManager.islandNotices.post(IslandNoticeCenter.jobFinishedNotice(OpenClickyAgentResultSummary(
+            companionManager.islandNotices.post(IslandNoticeCenter.jobFinishedNotice(HiKlickeyAgentResultSummary(
                 threadId: "smoke", title: "Compare 6 code signing services", text: "The comparison table is ready, with a recommendation.",
                 artifacts: ["signing.md"], status: "completed", finishedAt: Date())))
         }
@@ -47,7 +47,7 @@ enum IslandSmoke {
     }
 }
 
-/// `--openclicky-render-cards <folder>`: the island's cards drawn to PNG files without a screen,
+/// `--HiKlickey-render-cards <folder>`: the island's cards drawn to PNG files without a screen,
 /// to check their layout (the views that are AppKit or Core Animation underneath come out blank).
 @MainActor
 enum IslandCardRender {
@@ -74,7 +74,7 @@ enum IslandCardRender {
         save("reply-5-job-done", reply(job, companionManager), to: directory)
         let spoken = IslandReplyState(question: "", nextQuestions: ["Why is the sky red at sunset?", "Is it the same on Mars?"], showsAnswer: false)
         save("reply-6-next-only", reply(spoken, companionManager), to: directory)
-        let notice = IslandNoticeState(notice: IslandNoticeCenter.jobFinishedNotice(OpenClickyAgentResultSummary(
+        let notice = IslandNoticeState(notice: IslandNoticeCenter.jobFinishedNotice(HiKlickeyAgentResultSummary(
             threadId: "smoke", title: "Compare 6 code signing services", text: "The comparison table is ready, with a recommendation.",
             artifacts: ["signing.md"], status: "completed", finishedAt: Date())), fraction: 0.6)
         save("notice-job-done", IslandNoticeView(state: notice, center: companionManager.islandNotices)

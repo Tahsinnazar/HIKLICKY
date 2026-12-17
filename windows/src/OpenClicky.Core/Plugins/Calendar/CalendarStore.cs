@@ -1,20 +1,20 @@
 //
 //  CalendarStore.cs
-//  OpenClicky (Windows port of Plugins/Calendar/CalendarStore.swift)
+//  HiKlickey (Windows port of Plugins/Calendar/CalendarStore.swift)
 //
 //  The calendar column's one store: the week's events per day, the calendars and which of them
 //  are hidden. It reads the calendar only while the calendar is on and a view is watching (the
 //  island's column, the Settings page), again every five minutes and when the day changes while it
 //  watches. The Mac reads EventKit; Windows reads its appointment store
-//  (OpenClicky.Windows/Plugins/Calendar), which an app installed without a package may not be
+//  (HiKlickey.Windows/Plugins/Calendar), which an app installed without a package may not be
 //  given at all: then the column says so ("Unavailable") rather than failing. Adding events from
 //  the island is the Mac's alone for now: Windows only lets a packaged app write appointments.
 //
 
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Configuration;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Configuration;
 
-namespace OpenClicky.Core.Plugins.Calendar;
+namespace HiKlickey.Core.Plugins.Calendar;
 
 /// <summary>What the app may do with the calendar.</summary>
 public enum CalendarAccess
@@ -53,7 +53,7 @@ public interface ICalendarSource
 public sealed class CalendarSettings(Preferences preferences)
 {
     public const string EnabledKey = IslandHomeLayout.CalendarEnabledKey;
-    public const string HiddenCalendarsKey = "openclicky.calendar.hidden";
+    public const string HiddenCalendarsKey = "HiKlickey.calendar.hidden";
 
     public static IReadOnlyList<string> Keys { get; } = [EnabledKey, HiddenCalendarsKey];
 

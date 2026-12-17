@@ -12,18 +12,18 @@
 // once under memory pressure.
 
 using CommunityToolkit.Mvvm.ComponentModel;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 public sealed partial class ParakeetDictation : ObservableObject
 {
     /// <summary>The app's Parakeet (assigned at startup).</summary>
     public static ParakeetDictation? Shared { get; set; }
 
-    public const string HelperFlag = "--openclicky-parakeet-helper";
+    public const string HelperFlag = "--HiKlickey-parakeet-helper";
 
     public static ModelDownload ModelDownload { get; } = new(
         new Uri("https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2"),
@@ -53,7 +53,7 @@ public sealed partial class ParakeetDictation : ObservableObject
 
     /// <summary>Set when the person removed the model or cancelled its download: it is never fetched again
     /// on its own (choosing it in Settings clears this).</summary>
-    public const string DeclinedKey = "openclicky.parakeet.declined";
+    public const string DeclinedKey = "HiKlickey.parakeet.declined";
 
     /// <summary>
     /// Whether this PC should get Parakeet without being asked. On the Mac only before macOS 26,

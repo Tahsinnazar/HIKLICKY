@@ -7,14 +7,14 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Settings;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Settings;
 using WpfUi = Wpf.Ui.Controls;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Windows.AppWindow;
+namespace HiKlickey.Windows.AppWindow;
 
 internal sealed partial class SettingsRowFactory
 {
@@ -43,15 +43,15 @@ internal sealed partial class SettingsRowFactory
             case "privacy.deleteTakes":
                 return Ui.Card(Ui.Row(item.Title, item.Detail, query, Ui.Button(L.T("Delete History…"), DeleteHistory, WpfUi.ControlAppearance.Danger)));
             case "privacy.whereHistory":
-                return Ui.Card(Ui.Row(item.Title, item.Detail, query, Ui.Button(L.T("Show in Explorer"), () => Ui.RevealInExplorer(OpenClickyPaths.DictationDatabaseFile))));
+                return Ui.Card(Ui.Row(item.Title, item.Detail, query, Ui.Button(L.T("Show in Explorer"), () => Ui.RevealInExplorer(HiKlickeyPaths.DictationDatabaseFile))));
             case "privacy.whereSpace":
                 return Ui.Card(Ui.Row(item.Title, item.Detail, query, Ui.Button(L.T("Show in Explorer"), () =>
                 {
-                    Directory.CreateDirectory(OpenClickyPaths.DictationDirectory);
-                    Ui.RevealInExplorer(OpenClickyPaths.DictationDirectory);
+                    Directory.CreateDirectory(HiKlickeyPaths.DictationDirectory);
+                    Ui.RevealInExplorer(HiKlickeyPaths.DictationDirectory);
                 })));
             case "privacy.whereKeys":
-                return Ui.Card(Ui.Row(item.Title, item.Detail, query, Ui.Button(L.T("Show in Explorer"), () => Ui.RevealInExplorer(OpenClickyPaths.ShellSettingsFile))));
+                return Ui.Card(Ui.Row(item.Title, item.Detail, query, Ui.Button(L.T("Show in Explorer"), () => Ui.RevealInExplorer(HiKlickeyPaths.ShellSettingsFile))));
             default:
                 return null;
         }
@@ -131,7 +131,7 @@ internal sealed partial class SettingsRowFactory
     /// <summary>The app's icon, name and version, and Check Now beside them.</summary>
     private DockPanel AboutAppRow(SettingsItem item)
     {
-        var icon = new Image { Source = OpenClickyMarkDrawing.AppIconImage(Settings.AppIconColor), Width = 44, Height = 44 };
+        var icon = new Image { Source = HiKlickeyMarkDrawing.AppIconImage(Settings.AppIconColor), Width = 44, Height = 44 };
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         text.Children.Add(Ui.Text(ProductIdentity.Name, 15, SettingsLook.TextPrimary, FontWeights.SemiBold));
         var version = new TextBox

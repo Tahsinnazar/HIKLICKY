@@ -1,6 +1,6 @@
 //
 //  CalendarSchedule.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The Calendar plugin's pure parts: the week the island shows (today and the six days after it),
 //  which events land on which day, the dots under a day's number, the calendars grouped by the

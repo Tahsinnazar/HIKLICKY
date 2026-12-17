@@ -1,4 +1,4 @@
-// Port of macos/OpenClicky/OpenClicky/AskPointerContext.swift
+// Port of macos/HiKlickey/HiKlickey/AskPointerContext.swift
 //
 // "What is this?" with the mouse on something. The ask lane used to send the screenshots and the
 // highlighted text but never where the mouse was, so the model answered about the window with
@@ -11,9 +11,9 @@
 // going down, so no flip is needed (AppKit's y went up). The crop itself is the platform's
 // (IScreenCapture.CropJpeg); where to cut is decided here.
 
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Answers;
+namespace HiKlickey.Core.Answers;
 
 /// <summary>
 /// Where the mouse pointer is in the screenshot it is on, in that screenshot's pixels from the

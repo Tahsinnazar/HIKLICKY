@@ -172,9 +172,9 @@ highlighter sweep (`KiviHighlightSweep`), sans body, a left rail: **record**, **
 Copy voice: all lowercase, short, warm ("you talk, kivi gets it right.", "your words in flight",
 "yapped all day? welcome home.").
 
-## 5. What OpenClicky already has, and what the port adds
+## 5. What HiKlickey already has, and what the port adds
 
-Already in OpenClicky: a global CGEvent-tap shortcut recogniser, a push-to-talk audio pipeline with
+Already in HiKlickey: a global CGEvent-tap shortcut recogniser, a push-to-talk audio pipeline with
 pluggable transcription providers (AssemblyAI streaming, OpenAI upload via the backend, Apple on-device
 `SpeechAnalyzer`/`SFSpeechRecognizer`), pasteboard + ⌘V insertion, a permissions flow with the
 Accessibility drag helper and TCC reset, Sparkle as a dependency (not started), a signed/notarized

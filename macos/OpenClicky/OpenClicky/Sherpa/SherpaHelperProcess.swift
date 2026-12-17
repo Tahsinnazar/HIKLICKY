@@ -1,9 +1,9 @@
 //
 //  SherpaHelperProcess.swift
-//  OpenClicky
+//  HiKlickey
 //
-//  The sherpa-onnx models (Kokoro's voice, Parakeet's hearing) run in helper processes: OpenClicky's
-//  own binary started with a flag (OpenClickyMain catches it before any app UI exists). Same
+//  The sherpa-onnx models (Kokoro's voice, Parakeet's hearing) run in helper processes: HiKlickey's
+//  own binary started with a flag (HiKlickeyMain catches it before any app UI exists). Same
 //  signature as the app, so the embedded engine loads with library validation on. Ending a helper
 //  is how its model leaves memory: sherpa-onnx keeps most of a model allocated after it is freed
 //  in-process.
@@ -60,7 +60,7 @@ nonisolated final class SherpaHelperClient: @unchecked Sendable {
     init(flag: String, logName: String) {
         self.flag = flag
         self.logName = logName
-        queue = DispatchQueue(label: "org.openclicky.helper.\(logName)", qos: .userInitiated)
+        queue = DispatchQueue(label: "org.HiKlickey.helper.\(logName)", qos: .userInitiated)
     }
 
     /// One request, answered. A reply carrying `error` throws it.

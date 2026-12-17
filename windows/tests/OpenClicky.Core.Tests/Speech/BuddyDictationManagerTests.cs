@@ -2,10 +2,10 @@
 // session identity on every callback (a late final from one take never reaches the next), the
 // level meter, the keyterms, and the permission refusal.
 
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Tests.Speech;
+namespace HiKlickey.Core.Tests.Speech;
 
 public class BuddyDictationManagerTests : IDisposable
 {
@@ -94,12 +94,12 @@ public class BuddyDictationManagerTests : IDisposable
     {
         var harness = await StartedHarnessAsync();
         var session = harness.Provider.Sessions.Single();
-        session.Callbacks.OnTranscriptUpdate("hello openclicky this is my first take");
+        session.Callbacks.OnTranscriptUpdate("hello HiKlickey this is my first take");
         Assert.True(await Eventually.TrueAsync(() => harness.Drafts.Count > 0));
         await mainThread.InvokeAsync(harness.Manager.StopPushToTalkFromKeyboardShortcut);
         session.Callbacks.OnFinalTranscriptReady("");
         Assert.True(await Eventually.TrueAsync(() => harness.Submitted.Count == 1));
-        Assert.Equal("hello openclicky this is my first take", harness.Submitted[0]);
+        Assert.Equal("hello HiKlickey this is my first take", harness.Submitted[0]);
     }
 
     /// <summary>A tester's PC (2026-10-14): the Windows recogniser's cancel threw on every release, the
@@ -215,9 +215,9 @@ public class BuddyDictationManagerTests : IDisposable
         var manager = await mainThread.InvokeAsync(() => new BuddyDictationManager(provider, mainThread, () => new FakeAudioCapture()));
         await mainThread.RunAsync(async () =>
         {
-            manager.UpdateContextualKeyterms([" openclicky ", "Saathi", "", "saathi"]);
+            manager.UpdateContextualKeyterms([" HiKlickey ", "Saathi", "", "saathi"]);
             await manager.StartPushToTalkFromKeyboardShortcutAsync("", _ => { }, _ => { });
         });
-        Assert.Equal(["OpenClicky", "Codex", "Claude", "Anthropic", "OpenAI", "SwiftUI", "Xcode", "Vercel", "Next.js", "localhost", "Saathi"], provider.LastKeyterms);
+        Assert.Equal(["HiKlickey", "Codex", "Claude", "Anthropic", "OpenAI", "SwiftUI", "Xcode", "Vercel", "Next.js", "localhost", "Saathi"], provider.LastKeyterms);
     }
 }

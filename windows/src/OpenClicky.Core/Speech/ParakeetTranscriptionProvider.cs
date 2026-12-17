@@ -4,11 +4,11 @@
 // the final words. Live words stop once a take passes 30 seconds, since every live read re-reads
 // the whole take; the final read is unaffected.
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 public sealed class ParakeetTranscriptionProvider : IBuddyTranscriptionProvider
 {

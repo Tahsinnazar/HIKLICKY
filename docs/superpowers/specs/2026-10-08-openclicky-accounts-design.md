@@ -1,11 +1,11 @@
-# OpenClicky accounts on the Anthropic grant — design
+# HiKlickey accounts on the Anthropic grant — design
 
 Date: 2026-10-08 · Status: draft for review · Owner: Prasanth
 
 ## 1. Goal
 
 Anyone — including people who have never heard of an API key, like a parent or grandparent — can
-install OpenClicky, sign up with an email address, and immediately get **polished dictation** and
+install HiKlickey, sign up with an email address, and immediately get **polished dictation** and
 **"ask about my screen" with pointing**, paid for by FlowsXR's **$1,000 Anthropic grant**. Nothing
 else is installed on their Mac; they never see a key, a model name or a provider.
 
@@ -43,7 +43,7 @@ run a command.
    everything on this Mac*.
 2. **Create account.** Email + password in the app (no browser). The app says: "check your email —
    tap the link, then come back." Supabase sends the confirmation from hello@flowsxr.com via Resend.
-3. **Confirmed.** The link opens a small "you're in — go back to OpenClicky" page. The app polls
+3. **Confirmed.** The link opens a small "you're in — go back to HiKlickey" page. The app polls
    every 5 s while the sign-up sheet is open and signs in on its own once the email is confirmed.
 4. **Use it.** Takes are polished; ⌃⌥ questions are answered out loud with pointing. Settings →
    Account shows "this month: $0.42 of $2.00 · resets 1 Nov" as a simple bar (people see a bar and
@@ -56,9 +56,9 @@ run a command.
      offers "use your own key".
    - *Daily ($2):* same behaviour, wording "you've used today's free allowance — it comes back
      tomorrow."
-   - *Everyone's ($1,000, i.e. the grant is spent):* same behaviour, wording "OpenClicky's free
+   - *Everyone's ($1,000, i.e. the grant is spent):* same behaviour, wording "HiKlickey's free
      allowance is used up for now — you can keep going with your own key."
-   - *Full (100 accounts):* the create-account sheet says "OpenClicky's free accounts are full right
+   - *Full (100 accounts):* the create-account sheet says "HiKlickey's free accounts are full right
      now" and offers "use your own key" instead.
 7. **Never a dead end:** offline dictation, history, styles, dictionary and shortcuts never depend on
    the account.
@@ -66,12 +66,12 @@ run a command.
 ## 4. Architecture
 
 ```
- Mac app (signed in: Supabase JWT in ~/.openclicky/shell.json)
+ Mac app (signed in: Supabase JWT in ~/.HiKlickey/shell.json)
    │  POST /v1/polish   {purpose: "polish"|"edit", system, text}
    │  POST /chat        (ask lane: screenshot + question; existing route)
    │  GET  /billing/me  (usage bar)
    ▼
- OpenClicky backend  api.openclicky.flowsxr.com  (Hono, Docker on the VPS)
+ HiKlickey backend  api.HiKlickey.flowsxr.com  (Hono, Docker on the VPS)
    1. auth            Supabase JWT → principal (existing auth.ts)
    2. plan gate       account requests may use only Claude routes; OpenAI routes → 402 not_on_plan
    3. model policy    server picks the model per purpose; client "model" is ignored on the grant
@@ -234,8 +234,8 @@ the global budget.
 
 - New `AccountSheet` (Paper style) used by the walkthrough and Settings → Account: create account /
   sign in / forgot password (Supabase `recover`).
-- `OpenClickyAuthSession` gains `signUp(email:password:)` (Supabase `/auth/v1/signup`) and a
-  confirmation poll; tokens stored as today in `~/.openclicky/shell.json`.
+- `HiKlickeyAuthSession` gains `signUp(email:password:)` (Supabase `/auth/v1/signup`) and a
+  confirmation poll; tokens stored as today in `~/.HiKlickey/shell.json`.
 - After sign-in the app switches to the **account profile** (6.2) automatically.
 
 ### 6.2 Account profile — what changes when signed in on a free account

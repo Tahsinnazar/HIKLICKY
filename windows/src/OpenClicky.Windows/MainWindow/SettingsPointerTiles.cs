@@ -9,13 +9,13 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Core.Settings;
-using OpenClicky.Windows.Overlay;
-using OpenClicky.Windows.Theme;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Core.Settings;
+using HiKlickey.Windows.Overlay;
+using HiKlickey.Windows.Theme;
 
-namespace OpenClicky.Windows.AppWindow;
+namespace HiKlickey.Windows.AppWindow;
 
 internal static class PointerTiles
 {

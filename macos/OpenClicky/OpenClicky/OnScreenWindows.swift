@@ -1,6 +1,6 @@
 //
 //  OnScreenWindows.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The windows on screen right now, as CGWindowList reports them, for whoever needs to reason
 //  about them (the tab locator's "is this tab covered?", minimize everything).

@@ -6,11 +6,11 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Core.Settings;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Core.Settings;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Windows.AppWindow;
+namespace HiKlickey.Windows.AppWindow;
 
 internal static class TourTarget
 {

@@ -5,11 +5,11 @@
 using System.Net;
 using System.Text;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Tests.Providers;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Tests.Providers;
 
-namespace OpenClicky.Core.Tests.Dictation;
+namespace HiKlickey.Core.Tests.Dictation;
 
 public sealed class SarvamSpeechClientTests
 {

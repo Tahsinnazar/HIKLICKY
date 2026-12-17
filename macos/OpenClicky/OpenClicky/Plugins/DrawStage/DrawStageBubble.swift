@@ -1,6 +1,6 @@
 //
 //  DrawStageBubble.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  A finished drawing shrinks into a bubble beside the island: a small thumbnail of the card on
 //  paper. A click brings the drawing back full size (the page still holds it); ✕ on hover throws

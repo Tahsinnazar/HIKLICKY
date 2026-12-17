@@ -1,8 +1,8 @@
 using Microsoft.Win32;
-using OpenClicky.Core.Platform;
-using static OpenClicky.Windows.Platform.NativeMethods;
+using HiKlickey.Core.Platform;
+using static HiKlickey.Windows.Platform.NativeMethods;
 
-namespace OpenClicky.Windows.Platform;
+namespace HiKlickey.Windows.Platform;
 
 /// <summary>
 /// The monitors (NSScreen.screens) via EnumDisplayMonitors + GetMonitorInfo + GetDpiForMonitor.

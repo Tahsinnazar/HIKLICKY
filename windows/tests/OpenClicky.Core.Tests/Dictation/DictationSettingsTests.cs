@@ -3,13 +3,13 @@
 // dictation languages each region offers). The views' readers (the styles switch, the record page's
 // sentence) and the island's warnings are UI and are tested with the Windows views.
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Speech;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Shortcuts;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Speech;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Shortcuts;
 
-namespace OpenClicky.Core.Tests.Dictation;
+namespace HiKlickey.Core.Tests.Dictation;
 
 public sealed class DictationSettingsTests
 {
@@ -70,7 +70,7 @@ public sealed class DictationSettingsTests
         Assert.Equal("coral", preferences.GetString("dictation.orb.theme"));
         Assert.Equal("100,250.5", preferences.GetString("dictation.orb.position"));
         Assert.Equal(0, preferences.GetInt("dictation.inactivityTimeoutMinutes", -1));
-        Assert.Null(preferences.GetString("openclicky.region"));
+        Assert.Null(preferences.GetString("HiKlickey.region"));
         Assert.Equal("rightAlt", preferences.GetString("dictation.key"));
         Assert.True(preferences.GetBool("dictation.keepMemoryOnThisMac"));
 
@@ -198,15 +198,15 @@ public sealed class DictationSettingsTests
     [Fact]
     public void TheEnginesKeepTheMacsRawValues()
     {
-        Assert.Equal(["moonshine", "parakeet", "offline", "sarvam", "openclicky", "assemblyai", "server"], DictationEngineChoices.AllCases.Select(engine => engine.Id()));
+        Assert.Equal(["moonshine", "parakeet", "offline", "sarvam", "HiKlickey", "assemblyai", "server"], DictationEngineChoices.AllCases.Select(engine => engine.Id()));
         Assert.Equal("Moonshine, built in", DictationEngineChoice.Moonshine.SettingsTitle());
         Assert.Equal("this pc", DictationEngineChoice.Moonshine.ListenerName());
-        Assert.Equal(DictationEngineChoice.OpenClicky, DictationEngineChoices.FromRawValue("openclicky"));
+        Assert.Equal(DictationEngineChoice.HiKlickey, DictationEngineChoices.FromRawValue("HiKlickey"));
         Assert.Equal("Windows speech recognition", DictationEngineChoice.Offline.SettingsTitle());
         Assert.Equal("windows", DictationEngineChoice.Offline.ListenerName());
         Assert.Equal("this pc", DictationEngineChoice.Parakeet.ListenerName());
         Assert.Contains("windows", DictationEngineChoice.Offline.SearchKeywords());
-        Assert.Contains("cloud", DictationEngineChoice.OpenClicky.SearchKeywords());
+        Assert.Contains("cloud", DictationEngineChoice.HiKlickey.SearchKeywords());
         Assert.Contains("hindi", DictationEngineChoice.Sarvam.SearchKeywords());
         Assert.Equal("", DictationEngineChoice.Offline.UnavailableBadge());
     }
@@ -261,10 +261,10 @@ public sealed class DictationSettingsTests
         Assert.Null(Reason(DictationEngineChoice.Parakeet, bareLanguage: "de"));
         Assert.Equal("needs your sarvam key", Reason(DictationEngineChoice.Sarvam, sarvamKey: " \n"));
         Assert.Null(Reason(DictationEngineChoice.Sarvam));
-        Assert.Equal("needs an openclicky account or your openai key", Reason(DictationEngineChoice.OpenClicky, isConfigured: false));
+        Assert.Equal("needs an HiKlickey account or your openai key", Reason(DictationEngineChoice.HiKlickey, isConfigured: false));
         Assert.Equal("needs your own key", Reason(DictationEngineChoice.AssemblyAI, kind: AccountKind.Account));
-        Assert.Equal("needs an openclicky account: assemblyai runs on openclicky's key", Reason(DictationEngineChoice.AssemblyAI, signedIn: false));
-        Assert.Null(Reason(DictationEngineChoice.OpenClicky, signedIn: false));
+        Assert.Equal("needs an HiKlickey account: assemblyai runs on HiKlickey's key", Reason(DictationEngineChoice.AssemblyAI, signedIn: false));
+        Assert.Null(Reason(DictationEngineChoice.HiKlickey, signedIn: false));
     }
 
     [Fact]
@@ -287,7 +287,7 @@ public sealed class DictationSettingsTests
         public Func<string?>? MoonshineLanguage { get; private set; }
         public Func<string?>? ParakeetLanguage { get; private set; }
         public Func<DictationLanguage>? SarvamLanguage { get; private set; }
-        public Func<string?>? OpenClickyLanguage { get; private set; }
+        public Func<string?>? HiKlickeyLanguage { get; private set; }
         public Func<string?>? AssemblyAILanguage { get; private set; }
         public Func<string?>? ServerLanguage { get; private set; }
 
@@ -295,7 +295,7 @@ public sealed class DictationSettingsTests
         public IBuddyTranscriptionProvider MakeMoonshine(Func<string?> bareLanguageCode) { MoonshineLanguage = bareLanguageCode; return new NamedTranscriptionProvider("moonshine"); }
         public IBuddyTranscriptionProvider MakeParakeet(Func<string?> bareLanguageCode) { ParakeetLanguage = bareLanguageCode; return new NamedTranscriptionProvider("parakeet"); }
         public IBuddyTranscriptionProvider MakeSarvam(Func<DictationLanguage> language) { SarvamLanguage = language; return new NamedTranscriptionProvider("sarvam"); }
-        public IBuddyTranscriptionProvider MakeOpenClicky(Func<string?> bareLanguageCode) { OpenClickyLanguage = bareLanguageCode; return new NamedTranscriptionProvider("openclicky"); }
+        public IBuddyTranscriptionProvider MakeHiKlickey(Func<string?> bareLanguageCode) { HiKlickeyLanguage = bareLanguageCode; return new NamedTranscriptionProvider("HiKlickey"); }
         public IBuddyTranscriptionProvider MakeAssemblyAI(Func<string?> bareLanguageCode) { AssemblyAILanguage = bareLanguageCode; return new NamedTranscriptionProvider("assemblyai"); }
         public IBuddyTranscriptionProvider MakeServer(Func<string?> bareLanguageCode) { ServerLanguage = bareLanguageCode; return new NamedTranscriptionProvider("server"); }
     }
@@ -312,14 +312,14 @@ public sealed class DictationSettingsTests
         Assert.Equal("hi-IN", factory.OfflineLocale);
         Assert.Equal("hi", factory.MoonshineLanguage!());
         Assert.Equal("hi", factory.ParakeetLanguage!());
-        Assert.Equal("hi", factory.OpenClickyLanguage!());
+        Assert.Equal("hi", factory.HiKlickeyLanguage!());
         Assert.Equal("hi", factory.AssemblyAILanguage!());
         Assert.Equal("hi", factory.ServerLanguage!());
         Assert.Equal("hi-IN", factory.SarvamLanguage!().Code);
 
         // Read when a take starts: auto sends none, so the model detects it.
         settings.LanguageCode = "auto";
-        Assert.Null(factory.OpenClickyLanguage());
+        Assert.Null(factory.HiKlickeyLanguage());
         Assert.Null(factory.AssemblyAILanguage());
         Assert.Equal(DictationLanguage.Auto, factory.SarvamLanguage());
         DictationEngineResolver.MakeProvider(DictationEngineChoice.Offline, settings, factory);

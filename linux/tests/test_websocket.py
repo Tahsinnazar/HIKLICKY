@@ -8,7 +8,7 @@ import threading
 
 import pytest
 
-from openclicky_linux.websocket import WebSocket, WebSocketError, frame, masked
+from HiKlickey_linux.websocket import WebSocket, WebSocketError, frame, masked
 
 
 def server_frame(opcode, payload):

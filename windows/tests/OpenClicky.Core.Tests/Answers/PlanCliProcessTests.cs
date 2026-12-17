@@ -5,11 +5,11 @@
 
 using System.Diagnostics;
 using System.Text;
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Tests.Answers;
+namespace HiKlickey.Core.Tests.Answers;
 
 public class PlanCliLaunchTests
 {
@@ -88,7 +88,7 @@ public class PlanCliLaunchTests
 
 public class PlanCliProcessRunnerTests : IDisposable
 {
-    private readonly string folder = Path.Combine(Path.GetTempPath(), "openclicky-runner-tests", Guid.NewGuid().ToString("N"));
+    private readonly string folder = Path.Combine(Path.GetTempPath(), "HiKlickey-runner-tests", Guid.NewGuid().ToString("N"));
 
     public PlanCliProcessRunnerTests() => Directory.CreateDirectory(folder);
 
@@ -111,7 +111,7 @@ public class PlanCliProcessRunnerTests : IDisposable
         var script = BatchFile("echo.cmd", "echo arg=%1\r\nfindstr .\r\necho oops 1>&2\r\nexit /b 3\r\n");
         var chunks = new List<byte>();
         var output = await new PlanCliProcessRunner().RunAsync(script, ["a & b"], Encoding.UTF8.GetBytes("from stdin\r\n"), folder,
-                                                                OpenClickyConfiguration.ProcessEnvironment(), 30, chunk => { lock (chunks) chunks.AddRange(chunk); });
+                                                                HiKlickeyConfiguration.ProcessEnvironment(), 30, chunk => { lock (chunks) chunks.AddRange(chunk); });
         Assert.Equal(3, output.ExitStatus);
         Assert.False(output.TimedOut);
         Assert.Contains("arg=\"a & b\"", output.StandardOutputText);
@@ -126,7 +126,7 @@ public class PlanCliProcessRunnerTests : IDisposable
         if (!OperatingSystem.IsWindows()) return;
         var script = BatchFile("slow.cmd", "ping -n 30 127.0.0.1 >nul\r\necho finished\r\n");
         var stopwatch = Stopwatch.StartNew();
-        var output = await new PlanCliProcessRunner().RunAsync(script, [], null, folder, OpenClickyConfiguration.ProcessEnvironment(), 1, null);
+        var output = await new PlanCliProcessRunner().RunAsync(script, [], null, folder, HiKlickeyConfiguration.ProcessEnvironment(), 1, null);
         Assert.True(output.TimedOut);
         Assert.DoesNotContain("finished", output.StandardOutputText);
         Assert.True(stopwatch.Elapsed < TimeSpan.FromSeconds(20), $"took {stopwatch.Elapsed}");
@@ -140,7 +140,7 @@ public class PlanCliProcessRunnerTests : IDisposable
         using var cancellation = new CancellationTokenSource(TimeSpan.FromMilliseconds(500));
         var stopwatch = Stopwatch.StartNew();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            new PlanCliProcessRunner().RunAsync(script, [], null, folder, OpenClickyConfiguration.ProcessEnvironment(), 60, null, cancellation.Token));
+            new PlanCliProcessRunner().RunAsync(script, [], null, folder, HiKlickeyConfiguration.ProcessEnvironment(), 60, null, cancellation.Token));
         Assert.True(stopwatch.Elapsed < TimeSpan.FromSeconds(20), $"took {stopwatch.Elapsed}");
     }
 
@@ -148,7 +148,7 @@ public class PlanCliProcessRunnerTests : IDisposable
     public async Task AMissingExecutableFailsToStart()
     {
         await Assert.ThrowsAsync<IOException>(() =>
-            new PlanCliProcessRunner().RunAsync(Path.Combine(folder, "nope.exe"), [], null, folder, OpenClickyConfiguration.ProcessEnvironment(), 5, null));
+            new PlanCliProcessRunner().RunAsync(Path.Combine(folder, "nope.exe"), [], null, folder, HiKlickeyConfiguration.ProcessEnvironment(), 5, null));
     }
 }
 
@@ -188,7 +188,7 @@ public class AnswerSourceCheckTests
         Assert.Equal("Invalid API key", refused.Sentence);
         Assert.Equal("Add the key first.", (await AnswerSourceCheck.RunAsync(AnswerSource.Anthropic, credentials, new Dictionary<string, string>())).Sentence);
         Assert.Equal("The free credits are checked by asking Clicky.",
-                     (await AnswerSourceCheck.RunAsync(AnswerSource.OpenClickyAccount, credentials, new Dictionary<string, string>())).Sentence);
+                     (await AnswerSourceCheck.RunAsync(AnswerSource.HiKlickeyAccount, credentials, new Dictionary<string, string>())).Sentence);
     }
 
     [Fact]

@@ -1,6 +1,6 @@
 //
 //  FocusedFieldReader.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  What is under the cursor in the app in front, through Accessibility: whether there is a text
 //  field to paste into, what it holds (so a paste can be confirmed), the selection (what "this"

@@ -1,6 +1,6 @@
-namespace OpenClicky.Core.Platform;
+namespace HiKlickey.Core.Platform;
 
-/// <summary>"Open at login" (SMAppService): the HKCU Run value "OpenClicky".</summary>
+/// <summary>"Open at login" (SMAppService): the HKCU Run value "HiKlickey".</summary>
 public interface ILoginItem
 {
     bool IsEnabled { get; }
@@ -132,7 +132,7 @@ public interface IDesktopActionExecutor
 
     /// <summary>
     /// One left click at a physical virtual-desktop pixel (the Realtime `click` tool), never on
-    /// OpenClicky's own window or under the taskbar. A web link in the browser in front is loaded in
+    /// HiKlickey's own window or under the taskbar. A web link in the browser in front is loaded in
     /// its own tab instead (a page may open it in a background tab, out of reach by voice);
     /// <paramref name="inNewTab"/> opens it in a new selected tab (anything else gets Ctrl+click).
     /// </summary>
@@ -159,7 +159,7 @@ public enum SpotifyPlayResult
 
 public sealed record ProcessLaunchRequest
 {
-    /// <summary>A command name ("openclicky", "claude", "codex") resolved through PATH + PATHEXT and %APPDATA%\npm, or a full path.</summary>
+    /// <summary>A command name ("HiKlickey", "claude", "codex") resolved through PATH + PATHEXT and %APPDATA%\npm, or a full path.</summary>
     public required string Command { get; init; }
     public IReadOnlyList<string> Arguments { get; init; } = [];
     public string? WorkingDirectory { get; init; }
@@ -217,7 +217,7 @@ public interface IMainThread
     Task InvokeAsync(Func<Task> function);
 }
 
-/// <summary>One OpenClicky per user session: a named mutex, and a named pipe that forwards a second launch's arguments.</summary>
+/// <summary>One HiKlickey per user session: a named mutex, and a named pipe that forwards a second launch's arguments.</summary>
 public interface ISingleInstance : IDisposable
 {
     /// <summary>

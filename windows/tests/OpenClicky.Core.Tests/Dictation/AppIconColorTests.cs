@@ -1,10 +1,10 @@
 // Ports AppIconColorTests.swift: five colours in the Mac's order, saved as their lower-case names,
 // Signal until one is picked and after a reset.
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Dictation;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Dictation;
 
-namespace OpenClicky.Core.Tests.Dictation;
+namespace HiKlickey.Core.Tests.Dictation;
 
 public sealed class AppIconColorTests
 {

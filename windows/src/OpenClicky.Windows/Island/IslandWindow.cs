@@ -1,6 +1,6 @@
 //
 //  IslandWindow.cs
-//  OpenClicky (Windows port of NotchHUD.swift's NotchHUDWindow and NotchHUDView)
+//  HiKlickey (Windows port of NotchHUD.swift's NotchHUDWindow and NotchHUDView)
 //
 //  One monitor's island: a transparent, topmost, non-activating window sized to the island's state
 //  (the transparent margin never blocks clicks elsewhere: fully transparent pixels of a layered
@@ -19,17 +19,17 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Plugins;
-using OpenClicky.Core.Plugins.Shelf;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Windows.Agents;
-using OpenClicky.Windows.Overlay;
-using OpenClicky.Windows.Plugins.Shelf;
-using OpenClicky.Windows.Theme;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Plugins;
+using HiKlickey.Core.Plugins.Shelf;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Windows.Agents;
+using HiKlickey.Windows.Overlay;
+using HiKlickey.Windows.Plugins.Shelf;
+using HiKlickey.Windows.Theme;
 
-namespace OpenClicky.Windows.Island;
+namespace HiKlickey.Windows.Island;
 
 public sealed class IslandWindow : Window
 {
@@ -77,7 +77,7 @@ public sealed class IslandWindow : Window
         this.model = model;
         this.hub = hub;
         this.screen = screen;
-        Title = $"{OpenClicky.Core.Configuration.ProductIdentity.Name} island";
+        Title = $"{HiKlickey.Core.Configuration.ProductIdentity.Name} island";
         FloatingWindowSupport.Configure(this, clickThrough: false);
         Content = root;
         root.Children.Add(dropCatcher);
@@ -187,7 +187,7 @@ public sealed class IslandWindow : Window
         {
             IslandExpansion.Compact when model.IsShowingCaption => new CaptionStripView(hub, model),
             IslandExpansion.Compact => new CompactStatusView(hub),
-            IslandExpansion.Composer => new ComposerView(hub),
+            IslandExpansion.Composer => new ComposerView(hub, model),
             IslandExpansion.Connect when model.ConnectPrompt is { } connectPrompt => new ConnectCardView(hub, connectPrompt, topInset, IslandLayout.ConnectWidth),
             IslandExpansion.Permission when model.PermissionPrompt is { } permissionPrompt => new PermissionCardView(hub, permissionPrompt, topInset),
             IslandExpansion.Tour when model.TourCard is { } tourCard => new TourCardView(hub, tourCard, topInset),

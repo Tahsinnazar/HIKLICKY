@@ -1,6 +1,6 @@
 //
 //  LiveTypingTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The pure parts of live typing: which words of a revising partial transcript have settled, how a
 //  settled phrase is formatted and spaced, and how the final transcript is lined up against what
@@ -11,7 +11,7 @@ import ApplicationServices
 import CoreGraphics
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct StableWordCommitterTests {
     private let start = Date(timeIntervalSince1970: 1_000)
@@ -317,21 +317,21 @@ struct LiveTypingDecisionTests {
                            "com.mitchellh.ghostty", "co.zeit.hyper", "org.alacritty", "com.github.wez.wezterm"]
         for terminalID in terminalIDs {
             let terminalView = FocusedTextTarget(processID: 777, element: AXUIElementCreateApplication(777), role: "AXTextArea", isSecure: false, bundleID: terminalID)
-            #expect(LiveTypingExclusions.reasonNotToType(into: terminalView, fieldBundleID: nil, ownProcessID: 1, ownBundleID: "org.openclicky.app") == "a terminal")
+            #expect(LiveTypingExclusions.reasonNotToType(into: terminalView, fieldBundleID: nil, ownProcessID: 1, ownBundleID: "org.HiKlickey.app") == "a terminal")
             // NSWorkspace's answer counts too, when the pid could not be named.
             let unnamed = FocusedTextTarget(processID: 777, element: AXUIElementCreateApplication(777), role: "AXTextArea", isSecure: false)
-            #expect(LiveTypingExclusions.reasonNotToType(into: unnamed, fieldBundleID: terminalID, ownProcessID: 1, ownBundleID: "org.openclicky.app") == "a terminal")
+            #expect(LiveTypingExclusions.reasonNotToType(into: unnamed, fieldBundleID: terminalID, ownProcessID: 1, ownBundleID: "org.HiKlickey.app") == "a terminal")
         }
         let notes = FocusedTextTarget(processID: 777, element: AXUIElementCreateApplication(777), role: "AXTextArea", isSecure: false, bundleID: "com.apple.Notes")
-        #expect(LiveTypingExclusions.reasonNotToType(into: notes, fieldBundleID: "com.apple.Notes", ownProcessID: 1, ownBundleID: "org.openclicky.app") == nil)
+        #expect(LiveTypingExclusions.reasonNotToType(into: notes, fieldBundleID: "com.apple.Notes", ownProcessID: 1, ownBundleID: "org.HiKlickey.app") == nil)
     }
 
     /// The record page's "try it here" box would get the words twice (F-23).
-    @Test func openClickysOwnWindowsAreNeverTypedIntoLive() {
+    @Test func HiKlickeysOwnWindowsAreNeverTypedIntoLive() {
         let ownBox = FocusedTextTarget(processID: 1, element: AXUIElementCreateApplication(1), role: "AXTextArea", isSecure: false)
-        #expect(LiveTypingExclusions.reasonNotToType(into: ownBox, fieldBundleID: nil, ownProcessID: 1, ownBundleID: "org.openclicky.app") != nil)
-        let ownByBundle = FocusedTextTarget(processID: 2, element: AXUIElementCreateApplication(2), role: "AXTextArea", isSecure: false, bundleID: "org.openclicky.app")
-        #expect(LiveTypingExclusions.reasonNotToType(into: ownByBundle, fieldBundleID: nil, ownProcessID: 1, ownBundleID: "org.openclicky.app") != nil)
+        #expect(LiveTypingExclusions.reasonNotToType(into: ownBox, fieldBundleID: nil, ownProcessID: 1, ownBundleID: "org.HiKlickey.app") != nil)
+        let ownByBundle = FocusedTextTarget(processID: 2, element: AXUIElementCreateApplication(2), role: "AXTextArea", isSecure: false, bundleID: "org.HiKlickey.app")
+        #expect(LiveTypingExclusions.reasonNotToType(into: ownByBundle, fieldBundleID: nil, ownProcessID: 1, ownBundleID: "org.HiKlickey.app") != nil)
     }
 
     @Test func onlyTheDictationKeysOwnModifierMayBeHeldWhileTyping() {

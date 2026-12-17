@@ -1,6 +1,6 @@
 //
 //  OverlayWindowManager.cs
-//  OpenClicky (Windows port of OverlayWindow.swift's OverlayWindowManager)
+//  HiKlickey (Windows port of OverlayWindow.swift's OverlayWindowManager)
 //
 //  One overlay window per monitor, so the buddy follows the mouse across monitors. Shows and
 //  hides them when the OverlayModel asks, fades them out in transient mode, and rebuilds them when
@@ -9,12 +9,12 @@
 
 using System.Windows;
 using System.Windows.Threading;
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Pointing;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Pointing;
 
-namespace OpenClicky.Windows.Overlay;
+namespace HiKlickey.Windows.Overlay;
 
 public sealed class OverlayWindowManager : IDisposable
 {

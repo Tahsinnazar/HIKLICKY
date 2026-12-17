@@ -1,6 +1,6 @@
 //
 //  AppleScriptQueue.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Every NSAppleScript the app runs (the Media plugin's polling, Mail, Spotify) goes through this
 //  one serial queue. NSAppleScript is not documented as safe across concurrent instances, and
@@ -10,5 +10,5 @@
 import Foundation
 
 nonisolated enum AppleScriptQueue {
-    static let shared = DispatchQueue(label: "openclicky.applescript", qos: .utility)
+    static let shared = DispatchQueue(label: "HiKlickey.applescript", qos: .utility)
 }

@@ -1,9 +1,9 @@
 //
 //  SettingsPages.swift
-//  OpenClicky
+//  HiKlickey
 //
-//  The settings pages of OpenClicky's one window (DictationWindow.swift), drawn from the Claude
-//  Design "OpenClicky settings — redesign mockups": six pages with coloured sidebar icons, each a
+//  The settings pages of HiKlickey's one window (DictationWindow.swift), drawn from the Claude
+//  Design "HiKlickey settings — redesign mockups": six pages with coloured sidebar icons, each a
 //  grouped form with its rarely changed rows folded into "More", and the native look they share.
 //  Every row comes from `SettingsCatalog`, placed by `SettingsLayout`, so a page and a search
 //  result draw the same control.
@@ -15,8 +15,8 @@ import SwiftUI
 
 /// The settings pages. Six are in the sidebar (`sidebarPages`, in its order); The orb, Calendars and
 /// Handheld (the handheld plugin's bindings, `Plugins/Handheld`) are opened from a row on their parent page and keep the parent selected in the sidebar. The
-/// order follows the Claude Design "OpenClicky settings — redesign mockups": the two things
-/// OpenClicky does (Dictation, Clicky), where it lives (Island), what pays for it (Keys & Account),
+/// order follows the Claude Design "HiKlickey settings — redesign mockups": the two things
+/// HiKlickey does (Dictation, Clicky), where it lives (Island), what pays for it (Keys & Account),
 /// what it may see (Privacy), then General. `SettingsLayout` says which rows each page holds.
 enum DictationSettingsPage: String, CaseIterable, Identifiable {
     case dictation, clicky, island, account, privacy, general, orb, calendars, handheld
@@ -75,7 +75,7 @@ enum DictationSettingsPage: String, CaseIterable, Identifiable {
         case .clicky: return "Hold \(TalkShortcut.current.keycapLabel) and ask about what’s on screen."
         case .island: return "What lives around the notch."
         case .account: return "Your own keys come first. An account is optional."
-        case .privacy: return "What OpenClicky can see, and what it keeps."
+        case .privacy: return "What HiKlickey can see, and what it keeps."
         case .general: return "Startup, appearance and updates."
         case .orb: return "The small narrator that shows while you dictate."
         case .calendars: return "Which calendars the island shows."

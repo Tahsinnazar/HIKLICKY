@@ -1,11 +1,11 @@
 // Next questions (Answers/NextQuestions): reading the model's reply, which exchanges get questions, and that only the
 // person's own key or model is asked.
 
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Tests.Answers;
+namespace HiKlickey.Core.Tests.Answers;
 
 public class NextQuestionsTests
 {

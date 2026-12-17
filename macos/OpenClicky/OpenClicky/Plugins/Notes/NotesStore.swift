@@ -1,6 +1,6 @@
 //
 //  NotesStore.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The Notes plugin's text: one plain-text file on this Mac, read once and written a moment
 //  after typing pauses, so a keystroke never waits on the disk.
@@ -14,11 +14,11 @@ import Foundation
 final class NotesStore: ObservableObject {
     static let shared = NotesStore(fileURL: NotesStore.defaultFileURL)
 
-    /// ~/Library/Application Support/OpenClicky/Notes/notes.txt
+    /// ~/Library/Application Support/HiKlickey/Notes/notes.txt
     nonisolated static var defaultFileURL: URL {
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support")
-        return support.appendingPathComponent("OpenClicky/Notes/notes.txt")
+        return support.appendingPathComponent("HiKlickey/Notes/notes.txt")
     }
 
     @Published private(set) var text: String

@@ -1,6 +1,6 @@
 //
 //  IslandReply.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The reply card under the island. A typed question or a job handed to the agent gets its
 //  answer in words as well as in voice: the question, a typing bubble that becomes the answer as

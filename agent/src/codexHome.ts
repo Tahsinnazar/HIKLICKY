@@ -21,8 +21,8 @@ export interface RenderVars {
   home?: string;
   userSkillsDir?: string;
   /**
-   * The person's own OpenAI key is set (OPENCLICKY_OPENAI_KEY): Codex calls OpenAI directly with it
-   * instead of the OpenClicky backend. The key itself is never written into config.toml.
+   * The person's own OpenAI key is set (HiKlickey_OPENAI_KEY): Codex calls OpenAI directly with it
+   * instead of the HiKlickey backend. The key itself is never written into config.toml.
    */
   ownOpenAIKey?: boolean;
 }
@@ -31,7 +31,7 @@ const tomlString = (s: string) => JSON.stringify(s);
 
 /**
  * Escaped contents of a TOML basic string, without the surrounding quotes. The template embeds
- * {{OPENCLICKY_ROOT}}, {{WORKSPACE}} and {{USER_SKILLS_ACTIVE}} inside its own literal quotes
+ * {{HiKlickey_ROOT}}, {{WORKSPACE}} and {{USER_SKILLS_ACTIVE}} inside its own literal quotes
  * (sometimes alongside more literal text, e.g. a root path followed by "/skills"), so substituting
  * `tomlString(v)` there would double-quote the value. TOML basic strings share JSON's escaping for
  * backslash, quote, and control characters, so stripping JSON.stringify's own quotes gives exactly
@@ -50,7 +50,7 @@ export function renderMcpServers(v: Pick<RenderVars, "composioMcpUrl" | "composi
         `url = ${tomlString(v.composioMcpUrl)}`,
         // With a consumer key (COMPOSIO_API_KEY) Codex sends it as Composio's `x-consumer-api-key`
         // header. Without one the server is left to Codex's MCP OAuth: `codex mcp login composio`
-        // (run once with this CODEX_HOME; `openclicky integrations login`) stores the token in
+        // (run once with this CODEX_HOME; `HiKlickey integrations login`) stores the token in
         // CODEX_HOME and Composio Connect's login page does the rest.
         ...(v.composioApiKey ? [`http_headers = { "x-consumer-api-key" = ${tomlString(v.composioApiKey)} }`] : []),
         // Codex starts the first turn without waiting for optional servers, so the model would see no
@@ -91,8 +91,8 @@ export function renderSandboxWritableRoots(roots: string[] | undefined): string 
 
 /** Own OpenAI key: straight to OpenAI on it. Otherwise the backend on the account's session token. */
 export function renderProviderRoute(v: Pick<RenderVars, "backendUrl" | "ownOpenAIKey">): string {
-  if (v.ownOpenAIKey) return [`base_url = ${tomlString(OPENAI_DIRECT_BASE)}`, 'env_key = "OPENCLICKY_OPENAI_KEY"'].join("\n");
-  return [`base_url = ${tomlString(v.backendUrl.replace(/\/+$/, "") + "/v1")}`, 'env_key = "OPENCLICKY_SESSION_TOKEN"'].join("\n");
+  if (v.ownOpenAIKey) return [`base_url = ${tomlString(OPENAI_DIRECT_BASE)}`, 'env_key = "HiKlickey_OPENAI_KEY"'].join("\n");
+  return [`base_url = ${tomlString(v.backendUrl.replace(/\/+$/, "") + "/v1")}`, 'env_key = "HiKlickey_SESSION_TOKEN"'].join("\n");
 }
 
 /** Fill the placeholders in config/codex-config.toml. */
@@ -101,7 +101,7 @@ export function renderCodexConfig(template: string, v: RenderVars): string {
   return template
     .replaceAll("{{MODEL_LINE}}", modelLine)
     .replaceAll("{{PROVIDER_ROUTE}}", renderProviderRoute(v))
-    .replaceAll("{{OPENCLICKY_ROOT}}", tomlStringInner(v.root))
+    .replaceAll("{{HiKlickey_ROOT}}", tomlStringInner(v.root))
     .replaceAll("{{BACKEND_URL}}", v.backendUrl.replace(/\/+$/, ""))
     .replaceAll("{{WORKSPACE}}", tomlStringInner(v.workspace))
     .replaceAll("{{USER_SKILLS_ACTIVE}}", tomlStringInner(v.userSkillsActive))
@@ -114,7 +114,7 @@ export function renderCodexConfig(template: string, v: RenderVars): string {
     .replaceAll(
       "{{PERMISSION_PROFILES}}",
       v.home
-        ? renderPermissionProfiles({ home: v.home, workspace: v.workspace, root: v.root, userSkillsDir: v.userSkillsDir ?? path.join(v.home, ".openclicky", "skills"), writableRoots: v.writableRoots ?? [] })
+        ? renderPermissionProfiles({ home: v.home, workspace: v.workspace, root: v.root, userSkillsDir: v.userSkillsDir ?? path.join(v.home, ".HiKlickey", "skills"), writableRoots: v.writableRoots ?? [] })
         : "",
     );
 }

@@ -4,10 +4,10 @@
 
 using System.Net;
 using System.Text;
-using OpenClicky.Core.Providers;
-using static OpenClicky.Core.Providers.OpenClickyAuthSession;
+using HiKlickey.Core.Providers;
+using static HiKlickey.Core.Providers.HiKlickeyAuthSession;
 
-namespace OpenClicky.Core.Tests.Providers;
+namespace HiKlickey.Core.Tests.Providers;
 
 public sealed class BackendSignInTests
 {
@@ -239,7 +239,7 @@ public sealed class BackendSignInTests
     public void ASignInOneRenewalCouldNotSaveIsSaidAsBefore()
     {
         Assert.Equal(SpokenSentence(RejectionOutcome.SignedOut), SpokenSentence(BackendSignInError.Expired));
-        Assert.Equal("your openclicky sign-in has expired. sign in again in settings, account.", SpokenSentence(BackendSignInError.Expired));
+        Assert.Equal("your HiKlickey sign-in has expired. sign in again in settings, account.", SpokenSentence(BackendSignInError.Expired));
         Assert.Equal(UnreachableMessage, SpokenSentence(BackendSignInError.CouldNotRenew));
     }
 }

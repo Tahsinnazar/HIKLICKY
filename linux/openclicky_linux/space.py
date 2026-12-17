@@ -1,6 +1,6 @@
 """Your space: the styles each app is written in, the dictionary of names spelled your way, and the
 spoken shortcuts that expand into saved text: the Mac app's three files under
-`~/.openclicky/dictation` (`styles.json`, `dictionary.json`, `shortcuts.json`, the Mac's
+`~/.HiKlickey/dictation` (`styles.json`, `dictionary.json`, `shortcuts.json`, the Mac's
 `DictationSpace.swift`), so the same folder synced between computers reads the same everywhere.
 
 Styles name their apps by the Mac's bundle ids and, here, by X11 window class (lowercased): the
@@ -8,7 +8,7 @@ seeded ones list both, as the Windows port lists exe names beside them. A termin
 developer style even when no style names it. Wayland never says which app is in front: every take
 there is written in the "other apps" style.
 
-The dictionary and shortcuts are edited in OpenClicky's Words window (or by hand, or on the Mac);
+The dictionary and shortcuts are edited in HiKlickey's Words window (or by hand, or on the Mac);
 `save_words` writes the two files the way the Mac writes them (seconds since 1970, ids kept), and
 never touches `styles.json`.
 """
@@ -23,7 +23,7 @@ import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .config import openclicky_directory
+from .config import HiKlickey_directory
 
 
 @dataclass(frozen=True)
@@ -127,7 +127,7 @@ def _styles_from(entries: list) -> tuple[DictationStyle, ...]:
 
 
 def default_directory() -> Path:
-    return openclicky_directory() / "dictation"
+    return HiKlickey_directory() / "dictation"
 
 
 def load_space(directory: Path | None = None) -> DictationSpace:

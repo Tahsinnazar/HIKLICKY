@@ -1,13 +1,13 @@
 //
 //  AppRegionTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  India or the rest of the world: which languages each offers, never dropping the one in use.
 //  The settings always use the world now; India's set is kept for what is already in use.
 //
 
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct AppRegionTests {
     @Test func theWorldIsOfferedNoIndianDictationLanguages() {

@@ -1,4 +1,4 @@
-// Port of macos/OpenClicky/OpenClicky/Dictation/LiveTyping.swift (the pure parts)
+// Port of macos/HiKlickey/HiKlickey/Dictation/LiveTyping.swift (the pure parts)
 //
 // Live typing: when a take will not be polished by a model, its words are typed into the app in
 // front while the person is still speaking, instead of being pasted after the key comes up. The
@@ -6,14 +6,14 @@
 // words are never taken back (deleting in a terminal is unsafe). Three pure pieces live here
 // (which words have settled, how a settled phrase is formatted, and how the final transcript is
 // lined up against what was already typed) plus the per-take bookkeeping the controller keeps.
-// Typing itself (SendInput with KEYEVENTF_UNICODE) is OS code in OpenClicky.Windows.
+// Typing itself (SendInput with KEYEVENTF_UNICODE) is OS code in HiKlickey.Windows.
 
 using System.Globalization;
 using System.Text;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Shortcuts;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Shortcuts;
 
-namespace OpenClicky.Core.Dictation;
+namespace HiKlickey.Core.Dictation;
 
 /// <summary>
 /// Decides which words of a revising partial transcript have settled enough to type.
@@ -368,13 +368,13 @@ public static class LiveTypingExclusions
         "WindowsTerminal.exe", "OpenConsole.exe", "cmd.exe", "powershell.exe", "pwsh.exe", "conhost.exe", "wt.exe", "mintty.exe",
     };
 
-    public const string OwnProcessName = "OpenClicky.exe";
+    public const string OwnProcessName = "HiKlickey.exe";
 
     /// <summary>
     /// Why the focused field must not be typed into live (for the log), or null when it may be.
     /// The target's own process name (from its pid) is the one that counts right after Alt-Tab;
     /// `fieldProcessName` (the foreground app at press) covers a pid that could not be named.
-    /// OpenClicky's own windows (the record page's "try it here" box) take the paste path.
+    /// HiKlickey's own windows (the record page's "try it here" box) take the paste path.
     /// Names are compared without case and with or without ".exe".
     /// </summary>
     public static string? ReasonNotToType(LiveTypingTargetIdentity target, string? fieldProcessName,
@@ -383,7 +383,7 @@ public static class LiveTypingExclusions
         var processNames = new[] { target.ProcessName, fieldProcessName }.OfType<string>().Select(Normalized).ToList();
         if (target.ProcessId == ownProcessId || (ownProcessName is not null && processNames.Contains(Normalized(ownProcessName), StringComparer.OrdinalIgnoreCase)))
         {
-            return "openclicky's own window";
+            return "HiKlickey's own window";
         }
         if (processNames.Any(TerminalProcessNames.Contains)) return "a terminal";
         return null;

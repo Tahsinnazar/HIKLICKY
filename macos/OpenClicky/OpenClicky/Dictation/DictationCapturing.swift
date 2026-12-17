@@ -1,6 +1,6 @@
 //
 //  DictationCapturing.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The microphone-and-engine side of a take, as the take controller sees it: start, stop, cancel,
 //  and three streams (level, errors, whether a session is open). `BuddyDictationManager` is the

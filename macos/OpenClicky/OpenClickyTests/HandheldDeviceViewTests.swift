@@ -1,6 +1,6 @@
 //
 //  HandheldDeviceViewTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The handheld's 3D picture on its settings page: where its files come from, and that with a
 //  picture the page shows one button's choices at a time (the one clicked), and without one the
@@ -9,7 +9,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 struct HandheldDeviceViewTests {
@@ -35,7 +35,7 @@ struct HandheldDeviceViewTests {
 
     @Test func thePagesFilesAreInTheAppAndTheModelIsThePersonsOwn() {
         let bundleFolder = URL(fileURLWithPath: "/App/Contents/Resources")
-        let modelFile = URL(fileURLWithPath: "/Users/me/.openclicky/handheld/whisprompt.glb")
+        let modelFile = URL(fileURLWithPath: "/Users/me/.HiKlickey/handheld/whisprompt.glb")
         func resolve(_ path: String) -> String? {
             HandheldViewerScheme.fileURL(forRequestPath: path, bundleResources: bundleFolder, modelFile: modelFile)?.path
         }
@@ -43,12 +43,12 @@ struct HandheldDeviceViewTests {
         #expect(resolve("/viewer.js") == "/App/Contents/Resources/handheld-viewer.js")
         #expect(resolve("/three/three.module.min.js") == "/App/Contents/Resources/draw-stage/vendor/three/three.module.min.js")
         #expect(resolve("/three/three.core.min.js") == "/App/Contents/Resources/draw-stage/vendor/three/three.core.min.js")
-        #expect(resolve("/model.glb") == "/Users/me/.openclicky/handheld/whisprompt.glb")
+        #expect(resolve("/model.glb") == "/Users/me/.HiKlickey/handheld/whisprompt.glb")
     }
 
     @Test func nothingElseIsServed() {
         let bundleFolder = URL(fileURLWithPath: "/App/Contents/Resources")
-        let modelFile = URL(fileURLWithPath: "/Users/me/.openclicky/handheld/whisprompt.glb")
+        let modelFile = URL(fileURLWithPath: "/Users/me/.HiKlickey/handheld/whisprompt.glb")
         for path in ["/three/../../Info.plist", "/../shell.json", "/three/other.js", "/shell.json", "", "//index.html", "/index.html/extra"] {
             #expect(HandheldViewerScheme.fileURL(forRequestPath: path, bundleResources: bundleFolder, modelFile: modelFile) == nil, "\(path) was served")
         }
@@ -56,7 +56,7 @@ struct HandheldDeviceViewTests {
 
     @Test func theModelIsLookedForUnderTheDevicesNameInThePersonsFolder() {
         let home = URL(fileURLWithPath: "/Users/me")
-        #expect(HandheldDeviceModelFile.url(for: WhisPromptHandheld.device, homeDirectory: home).path == "/Users/me/.openclicky/handheld/whisprompt.glb")
+        #expect(HandheldDeviceModelFile.url(for: WhisPromptHandheld.device, homeDirectory: home).path == "/Users/me/.HiKlickey/handheld/whisprompt.glb")
     }
 
     @Test func theDeviceSaysWhichPartOfItsModelIsWhichControl() {

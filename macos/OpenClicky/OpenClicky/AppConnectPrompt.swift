@@ -1,8 +1,8 @@
 //
 //  AppConnectPrompt.swift
-//  OpenClicky
+//  HiKlickey
 //
-//  The "connect <app> to openclicky?" card. When an app or site that has an app-teaching skill
+//  The "connect <app> to HiKlickey?" card. When an app or site that has an app-teaching skill
 //  comes to the front for the first time, the notch island opens with the app's icon, example
 //  prompts taken from the skill, and never for <app> / not now / connect.
 //    connect        remembers the app as connected and, when Composio is configured, asks the agent
@@ -132,7 +132,7 @@ final class AppConnectPromptController: ObservableObject {
     private weak var skillLibraryStore: SkillLibraryStore?
     private weak var notchHUDManager: NotchHUDManager?
     /// Whether Composio (the account integrations) is configured; `Yes` connects through it.
-    var isComposioConfigured: () -> Bool = { OpenClickyConfiguration.settings.composioMcpUrl != nil }
+    var isComposioConfigured: () -> Bool = { HiKlickeyConfiguration.settings.composioMcpUrl != nil }
     /// Hands a task to the agent lane (Codex with the Composio MCP server) and opens its result card.
     var submitToAgent: ((String) -> Void)?
     private var noticeDismissTask: Task<Void, Never>?
@@ -199,7 +199,7 @@ final class AppConnectPromptController: ObservableObject {
             dismissedSkillIdsByProcessIdentifier[prompt.skillId] = frontProcessIdentifier
             return nil
         case .openSettings:
-            OpenClickyConfiguration.revealSettingsFile()
+            HiKlickeyConfiguration.revealSettingsFile()
             return nil
         case .dismissNotice:
             return nil
@@ -342,7 +342,7 @@ struct AppConnectPromptView: View {
 
     private var headline: String {
         switch prompt.stage {
-        case .ask: return "connect \(prompt.appName.lowercased()) to openclicky?"
+        case .ask: return "connect \(prompt.appName.lowercased()) to HiKlickey?"
         case .composioMissing: return "\(prompt.appName.lowercased()) skill is on"
         }
     }

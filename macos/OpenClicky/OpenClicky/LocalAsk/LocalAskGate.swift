@@ -1,6 +1,6 @@
 //
 //  LocalAskGate.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The cheap check in front of the on-device model (the local ask rung, see
 //  docs/superpowers/specs/2026-10-27-on-device-ask-rung-design.md). A question or a how-to must

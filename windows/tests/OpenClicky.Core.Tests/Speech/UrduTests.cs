@@ -3,11 +3,11 @@
 
 using System.Text;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Plugins.DrawStage;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Plugins.DrawStage;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Tests.Speech;
+namespace HiKlickey.Core.Tests.Speech;
 
 public class UrduTests
 {
@@ -54,9 +54,9 @@ public class UrduTests
     public void AnUnknownGeminiVoiceFallsBackToKore()
     {
         Assert.Equal(30, CloudVoiceRequests.GeminiVoices.Count);
-        Assert.Equal("Kore", CloudVoiceRequests.GeminiVoiceFor(new OpenClickyShellSettings()));
-        Assert.Equal("Kore", CloudVoiceRequests.GeminiVoiceFor(new OpenClickyShellSettings { GeminiVoice = "Nobody" }));
-        Assert.Equal("Puck", CloudVoiceRequests.GeminiVoiceFor(new OpenClickyShellSettings { GeminiVoice = " puck " }));
+        Assert.Equal("Kore", CloudVoiceRequests.GeminiVoiceFor(new HiKlickeyShellSettings()));
+        Assert.Equal("Kore", CloudVoiceRequests.GeminiVoiceFor(new HiKlickeyShellSettings { GeminiVoice = "Nobody" }));
+        Assert.Equal("Puck", CloudVoiceRequests.GeminiVoiceFor(new HiKlickeyShellSettings { GeminiVoice = " puck " }));
     }
 
     [Fact]
@@ -96,9 +96,9 @@ public class UrduTests
     {
         Assert.Null(OpenAIAudioTranscriptionProvider.TranscriptionPromptText([], "en"));
         Assert.Equal(ReplyLanguage.TranscriptionHint("ur"), OpenAIAudioTranscriptionProvider.TranscriptionPromptText([], "ur"));
-        var both = OpenAIAudioTranscriptionProvider.TranscriptionPromptText(["OpenClicky"], "ur")!;
+        var both = OpenAIAudioTranscriptionProvider.TranscriptionPromptText(["HiKlickey"], "ur")!;
         Assert.StartsWith(ReplyLanguage.TranscriptionHint("ur")!, both);
-        Assert.Contains("OpenClicky", both);
+        Assert.Contains("HiKlickey", both);
     }
 
     [Fact]
@@ -178,7 +178,7 @@ public class UrduTests
     [InlineData("automatic")]
     public void WithNoUrduVoiceOnThisPCAVoiceWithAKeySpeaksUrdu(string picked)
     {
-        var settings = new OpenClickyShellSettings { SpeechVoice = picked, GeminiApiKey = "test-key" };
+        var settings = new HiKlickeyShellSettings { SpeechVoice = picked, GeminiApiKey = "test-key" };
         Assert.Equal(SpeechVoiceChoice.Gemini,
             SpeechVoiceChoices.Resolve(settings, hasAccount: false, kokoroInstalled: false, "ur", thisPCSpeaksLanguage: () => false));
     }
@@ -186,9 +186,9 @@ public class UrduTests
     [Fact]
     public void ThisPCsVoiceStaysWhenItSpeaksTheLanguageOrNothingElseCan()
     {
-        var withKey = new OpenClickyShellSettings { SpeechVoice = "mac", GeminiApiKey = "test-key" };
+        var withKey = new HiKlickeyShellSettings { SpeechVoice = "mac", GeminiApiKey = "test-key" };
         Assert.Equal(SpeechVoiceChoice.Mac, SpeechVoiceChoices.Resolve(withKey, false, false, "ur", thisPCSpeaksLanguage: () => true));
-        var noKeys = new OpenClickyShellSettings { SpeechVoice = "account" };
+        var noKeys = new HiKlickeyShellSettings { SpeechVoice = "account" };
         Assert.Equal(SpeechVoiceChoice.Mac, SpeechVoiceChoices.Resolve(noKeys, false, false, "ur", thisPCSpeaksLanguage: () => false));
     }
 

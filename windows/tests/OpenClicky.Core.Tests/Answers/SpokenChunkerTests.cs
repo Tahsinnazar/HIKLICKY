@@ -1,10 +1,10 @@
-// Port of macos/OpenClicky/OpenClickyTests/SpokenChunkerTests.swift.
+// Port of macos/HiKlickey/HiKlickeyTests/SpokenChunkerTests.swift.
 // The `PointTagPositionTests` struct in that Swift file tests CompanionManager.parsePointingCoordinates;
 // it is ported with Pointing/PointTagParser under tests/Pointing, not here.
 
-using OpenClicky.Core.Answers;
+using HiKlickey.Core.Answers;
 
-namespace OpenClicky.Core.Tests.Answers;
+namespace HiKlickey.Core.Tests.Answers;
 
 public class SpokenChunkerTests
 {

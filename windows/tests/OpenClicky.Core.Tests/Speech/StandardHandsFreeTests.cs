@@ -1,10 +1,10 @@
 // Ports StandardHandsFreeTests.swift: cutting spoken turns out of the microphone, the fixed sign-offs, and
 // listening only while Clicky is idle and has been quiet long enough.
 
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Tests.Speech;
+namespace HiKlickey.Core.Tests.Speech;
 
 public class StandardHandsFreeTests
 {

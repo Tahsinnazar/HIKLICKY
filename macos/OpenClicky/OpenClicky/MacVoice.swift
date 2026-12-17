@@ -1,6 +1,6 @@
 //
 //  MacVoice.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  This Mac's own voice for spoken answers: free, offline, no account. AVSpeechSynthesizer renders
 //  each piece of an answer to audio (not straight to the speakers), so it goes through the same
@@ -52,7 +52,7 @@ final class MacVoice {
     }
 
     /// The voice answers are spoken in: the one picked, if still installed, else the best for the language.
-    static func currentVoice(settings: OpenClickyShellSettings = OpenClickyConfiguration.settings) -> AVSpeechSynthesisVoice? {
+    static func currentVoice(settings: HiKlickeyShellSettings = HiKlickeyConfiguration.settings) -> AVSpeechSynthesisVoice? {
         if let picked = settings.macVoiceIdentifier, let voice = AVSpeechSynthesisVoice(identifier: picked) { return voice }
         if let best = choices().first { return AVSpeechSynthesisVoice(identifier: best.id) }
         return AVSpeechSynthesisVoice(language: ReplyLanguage.currentCode)
@@ -69,7 +69,7 @@ final class MacVoice {
     }
 
     /// Whether answers are spoken by this Mac (shell.json `speechVoice` = "mac").
-    static func isChosen(settings: OpenClickyShellSettings = OpenClickyConfiguration.settings) -> Bool {
+    static func isChosen(settings: HiKlickeyShellSettings = HiKlickeyConfiguration.settings) -> Bool {
         settings.speechVoice == "mac"
     }
 
@@ -78,7 +78,7 @@ final class MacVoice {
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = Self.currentVoice()
         utterance.rate = Self.speakingRate(for: utterance.voice)
-        let fileURL = FileManager.default.temporaryDirectory.appendingPathComponent("openclicky-voice-\(UUID().uuidString).caf")
+        let fileURL = FileManager.default.temporaryDirectory.appendingPathComponent("HiKlickey-voice-\(UUID().uuidString).caf")
         defer { try? FileManager.default.removeItem(at: fileURL) }
         let render = Render(fileURL: fileURL)
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in

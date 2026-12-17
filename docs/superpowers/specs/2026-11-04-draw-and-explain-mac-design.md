@@ -5,7 +5,7 @@
 ## What it is
 
 Hold ⌃⌥ and ask something a picture explains ("how does a jet engine work?", "what's inside this?" about a
-thing on screen) and OpenClicky answers by **drawing while it talks**. A cream paper card appears over a calm
+thing on screen) and HiKlickey answers by **drawing while it talks**. A cream paper card appears over a calm
 part of the screen; on it a figure of the real thing builds up part by part, each part growing in while the
 sentence about it is spoken, with hand-written tags on leader lines and a slow turn so you see its shape.
 When the explanation is done the drawing **shrinks into a bubble** beside the island; click the bubble and it
@@ -17,7 +17,7 @@ camera plugged into a board, the inside of a heart) are the look to hit.
 
 ## Why
 
-OpenClicky answers in words and by pointing. Some things, a machine or an organ or how a thing fits
+HiKlickey answers in words and by pointing. Some things, a machine or an organ or how a thing fits
 together, are far better shown than said, and no assistant on the Mac does this. HeyClicky ships it as
 "draw and explain"; ours is written from scratch (the Windows author did the page; no HeyClicky code, prompts
 or assets are used).
@@ -124,7 +124,7 @@ for the "detailed" level: 3 to 6 beats, 70 calls, 15-40 parts, 50 parts at most,
 Not sent by the Mac: `remembered` (it shows the page's Picture and Video buttons, which do nothing without
 saving), `recording`, `saving`, `piece`. The wheel still resizes a card without the grip.
 
-**Bundling.** A new build phase "Embed draw stage" (`macos/OpenClicky/scripts/embed-draw-stage.sh`, the twin
+**Bundling.** A new build phase "Embed draw stage" (`macos/HiKlickey/scripts/embed-draw-stage.sh`, the twin
 of `embed-app-skills.sh`) copies `draw-stage/` minus `README.md` and `prompt/*.md` kept as-is into
 `Contents/Resources/draw-stage`. The prompt files are read from there at runtime (a missing file is a
 programming error: the feature turns itself off and logs).
@@ -187,7 +187,7 @@ Same route as the ordinary answer: the person's answer source via `ClaudeAPI.ana
   `OpenAIChatAnswerProvider`, `GeminiAnswerProvider` and the plan providers honour it; the request to the
   backend sends it as `max_tokens`.
 - **Backend:** `/chat` accepts `max_tokens` up to 8,192 when the request carries the header
-  `X-OpenClicky-Purpose: drawing` (today `MAX_TOKENS_CAP` clamps everything to 1,024). This is the only backend change and is small. Without it, account users get cut-off drawings; with
+  `X-HiKlickey-Purpose: drawing` (today `MAX_TOKENS_CAP` clamps everything to 1,024). This is the only backend change and is small. Without it, account users get cut-off drawings; with
   it, a drawing costs an account roughly eight ordinary answers of budget, which is acceptable because the
   pre-filter and `NONE` keep drawings rare. (A per-day drawing cap for the free account is a follow-up if
   the budget shows it is needed.)
@@ -214,12 +214,12 @@ island, over everything else), `canJoinAllSpaces` + `fullScreenAuxiliary` + `sta
 `ignoresMouseEvents = true` by default. It hosts a `WKWebView` with `drawsBackground` off and a clear
 `underPageBackgroundColor`, so the page's transparency reaches the desktop.
 
-- **Serving the page.** A `WKURLSchemeHandler` for `openclicky-stage://page/…` serves files from the bundled
+- **Serving the page.** A `WKURLSchemeHandler` for `HiKlickey-stage://page/…` serves files from the bundled
   `draw-stage` folder only (path-normalised, no `..`). `index.html` loads at
-  `openclicky-stage://page/index.html`, so the page's `Content-Security-Policy` (`'self'`, `connect-src 'none'`)
+  `HiKlickey-stage://page/index.html`, so the page's `Content-Security-Policy` (`'self'`, `connect-src 'none'`)
   means what it says. The navigation delegate cancels any navigation off that origin and any new window.
   JavaScript is on; no other WebKit features. Dev tools (`isInspectable`) only with
-  `OPENCLICKY_DRAWSTAGE_DEVTOOLS=1`.
+  `HiKlickey_DRAWSTAGE_DEVTOOLS=1`.
 - **Bridge.** App → page: `evaluateJavaScript("window.drawStage.handle(<json>)")`. Page → app: a
   `WKScriptMessageHandler` named `stage`, parsed with `Codable` into `DrawStageMessage` (unknown types
   ignored, as in the Windows `UnreadablePageMessagesAreIgnored` test).
@@ -296,7 +296,7 @@ A question that can't be about the drawing sends it to the bubble before anythin
 
 One row, Settings › Clicky, in the main group (not under More): **"Draw to explain"**, a toggle, on by
 default, detail: "When a picture or a 3D model explains it better, Clicky draws on your screen while it
-talks." Stored in `DictationSettings` as `openclicky.ask.drawToExplain`. Nothing else in v1.
+talks." Stored in `DictationSettings` as `HiKlickey.ask.drawToExplain`. Nothing else in v1.
 
 ### Escape and interruption
 
@@ -307,11 +307,11 @@ follow-up path; while it is *playing*, it interrupts it first (as any new questi
 
 ### Smoke commands and tests
 
-- `--openclicky-drawstage-smoke [program.js | reply:<file> | "lesson:<question>"] [--voice]`, the twin of
-  `--openclicky-teacher-smoke`: with no argument it plays the bundled rocket and the 3D printer samples with
+- `--HiKlickey-drawstage-smoke [program.js | reply:<file> | "lesson:<question>"] [--voice]`, the twin of
+  `--HiKlickey-teacher-smoke`: with no argument it plays the bundled rocket and the 3D printer samples with
   the estimate clock; `reply:` plays a written reply through the whole `DrawingAnswer` path with the Mac
   voice; `lesson:` asks the person's answer model for real. Exits when done.
-- Swift Testing, in `OpenClickyTests/DrawStage/`:
+- Swift Testing, in `HiKlickeyTests/DrawStage/`:
   - `DrawStageLessonTests`: the pre-filters (a table of questions in and out, including the anti-goal
     cases: "why is my build failing", "what time is it", "how do I export this" must all be out),
     `programIn`, `keepsTheDrawing`, the prompt placeholders filled.

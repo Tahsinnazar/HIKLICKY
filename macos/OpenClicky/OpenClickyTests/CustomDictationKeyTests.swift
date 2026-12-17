@@ -1,6 +1,6 @@
 //
 //  CustomDictationKeyTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  "Record a key…": which keys can be the dictation key, and how the choice is stored.
 //
@@ -8,7 +8,7 @@
 import AppKit
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct CustomDictationKeyTests {
     @Test func fKeysAreAccepted() {

@@ -1,6 +1,6 @@
 //
 //  MicrophoneMenu.cs
-//  OpenClicky (Windows port of NotchHUDPanels.swift's MicrophoneMenu)
+//  HiKlickey (Windows port of NotchHUDPanels.swift's MicrophoneMenu)
 //
 //  The microphone menu the island and the first-run tour open ("listening through … · change"):
 //  Automatic (the default device's name), then every input, the chosen one ticked. It pops up at
@@ -10,9 +10,9 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Windows.Island;
+namespace HiKlickey.Windows.Island;
 
 public static class MicrophoneMenu
 {

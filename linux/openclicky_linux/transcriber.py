@@ -1,10 +1,10 @@
 """Speech → text. Settings → Dictation → Engine (`linuxDictationEngine`) picks where it goes:
 
 - "auto" (the default): the offline engine when it is downloaded (nothing leaves the computer),
-  else the person's own OpenAI key, else the OpenClicky account, else a sentence naming what to add
+  else the person's own OpenAI key, else the HiKlickey account, else a sentence naming what to add
 - "offline": Parakeet on this computer (`offline.py`)
 - "openai": the own OpenAI key straight to OpenAI (`/audio/transcriptions`, the model the backend uses)
-- "account": the OpenClicky backend on the account token (`POST /agent/transcribe`, base64 JSON)
+- "account": the HiKlickey backend on the account token (`POST /agent/transcribe`, base64 JSON)
 - "sarvam": Sarvam's Saaras (`saaras:v4`) on the person's own Sarvam key (`sarvamKey`), for the
   Indian languages; a take longer than Sarvam's thirty seconds goes in pieces
 - "assemblyai": AssemblyAI streaming on a token the account mints (`streaming.py`): words arrive
@@ -47,10 +47,10 @@ SARVAM_MAXIMUM_SECONDS = 29
 MAXIMUM_KEYTERMS = 50
 # A free account dictates on this computer (the Mac's `hearsOnDevice`): the backend answers 402
 # "not_on_plan" to its audio.
-FREE_ACCOUNT_DICTATES_HERE = ("a free account dictates on this computer, not through openclicky: pick the offline engine in "
+FREE_ACCOUNT_DICTATES_HERE = ("a free account dictates on this computer, not through HiKlickey: pick the offline engine in "
                               "settings, dictation")
 NEEDS_AN_ENGINE = ("dictation needs an engine: download the offline one (settings, dictation, about 490 MB, "
-                   "no key needed), or add an openai key or an openclicky account")
+                   "no key needed), or add an openai key or an HiKlickey account")
 
 
 @dataclass(frozen=True)
@@ -60,7 +60,7 @@ class TranscriptionRoute:
 
 
 def multipart_form(fields: dict[str, str], file_field: str, file_name: str, file_bytes: bytes, file_mime: str) -> tuple[bytes, str]:
-    boundary = f"openclicky-{uuid.uuid4().hex}"
+    boundary = f"HiKlickey-{uuid.uuid4().hex}"
     lines: list[bytes] = []
     for name, value in fields.items():
         lines += [f"--{boundary}".encode(), f'Content-Disposition: form-data; name="{name}"'.encode(), b"", value.encode()]
@@ -94,11 +94,11 @@ def engine_for(settings: LinuxSettings, offline_installed: bool) -> str:
         return "sarvam"
     if chosen == "assemblyai":
         if not settings.account_token:
-            raise TranscriptionError("assemblyai needs an openclicky account: sign in, in settings")
+            raise TranscriptionError("assemblyai needs an HiKlickey account: sign in, in settings")
         return "assemblyai"
     if chosen == "account":
         if not settings.account_token:
-            raise TranscriptionError("dictation is set to the openclicky account, but you are not signed in: add a token in settings")
+            raise TranscriptionError("dictation is set to the HiKlickey account, but you are not signed in: add a token in settings")
         return "backend"
     if offline_installed:
         return "offline"
@@ -112,7 +112,7 @@ def engine_for(settings: LinuxSettings, offline_installed: bool) -> str:
 def sarvam_request(wav_bytes: bytes, settings: LinuxSettings, keyterms: tuple[str, ...] = ()) -> urllib.request.Request:
     fields = [("model", SARVAM_TRANSCRIPTION_MODEL), ("language_code", settings.language_code or "unknown")]
     fields += [("keyterms", term) for term in keyterms[:MAXIMUM_KEYTERMS]]
-    boundary = f"openclicky-{uuid.uuid4().hex}"
+    boundary = f"HiKlickey-{uuid.uuid4().hex}"
     body = b"".join(f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{value}\r\n'.encode() for name, value in fields)
     body += (f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="take.wav"\r\nContent-Type: audio/wav\r\n\r\n'.encode()
              + wav_bytes + f"\r\n--{boundary}--\r\n".encode())
@@ -183,7 +183,7 @@ def transcribe(wav_bytes: bytes, settings: LinuxSettings, offline_engine=None, k
             return (offline_engine or offline.OfflineEngine()).transcribe(pcm, sample_rate)
         except offline.OfflineEngineError as failure:
             raise TranscriptionError(str(failure)) from failure
-    return _send(route.request, "openai" if route.kind == "openai" else "the openclicky backend", "text")
+    return _send(route.request, "openai" if route.kind == "openai" else "the HiKlickey backend", "text")
 
 
 def _send(request: urllib.request.Request, vendor: str, text_field: str) -> str:
@@ -195,7 +195,7 @@ def _send(request: urllib.request.Request, vendor: str, text_field: str) -> str:
             raise TranscriptionError(FREE_ACCOUNT_DICTATES_HERE) from refusal
         if refusal.code in (401, 403):
             raise TranscriptionError(f"{vendor} refused the key or token ({refusal.code}). check it in settings",
-                                     account_refused=vendor == "the openclicky backend") from refusal
+                                     account_refused=vendor == "the HiKlickey backend") from refusal
         if refusal.code in (402, 429) and vendor == "sarvam":
             raise TranscriptionError("sarvam is busy or out of credits for this key") from refusal
         raise TranscriptionError(f"{vendor} could not transcribe ({refusal.code})") from refusal

@@ -1,6 +1,6 @@
 //
 //  ParakeetDictation.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Parakeet: an offline dictation engine for the Macs Apple's newer dictation model doesn't reach.
 //  Before macOS 26 the offline engine is SFSpeechRecognizer, years behind (it typed "12245" for a
@@ -48,7 +48,7 @@ final class ParakeetDictation: ObservableObject {
 
     nonisolated static var folder: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("OpenClicky/Parakeet", isDirectory: true)
+            .appendingPathComponent("HiKlickey/Parakeet", isDirectory: true)
     }
     nonisolated static var modelFolder: URL { folder.appendingPathComponent("sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8", isDirectory: true) }
 
@@ -115,7 +115,7 @@ final class ParakeetDictation: ObservableObject {
 
     /// Set when the person removed the model or cancelled its download: it is never fetched again
     /// on its own (choosing it in Settings clears this).
-    nonisolated static let declinedKey = "openclicky.parakeet.declined"
+    nonisolated static let declinedKey = "HiKlickey.parakeet.declined"
 
     /// Whether this Mac should get Parakeet without being asked: every Mac. Before macOS 26 the
     /// offline engine is the old recogniser; on 26 Apple's is better but Parakeet still hears more.

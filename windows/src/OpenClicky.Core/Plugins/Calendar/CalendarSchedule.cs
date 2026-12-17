@@ -1,6 +1,6 @@
 //
 //  CalendarSchedule.cs
-//  OpenClicky (Windows port of Plugins/Calendar/CalendarSchedule.swift)
+//  HiKlickey (Windows port of Plugins/Calendar/CalendarSchedule.swift)
 //
 //  The calendar column's pure parts: the week the island shows (today and the six days after it),
 //  which events land on which day, the dots under a day's number, the calendars grouped by the
@@ -10,7 +10,7 @@
 
 using System.Globalization;
 
-namespace OpenClicky.Core.Plugins.Calendar;
+namespace HiKlickey.Core.Plugins.Calendar;
 
 /// <summary>A calendar's colour as plain sRGB components (0…1), so events and calendars compare as values.</summary>
 public readonly record struct CalendarColor(double Red, double Green, double Blue)

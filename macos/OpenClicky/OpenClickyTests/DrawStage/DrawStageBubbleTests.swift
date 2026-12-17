@@ -1,6 +1,6 @@
 //
 //  DrawStageBubbleTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  Where a finished drawing's bubble sits for each island placement: beside a side drawer,
 //  under the notch, or in the screen's top-right corner when the island is hidden.
@@ -9,7 +9,7 @@
 import CoreGraphics
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @Suite struct DrawStageBubbleTests {
     private let screen = CGRect(x: 0, y: 0, width: 1440, height: 875)

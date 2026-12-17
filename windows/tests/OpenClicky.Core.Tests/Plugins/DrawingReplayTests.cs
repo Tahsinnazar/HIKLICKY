@@ -2,10 +2,10 @@
 // the stage with its own voice, line by line, then remembered again.
 
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Plugins.DrawStage;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Plugins.DrawStage;
 
-namespace OpenClicky.Core.Tests.Plugins;
+namespace HiKlickey.Core.Tests.Plugins;
 
 public class DrawingReplayTests
 {

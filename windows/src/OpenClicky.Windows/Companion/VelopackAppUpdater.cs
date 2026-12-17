@@ -1,31 +1,31 @@
 // AppUpdater.swift's job (Sparkle on the Mac) through Velopack, against the GitHub Releases of the
-// OpenClicky repository. A development build (not installed by Setup.exe) has no feed: IsConfigured
+// HiKlickey repository. A development build (not installed by Setup.exe) has no feed: IsConfigured
 // is false and the row says so. Automatic checks run at launch and once a day: an update found then
 // downloads in the background, unless the person skipped that version, and a card says it is ready
 // (UpdateReady → UpdateWindows: Restart now / Later). Restart now shows the update window and restarts
-// into the new version; otherwise Velopack applies it the next time OpenClicky starts (its auto-apply on
+// into the new version; otherwise Velopack applies it the next time HiKlickey starts (its auto-apply on
 // startup; the old WaitExitThenApplyUpdates gave up after 60 s, long before a tray app is quit). "Check
 // now" asks first, as Sparkle does (Install Update / Skip This Version / Remind Me Later); Install
-// downloads it in the update window and restarts. It also says when OpenClicky is up to date or the
+// downloads it in the update window and restarts. It also says when HiKlickey is up to date or the
 // check failed. The flow's words and rules are Core's (Updates/UpdateFlow).
 
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Settings;
-using OpenClicky.Core.Updates;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Settings;
+using HiKlickey.Core.Updates;
 using Velopack;
 using Velopack.Sources;
 
-namespace OpenClicky.Windows.Companion;
+namespace HiKlickey.Windows.Companion;
 
 public sealed class VelopackAppUpdater : ObservableObject, IAppUpdater, IDisposable
 {
-    public const string RepositoryUrl = "https://github.com/prasanthsasikumar/openclicky";
-    public const string AutomaticallyChecksKey = "openclicky.updates.automaticallyChecks";
-    public const string LastCheckKey = "openclicky.updates.lastCheck";
+    public const string RepositoryUrl = "https://github.com/prasanthsasikumar/HiKlickey";
+    public const string AutomaticallyChecksKey = "HiKlickey.updates.automaticallyChecks";
+    public const string LastCheckKey = "HiKlickey.updates.lastCheck";
     /// <summary>The version "Skip This Version" was pressed for (Sparkle's SUSkippedVersion).</summary>
-    public const string SkippedVersionKey = "openclicky.updates.skippedVersion";
+    public const string SkippedVersionKey = "HiKlickey.updates.skippedVersion";
 
     private readonly Preferences preferences;
     private readonly UpdatePromptSheets? prompts;
@@ -62,7 +62,7 @@ public sealed class VelopackAppUpdater : ObservableObject, IAppUpdater, IDisposa
     /// <summary>An update finished downloading in the background (its version): the card can say it is ready.</summary>
     public event Action<string>? UpdateReady;
 
-    /// <summary>Restart now: the update window shows Install, and OpenClicky restarts into the downloaded version, which
+    /// <summary>Restart now: the update window shows Install, and HiKlickey restarts into the downloaded version, which
     /// opens with the window on Open (UpdateFlow.RestartedArgument).</summary>
     public void RestartToUpdate()
     {
@@ -75,7 +75,7 @@ public sealed class VelopackAppUpdater : ObservableObject, IAppUpdater, IDisposa
     private async Task InstallAndRestartAsync(VelopackAsset update, string version)
     {
         windows?.ShowProgress(UpdateProgress.Installing(version));
-        // A moment for the window to be seen before OpenClicky exits.
+        // A moment for the window to be seen before HiKlickey exits.
         await Task.Delay(TimeSpan.FromSeconds(1.2)).ConfigureAwait(false);
         try
         {
@@ -85,7 +85,7 @@ public sealed class VelopackAppUpdater : ObservableObject, IAppUpdater, IDisposa
         {
             AppLog.Write($"updates: couldn't install ({error.GetType().Name}: {error.Message})");
             windows?.CloseProgress();
-            if (prompts is not null) await prompts.TellAsync("Update failed", "OpenClicky couldn't install the update. It will try again the next time it starts.").ConfigureAwait(false);
+            if (prompts is not null) await prompts.TellAsync("Update failed", "HiKlickey couldn't install the update. It will try again the next time it starts.").ConfigureAwait(false);
         }
     }
 
@@ -138,7 +138,7 @@ public sealed class VelopackAppUpdater : ObservableObject, IAppUpdater, IDisposa
                 AppLog.Write("updates: up to date");
                 if (applyNow && prompts is not null)
                 {
-                    await prompts.TellAsync("You're up to date!", $"OpenClicky {updateManager.CurrentVersion} is the newest version available.").ConfigureAwait(false);
+                    await prompts.TellAsync("You're up to date!", $"HiKlickey {updateManager.CurrentVersion} is the newest version available.").ConfigureAwait(false);
                 }
                 return;
             }
@@ -175,7 +175,7 @@ public sealed class VelopackAppUpdater : ObservableObject, IAppUpdater, IDisposa
                 }
                 AppLog.Write($"updates: {version} available; downloading");
                 await updateManager.DownloadUpdatesAsync(update).ConfigureAwait(false);
-                // Ready: the card offers Restart now; otherwise it is applied the next time OpenClicky starts.
+                // Ready: the card offers Restart now; otherwise it is applied the next time HiKlickey starts.
                 downloadedUpdate = update.TargetFullRelease;
                 AppLog.Write($"updates: {version} downloaded; ready to restart into");
                 UpdateReady?.Invoke(version);
@@ -187,7 +187,7 @@ public sealed class VelopackAppUpdater : ObservableObject, IAppUpdater, IDisposa
             if (showsProgress) windows?.CloseProgress();
             if (applyNow && prompts is not null)
             {
-                await prompts.TellAsync("Update failed", "OpenClicky couldn't check for or download the update. Check your connection and try again.").ConfigureAwait(false);
+                await prompts.TellAsync("Update failed", "HiKlickey couldn't check for or download the update. Check your connection and try again.").ConfigureAwait(false);
             }
         }
         finally

@@ -1,6 +1,6 @@
 //
 //  CursorBuddyMotionTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The pointer's motion maths: the flight arc, the streak behind it, the waveform shaping, the
 //  thinking dots, the idle bob, and the pointer's motion tokens.
@@ -9,7 +9,7 @@
 import CoreGraphics
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct CursorBuddyMotionTests {
     private func isClose(_ a: CGFloat, _ b: CGFloat, within tolerance: CGFloat = 0.0001) -> Bool {

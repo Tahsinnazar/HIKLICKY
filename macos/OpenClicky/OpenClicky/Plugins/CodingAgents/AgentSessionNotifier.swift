@@ -1,6 +1,6 @@
 //
 //  AgentSessionNotifier.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Island notices for coding agents working in a terminal: one when a session finishes, one when
 //  it has sat on a single step long enough that it may be waiting for the person. Off unless
@@ -16,7 +16,7 @@ import Foundation
 
 @MainActor
 final class AgentSessionNotifier {
-    static let enabledKey = "openclicky.agents.notices"
+    static let enabledKey = "HiKlickey.agents.notices"
     static let settingsTitle = "Tell me when a session finishes or needs me"
     static let settingsDetail = "A notice on the island when Claude Code or Codex finishes in a terminal, or has sat on one step for a while and may be waiting for you. The second is a guess from the session's log."
     /// How long a session sits on one tool request before it may be waiting for the person.

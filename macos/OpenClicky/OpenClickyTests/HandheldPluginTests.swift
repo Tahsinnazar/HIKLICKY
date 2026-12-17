@@ -1,6 +1,6 @@
 //
 //  HandheldPluginTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The handheld plugin as a whole: off, nothing is made; on, a press runs its binding; switched
 //  off mid-hold, the hold ends.
@@ -8,7 +8,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 struct HandheldPluginTests {

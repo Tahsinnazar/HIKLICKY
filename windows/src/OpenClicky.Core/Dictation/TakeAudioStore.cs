@@ -8,16 +8,16 @@
 // buffer. `TranscribeAsync` feeds a retained WAV to a transcription provider as if it were the
 // microphone (the history's retry, and the smoke run).
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Dictation;
+namespace HiKlickey.Core.Dictation;
 
 public sealed class TakeAudioStore
 {
-    /// <summary>%LOCALAPPDATA%\OpenClicky\TakeAudio</summary>
-    public static string DefaultDirectoryPath => Path.Combine(OpenClickyPaths.AppDataDirectory, "TakeAudio");
+    /// <summary>%LOCALAPPDATA%\HiKlickey\TakeAudio</summary>
+    public static string DefaultDirectoryPath => Path.Combine(HiKlickeyPaths.AppDataDirectory, "TakeAudio");
     public const int MaxRetainedTakes = 100;
     public const long MaxRetainedBytes = 1_000_000_000;
     /// <summary>A take longer than this is cut off in memory (ten minutes of 16 kHz PCM16 is 19 MB).</summary>

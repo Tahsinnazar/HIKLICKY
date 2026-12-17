@@ -1,6 +1,6 @@
 //
 //  TeacherQuestion.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Whether a question asks to be taught an idea, so the Teacher can start drawing without waiting
 //  for the voice model to decide to. Asked by text "how does a rotary engine work compared to a

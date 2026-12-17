@@ -4,10 +4,10 @@
 // its words run together (UI Automation gives only the selected tab's URL), the keys that reach a
 // tab, and which link values may be loaded.
 
-using OpenClicky.Core.Actions;
-using OpenClicky.Core.Pointing;
+using HiKlickey.Core.Actions;
+using HiKlickey.Core.Pointing;
 
-namespace OpenClicky.Core.Tests.Actions;
+namespace HiKlickey.Core.Tests.Actions;
 
 public class BrowserControlTests
 {

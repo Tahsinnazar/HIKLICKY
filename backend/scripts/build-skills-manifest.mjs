@@ -69,7 +69,7 @@ function scan(dir, kindOf) {
     skills.push(entry);
   }
 }
-scan(skillsDir, (name) => (name.startsWith("openclicky-") ? "workflow" : "capability"));
+scan(skillsDir, (name) => (name.startsWith("HiKlickey-") ? "workflow" : "capability"));
 scan(appSkillsDir, () => "app");
 skills.sort((a, b) => a.id.localeCompare(b.id));
 

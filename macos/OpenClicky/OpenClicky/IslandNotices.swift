@@ -1,6 +1,6 @@
 //
 //  IslandNotices.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  One-off cards on the island: something happened that is worth a line and at most one button
 //  (an agent's job finished, with "Open"). They queue, show one at a time, and go away by
@@ -133,7 +133,7 @@ final class IslandNoticeCenter {
         publish()
     }
 
-    static func jobFinishedNotice(_ result: OpenClickyAgentResultSummary) -> IslandNotice {
+    static func jobFinishedNotice(_ result: HiKlickeyAgentResultSummary) -> IslandNotice {
         let finished = result.status == "completed"
         let firstLine = result.text.split(whereSeparator: \.isNewline).first.map(String.init)?.trimmingCharacters(in: .whitespaces)
         var detail = firstLine.flatMap { $0.isEmpty ? nil : $0 } ?? result.title
@@ -145,7 +145,7 @@ final class IslandNoticeCenter {
                             detail: detail, actionTitle: result.threadId.isEmpty ? nil : "Open", seconds: finished ? 10 : 14)
     }
 
-    private func postJobFinished(_ result: OpenClickyAgentResultSummary) {
+    private func postJobFinished(_ result: HiKlickeyAgentResultSummary) {
         // The reply card already carries this job's answer and its Open button.
         guard companionManager?.islandReply.isShowingAnAnswer != true else { return }
         let threadId = result.threadId

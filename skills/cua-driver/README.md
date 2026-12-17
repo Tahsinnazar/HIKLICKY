@@ -1,6 +1,6 @@
-# cua-driver — OpenClicky Computer Use skill
+# cua-driver — HiKlickey Computer Use skill
 
-OpenClicky's bundled Computer Use skill teaches Codex agents to drive
+HiKlickey's bundled Computer Use skill teaches Codex agents to drive
 native macOS apps through the local `computer-use` MCP server, backed
 by [`cua-driver`](https://github.com/trycua/cua/tree/main/libs/cua-driver).
 Agents snapshot an app's accessibility tree, act by `element_token`
@@ -8,11 +8,11 @@ with `delivery_mode: "background"`, and verify via the action's effect
 fields plus re-snapshot. Backgrounded-first: no focus steal, no cursor
 warp, no Space follow.
 
-This copy is product-managed inside OpenClicky. Do not ask users to
+This copy is product-managed inside HiKlickey. Do not ask users to
 install `CuaDriver.app`, run the standalone `cua-driver` CLI, or
-change their browser profile. OpenClicky supervises an embedded
-`cua-driver` daemon inside `OpenClicky.app` (the MCP entry is a thin stdio
-proxy to it), inherits OpenClicky's Accessibility and Screen Recording
+change their browser profile. HiKlickey supervises an embedded
+`cua-driver` daemon inside `HiKlickey.app` (the MCP entry is a thin stdio
+proxy to it), inherits HiKlickey's Accessibility and Screen Recording
 grants, and exposes a curated MCP tool subset.
 
 ## What the skill covers
@@ -26,7 +26,7 @@ grants, and exposes a curated MCP tool subset.
   including the minimized-Chrome keyboard-commit caveat and the
   non-omnibox `set_value` workaround for ordinary fields.
 - Trajectory recording (`RECORDING.md`) — upstream reference only in
-  this build. OpenClicky's default runtime does not expose recording or
+  this build. HiKlickey's default runtime does not expose recording or
   replay tools.
 - Canvas/viewport apps (Blender, Unity, GHOST, Qt, wxWidgets) —
   window-scoped background pixel clicks are available as the
@@ -39,10 +39,10 @@ See `SKILL.md` for the main body.
 ## Runtime prerequisites
 
 1. **macOS 14 or newer**.
-2. **OpenClicky permissions**: Accessibility and Screen Recording granted
-   to OpenClicky.app during onboarding.
+2. **HiKlickey permissions**: Accessibility and Screen Recording granted
+   to HiKlickey.app during onboarding.
 3. **Bundled driver present**:
-   `OpenClicky.app/Contents/Helpers/cua-driver`.
+   `HiKlickey.app/Contents/Helpers/cua-driver`.
 
 ## Invoking the skill
 
@@ -58,7 +58,7 @@ Downloads folder in Finder", "click the Save button in Numbers", or
 - `WEB_APPS.md` — browsers, Electron, Tauri (Chromium + WebKit). Loaded
   on demand when SKILL.md's pointer is followed.
 - `RECORDING.md` — upstream trajectory recording / replay reference.
-  OpenClicky's default runtime does not expose these tools.
+  HiKlickey's default runtime does not expose these tools.
 - `TESTS.md` — manual test scripts for end-to-end skill verification.
 
 ## Troubleshooting
@@ -80,10 +80,10 @@ Downloads folder in Finder", "click the Save button in Numbers", or
 
 ## Updates
 
-The skill evolves alongside the driver. In OpenClicky, update it through
+The skill evolves alongside the driver. In HiKlickey, update it through
 the bundled runtime upgrade path: bump the pinned `CUA_DRIVER_VERSION`
 + sha256 in `scripts/bundle_codex_runtime.sh`, sync the upstream skill
-docs, then re-apply OpenClicky's managed-runtime guardrails.
+docs, then re-apply HiKlickey's managed-runtime guardrails.
 
 ## License
 

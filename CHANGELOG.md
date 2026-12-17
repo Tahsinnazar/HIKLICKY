@@ -1,8 +1,8 @@
 # Changelog
 
-What each OpenClicky release changed, in the words the update dialog shows. One `## x.y.z` section
-per version, newest first. The release script (`macos/OpenClicky/scripts/release.sh`) reads the
-section for the version in `macos/OpenClicky/VERSION` and puts it in the Sparkle update dialog and
+What each HiKlickey release changed, in the words the update dialog shows. One `## x.y.z` section
+per version, newest first. The release script (`macos/HiKlickey/scripts/release.sh`) reads the
+section for the version in `macos/HiKlickey/VERSION` and puts it in the Sparkle update dialog and
 the GitHub release, so a publish refuses to run until this file has a section for that version.
 
 Write for the person who sees the update prompt: what they can now do, in plain words, one bullet
@@ -20,7 +20,7 @@ downloads table. Under a platform heading, don't start bullets with "Windows:" a
 ### Mac
 
 - **Research jobs can reach the web, safely.** The agent's commands had no network, so research jobs from the day's offers came back saying they could not reach their sources. A job now gets one of two things, never both: the web with only its work folder (it cannot read your documents, projects or settings), or your folders with no internet. A web page can no longer talk the agent into reading your files and sending them somewhere.
-- **Keys and browser data are closed to every job.** SSH keys, cloud credentials, `.env` files, browser profiles and OpenClicky's own keys cannot be read by anything the agent runs.
+- **Keys and browser data are closed to every job.** SSH keys, cloud credentials, `.env` files, browser profiles and HiKlickey's own keys cannot be read by anything the agent runs.
 - **Finished Jobs in the menu bar.** The menu bar icon lists the jobs the agent has finished; choose one to see its result again, or open the folder its files are in.
 - **A job you said yes to is not offered again.** The day's offers remember what you took and skipped for three weeks, not just yesterday.
 
@@ -62,17 +62,17 @@ downloads table. Under a platform heading, don't start bullets with "Windows:" a
 
 ### Mac
 
-- **Opening OpenClicky again opens its settings in the island.** From Spotlight, Finder or the Dock, while it is already running, you now get the settings dropping down from the notch instead of the older-looking window, which is still there behind *Open in window*.
+- **Opening HiKlickey again opens its settings in the island.** From Spotlight, Finder or the Dock, while it is already running, you now get the settings dropping down from the notch instead of the older-looking window, which is still there behind *Open in window*.
 - **Pick your talk keys.** Settings → Shortcuts → Talk to Clicky: ⌃⌥ (as before), ⌥⇧ or ⌃⇧. On Automatic, the default, it is ⌃⌥, or ⌥⇧ while VoiceOver is on, because ⌃⌥ is VoiceOver's own key. Pressing another key while holding the talk keys is now a keyboard shortcut, not a question, so a VoiceOver command or a ⌃⌥ shortcut in another app no longer starts Clicky listening. Thanks to u/linzjalinzj for spotting the clash.
 - **VoiceOver reads the answers.** While VoiceOver is on, Clicky's answers and notices go to VoiceOver, in your own VoiceOver voice and speed, instead of a second voice talking over it (fast voice still answers in its own voice), and the pointer tells VoiceOver what it landed on ("pointing at save button"). Tapping ⌃ twice opens no text box while VoiceOver is on, since a ⌃ tap is how VoiceOver is silenced. Settings → General → VoiceOver reads answers.
 - **Quicker answers on your ChatGPT plan.** Codex now answers with Clicky's own instructions in place of its coding-agent prompt, rather than on top of it: about 3,500 fewer tokens for every question. Thanks to u/cmon_io.
 - **Pick your own dictation key.** Settings → Dictation → Dictation key → *Record a key…*: press any F-key, Home/End-style key, Left ⌥ or Right ⇧ and hold it to dictate, for keyboards whose fn key never reaches the Mac (many external ones keep it to themselves). While it is the dictation key, that key does nothing else.
-- **Only one OpenClicky runs at a time.** Opening it again while it is already running brings the running one forward instead of starting a second copy that spoke every answer twice. macOS also no longer quits it for having no window open.
+- **Only one HiKlickey runs at a time.** Opening it again while it is already running brings the running one forward instead of starting a second copy that spoke every answer twice. macOS also no longer quits it for having no window open.
 - **Choose any OpenRouter model.** Settings → Keys → OpenRouter → *Model*: type any OpenRouter model that can see the screen, or leave it empty for the default.
 
 ### Windows
 
-- **Answers with your OpenCode Zen key.** Paste a key from [opencode.ai/zen](https://opencode.ai/zen) in Settings → Account → Your keys and Clicky answers through Zen, straight from your PC. It asks Kimi K3, which can see your screen; set another Zen model under `answerModels` → `openCode` in `%USERPROFILE%\.openclicky\shell.json`, as long as it reads images. Dictation clean-up on that key uses the quicker GLM 5.3 Flash.
+- **Answers with your OpenCode Zen key.** Paste a key from [opencode.ai/zen](https://opencode.ai/zen) in Settings → Account → Your keys and Clicky answers through Zen, straight from your PC. It asks Kimi K3, which can see your screen; set another Zen model under `answerModels` → `openCode` in `%USERPROFILE%\.HiKlickey\shell.json`, as long as it reads images. Dictation clean-up on that key uses the quicker GLM 5.3 Flash.
 - **Hands-free hears the rest of your sentence.** If you paused and then went on talking, the reply to the first half could block the reply to the rest, so Clicky answered only part of what you said. A reply that is still on its way is now dropped the moment you speak again.
 - **Pick your own dictation key.** Settings → Dictation → Dictation key → *Record a key…*: press any F-key or Home/End-style key and hold it to dictate, for keyboards whose keys never reach the usual choices.
 - **Choose any OpenRouter model.** Settings → Keys → OpenRouter → *Model*: type any OpenRouter model that can see the screen, or leave it empty for the default.
@@ -109,7 +109,7 @@ downloads table. Under a platform heading, don't start bullets with "Windows:" a
 - **Urdu and Arabic answers are spoken sentence by sentence.** The voice now starts at the first Urdu full stop (۔) or Arabic question mark (؟) instead of waiting for a long piece of the answer.
 - **A safety filter is said plainly.** When the AI's safety filter stops a question or its answer, Clicky says so and offers to explain the ideas behind it, instead of "something went wrong". It remembers that, so "why?" next is answered knowing what happened.
 - **An outage is said plainly, after one quiet retry.** When the AI that answers is down or overloaded, Clicky tries once more two seconds later, then says it is having trouble and to ask again in a minute, on your own key too.
-- **Updates show as they happen.** When a new version has downloaded, a card under the island says it is ready, with *Restart now*, *Later* and *What's new*. Restart now shows the three steps, Download, Install and Open, and carries on into the new version. Later waits a day, and the update still goes in the next time OpenClicky starts.
+- **Updates show as they happen.** When a new version has downloaded, a card under the island says it is ready, with *Restart now*, *Later* and *What's new*. Restart now shows the three steps, Download, Install and Open, and carries on into the new version. Later waits a day, and the update still goes in the next time HiKlickey starts.
 - **Pick the pointer's colour and shape from tiles.** Settings → Clicky → Pointer shows each colour and shape as the pointer itself, instead of two lists.
 
 ## 0.13.0
@@ -180,12 +180,12 @@ With thanks to [darkworks](https://github.com/darkworks), who taught the drawing
 ### Mac
 
 - **No crash after unplugging a headset.** Dictating after a headset or dock came off could take the whole app down: the microphone engine still described the headset while the Mac's own microphone runs at a different rate. The next take now starts a fresh engine whenever the input changed.
-- **A closed lid no longer means a silent take.** A MacBook's own microphone is off in hardware while the lid is closed, yet macOS still falls back to it when a headset drops. With the microphone on Automatic, OpenClicky now records from another connected microphone instead (a USB receiver, an iPhone), and when there is none it says the lid is the reason rather than "check the microphone".
-- **A clear note when your free trial ends.** If you tried OpenClicky without an email, it used to ask for "the code from the email" when your free days ran out, in a robotic voice, and then go quiet. It now says your trial has ended, opens Keys & Account so you can add your email, and shows the note beside the pointer every time you ask.
+- **A closed lid no longer means a silent take.** A MacBook's own microphone is off in hardware while the lid is closed, yet macOS still falls back to it when a headset drops. With the microphone on Automatic, HiKlickey now records from another connected microphone instead (a USB receiver, an iPhone), and when there is none it says the lid is the reason rather than "check the microphone".
+- **A clear note when your free trial ends.** If you tried HiKlickey without an email, it used to ask for "the code from the email" when your free days ran out, in a robotic voice, and then go quiet. It now says your trial has ended, opens Keys & Account so you can add your email, and shows the note beside the pointer every time you ask.
 - **Hands-free works with the lid closed.** With the lid closed (or with a microphone you chose in Settings), hands-free failed to start at all. It now records from that microphone and finishes its answers: since only the Mac's own microphone can cancel Clicky's voice, the microphone pauses while Clicky speaks, so press esc to interrupt it there.
 - **Account notes in your voice.** Notes about your free allowance now play in the voice you picked (Kokoro, or a key's voice) instead of the Mac's built-in voice.
-- **Answers with your OpenCode Zen key.** Paste a key from [opencode.ai/zen](https://opencode.ai/zen) in Settings → Account → Your keys and Clicky answers through Zen, straight from your Mac. It asks Kimi K3, which can see your screen; set another Zen model under `answerModels` → `openCode` in `~/.openclicky/shell.json`, as long as it reads images. Dictation clean-up on that key uses the quicker GLM 5.3 Flash.
-- **The Dock icon goes away again.** After the OpenClicky window had been opened once, its Dock icon stayed even after you closed the window. It now leaves with the window, as a menu-bar app should.
+- **Answers with your OpenCode Zen key.** Paste a key from [opencode.ai/zen](https://opencode.ai/zen) in Settings → Account → Your keys and Clicky answers through Zen, straight from your Mac. It asks Kimi K3, which can see your screen; set another Zen model under `answerModels` → `openCode` in `~/.HiKlickey/shell.json`, as long as it reads images. Dictation clean-up on that key uses the quicker GLM 5.3 Flash.
+- **The Dock icon goes away again.** After the HiKlickey window had been opened once, its Dock icon stayed even after you closed the window. It now leaves with the window, as a menu-bar app should.
 
 ### Windows
 
@@ -221,7 +221,7 @@ With thanks to [darkworks](https://github.com/darkworks), who wrote the drawing 
 - **A brighter icon, in the colour you pick.** The icon is now a white mark on a bright red tile. Settings → General → App icon switches the Dock to Ultraviolet, Sunset, Paper or Aqua; Finder and Launchpad keep the red one.
 - **Settings in six pages.** Dictation, Clicky, Island, Keys & Account, Privacy and General, each with a header card and a search box above them. What you rarely change folds into "More" at the bottom of each page.
 - **The island's home.** The open island shows now playing, your calendar, the weather and CPU and memory side by side, in liquid glass, blend or black. Timer, Notes and Clipboard join the Shelf as buttons in the island's band. Hovering the island grows it sideways along the menu bar, with downwards kept as a choice.
-- **OpenClicky has its own address: [openclicky.org](https://openclicky.org).** The old address still works.
+- **HiKlickey has its own address: [HiKlickey.org](https://HiKlickey.org).** The old address still works.
 
 ### Windows
 
@@ -272,18 +272,18 @@ With thanks to [darkworks](https://github.com/darkworks), who wrote the drawing 
 
 - **Tell the Mac what to do.** With hands-free on (or holding ⌃⌥), a command is done and confirmed in a few words instead of taught: "minimize everything" (and "bring them back"), "search for rotary engines" or "search YouTube for lo-fi", "check my email", "draft an email to Ana saying I'll be late", "play Blinding Lights", "stop that song". A question ("how do I minimize this?") still teaches and points.
 - **Email is never sent by voice.** "Check my email" reads the unread senders and subjects from Apple Mail, or opens your Gmail inbox and reads what's on screen; "draft an email" opens a new message with the recipient and a short body filled in, for you to read and send yourself. Settings → Voice → Doing things picks the inbox (Automatic is Apple Mail when it's set up here, else Gmail).
-- **Play a song in Spotify by name.** The song is looked up on OpenClicky's Spotify app (only the words leave your Mac) and the desktop app plays it; with your own Spotify client credentials in Keys & Plans the lookup goes straight to Spotify. If the lookup can't answer, Spotify's own search opens for you to pick. "Stop that song" pauses the player itself, so it can never start something by mistake.
+- **Play a song in Spotify by name.** The song is looked up on HiKlickey's Spotify app (only the words leave your Mac) and the desktop app plays it; with your own Spotify client credentials in Keys & Plans the lookup goes straight to Spotify. If the lookup can't answer, Spotify's own search opens for you to pick. "Stop that song" pauses the player itself, so it can never start something by mistake.
 - **It looks before it speaks.** After an action that changes the screen (a page opened, a search, Gmail), Clicky takes a fresh look and describes what's there now.
 - **Simple requests are done on your Mac.** "Open Safari", "set the volume to thirty", "pause the music", and "make this shorter" with text in front of you are understood by Apple Intelligence on Macs that have it (macOS 26): no screenshot is sent, no credits are used, and the answer comes in about a second. Everything else goes to Clicky as before. Settings → Clicky → Simple requests stay on this Mac.
 - **Say goodbye to end hands-free.** "That's all I need, thanks", "stop listening" or "ok bye" now ends hands-free: Clicky says goodbye, closes the microphone and goes back to push-to-talk. A plain "thank you" keeps it listening.
 - **"Rephrase this" rewrites in place in Apple Mail too.** With the cursor in an email body and nothing highlighted, "rephrase this so it sounds professional" rewrote nothing, because Mail's message body reports no text to Accessibility. Clicky now reads the box from the screenshot and, when you ask for a rewrite, selects it and pastes the new text. ⌘V puts the original back.
 - **The island is solid black again when it opens.** The black melting into glass was harder to read, and its Glass level slider is gone from Settings → General.
 - **No more docking the pointer in the island.** Parking it in the notch added nothing: the pointer already rests out of sight and comes back when you shake the mouse or when Clicky needs it. The option is gone from Settings, the menu bar and the island, which also gives the island's shortcuts more room. If you had it docked, it now follows "The pointer shows" in Settings → Clicky like everyone's.
-- **Fix: dictation that heard nothing on some Macs.** Since 0.8.1, on some Macs every take ended in "didn't catch that" and the microphone test stayed flat, though the microphone worked everywhere else. OpenClicky now leaves the Mac's default microphone alone, as it did before.
+- **Fix: dictation that heard nothing on some Macs.** Since 0.8.1, on some Macs every take ended in "didn't catch that" and the microphone test stayed flat, though the microphone worked everywhere else. HiKlickey now leaves the Mac's default microphone alone, as it did before.
 - **Fix: the pointer finds a window's close, minimize and zoom buttons exactly.** Asked how to minimize the Terminal, it pointed at the menu bar; the three buttons are too small for a screenshot to place, so macOS is asked where they are instead.
 - **Fix: "this tab" means the window in front.** With a terminal in front of Chrome, "minimize this tab" sent the pointer to a Chrome tab behind it. A browser behind the front app is now only pointed at when you name the site ("my Reddit tab").
 - **Fix: the hands-free shortcut works.** Holding ⌃ and tapping fn twice did nothing on Macs with a Globe key, because macOS sends an extra Globe key event after each fn tap that cut the double tap short. The island now shows the shortcut in the right order too: hold ⌃, tap fn twice.
-- **Fix: your music stays at full volume while Clicky is idle.** With the fast voice lane, other apps' sound could stay turned down until you quit OpenClicky. The microphone is now opened only when you press the shortcut.
+- **Fix: your music stays at full volume while Clicky is idle.** With the fast voice lane, other apps' sound could stay turned down until you quit HiKlickey. The microphone is now opened only when you press the shortcut.
 
 ### Windows
 
@@ -299,7 +299,7 @@ With thanks to [darkworks](https://github.com/darkworks), who wrote the drawing 
 - **Teacher: Clicky draws while it explains.** Ask "teach me how Pythagoras works", "how does a rotary engine work compared to a normal engine" or "explain refraction" and the lesson is drawn in handwriting in the emptiest part of your screen (ink on a white page, chalk on a dark one, a paper sheet when there's no room), stroke by stroke, with labels and arrows, while the pointer flies to each label. When a drawing can't show it well, a real picture from Wikimedia Commons comes up instead. Esc, the ✕ beside the drawing, or your next question clears it. Switch it on under Settings → Plugins → Teacher.
 - **"Solve this" writes out the working.** With a problem on screen, "solve this" or "work this out step by step" puts the worked solution next to it, one step per line, the answer in red.
 - **Answers you can read when you can't listen.** If you typed the question, your sound is muted or the volume is low, the answer is written on screen too.
-- **Works without an OpenAI key.** Lessons are drawn by whatever you have: an OpenAI or Anthropic key, another API key, or a free OpenClicky account (about 3–5 seconds). The fast voice lane still needs your own OpenAI key.
+- **Works without an OpenAI key.** Lessons are drawn by whatever you have: an OpenAI or Anthropic key, another API key, or a free HiKlickey account (about 3–5 seconds). The fast voice lane still needs your own OpenAI key.
 - **"Rephrase this" rewrites in place on the fast voice lane too.** With your own OpenAI key, highlighting text (a Gmail draft, say) and asking to rephrase, shorten or polish it replaces the text instead of reading a new version out. Asking *how* to rephrase it is still answered in words. ⌘Z gets yours back.
 - **Fix: dictation with no text box selected no longer loses your words.** In Chrome with nothing clicked, the page itself counted as a text box, so the words were pasted into nothing and your clipboard put back. Now Clicky asks you to click into a box, waits for it, and pastes there, or leaves the words on the clipboard for ⌘V.
 
@@ -313,7 +313,7 @@ With thanks to [darkworks](https://github.com/darkworks), who wrote the drawing 
 
 ## 0.9.1
 
-- **"Rephrase this" works in Gmail, Chrome and Electron apps.** Chrome, Edge, Brave, Arc and Electron apps keep their accessibility tree switched off until an assistive app wakes it, so OpenClicky found nothing to write over and only read a rewrite out. It now wakes the tree, and where a highlight still cannot be read it copies the highlight itself (your clipboard is put back) and replaces it in place. With nothing highlighted, it asks you to highlight the text instead of reading a rewrite out. Mac and Windows.
+- **"Rephrase this" works in Gmail, Chrome and Electron apps.** Chrome, Edge, Brave, Arc and Electron apps keep their accessibility tree switched off until an assistive app wakes it, so HiKlickey found nothing to write over and only read a rewrite out. It now wakes the tree, and where a highlight still cannot be read it copies the highlight itself (your clipboard is put back) and replaces it in place. With nothing highlighted, it asks you to highlight the text instead of reading a rewrite out. Mac and Windows.
 - **Parakeet on every Mac.** Offline dictation with Parakeet downloads on its own once the tour is done, on macOS 26 as well. "Clean up my words with AI" is on from a fresh install; switch it off for live typing.
 - **Permissions, announced.** The first setup card says four permissions are coming and names them, with a tick under the cards as each one lands.
 - **"What is this?" means the pointer.** The question now carries where the mouse is, with a close-up, so asking about a desktop item answers about that item rather than the window in front. Asking the same thing again within three minutes tells the model its first answer probably missed.
@@ -322,5 +322,5 @@ With thanks to [darkworks](https://github.com/darkworks), who wrote the drawing 
 
 ## 0.9.0
 
-- **OpenClicky for Windows.** A native Windows app for Windows 10 (2004 or later) and 11, x64 and ARM64, contributed by [Tan Wei Jie (Justin)](https://github.com/weijietan97). Hold **Ctrl + Win** to ask and the pointer shows you where; hold **right Ctrl** to dictate. It has the island, the tours, every settings page, skills, offline dictation (Parakeet) and voice (Kokoro). Download `OpenClicky.Windows-win-Setup.exe` (x64) or the `arm64` one from the release, or go to [openclicky.flowsxr.com/download/windows](https://openclicky.flowsxr.com/download/windows/). It is not code-signed yet, so SmartScreen may warn: choose *More info*, then *Run anyway*. After that it updates itself.
+- **HiKlickey for Windows.** A native Windows app for Windows 10 (2004 or later) and 11, x64 and ARM64, contributed by [Tan Wei Jie (Justin)](https://github.com/weijietan97). Hold **Ctrl + Win** to ask and the pointer shows you where; hold **right Ctrl** to dictate. It has the island, the tours, every settings page, skills, offline dictation (Parakeet) and voice (Kokoro). Download `HiKlickey.Windows-win-Setup.exe` (x64) or the `arm64` one from the release, or go to [HiKlickey.flowsxr.com/download/windows](https://HiKlickey.flowsxr.com/download/windows/). It is not code-signed yet, so SmartScreen may warn: choose *More info*, then *Run anyway*. After that it updates itself.
 - **Skills arrive by pull request.** App skills are written as files and reviewed on GitHub. There's a "Request a skill" form for people who'd rather not write one. Drafting a skill inside the app is gone.

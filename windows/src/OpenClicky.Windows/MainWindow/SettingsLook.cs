@@ -10,13 +10,13 @@
 using System.Windows;
 using System.Windows.Media;
 using Microsoft.Win32;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Settings;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Settings;
 using Wpf.Ui.Appearance;
 using Wpf.Ui.Controls;
 using Wpf.Ui.Markup;
 
-namespace OpenClicky.Windows.AppWindow;
+namespace HiKlickey.Windows.AppWindow;
 
 public static class SettingsLook
 {
@@ -44,9 +44,9 @@ public static class SettingsLook
     public const string Success = "SystemFillColorSuccessBrush";
     public const string Caution = "SystemFillColorCautionBrush";
     /// <summary>Our own key: the orange accent for the current theme.</summary>
-    public const string Accent = "OpenClickyAccentBrush";
+    public const string Accent = "HiKlickeyAccentBrush";
     /// <summary>Our own key: the accent at 12 % (a selected take).</summary>
-    public const string Selection = "OpenClickySelectionBrush";
+    public const string Selection = "HiKlickeySelectionBrush";
 }
 
 /// <summary>Installs and follows the Fluent theme for one window (light, dark, or Windows' own).</summary>

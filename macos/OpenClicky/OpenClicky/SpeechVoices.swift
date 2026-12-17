@@ -1,12 +1,12 @@
 //
 //  SpeechVoices.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Who speaks the answers. The person picks in Settings → Clicky → Voice from what they have: the
 //  free voice on an account, a voice key (OpenAI, ElevenLabs, Google Cloud, Amazon Polly, Sarvam),
 //  Kokoro (an open model downloaded only when picked), or this Mac's own voice. Automatic takes the
 //  first that can speak, own keys first. Every cloud request goes straight to its vendor from this
-//  Mac; none of these keys is ever sent to the OpenClicky backend. Request building is pure so it is
+//  Mac; none of these keys is ever sent to the HiKlickey backend. Request building is pure so it is
 //  tested without a network (SpeechVoicesTests).
 //
 
@@ -57,7 +57,7 @@ enum SpeechVoiceChoice: String, CaseIterable, Identifiable {
     static let automaticOrder: [SpeechVoiceChoice] = [.openAI, .elevenLabs, .google, .polly, .sarvam, .gemini, .account, .kokoro, .mac]
 
     /// Whether this voice can speak right now in `languageCode` with these settings.
-    static func canSpeak(_ choice: SpeechVoiceChoice, settings: OpenClickyShellSettings, hasAccount: Bool,
+    static func canSpeak(_ choice: SpeechVoiceChoice, settings: HiKlickeyShellSettings, hasAccount: Bool,
                          kokoroInstalled: Bool, languageCode: String) -> Bool {
         func has(_ key: String?) -> Bool { !(key?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "").isEmpty }
         switch choice {
@@ -78,7 +78,7 @@ enum SpeechVoiceChoice: String, CaseIterable, Identifiable {
     /// The voices the picker offers: Automatic, every voice there is a key or account for, Kokoro
     /// (picking it downloads it), and this Mac. The one already picked stays listed even if its key
     /// went, so the picker never shows a blank.
-    static func offered(settings: OpenClickyShellSettings, hasAccount: Bool, languageCode: String) -> [SpeechVoiceChoice] {
+    static func offered(settings: HiKlickeyShellSettings, hasAccount: Bool, languageCode: String) -> [SpeechVoiceChoice] {
         let picked = SpeechVoiceChoice(stored: settings.speechVoice)
         return allCases.filter { choice in
             switch choice {
@@ -95,7 +95,7 @@ enum SpeechVoiceChoice: String, CaseIterable, Identifiable {
     /// language it doesn't speak (it became the voice on its own, then the language changed) goes
     /// on as Automatic. While the account voice rests (`AccountVoiceRest`: two slow or failed answers
     /// in a row) Automatic passes it by; a voice picked by hand is never passed by.
-    static func resolve(settings: OpenClickyShellSettings, hasAccount: Bool, kokoroInstalled: Bool, languageCode: String,
+    static func resolve(settings: HiKlickeyShellSettings, hasAccount: Bool, kokoroInstalled: Bool, languageCode: String,
                         accountVoiceIsResting: Bool = false) -> SpeechVoiceChoice {
         let picked = SpeechVoiceChoice(stored: settings.speechVoice)
         let kokoroCantSpeakLanguage = picked == .kokoro && KokoroVoice.speaker(forLanguage: languageCode, picked: nil) == nil
@@ -108,7 +108,7 @@ enum SpeechVoiceChoice: String, CaseIterable, Identifiable {
 
     /// `resolve` with this Mac's settings.
     @MainActor static func current() -> SpeechVoiceChoice {
-        resolve(settings: OpenClickyConfiguration.settings, hasAccount: OpenClickyConfiguration.hasAccountToken,
+        resolve(settings: HiKlickeyConfiguration.settings, hasAccount: HiKlickeyConfiguration.hasAccountToken,
                 kokoroInstalled: KokoroVoice.isInstalled, languageCode: ReplyLanguage.currentCode,
                 accountVoiceIsResting: AccountVoiceRest.isResting)
     }
@@ -116,7 +116,7 @@ enum SpeechVoiceChoice: String, CaseIterable, Identifiable {
     /// The voice that takes over when the account voice is late or fails: Kokoro when it is
     /// downloaded and speaks the language (offline, under a second a sentence once loaded), else this Mac.
     static func fastestLocalVoice(kokoroInstalled: Bool, languageCode: String) -> SpeechVoiceChoice {
-        canSpeak(.kokoro, settings: OpenClickyShellSettings(), hasAccount: false, kokoroInstalled: kokoroInstalled,
+        canSpeak(.kokoro, settings: HiKlickeyShellSettings(), hasAccount: false, kokoroInstalled: kokoroInstalled,
                  languageCode: languageCode) ? .kokoro : .mac
     }
 }
@@ -372,7 +372,7 @@ enum CloudVoiceError: Error, LocalizedError, Equatable {
 /// through the backend, in AnswerVoicePlayer). Shared by the answers and the keys' Test buttons.
 enum CloudVoiceSpeaker {
     @MainActor
-    static func audio(for text: String, voice: SpeechVoiceChoice, settings: OpenClickyShellSettings = OpenClickyConfiguration.settings,
+    static func audio(for text: String, voice: SpeechVoiceChoice, settings: HiKlickeyShellSettings = HiKlickeyConfiguration.settings,
                       languageCode: String = ReplyLanguage.currentCode, session: URLSession = .shared) async throws -> Data {
         func key(_ value: String?, _ vendor: String) throws -> String {
             let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""

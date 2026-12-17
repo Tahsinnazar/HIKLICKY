@@ -1,6 +1,6 @@
 //
 //  NotchHUDModelTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  Hovering the island only peeks; a click opens the panel; cards and setup outrank both.
 //
@@ -8,7 +8,7 @@
 import CoreGraphics
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 struct NotchHUDModelTests {

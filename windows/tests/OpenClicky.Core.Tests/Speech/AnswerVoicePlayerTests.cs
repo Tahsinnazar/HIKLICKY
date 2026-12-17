@@ -3,12 +3,12 @@
 
 using System.Net;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Tests.Speech;
+namespace HiKlickey.Core.Tests.Speech;
 
 [Collection("HttpClients.Shared")]
 public class AnswerVoicePlayerTests
@@ -25,8 +25,8 @@ public class AnswerVoicePlayerTests
     public void AMalformedProxyUrlFallsBackToTheHostedBackend()
     {
         Assert.Equal("https://example.test/tts", AnswerVoicePlayer.ResolvedProxyUrl("https://example.test/tts").AbsoluteUri);
-        Assert.Equal($"{OpenClickyConfiguration.HostedBackendUrl}/tts", AnswerVoicePlayer.ResolvedProxyUrl("not a url").AbsoluteUri);
-        Assert.Equal($"{OpenClickyConfiguration.HostedBackendUrl}/tts", AnswerVoicePlayer.ResolvedProxyUrl("").AbsoluteUri);
+        Assert.Equal($"{HiKlickeyConfiguration.HostedBackendUrl}/tts", AnswerVoicePlayer.ResolvedProxyUrl("not a url").AbsoluteUri);
+        Assert.Equal($"{HiKlickeyConfiguration.HostedBackendUrl}/tts", AnswerVoicePlayer.ResolvedProxyUrl("").AbsoluteUri);
     }
 
     [Fact]
@@ -51,7 +51,7 @@ public class AnswerVoicePlayerTests
             Assert.Equal("application/json", sent.HeaderValue("Content-Type"));
             var body = JsonNode.Parse(sentBody!)!;
             Assert.Equal("hello there", (string?)body["text"]);
-            Assert.Equal(AccountVoices.Bundled.Resolved(OpenClickyConfiguration.Settings.AccountVoiceId).Id, (string?)body["voice_id"]);
+            Assert.Equal(AccountVoices.Bundled.Resolved(HiKlickeyConfiguration.Settings.AccountVoiceId).Id, (string?)body["voice_id"]);
             Assert.Equal(ReplyLanguage.CurrentCode, (string?)body["language"]);
             Assert.Null(body["model_id"]);
         }
@@ -154,7 +154,7 @@ public class AnswerVoicePlayerTests
     [Fact]
     public void TheHealthCheckSitsBesideTts()
     {
-        Assert.Equal("https://api.openclicky.org/health", AnswerVoicePlayer.HealthUrl(new Uri("https://api.openclicky.org/tts")).AbsoluteUri);
+        Assert.Equal("https://api.HiKlickey.org/health", AnswerVoicePlayer.HealthUrl(new Uri("https://api.HiKlickey.org/tts")).AbsoluteUri);
         Assert.Equal("https://example.test/api/health", AnswerVoicePlayer.HealthUrl(new Uri("https://example.test/api/tts")).AbsoluteUri);
     }
 

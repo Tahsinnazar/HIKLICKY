@@ -27,7 +27,7 @@ class ClaudeAPI {
     /// function so the fallback behavior can be unit tested without constructing a full ClaudeAPI
     /// (whose init fires a background TLS warmup network request).
     static func resolvedAPIURL(fromProxyURL proxyURL: String) -> URL {
-        URL(string: proxyURL) ?? URL(string: "\(OpenClickyConfiguration.hostedBackendURL)/chat")!
+        URL(string: proxyURL) ?? URL(string: "\(HiKlickeyConfiguration.hostedBackendURL)/chat")!
     }
 
     convenience init(proxyURL: String, model: String = "claude-sonnet-4-6") {
@@ -79,7 +79,7 @@ class ClaudeAPI {
             request = URLRequest(url: apiURL)
             request.httpMethod = "POST"
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            OpenClickyConfiguration.authorize(&request)
+            HiKlickeyConfiguration.authorize(&request)
             goesToBackend = true
         }
         request.timeoutInterval = 120
@@ -331,7 +331,7 @@ class ClaudeAPI {
 
     /// Request headers beyond the usual: a drawing names itself so the backend allows its budget.
     static func extraHeaders(for options: AnswerRequestOptions) -> [String: String] {
-        options.purpose == .drawing ? ["X-OpenClicky-Purpose": "drawing"] : [:]
+        options.purpose == .drawing ? ["X-HiKlickey-Purpose": "drawing"] : [:]
     }
 
     private func answerThroughProvider(
@@ -345,7 +345,7 @@ class ClaudeAPI {
         onTextChunk: @MainActor @Sendable (String) -> Void
     ) async throws -> AnswerResult {
         let provider = try await AnswerProviderFactory.make(for: source, credentials: ProviderRouter.currentCredentials(),
-                                                      modelOverrides: OpenClickyConfiguration.settings.answerModels ?? [:])
+                                                      modelOverrides: HiKlickeyConfiguration.settings.answerModels ?? [:])
         var answerRequest = AnswerRequest(
             images: images.map { AnswerRequest.Image(data: $0.data, label: $0.label, mediaType: detectImageMediaType(for: $0.data)) },
             systemPrompt: systemPrompt,

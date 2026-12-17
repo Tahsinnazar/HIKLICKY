@@ -3,10 +3,10 @@ picture comes first, how a point on screen N finds its way back to the desktop, 
 
 import json
 
-from openclicky_linux.ask import Conversation, Screenshot, request_for
-from openclicky_linux.companion import AskController, AskHost
-from openclicky_linux.config import LinuxSettings
-from openclicky_linux.pointing import MonitorArea, monitors_mouse_first, point_on_screens
+from HiKlickey_linux.ask import Conversation, Screenshot, request_for
+from HiKlickey_linux.companion import AskController, AskHost
+from HiKlickey_linux.config import LinuxSettings
+from HiKlickey_linux.pointing import MonitorArea, monitors_mouse_first, point_on_screens
 
 LEFT = MonitorArea(0, 0, 1920, 1080)
 RIGHT = MonitorArea(1920, 0, 2560, 1440)
@@ -90,7 +90,7 @@ def test_the_pointer_flies_to_the_monitor_the_answer_names():
 def test_pictures_are_the_size_the_model_really_looks_at():
     import gi
     gi.require_version("Gdk", "3.0")
-    from openclicky_linux.screen import picture_scale
+    from HiKlickey_linux.screen import picture_scale
     # The Mac's 1280 on the longest side: 1680x1050 → 1280x800 (1.02 megapixels).
     assert round(1680 * picture_scale(1680, 1050)) == 1280 and round(1050 * picture_scale(1680, 1050)) == 800
     # Never over ~1.15 megapixels, which the model would shrink again (an ultra-wide 3440x1440).
@@ -101,7 +101,7 @@ def test_pictures_are_the_size_the_model_really_looks_at():
 
 
 def test_a_monitors_part_of_the_desktops_picture_on_a_desktop_scaled_up():
-    from openclicky_linux.screen import crop_rectangle
+    from HiKlickey_linux.screen import crop_rectangle
 
     left_monitor, right_monitor = MonitorArea(0, 0, 1280, 800), MonitorArea(1280, 0, 1920, 1080)
     # The picture has twice the desktop's pixels (a 2x Wayland desktop seen through XWayland).

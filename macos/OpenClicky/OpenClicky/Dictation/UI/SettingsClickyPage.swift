@@ -1,6 +1,6 @@
 //
 //  SettingsClickyPage.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Settings → Clicky's rows: who answers (the source and the Claude model), when the pointer
 //  shows (one picker), agent mode with its workspace, and the voice: the language Clicky speaks
@@ -101,7 +101,7 @@ extension SettingsCatalog {
                         set: { [companionManager] in companionManager.setRealtimeVoiceEnabled($0) }))),
             ]
             // Only worth a choice when both can run here.
-            let credentials = ProviderCredentials(settings: OpenClickyConfiguration.settings)
+            let credentials = ProviderCredentials(settings: HiKlickeyConfiguration.settings)
             if credentials.geminiKey != nil, credentials.openAIKey != nil || credentials.accountToken != nil {
                 items.append(SettingsItem(
                     id: "clicky.realtimeProvider",
@@ -112,7 +112,7 @@ extension SettingsCatalog {
         }
         // Hands-free works on every lane that can answer: instantly with fast voice, otherwise
         // the standard lane hears each turn on this Mac once the person stops talking.
-        if usesRealtime || OpenClickyConfiguration.isConfigured {
+        if usesRealtime || HiKlickeyConfiguration.isConfigured {
             let detail = usesRealtime
                 ? "Hands-free: just talk, no keys. Instant with fast voice on."
                 : "Hands-free: just talk, no keys. Clicky answers once you stop talking."
@@ -174,9 +174,9 @@ struct EmailAppRow: View {
         let _ = shellSettingsRevision.revision
         SettingsRow(title: "Email", detail: "Which inbox “check my email” and “draft an email” use. Automatic is Apple Mail when it’s set up, else Gmail.") {
             Picker("", selection: Binding(
-                get: { Self.tag(forSetting: OpenClickyConfiguration.settings.emailApp) },
+                get: { Self.tag(forSetting: HiKlickeyConfiguration.settings.emailApp) },
                 set: { tag in
-                    OpenClickyConfiguration.update { $0.emailApp = Self.settingValue(forTag: tag) }
+                    HiKlickeyConfiguration.update { $0.emailApp = Self.settingValue(forTag: tag) }
                     ShellSettingsRevision.shared.noteChanged()
                 }
             )) {
@@ -206,9 +206,9 @@ struct RealtimeProviderRow: View {
         let _ = shellSettingsRevision.revision
         SettingsRow(title: "Fast voice with", detail: "Who talks back in fast voice and hands-free. Automatic is OpenAI, whose pointing is tuned best.") {
             Picker("", selection: Binding(
-                get: { Self.tag(forSetting: OpenClickyConfiguration.settings.realtimeProvider) },
+                get: { Self.tag(forSetting: HiKlickeyConfiguration.settings.realtimeProvider) },
                 set: { tag in
-                    OpenClickyConfiguration.update { $0.realtimeProvider = RealtimeVoiceProvider(rawValue: tag)?.rawValue }
+                    HiKlickeyConfiguration.update { $0.realtimeProvider = RealtimeVoiceProvider(rawValue: tag)?.rawValue }
                     ShellSettingsRevision.shared.noteChanged()
                     changed()
                 }
@@ -387,7 +387,7 @@ struct OnThisMacRow: View {
 
     var body: some View {
         let unavailableReason = LocalAskModelAvailability.unavailableReason()
-        let goesToRealtime = OpenClickyConfiguration.isConfigured && AccountCapabilities.current().usesRealtime
+        let goesToRealtime = HiKlickeyConfiguration.isConfigured && AccountCapabilities.current().usesRealtime
         SettingsRow(title: Self.title, detail: Self.detailShown(unavailableReason: unavailableReason, goesToRealtime: goesToRealtime)) {
             SettingsToggle(settings: settings, keyPath: \.answerSimpleRequestsOnThisMac)
                 .disabled(unavailableReason != nil)
@@ -407,12 +407,12 @@ private struct AnswerSourceRow: View {
         let _ = shellSettingsRevision.revision
         let credentials = ProviderRouter.currentCredentials()
         let available = credentials.answerSourcesInOrder
-        let picked = OpenClickyConfiguration.settings.answerSource.flatMap(AnswerSource.init(rawValue:))
+        let picked = HiKlickeyConfiguration.settings.answerSource.flatMap(AnswerSource.init(rawValue:))
         SettingsRow(title: "Answers come from", detail: "Now: \(nowAnswering(credentials))") {
             Picker("", selection: Binding(
                 get: { picked.map(\.rawValue) ?? "auto" },
                 set: { choice in
-                    OpenClickyConfiguration.update { $0.answerSource = choice == "auto" ? nil : choice }
+                    HiKlickeyConfiguration.update { $0.answerSource = choice == "auto" ? nil : choice }
                     ShellSettingsRevision.shared.noteChanged()
                 }
             )) {
@@ -430,7 +430,7 @@ private struct AnswerSourceRow: View {
     private func nowAnswering(_ credentials: ProviderCredentials) -> String {
         switch ProviderRouter.route(for: .claude, credentials: credentials) {
         case .anthropicDirect: return AnswerSource.anthropic.displayName
-        case .backend: return AnswerSource.openClickyAccount.displayName
+        case .backend: return AnswerSource.HiKlickeyAccount.displayName
         case .answerProvider(let source): return source.displayName
         case .openAIDirect: return AnswerSource.openAI.displayName
         case .unavailable: return "nothing set up yet"
@@ -452,16 +452,16 @@ private struct SpeechVoiceRows: View {
     var body: some View {
         let _ = shellSettingsRevision.revision
         let _ = kokoro.state
-        let settings = OpenClickyConfiguration.settings
+        let settings = HiKlickeyConfiguration.settings
         let picked = SpeechVoiceChoice(stored: settings.speechVoice)
-        let offered = SpeechVoiceChoice.offered(settings: settings, hasAccount: OpenClickyConfiguration.hasAccountToken,
+        let offered = SpeechVoiceChoice.offered(settings: settings, hasAccount: HiKlickeyConfiguration.hasAccountToken,
                                                 languageCode: ReplyLanguage.currentCode)
         Group {
             SettingsRow(title: "Voice", detail: "Now: \(nowSpeakingSentence(picked: picked))") {
                 Picker("", selection: Binding(
                     get: { picked },
                     set: { choice in
-                        OpenClickyConfiguration.update { $0.speechVoice = choice.storedValue }
+                        HiKlickeyConfiguration.update { $0.speechVoice = choice.storedValue }
                         ShellSettingsRevision.shared.noteChanged()
                         // Picking Kokoro downloads it if it isn't yet, then warms it up.
                         if choice == .kokoro { KokoroVoice.shared.download() }
@@ -474,7 +474,7 @@ private struct SpeechVoiceRows: View {
                 .pointerCursor()
             }
             .onAppear { billing.refresh() }
-            if AccountVoiceGallery.isShown(hasAccount: OpenClickyConfiguration.hasAccountToken, speaking: SpeechVoiceChoice.current()) {
+            if AccountVoiceGallery.isShown(hasAccount: HiKlickeyConfiguration.hasAccountToken, speaking: SpeechVoiceChoice.current()) {
                 AccountVoiceGallery(chosenID: AccountVoices.resolved(settings.accountVoiceID).id, freeVoiceSpeaks: true)
             }
             // Also while the automatic download runs, so it can be watched or cancelled.
@@ -522,7 +522,7 @@ private struct SpeechVoiceRows: View {
 
     /// The free voice and what is left of its allowance.
     private var freeVoiceSentence: String {
-        guard let summary = billing.summary, summary.isMetered, !summary.byok else { return "ElevenLabs, through OpenClicky." }
+        guard let summary = billing.summary, summary.isMetered, !summary.byok else { return "ElevenLabs, through HiKlickey." }
         if summary.isSwitchedOff { return "ElevenLabs, on the free credits, which are used up for now. This Mac’s voice works meanwhile." }
         // The voice has its own allowance in spoken characters, apart from the money one: it
         // can run out while most of the money is left.
@@ -562,13 +562,13 @@ private struct KokoroRows: View {
             }
         case .installed:
             let speakers = KokoroVoice.speakers.filter { $0.languageCode == ReplyLanguage.currentCode }
-            let current = KokoroVoice.speaker(forLanguage: ReplyLanguage.currentCode, picked: OpenClickyConfiguration.settings.kokoroSpeaker)
+            let current = KokoroVoice.speaker(forLanguage: ReplyLanguage.currentCode, picked: HiKlickeyConfiguration.settings.kokoroSpeaker)
             SettingsRow(title: "Kokoro voice", detail: "The first answer after launch takes a few seconds while the model loads.") {
                 HStack(spacing: 8) {
                     Picker("", selection: Binding(
                         get: { current?.id ?? -1 },
                         set: { speakerID in
-                            OpenClickyConfiguration.update { $0.kokoroSpeaker = speakerID }
+                            HiKlickeyConfiguration.update { $0.kokoroSpeaker = speakerID }
                             ShellSettingsRevision.shared.noteChanged()
                             VoicePreview.shared.play(.kokoro)
                         }
@@ -584,8 +584,8 @@ private struct KokoroRows: View {
             SettingsRow(title: "Kokoro download", detail: "About 400 MB in Application Support.") {
                 Button("Remove") {
                     kokoro.remove()
-                    if SpeechVoiceChoice(stored: OpenClickyConfiguration.settings.speechVoice) == .kokoro {
-                        OpenClickyConfiguration.update { $0.speechVoice = nil }
+                    if SpeechVoiceChoice(stored: HiKlickeyConfiguration.settings.speechVoice) == .kokoro {
+                        HiKlickeyConfiguration.update { $0.speechVoice = nil }
                         ShellSettingsRevision.shared.noteChanged()
                     }
                 }
@@ -609,7 +609,7 @@ private struct MacVoiceRow: View {
                         get: { pickedID },
                         set: { identifier in
                             pickedID = identifier
-                            OpenClickyConfiguration.update { $0.macVoiceIdentifier = identifier }
+                            HiKlickeyConfiguration.update { $0.macVoiceIdentifier = identifier }
                             VoicePreview.shared.play(.mac)
                         }
                     )) {
@@ -651,7 +651,7 @@ private final class VoicePreview {
     }
 }
 
-/// The one language OpenClicky speaks and listens in (`language` in shell.json).
+/// The one language HiKlickey speaks and listens in (`language` in shell.json).
 private struct ReplyLanguageRow: View {
     @ObservedObject var settings: DictationSettings
     @State private var languageCode = ReplyLanguage.currentCode
@@ -662,7 +662,7 @@ private struct ReplyLanguageRow: View {
                 get: { languageCode },
                 set: { chosenCode in
                     languageCode = chosenCode
-                    OpenClickyConfiguration.update { $0.language = chosenCode }
+                    HiKlickeyConfiguration.update { $0.language = chosenCode }
                 }
             )) {
                 ForEach(ReplyLanguage.choices(region: settings.region, currentCode: languageCode)) { choice in Text(choice.name).tag(choice.code) }
@@ -704,9 +704,9 @@ private struct AgentWorkspaceRow: View {
 
     var body: some View {
         let _ = shellSettingsRevision.revision
-        SettingsRow(title: "Workspace", detail: OpenClickyConfiguration.workspacePath.replacingOccurrences(of: NSHomeDirectory(), with: "~")) {
+        SettingsRow(title: "Workspace", detail: HiKlickeyConfiguration.workspacePath.replacingOccurrences(of: NSHomeDirectory(), with: "~")) {
             HStack(spacing: 8) {
-                Button("Show in Finder") { NSWorkspace.shared.open(URL(fileURLWithPath: OpenClickyConfiguration.workspacePath)) }
+                Button("Show in Finder") { NSWorkspace.shared.open(URL(fileURLWithPath: HiKlickeyConfiguration.workspacePath)) }
                     .pointerCursor()
                 Button("Change…", action: chooseFolder)
                     .pointerCursor()
@@ -719,10 +719,10 @@ private struct AgentWorkspaceRow: View {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.canCreateDirectories = true
-        panel.directoryURL = URL(fileURLWithPath: OpenClickyConfiguration.workspacePath)
+        panel.directoryURL = URL(fileURLWithPath: HiKlickeyConfiguration.workspacePath)
         panel.prompt = "Use Folder"
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        OpenClickyConfiguration.update { $0.workspace = url.path }
+        HiKlickeyConfiguration.update { $0.workspace = url.path }
         ShellSettingsRevision.shared.noteChanged()
     }
 }

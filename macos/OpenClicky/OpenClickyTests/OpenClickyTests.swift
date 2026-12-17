@@ -1,15 +1,15 @@
 //
-//  OpenClickyTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests.swift
+//  HiKlickeyTests
 //
 //  Created by thorfinn on 3/2/26.
 //
 
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
-struct OpenClickyTests {
+struct HiKlickeyTests {
 
     @Test func firstPermissionRequestUsesSystemPromptOnly() async throws {
         let presentationDestination = WindowPositionManager.permissionRequestPresentationDestination(

@@ -1,15 +1,15 @@
 using System.IO;
 using System.Runtime.InteropServices;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Platform;
 using Windows.Graphics.Capture;
 using Windows.Graphics.DirectX;
 using Windows.Graphics.DirectX.Direct3D11;
 using Windows.Graphics.Imaging;
 using Windows.Storage.Streams;
 using WinRT;
-using static OpenClicky.Windows.Platform.NativeMethods;
+using static HiKlickey.Windows.Platform.NativeMethods;
 
-namespace OpenClicky.Windows.Platform;
+namespace HiKlickey.Windows.Platform;
 
 /// <summary>
 /// One frame of a monitor as DWM composed it for the screen, through Windows.Graphics.Capture, as a PNG. GDI BitBlt

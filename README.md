@@ -1,4 +1,4 @@
-# OpenClicky
+# HiKlickey
 
 **Ask your Mac. It shows you where.** Hold ⌃ control + ⌥ option anywhere and ask out loud ("where do I
 check battery health?"): a pointer flies out of the notch and lands on the answer on your screen. Hold
@@ -7,17 +7,17 @@ offline by default with Apple's on-device recogniser, eleven Indian languages wi
 when it is more than a question, hand the task to a Codex agent. MIT licensed.
 
 <p align="center">
-  <a href="https://github.com/prasanthsasikumar/openclicky/releases/latest"><img alt="Download for macOS" src="https://img.shields.io/badge/Download_for_macOS-F0452B?style=for-the-badge&logo=apple&logoColor=white"></a>
-  <a href="https://openclicky.org/download/windows/"><img alt="Windows (new)" src="https://img.shields.io/badge/Windows_(new)-22201C?style=for-the-badge&logo=windows&logoColor=white"></a>
+  <a href="https://github.com/prasanthsasikumar/HiKlickey/releases/latest"><img alt="Download for macOS" src="https://img.shields.io/badge/Download_for_macOS-F0452B?style=for-the-badge&logo=apple&logoColor=white"></a>
+  <a href="https://HiKlickey.org/download/windows/"><img alt="Windows (new)" src="https://img.shields.io/badge/Windows_(new)-22201C?style=for-the-badge&logo=windows&logoColor=white"></a>
   <a href="docs/linux.md"><img alt="Linux" src="https://img.shields.io/badge/Linux-22201C?style=for-the-badge&logo=linux&logoColor=white"></a>
-  <a href="https://openclicky.org"><img alt="Website" src="https://img.shields.io/badge/Website-22201C?style=for-the-badge&logo=safari&logoColor=white"></a>
+  <a href="https://HiKlickey.org"><img alt="Website" src="https://img.shields.io/badge/Website-22201C?style=for-the-badge&logo=safari&logoColor=white"></a>
   <a href="https://discord.gg/zGGERnM5eq"><img alt="Join the Discord" src="https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white"></a>
   <a href="docs/architecture.md"><img alt="How it works" src="https://img.shields.io/badge/How_it_works-5E5A52?style=for-the-badge"></a>
   <a href="CONTRIBUTING.md"><img alt="Contributing" src="https://img.shields.io/badge/Contributing-5E5A52?style=for-the-badge"></a>
 </p>
-<p align="center">Or with Homebrew: <code>brew install --cask flowsxr/tap/openclicky</code></p>
+<p align="center">Or with Homebrew: <code>brew install --cask flowsxr/tap/HiKlickey</code></p>
 <p align="center">
-  <a href="https://github.com/prasanthsasikumar/openclicky/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/prasanthsasikumar/openclicky?label=release&color=F0452B"></a>
+  <a href="https://github.com/prasanthsasikumar/HiKlickey/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/prasanthsasikumar/HiKlickey?label=release&color=F0452B"></a>
   <img alt="macOS 14.2 or later" src="https://img.shields.io/badge/macOS-14.2%2B-22201C?logo=apple">
   <img alt="Apple Silicon and Intel, notarized" src="https://img.shields.io/badge/Apple_Silicon_%2B_Intel-notarized-22201C">
   <a href="docs/linux.md"><img alt="Linux, Wayland and X11" src="https://img.shields.io/badge/Linux-Wayland_%2B_X11-22201C?logo=linux&logoColor=white"></a>
@@ -28,7 +28,7 @@ when it is more than a question, hand the task to a Codex agent. MIT licensed.
 
 ### Try it in three steps
 
-1. Open the dmg and click **Move to Applications** when OpenClicky offers (or drag it there). Grant
+1. Open the dmg and click **Move to Applications** when HiKlickey offers (or drag it there). Grant
    Microphone and Accessibility when the walkthrough asks: the first hears you, the second pastes.
    Type your email when it offers a free account (no password, no key) and spoken answers and polished
    dictation work straight away; or skip it and keep everything on your Mac.
@@ -36,7 +36,7 @@ when it is more than a question, hand the task to a Codex agent. MIT licensed.
    battery health?"). The pointer flies out of the notch to the answer and tells you what to do.
 3. Hold **fn** in any text box, say a sentence, let go. It is typed where your cursor is; the orb at
    the bottom of the screen shows every step. Tap fn to start a take and tap again to finish; two quick
-   taps or esc discard it. Open OpenClicky (menu bar → open openclicky) for your history, the dictionary
+   taps or esc discard it. Open HiKlickey (menu bar → open HiKlickey) for your history, the dictionary
    ("you say *aditya shatriya* → it writes **Aaditya Kshatriya**"), spoken shortcuts ("my sign-off"),
    and a style per app.
 
@@ -44,9 +44,9 @@ when it is more than a question, hand the task to a Codex agent. MIT licensed.
 
 Hold **⌃ control + ⌥ option** and ask about anything on screen, tap **⌃ twice** to type instead, hold
 **⌃** and tap **fn twice** for hands-free. The "do work" lane (files, commands, apps) additionally needs the
-`openclicky` CLI and [Codex](https://github.com/openai/codex): see [Run the agent](docs/setup.md#run-the-agent).
+`HiKlickey` CLI and [Codex](https://github.com/openai/codex): see [Run the agent](docs/setup.md#run-the-agent).
 
-[![Watch the OpenClicky demo](https://img.youtube.com/vi/bWsjCIrmoKA/maxresdefault.jpg)](https://youtu.be/bWsjCIrmoKA)
+[![Watch the HiKlickey demo](https://img.youtube.com/vi/bWsjCIrmoKA/maxresdefault.jpg)](https://youtu.be/bWsjCIrmoKA)
 
 ### Draw to explain (new)
 
@@ -66,7 +66,7 @@ Design notes: [docs/draw-stage.md](docs/draw-stage.md).
 
 Nothing leaves your Mac until you choose an engine that needs the network (Settings → engine):
 **Sarvam** with your own key (Saaras hears Hindi, Tamil, Telugu, Malayalam, Kannada, Bengali, Marathi,
-Gujarati, Punjabi, Odia and English, with the words appearing while you speak), or the **OpenClicky** backend with a
+Gujarati, Punjabi, Odia and English, with the words appearing while you speak), or the **HiKlickey** backend with a
 free account or your OpenAI key. The same key or account polishes takes with a model (punctuation, "three
 p.m." → "3 PM", your style's rules) and powers **Hey Clicky**: hold fn + ⌃, say "make it formal", and
 the selected text is rewritten.
@@ -76,10 +76,10 @@ the selected text is rewritten.
 A Linux client, started by [Maya Okonkwo](https://github.com/mayaokonkwo): ask about your screen
 and the pointer points, step-by-step guides, dictation in each app's style with a history, quick
 actions and the agent, offline dictation and spoken answers, a free account by email, with the same
-keys and the same `~/.openclicky` files as the Mac. Python and GTK 3, on Wayland (GNOME, KDE, Sway,
+keys and the same `~/.HiKlickey` files as the Mac. Python and GTK 3, on Wayland (GNOME, KDE, Sway,
 Hyprland) and X11. `sh linux/install.sh` from a clone (or with the `.whl` from the
-[latest release](https://github.com/prasanthsasikumar/openclicky/releases/latest)); see
-[OpenClicky on Linux](docs/linux.md).
+[latest release](https://github.com/prasanthsasikumar/HiKlickey/releases/latest)); see
+[HiKlickey on Linux](docs/linux.md).
 
 ### On Windows too (new)
 
@@ -89,8 +89,8 @@ and WPF. Questions about the Windows app go to him: open an issue and mention `@
 drawing stage, 3D figures, own-model answers and voice control of keys and windows are by
 [darkworks](https://github.com/darkworks).
 Hold Ctrl + Win to talk and right Ctrl to dictate; private offline dictation is Parakeet. x64 and ARM64,
-Windows 10 (2004 or later) and 11. [Download it for Windows](https://openclicky.org/download/windows/)
-(the Setup.exe on the [latest release](https://github.com/prasanthsasikumar/openclicky/releases/latest); not
+Windows 10 (2004 or later) and 11. [Download it for Windows](https://HiKlickey.org/download/windows/)
+(the Setup.exe on the [latest release](https://github.com/prasanthsasikumar/HiKlickey/releases/latest); not
 code-signed yet, so SmartScreen may warn), or build it from [`windows/`](windows/README.md).
 
 ### See it work
@@ -125,14 +125,14 @@ words", "moved to text box". The first run happens on the island under the notch
 |---|---|
 | **The orb** | a pill at the bottom of the screen: resting, listening with live bars, "moving your words", "moved to text box". Three looks, three themes, draggable, can hide when idle. |
 | **Styles, app by app** | developer (code stays code), work messaging, personal messaging (lowercase, shorthand), email, other apps. Assign any app to any style; edit the rules the model reads. |
-| **Dictionary & shortcuts** | names spelled your way, replaced inside any sentence; shortcuts that expand when you say exactly the trigger. Plain JSON under `~/.openclicky/dictation`. |
+| **Dictionary & shortcuts** | names spelled your way, replaced inside any sentence; shortcuts that expand when you say exactly the trigger. Plain JSON under `~/.HiKlickey/dictation`. |
 | **History** | every take with what you said and what was written, grouped by day, searchable, editable, on this Mac in SQLite. Incognito keeps takes out of it. |
 | **Language & script** | auto-detect or pin a language; native script or roman letters for Indian languages. |
 | **Installed like an app** | self-installs from the dmg, updates itself (Sparkle), opens at login if you want, frees the fn key from Emoji & Symbols with one click. |
 
 The idea comes from Google DeepMind's [AI pointer](https://deepmind.google/blog/ai-pointer/)
 ("Reimagining the mouse pointer for the AI era", May 2026): a pointer that understands what is on
-your screen and why it matters to you. OpenClicky is an independent, open-source take on it and is not
+your screen and why it matters to you. HiKlickey is an independent, open-source take on it and is not
 affiliated with Google. Parts of the Mac app's first version came from Farza's MIT-licensed
 [Clicky](https://github.com/farzaa/clicky); HeyClicky is a separate product and this project is not
 affiliated with it either. The dictation product shape follows
@@ -140,16 +140,16 @@ Sarvam's Kivi, studied in [docs/research/2026-10-06-kivi-reverse-engineering.md]
 no Kivi code, art or fonts are used.
 
 **Thank you.** To Adrien Baranes, Rob Marchant and the Google DeepMind team, whose AI pointer showed
-what a pointer could become and is where OpenClicky began. To the [Sarvam AI](https://www.sarvam.ai) team
+what a pointer could become and is where HiKlickey began. To the [Sarvam AI](https://www.sarvam.ai) team
 behind Kivi: the way it handles dictation (one key anywhere, a style per app, a history you can search,
-an orb that shows every step) taught us how dictation on a Mac should feel, and much of OpenClicky's
+an orb that shows every step) taught us how dictation on a Mac should feel, and much of HiKlickey's
 dictation and settings is modelled on it. And to Farza, for open-sourcing Clicky.
 
 ## What is inside
 
 Modeled on the HeyClicky idea, built as a **headless agent core plus a native shell**:
 
-- **`macos/OpenClicky`** — the native app. `Dictation/` is the take loop (the key, the engines, the
+- **`macos/HiKlickey`** — the native app. `Dictation/` is the take loop (the key, the engines, the
   formatter, the paste, the store), the orb, the main window and onboarding; the rest is the shell
   (which started from Clicky's code): the cursor buddy, ScreenCaptureKit capture, the
   companion shortcuts, in-process OpenAI Realtime voice, and an **Agent mode** that hands "make /
@@ -161,20 +161,20 @@ Modeled on the HeyClicky idea, built as a **headless agent core plus a native sh
   model calls, mints Realtime voice secrets, transcribes audio, and serves the skill library. Runs on
   Node or Cloudflare Workers unchanged.
 - **Skills in three layers** — 15 built-in agent skills, 17 app-teaching skills matched to the app or
-  site in front of you, and your own library in `~/.openclicky/skills` (folders dropped in by hand,
-  switched on with the `openclicky skills` CLI). The active set reaches both the voice model and the
-  agent. Missing your app? [Request a skill](https://github.com/prasanthsasikumar/openclicky/issues/new?template=request-a-skill.yml),
+  site in front of you, and your own library in `~/.HiKlickey/skills` (folders dropped in by hand,
+  switched on with the `HiKlickey skills` CLI). The active set reaches both the voice model and the
+  agent. Missing your app? [Request a skill](https://github.com/prasanthsasikumar/HiKlickey/issues/new?template=request-a-skill.yml),
   or add one by pull request ([how](CONTRIBUTING.md#add-a-skill-for-an-app)).
 - **Pointing from Realtime voice** — the voice model gets a `point_at` tool, so "where is the export
   button?" flies the buddy to it while the answer is spoken, one call per step for walkthroughs.
 
 **Your own keys need no account.** Put `openaiApiKey` (and `anthropicApiKey` for the Claude lanes —
-an OpenAI key alone does not cover those) in `~/.openclicky/shell.json` and leave `token` empty: the
-app and the CLI then call OpenAI and Anthropic directly, and OpenClicky's servers are not involved.
+an OpenAI key alone does not cover those) in `~/.HiKlickey/shell.json` and leave `token` empty: the
+app and the CLI then call OpenAI and Anthropic directly, and HiKlickey's servers are not involved.
 The hosted backend is only for people without keys, and the backend's own keys never leave it. See
 [own keys or a free account](docs/setup.md#paying-for-model-calls-your-own-keys-or-a-free-account).
 
-**Free accounts.** OpenClicky's hosted backend runs on a research grant, so anyone can use it for
+**Free accounts.** HiKlickey's hosted backend runs on a research grant, so anyone can use it for
 free while the grant lasts: type your email during setup and it works at once, with a $1 starter
 allowance per Mac; click the link in the email and it becomes $10 of use a month, to use as fast as you like. There are
 no passwords: on another Mac you sign in with your email and a 6-digit code. Places are limited (100
@@ -195,7 +195,7 @@ Notion / Sheets / Slack, and Wispr Flow import.
 | [Dictation design](docs/superpowers/specs/2026-10-06-dictation-kivi-port-design.md) | the take loop, engines, formatting, the space, the orb, installation — what was built and why |
 | [Kivi, reverse-engineered](docs/research/2026-10-06-kivi-reverse-engineering.md) | the report the dictation product shape was taken from |
 | [Dictation hand test](docs/dictation-hand-test.md) | what to try by hand after a build, step by step |
-| [OpenClicky on Linux](docs/linux.md) | the Linux client: install, Wayland and X11, shortcuts, settings, privacy |
+| [HiKlickey on Linux](docs/linux.md) | the Linux client: install, Wayland and X11, shortcuts, settings, privacy |
 | [Skill authoring](docs/skills.md) | `SKILL.md` format, matching, budgets, activation |
 | [`app-skills/`](app-skills/) | the 17 app-teaching skills and how to add one |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | setup, test commands, where help is welcome |
@@ -203,7 +203,7 @@ Notion / Sheets / Slack, and Wispr Flow import.
 ## Next
 
 - Dictation: rich paste for Notion / Sheets / Slack, history sync between Macs, Wispr Flow import. The Windows client is in [`windows/`](windows/README.md).
-- Shell (`macos/OpenClicky`): stream agent milestones onto the cursor bubble, Keychain token entry
+- Shell (`macos/HiKlickey`): stream agent milestones onto the cursor bubble, Keychain token entry
   (upstream PR #80 is a good template), active-document reader.
 - Voice: wake word, spoken task-finished summaries, Deepgram/Whisper STT fallback.
 - Backend: `/agent/realtime/turn|warmup`, `/skills/activations/sync` (cross-machine activations), Composio session brokering.
@@ -217,28 +217,28 @@ Windows releases are not code-signed yet, so SmartScreen may warn on first run; 
 the signing will follow once the [SignPath Foundation](https://signpath.org) accepts the project into its
 free open-source program (free code signing provided by [SignPath.io](https://about.signpath.io)). Only binaries built by this
 repository's GitHub Actions workflow (`.github/workflows/windows-release.yml`) from its public source are
-signed, and only OpenClicky's own files: the third-party libraries it ships keep their publishers'
+signed, and only HiKlickey's own files: the third-party libraries it ships keep their publishers'
 signatures.
 
-- Committers and reviewers: [contributors to this repository](https://github.com/prasanthsasikumar/openclicky/graphs/contributors)
+- Committers and reviewers: [contributors to this repository](https://github.com/prasanthsasikumar/HiKlickey/graphs/contributors)
 - Approvers: [@prasanthsasikumar](https://github.com/prasanthsasikumar)
 
-**Privacy.** OpenClicky reaches other networked systems only for what you use it for:
+**Privacy.** HiKlickey reaches other networked systems only for what you use it for:
 
 - the AI vendors whose keys you add (OpenAI, Anthropic and others), called directly with your key;
-- the hosted OpenClicky backend when you use a free account (first-run setup without keys of your own
+- the hosted HiKlickey backend when you use a free account (first-run setup without keys of your own
   starts a guest account, identified by a device hash, with no email);
 - downloads of the optional offline models (Kokoro, Parakeet) and update checks against this
   repository's GitHub Releases.
 
 Dictation with the offline engine, your history, dictionary and settings stay on your computer.
 The apps send no analytics: the official builds carry no PostHog key, so the analytics code in them
-never sends anything. The website openclicky.org uses PostHog for page analytics.
+never sends anything. The website HiKlickey.org uses PostHog for page analytics.
 
 ## License and contributing
 
-MIT, see `LICENSE`. The Mac app under `macos/OpenClicky` is derived from Farza's MIT-licensed Clicky (its
-licence is at `macos/OpenClicky/LICENSE`); HeyClicky is a separate, proprietary product not affiliated with
+MIT, see `LICENSE`. The Mac app under `macos/HiKlickey` is derived from Farza's MIT-licensed Clicky (its
+licence is at `macos/HiKlickey/LICENSE`); HeyClicky is a separate, proprietary product not affiliated with
 this project. Everything here runs on your own machine with your own keys; the hosted backend is only a
 convenience, free while the grant lasts. `CONTRIBUTING.md` has the setup, the test commands, and where help is
 welcome. Pull requests run the TypeScript and Swift test suites in CI.

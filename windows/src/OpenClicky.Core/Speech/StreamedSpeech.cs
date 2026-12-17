@@ -4,9 +4,9 @@
 // arriving into a StreamedPcm while earlier pieces play. IAudioPlayer.PlayPcm16StreamToCompletionAsync plays it
 // (on Windows through a BufferedWaveProvider, StreamedPcmPlayback below).
 
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 /// <summary>One piece's audio: whole bytes (any voice: MP3, WAV) or the free voice's PCM as it arrives.</summary>
 public abstract record SpokenAudio

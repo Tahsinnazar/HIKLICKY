@@ -1,9 +1,9 @@
-// Port of macos/OpenClicky/OpenClicky/MusicLookup.swift (the lookup half; the player is the
+// Port of macos/HiKlickey/HiKlickey/MusicLookup.swift (the lookup half; the player is the
 // Windows executor's).
 //
 // "Play Blinding Lights" in Spotify's desktop app. Spotify plays a track by URI but offers no search
 // of its own, so the song is looked up first: on the person's own Spotify client credentials
-// straight to Spotify, else through the OpenClicky backend's catalogue search (the words only), and
+// straight to Spotify, else through the HiKlickey backend's catalogue search (the words only), and
 // when neither answers, Spotify's own search page opens for them to pick.
 
 using System.Globalization;
@@ -11,10 +11,10 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Actions;
+namespace HiKlickey.Core.Actions;
 
 public sealed record MusicTrack(string Uri, string Name, IReadOnlyList<string> Artists)
 {
@@ -100,8 +100,8 @@ public sealed class MusicLookup(MusicLookupRoute route, HttpClient? client = nul
 
     /// <summary>The route the app's settings give now.</summary>
     public static MusicLookupRoute CurrentRoute() =>
-        MusicLookupRoute.For(OpenClickyConfiguration.Settings.SpotifyCredentials,
-                             Uri.TryCreate(OpenClickyConfiguration.BackendBaseUrl, UriKind.Absolute, out var backend) ? backend : null);
+        MusicLookupRoute.For(HiKlickeyConfiguration.Settings.SpotifyCredentials,
+                             Uri.TryCreate(HiKlickeyConfiguration.BackendBaseUrl, UriKind.Absolute, out var backend) ? backend : null);
 
     public async Task<IReadOnlyList<MusicTrack>> SearchAsync(string query, CancellationToken cancellationToken = default)
     {

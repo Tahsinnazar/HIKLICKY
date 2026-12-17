@@ -1,6 +1,6 @@
 //
 //  TeacherIslandView.cs
-//  OpenClicky (Windows port of Plugins/Teacher/TeacherIslandView.swift)
+//  HiKlickey (Windows port of Plugins/Teacher/TeacherIslandView.swift)
 //
 //  The Teacher's row on the island: what is on the board and a button that clears it, or, with
 //  nothing up, a line saying what to ask. A switch on the right turns lessons and drawn answers on
@@ -12,13 +12,13 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Shapes;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Plugins.Teacher;
-using OpenClicky.Windows.Island;
-using OpenClicky.Windows.Theme;
-using static OpenClicky.Windows.Island.IslandUi;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Plugins.Teacher;
+using HiKlickey.Windows.Island;
+using HiKlickey.Windows.Theme;
+using static HiKlickey.Windows.Island.IslandUi;
 
-namespace OpenClicky.Windows.Plugins.Teacher;
+namespace HiKlickey.Windows.Plugins.Teacher;
 
 internal sealed class TeacherIslandView : Grid, IIslandContent
 {

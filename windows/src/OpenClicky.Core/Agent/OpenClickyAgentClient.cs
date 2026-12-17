@@ -1,25 +1,25 @@
-// Port of macos/OpenClicky/OpenClicky/OpenClickyAgentClient.swift.
+// Port of macos/HiKlickey/HiKlickey/HiKlickeyAgentClient.swift.
 //
-// Runs the `openclicky` CLI as a subprocess and turns its `--events` JSON Lines output into a
+// Runs the `HiKlickey` CLI as a subprocess and turns its `--events` JSON Lines output into a
 // result the companion can speak. This is the shell side of HeyClicky's two-tier routing: the gate
 // decides "ask" (the teacher lane) versus "agent" (a Codex thread that does real work).
 //
 // Windows: the process goes through IProcessRunner instead of /usr/bin/env. The configured
-// `cliCommand` (default `openclicky`) resolves through PATH + PATHEXT and %APPDATA%\npm, so npm's
-// `openclicky.cmd` shim is found (the runner then starts its Node script directly). Cancelling
+// `cliCommand` (default `HiKlickey`) resolves through PATH + PATHEXT and %APPDATA%\npm, so npm's
+// `HiKlickey.cmd` shim is found (the runner then starts its Node script directly). Cancelling
 // kills the process tree: there is no SIGINT to send a console child that has no console.
 
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Agent;
+namespace HiKlickey.Core.Agent;
 
 /// <summary>What a `do --gate-only` or `run --events` call ended with.</summary>
-public sealed class OpenClickyAgentRunResult
+public sealed class HiKlickeyAgentRunResult
 {
     public string? Lane { get; set; }
     public string Text { get; set; } = "";
@@ -29,8 +29,8 @@ public sealed class OpenClickyAgentRunResult
     public string? ErrorMessage { get; set; }
 }
 
-/// <summary>One Codex thread as reported by `openclicky threads list --json`.</summary>
-public sealed record OpenClickyThreadSummary(
+/// <summary>One Codex thread as reported by `HiKlickey threads list --json`.</summary>
+public sealed record HiKlickeyThreadSummary(
     string Id,
     string Preview,
     string Cwd,
@@ -41,10 +41,10 @@ public sealed record OpenClickyThreadSummary(
 {
     public DateTimeOffset UpdatedDate => DateTimeOffset.FromUnixTimeMilliseconds((long)(UpdatedAt * 1000));
 
-    internal static OpenClickyThreadSummary? From(JsonNode? node)
+    internal static HiKlickeyThreadSummary? From(JsonNode? node)
     {
         if (node is not JsonObject json || AgentJson.String(json["id"]) is not { } id) return null;
-        return new OpenClickyThreadSummary(
+        return new HiKlickeyThreadSummary(
             id,
             AgentJson.String(json["preview"]) ?? "",
             AgentJson.String(json["cwd"]) ?? "",
@@ -55,8 +55,8 @@ public sealed record OpenClickyThreadSummary(
     }
 }
 
-/// <summary>One turn of `openclicky threads show &lt;id&gt; --json`.</summary>
-public sealed record OpenClickyThreadTurn(
+/// <summary>One turn of `HiKlickey threads show &lt;id&gt; --json`.</summary>
+public sealed record HiKlickeyThreadTurn(
     string Id,
     string Status,
     double? StartedAt,
@@ -65,10 +65,10 @@ public sealed record OpenClickyThreadTurn(
     IReadOnlyList<string> Agent,
     IReadOnlyList<string> Commands)
 {
-    internal static OpenClickyThreadTurn? From(JsonNode? node)
+    internal static HiKlickeyThreadTurn? From(JsonNode? node)
     {
         if (node is not JsonObject json || AgentJson.String(json["id"]) is not { } id) return null;
-        return new OpenClickyThreadTurn(
+        return new HiKlickeyThreadTurn(
             id,
             AgentJson.Status(json["status"]) ?? "unknown",
             AgentJson.Number(json["startedAt"]),
@@ -79,59 +79,59 @@ public sealed record OpenClickyThreadTurn(
     }
 }
 
-/// <summary>`openclicky threads show &lt;id&gt; --json`.</summary>
-public sealed record OpenClickyThreadDetail(OpenClickyThreadSummary Thread, IReadOnlyList<OpenClickyThreadTurn> Turns)
+/// <summary>`HiKlickey threads show &lt;id&gt; --json`.</summary>
+public sealed record HiKlickeyThreadDetail(HiKlickeyThreadSummary Thread, IReadOnlyList<HiKlickeyThreadTurn> Turns)
 {
     /// <summary>The last thing the agent said on this thread, for cards and the result panel.</summary>
     public string? LastAgentMessage => Turns.Reverse().Select(turn => turn.Agent.LastOrDefault()).FirstOrDefault(message => message is not null);
 
-    /// <summary>Decodes the CLI's JSON; throws <see cref="OpenClickyAgentException"/> when it isn't a thread.</summary>
-    public static OpenClickyThreadDetail Decode(string json)
+    /// <summary>Decodes the CLI's JSON; throws <see cref="HiKlickeyAgentException"/> when it isn't a thread.</summary>
+    public static HiKlickeyThreadDetail Decode(string json)
     {
         var root = AgentJson.Parse(json) as JsonObject;
-        var thread = OpenClickyThreadSummary.From(root?["thread"])
-            ?? throw new OpenClickyAgentException("openclicky threads show printed no thread");
-        var turns = (root?["turns"] as JsonArray ?? []).Select(OpenClickyThreadTurn.From).OfType<OpenClickyThreadTurn>().ToList();
-        return new OpenClickyThreadDetail(thread, turns);
+        var thread = HiKlickeyThreadSummary.From(root?["thread"])
+            ?? throw new HiKlickeyAgentException("HiKlickey threads show printed no thread");
+        var turns = (root?["turns"] as JsonArray ?? []).Select(HiKlickeyThreadTurn.From).OfType<HiKlickeyThreadTurn>().ToList();
+        return new HiKlickeyThreadDetail(thread, turns);
     }
 
     /// <summary>Decodes `threads list --json` (an array; entries without an id are skipped).</summary>
-    public static IReadOnlyList<OpenClickyThreadSummary> DecodeList(string json) =>
+    public static IReadOnlyList<HiKlickeyThreadSummary> DecodeList(string json) =>
         AgentJson.Parse(json) is JsonArray array
-            ? array.Select(OpenClickyThreadSummary.From).OfType<OpenClickyThreadSummary>().ToList()
-            : throw new OpenClickyAgentException("openclicky threads list printed no list");
+            ? array.Select(HiKlickeyThreadSummary.From).OfType<HiKlickeyThreadSummary>().ToList()
+            : throw new HiKlickeyAgentException("HiKlickey threads list printed no list");
 }
 
-/// <summary>`openclicky integrations status --json`.</summary>
-public sealed record OpenClickyIntegrationsStatus(bool Configured, bool LoggedIn)
+/// <summary>`HiKlickey integrations status --json`.</summary>
+public sealed record HiKlickeyIntegrationsStatus(bool Configured, bool LoggedIn)
 {
-    public static OpenClickyIntegrationsStatus Decode(string json)
+    public static HiKlickeyIntegrationsStatus Decode(string json)
     {
-        if (AgentJson.Parse(json) is not JsonObject root) throw new OpenClickyAgentException("openclicky integrations status printed no status");
-        return new OpenClickyIntegrationsStatus(AgentJson.Bool(root["configured"]) ?? false, AgentJson.Bool(root["loggedIn"]) ?? false);
+        if (AgentJson.Parse(json) is not JsonObject root) throw new HiKlickeyAgentException("HiKlickey integrations status printed no status");
+        return new HiKlickeyIntegrationsStatus(AgentJson.Bool(root["configured"]) ?? false, AgentJson.Bool(root["loggedIn"]) ?? false);
     }
 }
 
-public sealed class OpenClickyAgentException(string message, Exception? inner = null) : Exception(message, inner)
+public sealed class HiKlickeyAgentException(string message, Exception? inner = null) : Exception(message, inner)
 {
     /// <summary>
     /// Said instead of "not found on PATH" when the agent tool isn't on this PC (the installed app
     /// doesn't carry it).
     /// </summary>
     public const string ToolMissingMessage =
-        "agents run through the openclicky command-line tool, which isn't on this pc. questions, pointing and quick actions still work.";
+        "agents run through the HiKlickey command-line tool, which isn't on this pc. questions, pointing and quick actions still work.";
 }
 
 /// <summary>
 /// Parses the CLI's `--events` JSON Lines (lane / event / delta / answer / result / error). Feed it
 /// stdout lines (or raw chunks) and stderr lines, then <see cref="Flush"/> once the process ended.
 /// </summary>
-public sealed class OpenClickyAgentEventCollector(Action<string>? onEvent = null)
+public sealed class HiKlickeyAgentEventCollector(Action<string>? onEvent = null)
 {
     private readonly StringBuilder standardOutputBuffer = new();
     private readonly StringBuilder streamedText = new();
 
-    public OpenClickyAgentRunResult Result { get; } = new();
+    public HiKlickeyAgentRunResult Result { get; } = new();
 
     /// <summary>The last non-empty stderr line (the CLI's own error when it failed outside --events).</summary>
     public string? LastStandardErrorLine { get; private set; }
@@ -211,8 +211,8 @@ public sealed class OpenClickyAgentEventCollector(Action<string>? onEvent = null
     }
 }
 
-/// <summary>Drives the `openclicky` CLI: the gate, agent runs, threads, and integrations.</summary>
-public sealed class OpenClickyAgentClient
+/// <summary>Drives the `HiKlickey` CLI: the gate, agent runs, threads, and integrations.</summary>
+public sealed class HiKlickeyAgentClient
 {
     private readonly IProcessRunner processRunner;
     private readonly Func<IReadOnlyList<string>> cliCommand;
@@ -223,7 +223,7 @@ public sealed class OpenClickyAgentClient
     private CancellationTokenSource? runningCancellation;
 
     /// <summary>The settings-backed client; the optional providers replace shell.json's values (tests).</summary>
-    public OpenClickyAgentClient(
+    public HiKlickeyAgentClient(
         IProcessRunner processRunner,
         Func<IReadOnlyList<string>>? cliCommand = null,
         Func<IReadOnlyDictionary<string, string>>? cliEnvironment = null,
@@ -231,13 +231,13 @@ public sealed class OpenClickyAgentClient
         Func<string?>? agentModelOverride = null)
     {
         this.processRunner = processRunner;
-        this.cliCommand = cliCommand ?? (() => OpenClickyConfiguration.CliCommand);
-        this.cliEnvironment = cliEnvironment ?? (() => OpenClickyConfiguration.CliProcessEnvironment);
-        this.workspacePath = workspacePath ?? (() => OpenClickyConfiguration.WorkspacePath);
-        this.agentModelOverride = agentModelOverride ?? (() => OpenClickyConfiguration.AgentModelOverride);
+        this.cliCommand = cliCommand ?? (() => HiKlickeyConfiguration.CliCommand);
+        this.cliEnvironment = cliEnvironment ?? (() => HiKlickeyConfiguration.CliProcessEnvironment);
+        this.workspacePath = workspacePath ?? (() => HiKlickeyConfiguration.WorkspacePath);
+        this.agentModelOverride = agentModelOverride ?? (() => HiKlickeyConfiguration.AgentModelOverride);
     }
 
-    /// <summary>Whether the openclicky tool the agent lane runs is on this PC.</summary>
+    /// <summary>Whether the HiKlickey tool the agent lane runs is on this PC.</summary>
     public bool IsToolInstalled
     {
         get
@@ -259,7 +259,7 @@ public sealed class OpenClickyAgentClient
             var result = await ExecuteAsync(["do", transcript, "--gate-only", "--events"], onEvent: null, cancellationToken).ConfigureAwait(false);
             return result.Lane ?? "agent";
         }
-        catch (Exception exception) when (exception is OpenClickyAgentException or ProcessRunnerException or IOException)
+        catch (Exception exception) when (exception is HiKlickeyAgentException or ProcessRunnerException or IOException)
         {
             AppLog.Write($"agent: gate failed ({exception.Message}); defaulting to the teacher lane");
             return "ask";
@@ -280,29 +280,29 @@ public sealed class OpenClickyAgentClient
     /// Full agent run on a (possibly resumed) Codex thread. The screenshot is attached as image
     /// context. <paramref name="onEvent"/> gets each progress line on a background thread.
     /// </summary>
-    public Task<OpenClickyAgentRunResult> RunAgentAsync(string task, string? screenshotPath, string? threadId,
+    public Task<HiKlickeyAgentRunResult> RunAgentAsync(string task, string? screenshotPath, string? threadId,
                                                         Action<string>? onEvent, CancellationToken cancellationToken = default) =>
         ExecuteAsync(RunAgentArguments(task, screenshotPath, threadId), onEvent, cancellationToken);
 
     /// <summary>Recent Codex threads (newest first) for the Agents tab.</summary>
-    public async Task<IReadOnlyList<OpenClickyThreadSummary>> ListThreadsAsync(int limit = 30, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<HiKlickeyThreadSummary>> ListThreadsAsync(int limit = 30, CancellationToken cancellationToken = default)
     {
         var output = await CaptureStandardOutputAsync(["threads", "list", "--limit", limit.ToString(CultureInfo.InvariantCulture), "--json"], cancellationToken).ConfigureAwait(false);
-        return OpenClickyThreadDetail.DecodeList(output);
+        return HiKlickeyThreadDetail.DecodeList(output);
     }
 
     /// <summary>Full turn history of one thread.</summary>
-    public async Task<OpenClickyThreadDetail> ReadThreadAsync(string threadId, CancellationToken cancellationToken = default)
+    public async Task<HiKlickeyThreadDetail> ReadThreadAsync(string threadId, CancellationToken cancellationToken = default)
     {
         var output = await CaptureStandardOutputAsync(["threads", "show", threadId, "--json"], cancellationToken).ConfigureAwait(false);
-        return OpenClickyThreadDetail.Decode(output);
+        return HiKlickeyThreadDetail.Decode(output);
     }
 
     /// <summary>Whether the agent's Composio MCP server is configured and Codex is logged into it.</summary>
-    public async Task<OpenClickyIntegrationsStatus> IntegrationsStatusAsync(CancellationToken cancellationToken = default)
+    public async Task<HiKlickeyIntegrationsStatus> IntegrationsStatusAsync(CancellationToken cancellationToken = default)
     {
         var output = await CaptureStandardOutputAsync(["integrations", "status", "--json"], cancellationToken).ConfigureAwait(false);
-        return OpenClickyIntegrationsStatus.Decode(output);
+        return HiKlickeyIntegrationsStatus.Decode(output);
     }
 
     /// <summary>
@@ -329,10 +329,10 @@ public sealed class OpenClickyAgentClient
         var executableName = command.FirstOrDefault();
         if (string.IsNullOrEmpty(executableName))
         {
-            throw new OpenClickyAgentException($"cliCommand is empty in {OpenClickyConfiguration.SettingsFilePath}");
+            throw new HiKlickeyAgentException($"cliCommand is empty in {HiKlickeyConfiguration.SettingsFilePath}");
         }
         var executable = processRunner.ResolveExecutable(executableName)
-            ?? throw new OpenClickyAgentException(OpenClickyAgentException.ToolMissingMessage);
+            ?? throw new HiKlickeyAgentException(HiKlickeyAgentException.ToolMissingMessage);
         var workingDirectory = workspacePath();
         try { Directory.CreateDirectory(workingDirectory); }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException) { }
@@ -357,17 +357,17 @@ public sealed class OpenClickyAgentClient
         }
         catch (ProcessRunnerException exception)
         {
-            throw new OpenClickyAgentException($"failed to launch {string.Join(" ", cliCommand())}: {exception.Message}", exception);
+            throw new HiKlickeyAgentException($"failed to launch {string.Join(" ", cliCommand())}: {exception.Message}", exception);
         }
         if (result.ExitCode != 0)
         {
             var errorText = result.StandardError.Trim();
-            throw new OpenClickyAgentException(errorText.Length == 0 ? $"openclicky exited with status {result.ExitCode}" : errorText);
+            throw new HiKlickeyAgentException(errorText.Length == 0 ? $"HiKlickey exited with status {result.ExitCode}" : errorText);
         }
         return result.StandardOutput;
     }
 
-    private async Task<OpenClickyAgentRunResult> ExecuteAsync(IReadOnlyList<string> arguments, Action<string>? onEvent, CancellationToken cancellationToken)
+    private async Task<HiKlickeyAgentRunResult> ExecuteAsync(IReadOnlyList<string> arguments, Action<string>? onEvent, CancellationToken cancellationToken)
     {
         var (_, request) = Launch(arguments);
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -375,7 +375,7 @@ public sealed class OpenClickyAgentClient
         {
             runningCancellation = cancellation;
         }
-        var collector = new OpenClickyAgentEventCollector(onEvent);
+        var collector = new HiKlickeyAgentEventCollector(onEvent);
         var collectorLock = new object();
         try
         {
@@ -386,7 +386,7 @@ public sealed class OpenClickyAgentClient
             }
             catch (ProcessRunnerException exception)
             {
-                throw new OpenClickyAgentException($"failed to launch {string.Join(" ", cliCommand())}: {exception.Message}", exception);
+                throw new HiKlickeyAgentException($"failed to launch {string.Join(" ", cliCommand())}: {exception.Message}", exception);
             }
             await using (process.ConfigureAwait(false))
             {
@@ -422,11 +422,11 @@ public sealed class OpenClickyAgentClient
                 var result = collector.Result;
                 if (terminationStatus != 0 && result.ErrorMessage is null)
                 {
-                    result.ErrorMessage = collector.LastStandardErrorLine ?? $"openclicky exited with status {terminationStatus}";
+                    result.ErrorMessage = collector.LastStandardErrorLine ?? $"HiKlickey exited with status {terminationStatus}";
                 }
                 if (result.ErrorMessage is { } errorMessage && terminationStatus != 0)
                 {
-                    throw new OpenClickyAgentException(errorMessage);
+                    throw new HiKlickeyAgentException(errorMessage);
                 }
                 return result;
             }
@@ -447,7 +447,7 @@ internal static class AgentJson
     public static JsonNode? Parse(string text)
     {
         try { return JsonNode.Parse(text); }
-        catch (JsonException exception) { throw new OpenClickyAgentException($"openclicky printed unreadable JSON: {exception.Message}", exception); }
+        catch (JsonException exception) { throw new HiKlickeyAgentException($"HiKlickey printed unreadable JSON: {exception.Message}", exception); }
     }
 
     public static JsonObject? TryParseObject(string line)

@@ -1,6 +1,6 @@
 //
 //  SkillPromptBuilder.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Assembles the skills block appended to the Realtime instructions and the Claude teacher prompt:
 //  the user's activated talk skills first, then the teaching skill for the app in front.

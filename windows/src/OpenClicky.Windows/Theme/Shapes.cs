@@ -1,6 +1,6 @@
 //
 //  Shapes.cs
-//  OpenClicky (Windows port of the shapes in OverlayWindow.swift, OpenClickyMark.swift,
+//  HiKlickey (Windows port of the shapes in OverlayWindow.swift, HiKlickeyMark.swift,
 //  OrbPanel.swift and NotchHUD.swift)
 //
 //  The pointer's triangle, the mark (ring + pointer), the orb's own small mark and pixel grid,
@@ -11,7 +11,7 @@
 using System.Windows;
 using System.Windows.Media;
 
-namespace OpenClicky.Windows.Theme;
+namespace HiKlickey.Windows.Theme;
 
 public static class Shapes
 {
@@ -45,7 +45,7 @@ public static class Shapes
         return geometry;
     }
 
-    // OpenClickyMark proportions in a unit square, y down, measured off the icon artwork.
+    // HiKlickeyMark proportions in a unit square, y down, measured off the icon artwork.
     public const double MarkInnerRadius = 0.4125;
     public static readonly Point MarkArrowTip = new(0.3125, 0.3125);
     public static readonly Point MarkArrowRight = new(0.7475, 0.475);
@@ -53,7 +53,7 @@ public static class Shapes
     public static readonly Point MarkArrowBottom = new(0.4775, 0.7525);
 
     /// <summary>The mark: a ring whose top-right corner is square, with the pointer inside aiming up-left. Even-odd.</summary>
-    public static Geometry OpenClickyMark(Rect rect)
+    public static Geometry HiKlickeyMark(Rect rect)
     {
         var side = Math.Min(rect.Width, rect.Height);
         var originX = rect.X + rect.Width / 2 - side / 2;

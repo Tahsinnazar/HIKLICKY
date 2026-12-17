@@ -1,6 +1,6 @@
 //
 //  MediaStore.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  One per app: asks the player what is playing, every 2 s while a Now playing row is on screen,
 //  every 5 s while the plugin is merely on (so the island can switch to it and the peek line can
@@ -23,7 +23,7 @@ enum MediaCommand: Equatable, Sendable {
 }
 
 /// What a read found: a track, nothing (no player, nothing up), or a player that macOS will not
-/// let OpenClicky talk to.
+/// let HiKlickey talk to.
 enum MediaReading: Equatable, Sendable {
     case nothing
     case track(MediaSnapshot)
@@ -44,7 +44,7 @@ final class MediaStore: ObservableObject {
 
     @Published private(set) var snapshot: MediaSnapshot?
     @Published private(set) var artwork: NSImage?
-    /// A player the user has not allowed OpenClicky to control (the empty state says how).
+    /// A player the user has not allowed HiKlickey to control (the empty state says how).
     @Published private(set) var refusedPlayer: MediaPlayer?
 
     private let source: any MediaSourcing

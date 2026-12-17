@@ -17,7 +17,7 @@ was locked). Tick each line the first time it is seen working and note the build
 - [ ] Engine chapter: "on this Mac" is selected; choosing Sarvam shows the key field; "needs your
       sarvam key" clears once a key is saved.
 - [ ] First take chapter: hold fn, say a sentence, let go → the words appear in the big box.
-- [ ] "come back to openclicky" closes the walkthrough and opens the main window on record.
+- [ ] "come back to HiKlickey" closes the walkthrough and opens the main window on record.
 
 ## 2. The orb
 
@@ -26,7 +26,7 @@ was locked). Tick each line the first time it is seen working and note the build
 - [x] The transcript box closes itself about eight seconds after a take (build 133), or on copy;
       "rest with the box open" keeps it.
 - [ ] Hold fn: start tone, the pill widens, five bars follow your voice, live words show (Sarvam /
-      Apple engines stream; the OpenClicky engine shows "listening…").
+      Apple engines stream; the HiKlickey engine shows "listening…").
 - [ ] Let go: stop tone, "moving your words", then "moved to text box" with the done tone, then idle.
 - [ ] Tap fn (under 0.35 s): the take keeps listening, hint "say it, then tap fn" (tooltips on). Tap
       again: it finishes. Two quick taps: "cancelled". Esc while listening: "cancelled".
@@ -78,21 +78,21 @@ was locked). Tick each line the first time it is seen working and note the build
 
 ## 5. Installation
 
-- [ ] Open the dmg and launch OpenClicky from it: the "move to applications?" dialog appears;
+- [ ] Open the dmg and launch HiKlickey from it: the "move to applications?" dialog appears;
       "Move to Applications" copies, relaunches from /Applications, and the dmg copy quits.
 - [ ] About → "check now" (a published release with an appcast is needed; a dev build says "no
       update feed").
 - [ ] General → "open at restart" appears in System Settings → General → Login Items.
 - [ ] Menu bar icon (HUD settings → menu bar): left click opens the companion panel, right click the
-      app menu; "open openclicky" opens the window; `open -a OpenClicky` does too.
+      app menu; "open HiKlickey" opens the window; `open -a HiKlickey` does too.
 
 ## 6. Engines without the microphone
 
 ```bash
-APP=/Applications/OpenClicky.app/Contents/MacOS/OpenClicky
-$APP --openclicky-smoke-transcribe take.wav offline
-OPENCLICKY_SARVAM_KEY=… $APP --openclicky-smoke-transcribe take.wav sarvam      # verified 2026-10-06, en + hi
+APP=/Applications/HiKlickey.app/Contents/MacOS/HiKlickey
+$APP --HiKlickey-smoke-transcribe take.wav offline
+HiKlickey_SARVAM_KEY=… $APP --HiKlickey-smoke-transcribe take.wav sarvam      # verified 2026-10-06, en + hi
 ```
 
-The log (`~/Library/Logs/OpenClicky/app.log`) has one line per take: started (app, field,
+The log (`~/Library/Logs/HiKlickey/app.log`) has one line per take: started (app, field,
 editable), stopped (seconds held), done (chars, paste outcome, engine, degraded) or failed (why).

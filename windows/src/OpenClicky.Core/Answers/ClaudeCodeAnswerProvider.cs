@@ -1,4 +1,4 @@
-// Port of macos/OpenClicky/OpenClicky/ClaudeCodeAnswerProvider.swift
+// Port of macos/HiKlickey/HiKlickey/ClaudeCodeAnswerProvider.swift
 //
 // Answers on the person's Claude plan through the Claude Code CLI, for one turn, with no tools:
 //
@@ -14,7 +14,7 @@
 // Why these flags:
 //   - `--system-prompt` replaces Claude Code's own coding-agent prompt rather than appending to it
 //     (`--append-system-prompt`): that prompt is several thousand tokens about repositories and
-//     tools, which slows the answer and pulls it away from OpenClicky's voice.
+//     tools, which slows the answer and pulls it away from HiKlickey's voice.
 //   - `--tools ""` removes every built-in tool, `--strict-mcp-config` (with no `--mcp-config`)
 //     loads no MCP servers, `--safe-mode` skips the person's hooks, plugins and CLAUDE.md, and
 //     `dontAsk` + `--permission-prompts none` deny anything that would still ask. The answer can
@@ -29,9 +29,9 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Answers;
+namespace HiKlickey.Core.Answers;
 
 public sealed class ClaudeCodeAnswerProvider(
     string executablePath,

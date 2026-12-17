@@ -8,10 +8,10 @@
 // take). Like SFSpeechRecognizer it closes a stretch at each pause and starts the next from
 // nothing; the platform session joins the stretches with SpokenStretches' rule.
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 public sealed class WindowsSpeechTranscriptionProvider(IOfflineSpeechRecognizer recognizer, Func<string?>? preferredLanguageTag = null) : IBuddyTranscriptionProvider
 {

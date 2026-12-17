@@ -1,6 +1,6 @@
 //
 //  WindowsCalendarSource.cs
-//  OpenClicky (Windows port of CalendarStore.swift's EventKit half)
+//  HiKlickey (Windows port of CalendarStore.swift's EventKit half)
 //
 //  The calendar column's events from Windows' appointment store (the calendars the Windows
 //  Calendar and Mail apps and the accounts in Settings → Accounts sync), read only
@@ -12,12 +12,12 @@
 //
 
 using System.Diagnostics;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Plugins.Calendar;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Plugins.Calendar;
 using Windows.ApplicationModel.Appointments;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Windows.Plugins.Calendar;
+namespace HiKlickey.Windows.Plugins.Calendar;
 
 internal sealed class WindowsCalendarSource : ICalendarSource
 {

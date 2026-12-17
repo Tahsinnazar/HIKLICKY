@@ -158,7 +158,7 @@ def ground(label: str, text: str, user_request: str | None, png: bytes, width: i
     if source is None or source.id in ("claudeCodePlan", "codexPlan"):
         applog.append(f"point_at: no grounding ({'nothing is set up to answer' if source is None else 'a plan is too slow mid-sentence'})")
         return None
-    if source.id in ("anthropic", "openClickyAccount"):
+    if source.id in ("anthropic", "HiKlickeyAccount"):
         settings = dataclasses.replace(settings, claude_model=GROUNDING_MODEL)
     request = answers.AnswerRequest(
         images=[answers.Image(png, f"Screenshot of the user's screen, {width}×{height} px, origin top-left.")],

@@ -1,13 +1,13 @@
 //
 //  LocalAskGateTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The keyword gate in front of the on-device model: commands and rewrites get through, questions
 //  and how-tos never pay for the model.
 //
 
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct LocalAskGateTests {
 

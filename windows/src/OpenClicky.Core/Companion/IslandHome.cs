@@ -1,17 +1,17 @@
 //
 //  IslandHome.cs
-//  OpenClicky (Windows port of IslandHome.swift's IslandHomeLayout and IslandDashboardStyle.swift's sizes)
+//  HiKlickey (Windows port of IslandHome.swift's IslandHomeLayout and IslandDashboardStyle.swift's sizes)
 //
 //  The open island's home: what it shows when nothing else is going on. The columns that are on
 //  sit side by side under the band (now playing, the calendar, then the weather and System tiles),
 //  each a hairline apart, and the island grows to fit them. With none on, home is the shortcuts
-//  row. Pure, so the sizes are tested; the view is OpenClicky.Windows/Island/IslandHomeView.cs.
+//  row. Pure, so the sizes are tested; the view is HiKlickey.Windows/Island/IslandHomeView.cs.
 //
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Plugins;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Plugins;
 
-namespace OpenClicky.Core.Companion;
+namespace HiKlickey.Core.Companion;
 
 /// <summary>The open island's dashboard sizes, shared by every column and tile on it (the Mac's IslandDash).</summary>
 public static class IslandDash
@@ -50,9 +50,9 @@ public enum IslandHomeColumn
 public sealed class IslandHomeLayout : IEquatable<IslandHomeLayout>
 {
     /// <summary>Settings → Island: the calendar column (on unless turned off).</summary>
-    public const string CalendarEnabledKey = "openclicky.calendar.enabled";
+    public const string CalendarEnabledKey = "HiKlickey.calendar.enabled";
     /// <summary>Settings → Island: the weather tile (off until turned on, as it asks the network).</summary>
-    public const string WeatherEnabledKey = "openclicky.weather.enabled";
+    public const string WeatherEnabledKey = "HiKlickey.weather.enabled";
 
     /// <summary>The shortcuts row's slot height, which home falls back to.</summary>
     public const double ShortcutsHeight = 45;

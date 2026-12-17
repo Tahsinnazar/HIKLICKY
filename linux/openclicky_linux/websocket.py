@@ -1,4 +1,4 @@
-"""A small WebSocket client (RFC 6455) on the standard library, for the two sockets OpenClicky keeps
+"""A small WebSocket client (RFC 6455) on the standard library, for the two sockets HiKlickey keeps
 open: AssemblyAI's streaming dictation (`streaming.py`) and OpenAI Realtime (`realtime.py`). Client
 frames are masked, as the protocol requires; a ping is answered with a pong; text, binary and close
 are handed up. One reader thread at a time; sends may come from any thread (they are serialised).

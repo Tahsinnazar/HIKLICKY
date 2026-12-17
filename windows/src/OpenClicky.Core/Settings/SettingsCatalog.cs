@@ -4,26 +4,26 @@
 // thing say the Windows thing ("this PC", "the tray", "right Ctrl"); the fn rows, the Emoji guard,
 // haptics and the three Mac-only permissions are gone (windows/PORTING.md).
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Plugins;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Shortcuts;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Plugins;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Shortcuts;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Core.Settings;
+namespace HiKlickey.Core.Settings;
 
 /// <summary>Every setting on every page, built against the live settings so relevance follows them.</summary>
 public sealed class SettingsCatalog
 {
     private readonly DictationSettings settings;
-    private readonly Func<OpenClickyShellSettings> shellSettings;
+    private readonly Func<HiKlickeyShellSettings> shellSettings;
     private readonly Func<AccountCapabilities> capabilities;
 
-    public SettingsCatalog(DictationSettings settings, Func<OpenClickyShellSettings>? shellSettings = null, Func<AccountCapabilities>? capabilities = null)
+    public SettingsCatalog(DictationSettings settings, Func<HiKlickeyShellSettings>? shellSettings = null, Func<AccountCapabilities>? capabilities = null)
     {
         this.settings = settings;
-        this.shellSettings = shellSettings ?? (() => OpenClickyConfiguration.Settings);
+        this.shellSettings = shellSettings ?? (() => HiKlickeyConfiguration.Settings);
         this.capabilities = capabilities ?? (() => AccountCapabilities.Current());
     }
 
@@ -87,7 +87,7 @@ public sealed class SettingsCatalog
         [
             Item("words.takes", DictationSection.Words, L.T("Your takes"), L.T("Every take you dictated, with search and filters."),
                 ["history", "takes", "transcript", "past", "record", "recording", "retry", "dictated"]),
-            Item("words.tryIt", DictationSection.Words, L.T("Try it here"), L.T("A box to dictate into and see what OpenClicky writes."),
+            Item("words.tryIt", DictationSection.Words, L.T("Try it here"), L.T("A box to dictate into and see what HiKlickey writes."),
                 ["test", "practice", "try", "scratch"]),
             Item("writing.dictionary", DictationSection.Writing, L.T("Dictionary"), L.T("Names and terms written exactly as you expect."),
                 ["dictionary", "terms", "names", "spelling", "vocabulary", "words", "misheard"]),
@@ -113,7 +113,7 @@ public sealed class SettingsCatalog
                 ["light", "dark", "auto", "match windows", "theme", "mode", "colour", "color"]),
             Item("general.hudPlacement", L.T("Where it lives"), L.T("The top of the screen, a drawer on the left or right edge, or hidden until you use a shortcut."),
                 ["top", "notch", "island", "hud", "side", "edge", "drawer", "hide", "hidden", "position", "placement", "shortcuts only"]),
-            Item("general.trayIcon", L.T("Show in the tray"), L.T("Off is fine: the island is OpenClicky’s home."),
+            Item("general.trayIcon", L.T("Show in the tray"), L.T("Off is fine: the island is HiKlickey’s home."),
                 ["tray", "notification area", "system tray", "icon", "taskbar", "menu bar"]),
             Item("general.appIcon", L.T("App icon"), L.T("Its colour on this window, the taskbar and the tray. The Start menu keeps the red one."),
                 ["icon", "colour", "color", "taskbar", "tray", "app icon", "signal", "ultraviolet", "sunset", "paper", "aqua", "purple", "blue", "pink", "red"]),
@@ -125,7 +125,7 @@ public sealed class SettingsCatalog
                 ["tour", "crash course", "show me around", "help", "guide", "replay", "walkthrough"]),
             Item("general.reduceMotion", L.T("Reduce motion"), L.T("The orb and the island appear and leave without animating."),
                 ["animation", "motion", "accessibility", "calm"]),
-            Item("about.autoUpdate", L.T("Check for updates daily"), L.T("Updates come from OpenClicky’s GitHub releases."),
+            Item("about.autoUpdate", L.T("Check for updates daily"), L.T("Updates come from HiKlickey’s GitHub releases."),
                 ["update", "updates", "automatic", "velopack", "version"]),
         ];
     }
@@ -281,7 +281,7 @@ public sealed class SettingsCatalog
                 ["3d", "generator", "pieces", "model", "mesh", "hunyuan", "llama-mesh", "ollama", "lm studio", "gpu", "graphics card", "realistic"]),
             Item("clicky.drawingInstructions", L.T("Your drawing instructions"), L.T("Added to every drawing's instructions: a style, a level, what to show more of."),
                 ["drawing", "prompt", "instructions", "style", "custom", "realistic", "kids", "colours", "language", "3d", "2d"]),
-            Item("clicky.drawingScriptFont", L.T("Urdu in drawings"), L.T("The font Urdu words are drawn in. Noto Nastaliq Urdu comes with OpenClicky; a Nastaliq font you installed (IndoPak Nastaleeq, Jameel Noori Nastaleeq) can be used by its name."),
+            Item("clicky.drawingScriptFont", L.T("Urdu in drawings"), L.T("The font Urdu words are drawn in. Noto Nastaliq Urdu comes with HiKlickey; a Nastaliq font you installed (IndoPak Nastaleeq, Jameel Noori Nastaleeq) can be used by its name."),
                 ["urdu", "font", "nastaliq", "nastaleeq", "arabic", "script", "indopak", "jameel", "noori", "drawing", "language"]),
             Item("clicky.markerShortcut", L.T("Mark the screen with"), L.T("Keys that let you circle part of the screen to ask about it, while drawn answers are on. Word uses Ctrl+Alt+M for comments."),
                 ["marker", "mark", "circle", "highlight", "shortcut", "hotkey", "keys", "ctrl+alt+m", "screen", "ask about"]),
@@ -301,7 +301,7 @@ public sealed class SettingsCatalog
         List<SettingsItem> items =
         [
             Item("clicky.screenLanguage", L.T("Language"), L.T("Screen language"),
-                L.T("The language of the island, the tour and what Clicky says when something goes wrong. Changes the next time OpenClicky starts."),
+                L.T("The language of the island, the tour and what Clicky says when something goes wrong. Changes the next time HiKlickey starts."),
                 ["screen language", "app language", "interface", "ui", "urdu", "اردو", "english", "right to left", "rtl", "translate"]),
             Item("clicky.language", L.T("Language"), L.T("Language"), L.T("Clicky speaks and listens in this."),
                 ["language", "english", "hindi", "tamil", "spanish", "french", "speak", "reply", "listen"]),
@@ -328,7 +328,7 @@ public sealed class SettingsCatalog
         }
         // Hands-free works on every lane that can answer: instantly with fast voice, otherwise the standard lane
         // hears each turn on this PC once the person stops talking.
-        if (usesRealtime || OpenClickyConfiguration.IsConfiguredFor(shellSettings()))
+        if (usesRealtime || HiKlickeyConfiguration.IsConfiguredFor(shellSettings()))
         {
             items.Add(Item("clicky.alwaysListening", L.T("Fast voice"), L.T("Always listening"), HandsFreeDetail(usesRealtime),
                 ["hands-free", "hands free", "always on", "listening"]));
@@ -511,7 +511,7 @@ public sealed class SettingsCatalog
             // Hands-free runs on fast voice or, without a realtime key, on the standard lane; with nothing that
             // can answer the keys would do nothing, so it isn't listed.
             Item("keyboard.handsFree", L.T("Clicky"), L.T("Hands-free"), L.T("Always-on listening. Same keys to stop."),
-                ["always on", "realtime", "listening", "hands free"], () => usesRealtime || OpenClickyConfiguration.IsConfiguredFor(shellSettings())),
+                ["always on", "realtime", "listening", "hands free"], () => usesRealtime || HiKlickeyConfiguration.IsConfiguredFor(shellSettings())),
         ];
     }
 
@@ -552,7 +552,7 @@ public sealed class SettingsCatalog
         },
     ];
 
-    public static string KeysNoteText => L.F("Your keys go straight to that provider, never through OpenClicky, and are used instead of the free credits. Stored in {0}.", @"%USERPROFILE%\.openclicky\shell.json");
+    public static string KeysNoteText => L.F("Your keys go straight to that provider, never through HiKlickey, and are used instead of the free credits. Stored in {0}.", @"%USERPROFILE%\.HiKlickey\shell.json");
 
     public static string PlansNoteText => L.T("A plan answers questions, points, and does quick actions like opening apps or making folders. Bigger tasks need the agent. Codex answers in one go, a few seconds after you ask.");
 
@@ -571,9 +571,9 @@ public sealed class SettingsCatalog
                 ["billing", "allowance", "usage", "plan", "cost", "price", "limit"]),
             Item("account.usage.sarvam", L.T("Plan & usage"), "Sarvam", L.T("Billed by Sarvam to your key."), ["sarvam", "billing", "engine", "dashboard"],
                 () => !string.IsNullOrWhiteSpace(shellSettings().SarvamKey)),
-            Item("account.usage.backend", L.T("Plan & usage"), L.T("OpenAI and AssemblyAI"), L.T("Through OpenClicky."),
+            Item("account.usage.backend", L.T("Plan & usage"), L.T("OpenAI and AssemblyAI"), L.T("Through HiKlickey."),
                 ["openai", "assemblyai", "allowance", "metered", "engine"]),
-            Item("account.backendHost", L.T("Backend"), L.T("Host"), L.T("Where OpenClicky’s model calls go. Change it in shell.json."),
+            Item("account.backendHost", L.T("Backend"), L.T("Host"), L.T("Where HiKlickey’s model calls go. Change it in shell.json."),
                 ["backend", "server", "url", "host", "shell.json"]),
             Item("account.backendToken", L.T("Backend"), L.T("Session token"), L.T("Written when you sign in."), ["token", "bearer", "shell.json", "session"]),
         ];
@@ -591,8 +591,8 @@ public sealed class SettingsCatalog
         string Replace(string text, string folder, string variable) =>
             folder.Length > 0 && text.StartsWith(folder, StringComparison.OrdinalIgnoreCase) ? variable + text[folder.Length..] : text;
         // Local app data sits inside the profile, so it is replaced first.
-        var shown = Replace(path, OpenClickyPaths.LocalAppDataDirectory, "%LOCALAPPDATA%");
-        return Replace(shown, OpenClickyPaths.HomeDirectory, "%USERPROFILE%");
+        var shown = Replace(path, HiKlickeyPaths.LocalAppDataDirectory, "%LOCALAPPDATA%");
+        return Replace(shown, HiKlickeyPaths.HomeDirectory, "%USERPROFILE%");
     }
 
     public IReadOnlyList<SettingsItem> PrivacyItems()
@@ -616,11 +616,11 @@ public sealed class SettingsCatalog
             Item("privacy.retryFailedTakes", L.T("What it keeps"), L.T("Keep failed takes to retry"), L.T("Up to 100 takes or 1 GB. Off removes them now."),
                 ["retry", "audio", "recording", "failed", "network"]),
             Item("privacy.deleteTakes", L.T("What it keeps"), L.T("Delete all takes"), L.T("Your dictionary and snippets stay."), ["delete", "wipe", "history", "erase", "data"]),
-            Item("privacy.whereHistory", L.T("Where things live"), L.T("History"), DisplayPath(OpenClickyPaths.DictationDatabaseFile),
+            Item("privacy.whereHistory", L.T("Where things live"), L.T("History"), DisplayPath(HiKlickeyPaths.DictationDatabaseFile),
                 ["sqlite", "database", "file", "folder", "takes"]),
-            Item("privacy.whereSpace", L.T("Where things live"), L.T("Styles, dictionary, snippets"), DisplayPath(OpenClickyPaths.DictationDirectory),
+            Item("privacy.whereSpace", L.T("Where things live"), L.T("Styles, dictionary, snippets"), DisplayPath(HiKlickeyPaths.DictationDirectory),
                 ["json", "file", "folder", "shortcuts"]),
-            Item("privacy.whereKeys", L.T("Where things live"), L.T("Keys and account"), DisplayPath(OpenClickyPaths.ShellSettingsFile),
+            Item("privacy.whereKeys", L.T("Where things live"), L.T("Keys and account"), DisplayPath(HiKlickeyPaths.ShellSettingsFile),
                 ["shell.json", "token", "file", "key"]),
             new()
             {
@@ -674,7 +674,7 @@ public static class AppVersion
         }
     }
 
-    public const string SourceUrl = "https://github.com/prasanthsasikumar/openclicky";
-    public const string IssuesUrl = "https://github.com/prasanthsasikumar/openclicky/issues";
-    public const string ReadmeUrl = "https://github.com/prasanthsasikumar/openclicky#readme";
+    public const string SourceUrl = "https://github.com/prasanthsasikumar/HiKlickey";
+    public const string IssuesUrl = "https://github.com/prasanthsasikumar/HiKlickey/issues";
+    public const string ReadmeUrl = "https://github.com/prasanthsasikumar/HiKlickey#readme";
 }

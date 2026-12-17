@@ -1,6 +1,6 @@
 //
 //  ClaudeAPIRequestTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The Anthropic request body the answer client builds: an ordinary answer is capped at 1,024
 //  tokens as before; a drawing asks for 8,192, no thinking on the models that think by default,
@@ -9,7 +9,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @Suite struct ClaudeAPIRequestTests {
     @Test func aDrawingRequestAsksForMoreTokensAndNoThinking() {
@@ -18,7 +18,7 @@ import Testing
         #expect(body["max_tokens"] as? Int == 8192)
         #expect((body["thinking"] as? [String: String])?["type"] == "between_tools")
         #expect(body["tools"] == nil)
-        #expect(ClaudeAPI.extraHeaders(for: options) == ["X-OpenClicky-Purpose": "drawing"])
+        #expect(ClaudeAPI.extraHeaders(for: options) == ["X-HiKlickey-Purpose": "drawing"])
     }
 
     @Test func anOrdinaryRequestIsUnchanged() {

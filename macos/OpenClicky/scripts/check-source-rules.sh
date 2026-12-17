@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Rules about the Swift source itself, checked from the shell rather than from OpenClickyTests.
+# Rules about the Swift source itself, checked from the shell rather than from HiKlickeyTests.
 # The test host is the app; when a test reads files under ~/Documents, macOS asks the person for
 # Documents access on every unsigned build, so source checks live here instead.
-# Run: npm run lint:source (or bash macos/OpenClicky/scripts/check-source-rules.sh)
+# Run: npm run lint:source (or bash macos/HiKlickey/scripts/check-source-rules.sh)
 set -euo pipefail
 
-source_root="$(cd "$(dirname "$0")/../OpenClicky" && pwd)"
+source_root="$(cd "$(dirname "$0")/../HiKlickey" && pwd)"
 failures=0
 
 fail() {
@@ -45,7 +45,7 @@ done
 # can send (F-37). The print stays for the smoke runs.
 for name in BuddyDictationManager.swift AppleSpeechTranscriptionProvider.swift \
             OpenAIAudioTranscriptionProvider.swift AssemblyAIStreamingTranscriptionProvider.swift \
-            OpenClickyAuthSession.swift BillingStatus.swift AccountCapabilities.swift OpenClickyConfiguration.swift; do
+            HiKlickeyAuthSession.swift BillingStatus.swift AccountCapabilities.swift HiKlickeyConfiguration.swift; do
   file="$(source_file "$name")" || continue
   grep -q 'AppLog.append(' "$file" || fail "$name never writes to the app log"
   while IFS= read -r problem; do

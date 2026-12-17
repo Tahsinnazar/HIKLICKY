@@ -1,6 +1,6 @@
 //
 //  SettingsLayoutTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The settings layout: every row has one place, each page folds at most one group, and the
 //  merged pointer picker reads and writes the two settings beneath it.
@@ -8,7 +8,7 @@
 
 import SwiftUI
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 struct SettingsLayoutTests {

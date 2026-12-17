@@ -1,6 +1,6 @@
 //
 //  IslandComponentViews.cs
-//  OpenClicky (Windows port of the component half of IslandComponentViews.swift)
+//  HiKlickey (Windows port of the component half of IslandComponentViews.swift)
 //
 //  What fills the island's slot for a component the selector picked, and the capsule in the band
 //  that flips between the components available now, and the tools' round buttons beside Settings.
@@ -11,22 +11,22 @@
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Localization;
-using OpenClicky.Core.Plugins;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Windows.Plugins.ClipboardList;
-using OpenClicky.Windows.Plugins.CodingAgents;
-using OpenClicky.Windows.Plugins.FocusTimer;
-using OpenClicky.Windows.Plugins.Media;
-using OpenClicky.Windows.Plugins.Notes;
-using OpenClicky.Windows.Plugins.Shelf;
-using OpenClicky.Windows.Plugins.SystemStats;
-using OpenClicky.Windows.Plugins.Teacher;
-using OpenClicky.Windows.Theme;
-using static OpenClicky.Windows.Island.IslandUi;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Localization;
+using HiKlickey.Core.Plugins;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Windows.Plugins.ClipboardList;
+using HiKlickey.Windows.Plugins.CodingAgents;
+using HiKlickey.Windows.Plugins.FocusTimer;
+using HiKlickey.Windows.Plugins.Media;
+using HiKlickey.Windows.Plugins.Notes;
+using HiKlickey.Windows.Plugins.Shelf;
+using HiKlickey.Windows.Plugins.SystemStats;
+using HiKlickey.Windows.Plugins.Teacher;
+using HiKlickey.Windows.Theme;
+using static HiKlickey.Windows.Island.IslandUi;
 
-namespace OpenClicky.Windows.Island;
+namespace HiKlickey.Windows.Island;
 
 internal static class IslandComponentViews
 {

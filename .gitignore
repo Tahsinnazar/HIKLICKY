@@ -7,16 +7,16 @@ dist/
 .swiftpm/
 *.log
 .DS_Store
-macos/OpenClicky/OpenClicky.xcodeproj/xcuserdata/
-macos/OpenClicky/OpenClicky.xcodeproj/project.xcworkspace/xcuserdata/
-macos/OpenClicky/build/
+macos/HiKlickey/HiKlickey.xcodeproj/xcuserdata/
+macos/HiKlickey/HiKlickey.xcodeproj/project.xcworkspace/xcuserdata/
+macos/HiKlickey/build/
 *.profraw
 
 # superpowers scratch (SDD ledgers, briefs)
 .superpowers/
 
-# Signing/notarization settings for the release script (see macos/OpenClicky/scripts/release.env.example)
-macos/OpenClicky/scripts/release.env
+# Signing/notarization settings for the release script (see macos/HiKlickey/scripts/release.env.example)
+macos/HiKlickey/scripts/release.env
 
 # Harness-created git worktrees (see EnterWorktree / superpowers:using-git-worktrees).
 .claude/worktrees/
@@ -24,7 +24,7 @@ macos/OpenClicky/scripts/release.env
 # Shallow clones of Windows reference projects (see reference/windows/README.md for the list)
 reference/windows/*/
 # Sparkle's private EdDSA key, exported for the release script (generate_keys -x); never committed
-macos/OpenClicky/scripts/*.key
+macos/HiKlickey/scripts/*.key
 
 # Linux client
 linux/.venv/

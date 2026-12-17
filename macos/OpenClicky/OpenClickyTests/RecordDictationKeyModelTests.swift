@@ -1,10 +1,10 @@
 //
 //  RecordDictationKeyModelTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 struct RecordDictationKeyModelTests {

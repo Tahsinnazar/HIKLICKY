@@ -6,13 +6,13 @@
 
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using OpenClicky.Core.Actions;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Actions;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
 using Windows.Media.Control;
-using static OpenClicky.Windows.Platform.NativeMethods;
+using static HiKlickey.Windows.Platform.NativeMethods;
 
-namespace OpenClicky.Windows.Platform;
+namespace HiKlickey.Windows.Platform;
 
 public sealed partial class DesktopActionExecutor
 {

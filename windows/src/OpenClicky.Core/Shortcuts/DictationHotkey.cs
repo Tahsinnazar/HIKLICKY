@@ -1,6 +1,6 @@
 //
 //  DictationHotkey.cs
-//  OpenClicky (Windows port of Dictation/DictationHotkey.swift)
+//  HiKlickey (Windows port of Dictation/DictationHotkey.swift)
 //
 //  The one key that is held (or tapped) to dictate anywhere. A single key, because it has to work
 //  on top of whatever app is in front without being a shortcut that app already has. The Mac uses
@@ -9,9 +9,9 @@
 //  key the person recorded (Custom: CustomDictationKey.Current, an F-key or Home-style key).
 //
 
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Core.Shortcuts;
+namespace HiKlickey.Core.Shortcuts;
 
 public enum DictationHotkey
 {

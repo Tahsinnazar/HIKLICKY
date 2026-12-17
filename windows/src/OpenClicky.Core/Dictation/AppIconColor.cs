@@ -1,11 +1,11 @@
 // Ports Dictation/AppIconColor.swift: the app icon's colour, picked in Settings → General. The five
-// directions from the Claude Design "OpenClicky Icon Directions" (2026-10-30), saved as their
+// directions from the Claude Design "HiKlickey Icon Directions" (2026-10-30), saved as their
 // lower-case names ("signal" … "aqua"), Signal by default. The window, taskbar and tray icons follow
 // the pick; the Start menu and Explorer keep the exe's red icon, as Finder does on the Mac.
 
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Core.Dictation;
+namespace HiKlickey.Core.Dictation;
 
 public enum AppIconColor
 {

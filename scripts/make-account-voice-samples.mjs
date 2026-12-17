@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SOURCE = path.join(root, "config/account-voices.json");
-const APP_FOLDERS = ["macos/OpenClicky/OpenClicky/AccountVoices", "windows/src/OpenClicky.Windows/Assets/AccountVoices"]
+const APP_FOLDERS = ["macos/HiKlickey/HiKlickey/AccountVoices", "windows/src/HiKlickey.Windows/Assets/AccountVoices"]
   .map((folder) => path.join(root, folder));
 const MODEL = "eleven_multilingual_v2";
 

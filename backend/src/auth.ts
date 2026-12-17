@@ -10,8 +10,8 @@ export class AuthError extends Error {
 export type Principal = { sub: string; email?: string; via: "supabase" | "session" | "byok" };
 
 /** `typ` header that marks tokens minted by this backend (vs. Supabase user JWTs). */
-const SESSION_TYP = "openclicky-session";
-const SESSION_ISSUER = "openclicky-backend";
+const SESSION_TYP = "HiKlickey-session";
+const SESSION_ISSUER = "HiKlickey-backend";
 const enc = (s: string) => new TextEncoder().encode(s);
 
 export function bearerFrom(header: string | undefined): string | undefined {

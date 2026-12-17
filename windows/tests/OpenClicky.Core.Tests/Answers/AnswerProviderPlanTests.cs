@@ -1,4 +1,4 @@
-// Port of macos/OpenClicky/OpenClickyTests/AnswerProviderPlanTests.swift.
+// Port of macos/HiKlickey/HiKlickeyTests/AnswerProviderPlanTests.swift.
 //
 // The plan CLIs (Claude Code, Codex): how each call is built, how their output is read, how
 // failures become sentences, and how the status checks read `claude auth status` / `codex login
@@ -10,10 +10,10 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Tests.Answers;
+namespace HiKlickey.Core.Tests.Answers;
 
 /// <summary>The six quick actions in Anthropic's tool shape (stand-ins for DesktopActions' definitions).</summary>
 internal static class QuickActionToolDefinitions
@@ -571,7 +571,7 @@ public class AnswerProviderPlanTests
         var baseEnvironment = new Dictionary<string, string>
         {
             ["PATH"] = @"C:\Windows\System32;C:\Windows", ["USERPROFILE"] = @"C:\Users\test", ["USERNAME"] = "test",
-            ["ANTHROPIC_API_KEY"] = "ak", ["OPENAI_API_KEY"] = "sk", ["CODEX_HOME"] = @"C:\Users\test\.openclicky\codex-home",
+            ["ANTHROPIC_API_KEY"] = "ak", ["OPENAI_API_KEY"] = "sk", ["CODEX_HOME"] = @"C:\Users\test\.HiKlickey\codex-home",
             ["CLAUDECODE"] = "1", ["CLAUDE_CODE_SESSION_ID"] = "abc",
         };
         var environment = PlanCLIs.ProcessEnvironment(@"C:\Users\test\AppData\Roaming\npm\codex.cmd", baseEnvironment, @"C:\Users\test");

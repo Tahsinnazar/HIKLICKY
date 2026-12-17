@@ -39,7 +39,7 @@ plays chunks as they come. Content type decides: `audio/pcm…` → stream, anyt
 
 ### Task 2: Mac — streamed audio through the queue, guard and player
 
-**Files:** create `macos/OpenClicky/OpenClicky/StreamedSpeech.swift` (`SpokenAudio`, `StreamedPCM`, `StreamedPCMPlayer`); modify `SpeechQueue.swift`, `AccountVoiceGuard.swift`, `AnswerVoicePlayer.swift`, `SpeechVoices.swift` (`accountSpeechBody` gains `"stream": true`), callers in `CompanionManager.swift`, `Plugins/DrawStage/*.swift`, tests.
+**Files:** create `macos/HiKlickey/HiKlickey/StreamedSpeech.swift` (`SpokenAudio`, `StreamedPCM`, `StreamedPCMPlayer`); modify `SpeechQueue.swift`, `AccountVoiceGuard.swift`, `AnswerVoicePlayer.swift`, `SpeechVoices.swift` (`accountSpeechBody` gains `"stream": true`), callers in `CompanionManager.swift`, `Plugins/DrawStage/*.swift`, tests.
 
 **Interfaces (produces):**
 - `enum SpokenAudio { case whole(Data); case streamed(StreamedPCM) }`
@@ -54,11 +54,11 @@ plays chunks as they come. Content type decides: `audio/pcm…` → stream, anyt
 
 ### Task 3: Windows — same shape
 
-**Files:** `windows/src/OpenClicky.Core/Speech/{SpeechQueue,AccountVoiceGuard,AnswerVoicePlayer,CloudVoiceRequests}.cs`, new `StreamedSpeech.cs`, `windows/src/OpenClicky.Windows/Platform/AudioPlayback.cs` (stream play via `StreamingPcmPlayer`), warm-up at listen start, tests in `windows/tests/OpenClicky.Core.Tests/Speech/`.
+**Files:** `windows/src/HiKlickey.Core/Speech/{SpeechQueue,AccountVoiceGuard,AnswerVoicePlayer,CloudVoiceRequests}.cs`, new `StreamedSpeech.cs`, `windows/src/HiKlickey.Windows/Platform/AudioPlayback.cs` (stream play via `StreamingPcmPlayer`), warm-up at listen start, tests in `windows/tests/HiKlickey.Core.Tests/Speech/`.
 
 - [ ] Same tests as Task 2 in xUnit; implement; `dotnet build -p:EnableWindowsTargeting=true` + Core tests (baseline 9 macOS-only failures). Commit.
 
 ### Task 4: Ship to Prasanth's Mac and measure
 
-- [ ] Deploy backend (`OPENCLICKY_SERVER=root@104.168.48.121 npm run deploy:backend` from the worktree root); `curl` a `stream: true` call and confirm chunked PCM.
+- [ ] Deploy backend (`HiKlickey_SERVER=root@104.168.48.121 npm run deploy:backend` from the worktree root); `curl` a `stream: true` call and confirm chunked PCM.
 - [ ] `release.sh --no-notarize` install; Prasanth asks 10 questions; compare "account first sound" log lines with the baseline (1.6–3.4 s). CHANGELOG Unreleased line. Push, open PR.

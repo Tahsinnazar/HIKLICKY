@@ -71,7 +71,7 @@ rl.on("line", (line) => {
       break;
     case "thread/start":
     case "thread/resume":
-      write({ jsonrpc: "2.0", id, result: { thread: { id: threadId }, model: "fake-model", modelProvider: "openclicky" } });
+      write({ jsonrpc: "2.0", id, result: { thread: { id: threadId }, model: "fake-model", modelProvider: "HiKlickey" } });
       break;
     case "turn/start":
       write({ jsonrpc: "2.0", id, result: { turn: { id: turnId } } });

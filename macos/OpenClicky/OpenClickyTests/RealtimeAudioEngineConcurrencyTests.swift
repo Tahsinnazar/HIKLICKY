@@ -1,6 +1,6 @@
 //
 //  RealtimeAudioEngineConcurrencyTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  `RealtimeAudioEngine` hands its microphone tap to AVAudioEngine, which calls it on the CoreAudio
 //  render thread — a real thread, not the serial `queue` the rest of the class is synchronised on.
@@ -9,9 +9,9 @@
 //
 //  They are written to be run under the Thread Sanitizer, which is where the failure is visible:
 //
-//      xcodebuild test -project OpenClicky.xcodeproj -scheme OpenClicky \
+//      xcodebuild test -project HiKlickey.xcodeproj -scheme HiKlickey \
 //        -destination 'platform=macOS' -enableThreadSanitizer YES \
-//        -only-testing:OpenClickyTests/RealtimeAudioEngineConcurrencyTests
+//        -only-testing:HiKlickeyTests/RealtimeAudioEngineConcurrencyTests
 //
 //  Without TSan they only assert that the teardown/deliver interleaving does not crash or deliver a
 //  frame after release, which is the weaker half of the guarantee.
@@ -20,7 +20,7 @@
 import AVFoundation
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct RealtimeAudioEngineConcurrencyTests {
 

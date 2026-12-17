@@ -1,6 +1,6 @@
 //
 //  WindowControlLocator.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  `point_at` for a window's close, minimize and zoom buttons. They are 12 px discs with no
 //  caption, so OCR has nothing to snap to and a screenshot model guesses: asked for the Terminal's

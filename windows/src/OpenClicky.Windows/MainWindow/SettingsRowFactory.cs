@@ -4,11 +4,11 @@
 
 using System.Windows;
 using System.Windows.Controls;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Settings;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Settings;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Windows.AppWindow;
+namespace HiKlickey.Windows.AppWindow;
 
 /// <summary>What a row may ask of the window it is in.</summary>
 internal interface IMainWindowActions

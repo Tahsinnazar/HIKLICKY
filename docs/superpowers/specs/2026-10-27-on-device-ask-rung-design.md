@@ -1,6 +1,6 @@
 # The on-device rung: simple requests answered on this Mac
 
-2026-10-27. Prasanth asked whether OpenClicky could use the Mac's own Apple Intelligence for the
+2026-10-27. Prasanth asked whether HiKlickey could use the Mac's own Apple Intelligence for the
 most common tasks, and commissioned research on who else has done it
 (`docs/research/reports/OS native on device AI assistants.md`). The answer was that nobody ships
 the combination, and that the design which works at this model size is settled: narrow,
@@ -29,7 +29,7 @@ older adults on free accounts whose credits run out on the simplest requests.
 - The six fast-lane actions (`open_app`, `open_url`, `create_folder`, `reveal_in_finder`,
   `set_volume`, `media_control`) are recognised on the Mac and performed without a screenshot or a
   cloud call, in under two seconds end to end on an M-series Mac.
-- "Rephrase / shorten / fix / make it warmer" of text OpenClicky can already read (a highlight or
+- "Rephrase / shorten / fix / make it warmer" of text HiKlickey can already read (a highlight or
   the focused text box, `WritingTarget`) is rewritten on the Mac and written in place through the
   existing `WriteInPlace.replace`, with the same undo sentence.
 - Everything else goes to the cloud with no measurable delay when the pre-send pause is on, and
@@ -84,7 +84,7 @@ older adults on free accounts whose credits run out on the simplest requests.
   prefer `respond` over streaming. `prewarm()` saves about half a second.
 - The framework is weak-linked already so older macOS launches; every use stays behind
   `#if canImport(FoundationModels)` and `#available(macOS 26, *)`, as the polisher's does.
-- Own keys first ([openclicky-own-keys-primary]) is unaffected: this rung sits before every
+- Own keys first ([HiKlickey-own-keys-primary]) is unaffected: this rung sits before every
   route, local or cloud, and spends nothing.
 - `MacActions.swift` is being extended on another branch today (`do-things-for-me` design:
   `minimize_all`, `web_search`, `play_music`, …). This design does not edit `MacActions.swift`.
@@ -271,7 +271,7 @@ Kokoro or the Mac voice is chosen, so "nothing leaves the Mac" would be false fo
 this is for. The island's "speaking · this Mac" names who answered, as "speaking · Claude" does
 today, not who speaks.
 
-`openclicky.ask.onThisMac`, on by default. On a Mac where it is unavailable, the row's detail
+`HiKlickey.ask.onThisMac`, on by default. On a Mac where it is unavailable, the row's detail
 says why in the polisher's words ("needs macOS 26", "apple intelligence is off", "apple's model
 is still downloading", "this mac can't run apple intelligence") and the switch is disabled. For
 a person whose ⌃⌥ goes to the Realtime lane (an own OpenAI key, `usesRealtimeVoice`), the row
@@ -286,8 +286,8 @@ Every ask logs one `local rung:` line: `gate skipped (question)`, `declined by m
 (count of each outcome, p50/p95 of the local turns), since the fast lane's acceptance number
 (p95 under 2 s) is the number this rung must beat.
 
-Debug: `--openclicky-local-ask "<request>"` runs the gate, the classification and the mapping on
-this Mac, prints each step and its time, performs nothing. `--openclicky-local-rewrite
+Debug: `--HiKlickey-local-ask "<request>"` runs the gate, the classification and the mapping on
+this Mac, prints each step and its time, performs nothing. `--HiKlickey-local-rewrite
 "<instruction>" "<text>"` does the same for a rewrite. Both are how the prompts get tuned without
 holding ⌃⌥ a hundred times.
 
@@ -337,4 +337,4 @@ holding ⌃⌥ a hundred times.
   (must go to the cloud), "what is this" (must go to the cloud with the pause), and a highlighted
   sentence with "make this shorter" (must rewrite in place with the undo sentence).
 - p95 under 2 s for the local actions in `measure-actions.sh` over at least 20 asks.
-- The full `OpenClickyTests` suite passes; CI's unsigned build passes.
+- The full `HiKlickeyTests` suite passes; CI's unsigned build passes.

@@ -2,13 +2,13 @@
 `SkillLibraryStore` (and the Windows port of each), on the same files:
 
 - **app-teaching skills** (`app-skills/<id>/SKILL.md` in the repository, shipped inside the package,
-  plus `~/.openclicky/app-skills/<id>/SKILL.md`, which win over a bundled one with the same id): the
+  plus `~/.HiKlickey/app-skills/<id>/SKILL.md`, which win over a bundled one with the same id): the
   one for the app in front, or the browser's site, goes into the question's prompt (at most 4,000
   characters). Their `apps:` name Mac bundle ids; `LINUX_APPS` says which window classes are the
   same app here (only apps that run on Linux: Chrome, VS Code, Slack, DaVinci Resolve). A browser's
   site is found in its window title (Linux tells no app a browser's address).
-- **the person's skill library** (`~/.openclicky/skills/library/<id>/SKILL.md`, switched on with
-  `openclicky skills activate <id>` or here): the active talk skills go in first, whole skills only,
+- **the person's skill library** (`~/.HiKlickey/skills/library/<id>/SKILL.md`, switched on with
+  `HiKlickey skills activate <id>` or here): the active talk skills go in first, whole skills only,
   at most 6,000 characters. `active/` holds one link per active skill, which Codex loads, as the
   command-line tool keeps it (`agent/src/skillsLibrary.ts`).
 """
@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import applog
-from .config import openclicky_directory
+from .config import HiKlickey_directory
 
 APP_SKILL_BUDGET = 4000
 ACTIVE_SKILL_BUDGET = 6000
@@ -202,13 +202,13 @@ def bundled_app_skills_directories() -> list[Path]:
 
 
 def user_skills_directory() -> Path:
-    return openclicky_directory() / "skills"
+    return HiKlickey_directory() / "skills"
 
 
 def load_app_skills() -> list[SkillFile]:
-    """Bundled skills, then `~/.openclicky/app-skills`, a later folder's skill winning by id."""
+    """Bundled skills, then `~/.HiKlickey/app-skills`, a later folder's skill winning by id."""
     by_id: dict[str, SkillFile] = {}
-    for directory in [*bundled_app_skills_directories(), openclicky_directory() / "app-skills"]:
+    for directory in [*bundled_app_skills_directories(), HiKlickey_directory() / "app-skills"]:
         for skill in load_skills(directory):
             by_id[skill.id] = skill
     return [by_id[skill_id] for skill_id in sorted(by_id)]

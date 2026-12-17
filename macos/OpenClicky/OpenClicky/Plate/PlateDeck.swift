@@ -1,6 +1,6 @@
 //
 //  PlateDeck.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The deck: the screen dims and the day's cards fly out of the notch one after another,
 //  tumbling, and land askew in one or two rows with a waste-paper bin below them. A card under

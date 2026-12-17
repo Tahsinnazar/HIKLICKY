@@ -1,4 +1,4 @@
-"""The language OpenClicky hears and answers in, the region, and the script, as the Mac offers them
+"""The language HiKlickey hears and answers in, the region, and the script, as the Mac offers them
 (`DictationLanguage`, `ReplyLanguage`, `AppRegion`, `DictationScript`). Linux keeps one language
 for both (`language` in shell.json, the Mac's own key): dictation is pinned to it and every answer
 is in it; unset, the engine detects what was said and answers are in English.

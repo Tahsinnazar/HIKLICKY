@@ -1,4 +1,4 @@
-namespace OpenClicky.Core.Platform;
+namespace HiKlickey.Core.Platform;
 
 /// <summary>
 /// The focused element of the app in front, as UI Automation reports it (FocusedFieldSnapshot on

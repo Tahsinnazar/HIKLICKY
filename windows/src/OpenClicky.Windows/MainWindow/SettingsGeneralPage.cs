@@ -1,5 +1,5 @@
 // Ports Dictation/UI/SettingsGeneralPage.swift (and the update rows of SettingsAboutPage.swift):
-// how OpenClicky starts and looks. The tray icon (always on while the island is hidden), the app
+// how HiKlickey starts and looks. The tray icon (always on while the island is hidden), the app
 // icon's colour, open at sign-in (the HKCU Run value, ILoginItem), the two tours, reduce motion, and
 // software updates (IAppUpdater, Velopack). Appearance is the window's toolbar button (its row only
 // for search); where the island lives is built here and shown on Island (SettingsLayout).
@@ -8,13 +8,13 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Core.Settings;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Core.Settings;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Windows.AppWindow;
+namespace HiKlickey.Windows.AppWindow;
 
 internal sealed partial class SettingsRowFactory
 {
@@ -53,7 +53,7 @@ internal sealed partial class SettingsRowFactory
                 {
                     // Forced on while the island is hidden: the tray icon is then the only way into the panel.
                     var isForcedOn = companion.HudPlacement == HUDPlacement.Hidden;
-                    var detail = isForcedOn ? L.T("Always on while OpenClicky is hidden, so you can still reach it.") : item.Detail;
+                    var detail = isForcedOn ? L.T("Always on while HiKlickey is hidden, so you can still reach it.") : item.Detail;
                     return Ui.Card(Ui.Row(item.Title, detail, query,
                         Ui.Toggle(companion.IsTrayIconVisible || isForcedOn, companion.SetTrayIconVisible, isEnabled: !isForcedOn)));
                 }, Changes.Of(companion, nameof(ICompanionSettings.IsTrayIconVisible), nameof(ICompanionSettings.HudPlacement)));
@@ -101,7 +101,7 @@ internal sealed partial class SettingsRowFactory
         {
             var isSelected = Settings.AppIconColor == color;
             var picture = new Grid { Width = 40, Height = 40 };
-            picture.Children.Add(new Image { Source = OpenClickyMarkDrawing.AppIconImage(color), Width = 34, Height = 34 });
+            picture.Children.Add(new Image { Source = HiKlickeyMarkDrawing.AppIconImage(color), Width = 34, Height = 34 });
             var ring = new Border { CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(2), Visibility = isSelected ? Visibility.Visible : Visibility.Hidden };
             ring.SetResourceReference(Border.BorderBrushProperty, SettingsLook.Accent);
             picture.Children.Add(ring);

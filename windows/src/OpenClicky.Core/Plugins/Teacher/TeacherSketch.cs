@@ -1,6 +1,6 @@
 //
 //  TeacherSketch.cs
-//  OpenClicky (Windows port of Plugins/Teacher/TeacherSketch.swift, and the geometry half of TeacherBoardView.swift)
+//  HiKlickey (Windows port of Plugins/Teacher/TeacherSketch.swift, and the geometry half of TeacherBoardView.swift)
 //
 //  The Teacher plugin's drawing language: what a model writes when it draws a lesson on the
 //  screen ("shape 80 240 320 240 80 60", "text 200 268 \"b\" blue big"), and the parser that turns
@@ -14,9 +14,9 @@
 //
 
 using System.Globalization;
-using OpenClicky.Core.Pointing;
+using HiKlickey.Core.Pointing;
 
-namespace OpenClicky.Core.Plugins.Teacher;
+namespace HiKlickey.Core.Plugins.Teacher;
 
 /// <summary>The colours a sketch may name. How each looks depends on the board's style (dark ink on a
 /// white page, chalk on a dark one), so the sketch names roles, not hex values.</summary>

@@ -1,6 +1,6 @@
 //
 //  BackendSignIn.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  One answer to "the backend said 401" for every caller. Before this, only the ⌃⌥ Claude lane
 //  handled a refused sign-in; polish, transcription, the voice, realtime, skills and billing each
@@ -20,8 +20,8 @@ nonisolated enum BackendSignInError: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .expired: return OpenClickyAuthSession.sessionExpiredMessage
-        case .couldNotRenew: return OpenClickyAuthSession.unreachableMessage
+        case .expired: return HiKlickeyAuthSession.sessionExpiredMessage
+        case .couldNotRenew: return HiKlickeyAuthSession.unreachableMessage
         }
     }
 }
@@ -55,7 +55,7 @@ nonisolated struct BackendHTTPError: LocalizedError, CustomNSError, Equatable {
 
     // Bridged to NSError with the status as its code, so log lines that print an error's domain
     // and code still show the status.
-    static var errorDomain: String { "OpenClickyBackendHTTP" }
+    static var errorDomain: String { "HiKlickeyBackendHTTP" }
     var errorCode: Int { status }
     var errorUserInfo: [String: Any] { [NSLocalizedDescriptionKey: errorDescription ?? ""] }
 }
@@ -108,14 +108,14 @@ nonisolated enum BackendSignIn {
 
     /// The session side of `send`, injectable so tests never touch the real shell.json.
     struct SignInRejectionHandling: Sendable {
-        var handleRejection: @Sendable (_ sentToken: String?) async -> OpenClickyAuthSession.RejectionOutcome
+        var handleRejection: @Sendable (_ sentToken: String?) async -> HiKlickeyAuthSession.RejectionOutcome
         var currentToken: @Sendable () async -> String?
         var signOutExpired: @Sendable () async -> Void
 
         static let live = SignInRejectionHandling(
-            handleRejection: { sentToken in await OpenClickyAuthSession.shared.handleBackendRejection(sentToken: sentToken) },
-            currentToken: { await MainActor.run { OpenClickyConfiguration.token } },
-            signOutExpired: { await OpenClickyAuthSession.shared.signOut(becauseSignInExpired: true) })
+            handleRejection: { sentToken in await HiKlickeyAuthSession.shared.handleBackendRejection(sentToken: sentToken) },
+            currentToken: { await MainActor.run { HiKlickeyConfiguration.token } },
+            signOutExpired: { await HiKlickeyAuthSession.shared.signOut(becauseSignInExpired: true) })
     }
 
     /// A 401 from the backend's own sign-in check carries `{"error": "<sentence>"}`. The proxy

@@ -1,8 +1,8 @@
 //
 //  FloatingWindowSupport.cs
-//  OpenClicky (Windows)
+//  HiKlickey (Windows)
 //
-//  What every floating OpenClicky window shares (the overlay, the island, the orb, the agent
+//  What every floating HiKlickey window shares (the overlay, the island, the orb, the agent
 //  card): borderless and transparent, topmost, a tool window (never in Alt-Tab or the taskbar),
 //  non-activating (WS_EX_NOACTIVATE: a click never takes the keyboard from the app in front),
 //  optionally click-through (WS_EX_TRANSPARENT), left out of screenshots
@@ -15,11 +15,11 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Windows.Platform;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Windows.Platform;
 
-namespace OpenClicky.Windows.Overlay;
+namespace HiKlickey.Windows.Overlay;
 
 internal static class FloatingWindowSupport
 {
@@ -84,7 +84,7 @@ internal static class FloatingWindowSupport
         public int Y;
     }
 
-    /// <summary>Makes <paramref name="window"/> a floating OpenClicky window. Call before Show.</summary>
+    /// <summary>Makes <paramref name="window"/> a floating HiKlickey window. Call before Show.</summary>
     public static void Configure(Window window, bool clickThrough, bool noActivate = true)
     {
         window.WindowStyle = WindowStyle.None;

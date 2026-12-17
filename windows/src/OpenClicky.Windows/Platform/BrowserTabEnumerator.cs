@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Windows.Automation;
-using OpenClicky.Core.Platform;
-using static OpenClicky.Windows.Platform.NativeMethods;
+using HiKlickey.Core.Platform;
+using static HiKlickey.Windows.Platform.NativeMethods;
 
-namespace OpenClicky.Windows.Platform;
+namespace HiKlickey.Windows.Platform;
 
 /// <summary>
 /// The tab strip of every visible browser window through UI Automation (Chrome, Edge, Brave, Opera,

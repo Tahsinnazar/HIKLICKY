@@ -1,4 +1,4 @@
-namespace OpenClicky.Core.Platform;
+namespace HiKlickey.Core.Platform;
 
 /// <summary>A point in physical screen pixels of the virtual desktop (origin top-left of the primary monitor).</summary>
 public readonly record struct PixelPoint(int X, int Y);

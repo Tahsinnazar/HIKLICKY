@@ -1,6 +1,6 @@
 //
 //  LocalAskIntentMapperTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The on-device model's intent mapped onto the fast lane's tool calls, and the spoken app name
 //  resolved against what is installed. Every guard that keeps a mishearing from doing the wrong
@@ -8,7 +8,7 @@
 //
 
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 /// No app is installed unless a test says so, the way a Mac with none of the named apps would answer.
 private func map(_ intent: LocalAskIntent, transcript: String = "", hasWritingTarget: Bool = false, resolveApp: @escaping (String) -> String? = { _ in nil }) -> LocalAskMapping {

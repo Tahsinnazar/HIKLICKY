@@ -1,6 +1,6 @@
 //
 //  IslandComponents.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The island's slot: what the open panel shows under its band. A component declares when it is
 //  available; the selector picks one for the moment (a live take, a working agent) or by the
@@ -132,9 +132,9 @@ enum IslandComponentSelector {
 
 /// The user's default component, order and switched-on plugins, in UserDefaults.
 struct IslandComponentSettings {
-    static let defaultKey = "openclicky.island.defaultComponent"
-    static let orderKey = "openclicky.island.componentOrder"
-    static let pluginsKey = "openclicky.island.plugins"
+    static let defaultKey = "HiKlickey.island.defaultComponent"
+    static let orderKey = "HiKlickey.island.componentOrder"
+    static let pluginsKey = "HiKlickey.island.plugins"
 
     private let defaults: UserDefaults
 

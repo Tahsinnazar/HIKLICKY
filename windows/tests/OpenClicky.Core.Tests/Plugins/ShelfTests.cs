@@ -2,14 +2,14 @@
 // and the shelf half of NotchHUDModelTests.swift (a drag unfolds the island only with the shelf on; a drop
 // keeps it open while the pointer stays).
 
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Plugins;
-using OpenClicky.Core.Plugins.Shelf;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Core.Tests.Companion;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Plugins;
+using HiKlickey.Core.Plugins.Shelf;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Core.Tests.Companion;
 
-namespace OpenClicky.Core.Tests.Plugins;
+namespace HiKlickey.Core.Tests.Plugins;
 
 public class ShelfTests
 {

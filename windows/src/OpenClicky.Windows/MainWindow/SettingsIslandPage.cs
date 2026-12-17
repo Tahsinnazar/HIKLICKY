@@ -6,16 +6,16 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Plugins.Calendar;
-using OpenClicky.Core.Plugins.FocusTimer;
-using OpenClicky.Core.Plugins.Weather;
-using OpenClicky.Core.Settings;
-using OpenClicky.Windows.Plugins.Calendar;
-using OpenClicky.Windows.Plugins.Weather;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Plugins.Calendar;
+using HiKlickey.Core.Plugins.FocusTimer;
+using HiKlickey.Core.Plugins.Weather;
+using HiKlickey.Core.Settings;
+using HiKlickey.Windows.Plugins.Calendar;
+using HiKlickey.Windows.Plugins.Weather;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Windows.AppWindow;
+namespace HiKlickey.Windows.AppWindow;
 
 internal sealed partial class SettingsRowFactory
 {
@@ -111,7 +111,7 @@ internal sealed partial class SettingsRowFactory
         {
             CalendarAccess.Allowed => (L.T("Allowed. The island reads your calendars on this PC; nothing is changed or sent."), null),
             CalendarAccess.Denied => (L.T("Off in Windows Settings › Privacy › Calendar."), L.T("Open Settings")),
-            CalendarAccess.Unavailable => (L.T("Windows didn't share its calendar with OpenClicky."), L.T("Try Again")),
+            CalendarAccess.Unavailable => (L.T("Windows didn't share its calendar with HiKlickey."), L.T("Try Again")),
             _ => (item.Detail, L.T("Allow")),
         };
         return Ui.Row(item.Title, detail, query, button is null ? null : Ui.Button(button, () => _ = store.RequestAccessAsync()));

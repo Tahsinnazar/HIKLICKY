@@ -1,6 +1,6 @@
 //
 //  WindowsSystemStatsSampler.cs
-//  OpenClicky (Windows port of Plugins/System/SystemStatsSampler.swift)
+//  HiKlickey (Windows port of Plugins/System/SystemStatsSampler.swift)
 //
 //  The live sampler behind the System plugin: CPU time from GetSystemTimes, memory from
 //  GlobalMemoryStatusEx, the Windows drive's capacity, the battery from GetSystemPowerStatus.
@@ -8,9 +8,9 @@
 
 using System.IO;
 using System.Runtime.InteropServices;
-using OpenClicky.Core.Plugins.SystemStats;
+using HiKlickey.Core.Plugins.SystemStats;
 
-namespace OpenClicky.Windows.Plugins.SystemStats;
+namespace HiKlickey.Windows.Plugins.SystemStats;
 
 internal sealed class WindowsSystemStatsSampler : ISystemStatsSampler
 {

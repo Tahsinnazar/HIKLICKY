@@ -1,18 +1,18 @@
 // The Mac's sheets (AccountSheet, the take, term, snippet, style and app-picker sheets, the
 // confirmation dialogs) as small Fluent dialog windows owned by the main window, each with the
 // theme installed and the Cancel (Esc) / default (Enter) buttons at its foot. Also the mark
-// (OpenClickyMark.swift), drawn for About, the generated tray icon and the window icon.
+// (HiKlickeyMark.swift), drawn for About, the generated tray icon and the window icon.
 
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using OpenClicky.Core.Dictation;
+using HiKlickey.Core.Dictation;
 using WpfUi = Wpf.Ui.Controls;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Windows.AppWindow;
+namespace HiKlickey.Windows.AppWindow;
 
 internal class SheetWindow : WpfUi.FluentWindow
 {
@@ -95,7 +95,7 @@ internal class SheetWindow : WpfUi.FluentWindow
     public static bool Confirm(Window? owner, DictationSettings settings, string title, string message, string actionTitle)
     {
         var confirmed = false;
-        var sheet = new SheetWindow(owner, settings, OpenClicky.Core.Configuration.ProductIdentity.Name, 420);
+        var sheet = new SheetWindow(owner, settings, HiKlickey.Core.Configuration.ProductIdentity.Name, 420);
         var body = Ui.VStack(8,
             Ui.Text(title, 16, SettingsLook.TextPrimary, FontWeights.SemiBold),
             Ui.Text(message, 13, SettingsLook.TextSecondary));
@@ -108,7 +108,7 @@ internal class SheetWindow : WpfUi.FluentWindow
 }
 
 /// <summary>The mark: a ring whose top-right corner is square, with the pointer inside aiming up and to the left.</summary>
-public static class OpenClickyMarkDrawing
+public static class HiKlickeyMarkDrawing
 {
     private const double InnerRadius = 0.4125;
     private static readonly Point ArrowTip = new(0.3125, 0.3125);
@@ -148,7 +148,7 @@ public static class OpenClickyMarkDrawing
     public static AppIconColor CurrentColor { get; set; } = AppIconColor.Signal;
 
     /// <summary>The app icon: the mark on a rounded square in the picked colour's gradient, from the top-left
-    /// (macos/OpenClicky/scripts/make-app-icon.py's look). Signal is the white mark on pointer red.</summary>
+    /// (macos/HiKlickey/scripts/make-app-icon.py's look). Signal is the white mark on pointer red.</summary>
     public static DrawingImage AppIconImage(AppIconColor? color = null)
     {
         var palette = (color ?? CurrentColor).Palette();

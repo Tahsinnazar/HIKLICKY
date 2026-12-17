@@ -2,9 +2,9 @@
 # Puts Kokoro's engine (sherpa-onnx's C library and ONNX Runtime, universal) inside the app, signed
 # with the app's own identity, so it loads with library validation on (KokoroEngine.swift).
 #
-# Run by the OpenClicky target's "Embed Kokoro engine" build phase. The release archive is fetched
+# Run by the HiKlickey target's "Embed Kokoro engine" build phase. The release archive is fetched
 # once into ThirdParty/ (git-ignored) and checked against a pinned SHA-256; the version must match
-# OpenClicky/Sherpa/sherpa-onnx-c-api.h. release.sh re-signs the two libraries with Developer ID.
+# HiKlickey/Sherpa/sherpa-onnx-c-api.h. release.sh re-signs the two libraries with Developer ID.
 set -euo pipefail
 
 VERSION="1.13.8"

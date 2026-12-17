@@ -125,7 +125,7 @@ export function page(version, markdown) {
 </style>
 </head>
 <body>
-<h2>What's new in OpenClicky ${escapeHtml(version)}</h2>
+<h2>What's new in HiKlickey ${escapeHtml(version)}</h2>
 ${toHtml(markdown)}
 </body>
 </html>
@@ -158,18 +158,18 @@ export function githubBody(section, { version, platforms, repo, build, commit, m
     : "Not code-signed yet: if SmartScreen warns, choose *More info* → *Run anyway*. Updates itself.";
   const rows = [];
   if (shipped.includes("mac")) {
-    rows.push(`| macOS 14.2 or later, Apple silicon or Intel | ${download(`OpenClicky-${version}.dmg`)} | ${MAC_SIGNING[macSigning]} Open the dmg and click **Move to Applications**. Updates itself. |`);
+    rows.push(`| macOS 14.2 or later, Apple silicon or Intel | ${download(`HiKlickey-${version}.dmg`)} | ${MAC_SIGNING[macSigning]} Open the dmg and click **Move to Applications**. Updates itself. |`);
   }
   if (shipped.includes("windows")) {
-    rows.push(`| Windows 10 (2004 or later) or 11, x64 | ${download("OpenClicky.Windows-win-Setup.exe")} | ${windowsNote} |`);
-    rows.push(`| Windows 10 (2004 or later) or 11, ARM64 | ${download("OpenClicky.Windows-win-arm64-Setup.exe")} | ${windowsNote} |`);
+    rows.push(`| Windows 10 (2004 or later) or 11, x64 | ${download("HiKlickey.Windows-win-Setup.exe")} | ${windowsNote} |`);
+    rows.push(`| Windows 10 (2004 or later) or 11, ARM64 | ${download("HiKlickey.Windows-win-arm64-Setup.exe")} | ${windowsNote} |`);
   }
   if (shipped.includes("linux")) {
-    rows.push(`| Linux on X11 | ${download(`openclicky_linux-${version}-py3-none-any.whl`)} | Install with pip; see [OpenClicky on Linux](https://github.com/${repo}/blob/main/docs/linux.md). |`);
+    rows.push(`| Linux on X11 | ${download(`HiKlickey_linux-${version}-py3-none-any.whl`)} | Install with pip; see [HiKlickey on Linux](https://github.com/${repo}/blob/main/docs/linux.md). |`);
   }
   out.push("## Downloads", "", "| System | File | Notes |", "| --- | --- | --- |", ...rows, "");
   const extras = [];
-  if (shipped.includes("windows")) extras.push("The `Portable.zip` files run OpenClicky on Windows without installing it.");
+  if (shipped.includes("windows")) extras.push("The `Portable.zip` files run HiKlickey on Windows without installing it.");
   extras.push(`Setup, keys and the agent lane are covered in the [README](https://github.com/${repo}#readme).`);
   out.push(extras.join(" "), "");
   out.push(`<sub>Built from ${commit}${shipped.includes("mac") ? ` · Mac build ${build}` : ""}.</sub>`);
@@ -211,7 +211,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       process.stdout.write(githubBody(notes, {
         version,
         platforms,
-        repo: option(args, "--repo") ?? process.env.GITHUB_REPOSITORY ?? "prasanthsasikumar/openclicky",
+        repo: option(args, "--repo") ?? process.env.GITHUB_REPOSITORY ?? "prasanthsasikumar/HiKlickey",
         build: git("rev-list", "--count", option(args, "--ref") ?? "HEAD"),
         commit: git("rev-parse", "--short", `${option(args, "--ref") ?? "HEAD"}^{commit}`),
         macSigning,

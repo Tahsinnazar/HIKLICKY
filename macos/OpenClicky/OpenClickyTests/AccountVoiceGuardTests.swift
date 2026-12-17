@@ -1,6 +1,6 @@
 //
 //  AccountVoiceGuardTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  A late or failing free voice never makes the person wait: the piece and the rest of the answer
 //  go to the local voice, a stop is never mistaken for trouble, and two troubled answers in a row
@@ -9,7 +9,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 struct AnswerVoiceSessionTests {
@@ -182,7 +182,7 @@ struct AccountVoiceRestRuleTests {
 
 struct AccountVoiceRestResolveTests {
     private func resolve(picked: String?, resting: Bool, kokoro: Bool = false) -> SpeechVoiceChoice {
-        var settings = OpenClickyShellSettings()
+        var settings = HiKlickeyShellSettings()
         settings.speechVoice = picked
         return SpeechVoiceChoice.resolve(settings: settings, hasAccount: true, kokoroInstalled: kokoro,
                                          languageCode: "en", accountVoiceIsResting: resting)

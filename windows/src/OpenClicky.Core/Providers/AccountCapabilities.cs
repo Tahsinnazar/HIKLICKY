@@ -9,23 +9,23 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using CommunityToolkit.Mvvm.ComponentModel;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Providers;
+namespace HiKlickey.Core.Providers;
 
 public enum AccountKind { OwnKeys, Account, SignedOut }
 
 /// <param name="OwnRealtimeKey">A key that runs realtime voice on its own (a Gemini key), whatever the account says.</param>
 public sealed record AccountCapabilities(AccountKind Kind, bool OwnRealtimeKey = false)
 {
-    public static AccountCapabilities Current(OpenClickyShellSettings? settings = null, Preferences? preferences = null)
+    public static AccountCapabilities Current(HiKlickeyShellSettings? settings = null, Preferences? preferences = null)
     {
-        settings ??= OpenClickyConfiguration.Settings;
+        settings ??= HiKlickeyConfiguration.Settings;
         preferences ??= Preferences.Shared;
         var signedIn = settings.Token.Trim().Length > 0;
         return new AccountCapabilities(
-            KindFor(OpenClickyConfiguration.UsesOwnKeysFor(settings), signedIn, preferences.GetString(AccountProfileStore.PlanKey)),
+            KindFor(HiKlickeyConfiguration.UsesOwnKeysFor(settings), signedIn, preferences.GetString(AccountProfileStore.PlanKey)),
             RealtimeVoiceProviders.HasOwnKey(ProviderCredentials.FromSettings(settings)));
     }
 
@@ -86,18 +86,18 @@ public static class AccountLimitErrors
     {
         AccountLimitError.PersonalLimit => "you've used this month's free allowance, it comes back on the 1st. dictation still works.",
         AccountLimitError.DailyLimit => "you've used today's free allowance, it comes back tomorrow. dictation still works.",
-        AccountLimitError.MonthlyBudget => "openclicky's free allowance is used up for now, you can keep going with your own key.",
+        AccountLimitError.MonthlyBudget => "HiKlickey's free allowance is used up for now, you can keep going with your own key.",
         AccountLimitError.NotOnPlan => "that needs your own key for now.",
-        AccountLimitError.AccountsFull => "openclicky's free accounts are full right now, you can use your own key instead.",
+        AccountLimitError.AccountsFull => "HiKlickey's free accounts are full right now, you can use your own key instead.",
         AccountLimitError.Blocked => "this account is paused. dictation still works.",
         AccountLimitError.TtsBudget => "",
         AccountLimitError.ConfirmEmail => "confirm your email to keep going: type the code from the email in settings, account.",
-        AccountLimitError.DeviceLimit => "this pc already has two openclicky accounts, sign in with one of them.",
+        AccountLimitError.DeviceLimit => "this pc already has two HiKlickey accounts, sign in with one of them.",
         _ => "",
     };
 
     /// <summary>A grant route answered 503 `unavailable`: the ledger itself could not be reached.</summary>
-    public const string ServiceTroubleMessage = "openclicky's free service is having trouble, try again in a minute.";
+    public const string ServiceTroubleMessage = "HiKlickey's free service is having trouble, try again in a minute.";
 
     /// <summary>True for the backend's 503 `{"error":"unavailable"}` on a grant route.</summary>
     public static bool IsServiceTrouble(int status, byte[] body)
@@ -121,9 +121,9 @@ public sealed partial record BillingSummary
 {
     /// <summary>Requests are metered on the grant. Older backends send no plan: byok was their only signal.</summary>
     public bool IsMetered => Plan is not null ? Plan == "grant" : !Byok;
-    /// <summary>A grant login with no OpenClicky account row: the backend refuses it until someone adds it.</summary>
+    /// <summary>A grant login with no HiKlickey account row: the backend refuses it until someone adds it.</summary>
     public bool IsSwitchedOff => Plan == "grant" && OnPlan == false && !Blocked;
-    public const string SwitchedOffMessage = "this login isn't switched on for openclicky yet. write to hello@flowsxr.com, or use your own key.";
+    public const string SwitchedOffMessage = "this login isn't switched on for HiKlickey yet. write to hello@flowsxr.com, or use your own key.";
     public const string RunningLowNotice = "your free allowance is running low this month, dictation still works offline.";
 
     /// <summary>
@@ -164,8 +164,8 @@ public sealed partial class AccountProfileStore : ObservableObject
     private static readonly Lazy<AccountProfileStore> SharedInstance = new(() => new AccountProfileStore(Preferences.Shared));
     public static AccountProfileStore Shared => SharedInstance.Value;
 
-    public const string PlanKey = "openclicky.account.plan";
-    public const string RunningLowNoticeKey = "openclicky.account.runningLowNoticeMonth";
+    public const string PlanKey = "HiKlickey.account.plan";
+    public const string RunningLowNoticeKey = "HiKlickey.account.runningLowNoticeMonth";
 
     /// <summary>Raised when the backend's answer changed what this login can use.</summary>
     public static event Action? ProfileChanged;
@@ -193,15 +193,15 @@ public sealed partial class AccountProfileStore : ObservableObject
     {
         if (started) return;
         started = true;
-        OpenClickyConfiguration.CredentialsChanged += Refresh;
+        HiKlickeyConfiguration.CredentialsChanged += Refresh;
         // A shell.json that stopped reading is said in the same quiet caption.
-        OpenClickyConfiguration.SettingsFileUnreadable += sentence => ShowNotice?.Invoke(sentence);
+        HiKlickeyConfiguration.SettingsFileUnreadable += sentence => ShowNotice?.Invoke(sentence);
         Refresh();
     }
 
     public void Refresh()
     {
-        if (!OpenClickyConfiguration.HasAccountToken)
+        if (!HiKlickeyConfiguration.HasAccountToken)
         {
             OnPlan = null;
             LastConfirmed = null;

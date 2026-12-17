@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Builds the OpenClicky for Windows release: a self-contained publish per architecture, packed by
+    Builds the HiKlickey for Windows release: a self-contained publish per architecture, packed by
     Velopack into Setup.exe plus full (and, with an earlier release at hand, delta) packages.
 
 .DESCRIPTION
@@ -8,7 +8,7 @@
       1. dotnet publish -c Release -r <rid> --self-contained into windows\publish\<rid>
       2. vpk download github (only with -Publish or -Deltas: fetches the last release so a delta can be made)
       3. vpk pack into windows\Releases\<rid>, channel "win" (x64) or "win-arm64"
-    -Publish uploads each channel with `vpk upload github` to the OpenClicky repository's releases
+    -Publish uploads each channel with `vpk upload github` to the HiKlickey repository's releases
     (needs a token: -GitHubToken or $env:GITHUB_TOKEN). Velopack's UpdateManager in the app reads the
     same releases (Companion\VelopackAppUpdater.cs), each architecture from its own channel.
 
@@ -25,17 +25,17 @@ param(
     [switch] $Publish,
     [switch] $PublishAsFinal,
     [string] $GitHubToken = $env:GITHUB_TOKEN,
-    [string] $RepoUrl = 'https://github.com/prasanthsasikumar/openclicky',
+    [string] $RepoUrl = 'https://github.com/prasanthsasikumar/HiKlickey',
     # Velopack installs into %LOCALAPPDATA%\<packId> and deletes that folder on uninstall. The app keeps
-    # its own data (logs, preferences, history, downloaded models) in %LOCALAPPDATA%\OpenClicky, so the
-    # package must not be called "OpenClicky" or an uninstall would wipe it.
-    [string] $PackId = 'OpenClicky.Windows'
+    # its own data (logs, preferences, history, downloaded models) in %LOCALAPPDATA%\HiKlickey, so the
+    # package must not be called "HiKlickey" or an uninstall would wipe it.
+    [string] $PackId = 'HiKlickey.Windows'
 )
 
 $ErrorActionPreference = 'Stop'
 $windowsDirectory = Split-Path -Parent $PSScriptRoot
-$project = Join-Path $windowsDirectory 'src\OpenClicky.Windows\OpenClicky.Windows.csproj'
-$icon = Join-Path $windowsDirectory 'src\OpenClicky.Windows\Assets\OpenClicky.ico'
+$project = Join-Path $windowsDirectory 'src\HiKlickey.Windows\HiKlickey.Windows.csproj'
+$icon = Join-Path $windowsDirectory 'src\HiKlickey.Windows\Assets\HiKlickey.ico'
 $publishRoot = Join-Path $windowsDirectory 'publish'
 $releasesRoot = Join-Path $windowsDirectory 'Releases'
 
@@ -52,14 +52,14 @@ if (-not (Get-Command vpk -ErrorAction SilentlyContinue)) {
 }
 
 if (-not $Version) {
-    # One version for the whole solution, kept in step with macos/OpenClicky/VERSION.
+    # One version for the whole solution, kept in step with macos/HiKlickey/VERSION.
     [xml] $buildProps = Get-Content (Join-Path $PSScriptRoot '..\Directory.Build.props')
     $Version = ($buildProps.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ }) | Select-Object -First 1
     if (-not $Version) { throw 'no -Version given and none in Directory.Build.props' }
 }
 if ($Publish -and -not $GitHubToken) { throw '-Publish needs -GitHubToken or $env:GITHUB_TOKEN' }
 
-Write-Host "OpenClicky $Version for $($Runtimes -join ', ')"
+Write-Host "HiKlickey $Version for $($Runtimes -join ', ')"
 
 # Windows Installer reads only major.minor.build and replaces an older install only when that is higher:
 # 0.10.1-dev.2 and -dev.3 both read 0.10.1, so each new MSI installed beside the last (2026-10-28).
@@ -91,15 +91,15 @@ foreach ($runtime in $Runtimes) {
     }
 
     Write-Host "== ${runtime}: vpk pack (msi version $msiVersion)"
-    vpk pack --packId $PackId --packVersion $Version --packDir $publishDirectory --mainExe OpenClicky.exe `
-        --packTitle OpenClicky --packAuthors OpenClicky --icon $icon --runtime $runtime --channel $channel `
+    vpk pack --packId $PackId --packVersion $Version --packDir $publishDirectory --mainExe HiKlickey.exe `
+        --packTitle HiKlickey --packAuthors HiKlickey --icon $icon --runtime $runtime --channel $channel `
         --shortcuts 'Desktop,StartMenuRoot' --msi --msiVersion $msiVersion --instLocation PerMachine -o $releaseDirectory
     if ($LASTEXITCODE -ne 0) { throw "vpk pack failed for $runtime" }
 
     if ($Publish) {
         Write-Host "== ${runtime}: vpk upload github"
         $uploadArguments = @('upload', 'github', '--repoUrl', $RepoUrl, '--token', $GitHubToken, '--channel', $channel,
-                             '-o', $releaseDirectory, '--merge', '--releaseName', "OpenClicky $Version", '--tag', "v$Version")
+                             '-o', $releaseDirectory, '--merge', '--releaseName', "HiKlickey $Version", '--tag', "v$Version")
         if ($PublishAsFinal) { $uploadArguments += '--publish' }
         vpk @uploadArguments
         if ($LASTEXITCODE -ne 0) { throw "vpk upload failed for $runtime" }

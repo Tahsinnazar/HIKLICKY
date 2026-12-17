@@ -1,6 +1,6 @@
 //
 //  CalendarStoreTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The Calendar plugin's pure parts: the week it shows, which events land on which day, the dots
 //  under a day, hidden calendars, the calendars grouped by account, and the links into Calendar.
@@ -8,7 +8,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct CalendarStoreTests {
     private static let calendar: Calendar = {

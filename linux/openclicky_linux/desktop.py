@@ -174,19 +174,19 @@ class ClipboardPaster:
 
 
 _ORB_CSS = b"""
-.openclicky-orb-window { background-color: transparent; }
-.openclicky-orb { background-color: rgba(28, 26, 24, 0.92); border-radius: 18px; padding: 8px 16px; }
-.openclicky-orb label { color: #f4f1ec; font-size: 13px; }
-.openclicky-orb.listening { box-shadow: inset 0 0 0 2px #f0452b; }
-.openclicky-orb.failed label { color: #ffb4a6; }
-.openclicky-orb.small label { font-size: 11px; }
-.openclicky-orb.large label { font-size: 16px; }
-.openclicky-orb.small { padding: 5px 12px; border-radius: 14px; }
-.openclicky-orb.large { padding: 11px 20px; border-radius: 22px; }
-.openclicky-orb.light { background-color: rgba(246, 243, 238, 0.95); }
-.openclicky-orb.light label { color: #1c1a18; }
-.openclicky-orb.light.failed label { color: #b3261e; }
-.openclicky-orb.resting { opacity: 0.75; }
+.HiKlickey-orb-window { background-color: transparent; }
+.HiKlickey-orb { background-color: rgba(28, 26, 24, 0.92); border-radius: 18px; padding: 8px 16px; }
+.HiKlickey-orb label { color: #f4f1ec; font-size: 13px; }
+.HiKlickey-orb.listening { box-shadow: inset 0 0 0 2px #f0452b; }
+.HiKlickey-orb.failed label { color: #ffb4a6; }
+.HiKlickey-orb.small label { font-size: 11px; }
+.HiKlickey-orb.large label { font-size: 16px; }
+.HiKlickey-orb.small { padding: 5px 12px; border-radius: 14px; }
+.HiKlickey-orb.large { padding: 11px 20px; border-radius: 22px; }
+.HiKlickey-orb.light { background-color: rgba(246, 243, 238, 0.95); }
+.HiKlickey-orb.light label { color: #1c1a18; }
+.HiKlickey-orb.light.failed label { color: #b3261e; }
+.HiKlickey-orb.resting { opacity: 0.75; }
 """
 
 _PHASE_LABELS = {"listening": "● listening", "working": "…", "done": "✓", "failed": "✕"}
@@ -212,13 +212,13 @@ class OrbWindow:
         if screen.is_composited() and screen.get_rgba_visual() is not None:
             self.window.set_visual(screen.get_rgba_visual())
             self.window.set_app_paintable(True)
-            self.window.get_style_context().add_class("openclicky-orb-window")
+            self.window.get_style_context().add_class("HiKlickey-orb-window")
         else:
             provider_square = Gtk.CssProvider()
-            provider_square.load_from_data(b".openclicky-orb { border-radius: 0; }")
+            provider_square.load_from_data(b".HiKlickey-orb { border-radius: 0; }")
             Gtk.StyleContext.add_provider_for_screen(screen, provider_square, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1)
         self._box = Gtk.Box()
-        self._box.get_style_context().add_class("openclicky-orb")
+        self._box.get_style_context().add_class("HiKlickey-orb")
         self.label = Gtk.Label()
         self._box.add(self.label)
         self.window.add(self._box)

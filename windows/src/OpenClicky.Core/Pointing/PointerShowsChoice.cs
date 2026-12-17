@@ -3,9 +3,9 @@
 // always, while the mouse moves, or after a shake. Two settings underneath: IsClickyCursorEnabled and
 // PointerPresence.
 
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Core.Pointing;
+namespace HiKlickey.Core.Pointing;
 
 public enum PointerShowsChoice
 {

@@ -2,14 +2,14 @@
 account, a voice key (OpenAI, ElevenLabs, Google Cloud, Google Gemini, Amazon Polly, Sarvam), Kokoro
 on this computer, or this computer's own voice (speech-dispatcher). Automatic takes the first that
 can speak, own keys first; a picked voice without its key falls back to this computer's. Every cloud
-request goes straight to its vendor; none of these keys is ever sent to the OpenClicky backend.
+request goes straight to its vendor; none of these keys is ever sent to the HiKlickey backend.
 Request building is pure, so it is tested without a network.
 
 Cloud voices answer in MP3 (Gemini and Sarvam in WAV): GStreamer turns MP3 into WAV here, so every
 piece plays through the same players as Kokoro's (`voice.py`).
 
 The notices the Mac recorded in its answering voice (`RecordedVoice`, "i couldn't reach
-openclicky…") ship with the package and play when the same thing happens here.
+HiKlickey…") ship with the package and play when the same thing happens here.
 """
 
 from __future__ import annotations

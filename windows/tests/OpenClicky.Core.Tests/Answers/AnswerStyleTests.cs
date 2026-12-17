@@ -1,10 +1,10 @@
 // Remembered answer styles (Answers/AnswerStyle): "use easier words" once, and every lane keeps doing it.
 
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Plugins.DrawStage;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Plugins.DrawStage;
 
-namespace OpenClicky.Core.Tests.Answers;
+namespace HiKlickey.Core.Tests.Answers;
 
 public class AnswerStyleTests
 {
@@ -118,7 +118,7 @@ public class AnswerStyleTests
     [Fact]
     public void TheStoredListIsCopiedWithTheSettings()
     {
-        var settings = new OpenClickyShellSettings { AnswerStyle = ["simpler"] };
+        var settings = new HiKlickeyShellSettings { AnswerStyle = ["simpler"] };
         var copy = settings.Clone();
         copy.AnswerStyle!.Add("shorter");
         Assert.Equal(["simpler"], settings.AnswerStyle);

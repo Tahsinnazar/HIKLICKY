@@ -3,11 +3,11 @@
 // by page. Plus the controller, which the Mac left to manual runs: it clicks each new page in the
 // sidebar, points at each row, says each line, and stops on request.
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Core.Settings;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Core.Settings;
 
-namespace OpenClicky.Core.Tests.Settings;
+namespace HiKlickey.Core.Tests.Settings;
 
 public sealed class SettingsTourTests
 {
@@ -16,7 +16,7 @@ public sealed class SettingsTourTests
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
         while (directory is not null)
         {
-            var candidate = Path.Combine(directory.FullName, "macos", "OpenClicky", "OpenClicky", "RecordedVoice");
+            var candidate = Path.Combine(directory.FullName, "macos", "HiKlickey", "HiKlickey", "RecordedVoice");
             if (Directory.Exists(candidate)) return candidate;
             directory = directory.Parent;
         }
@@ -44,8 +44,8 @@ public sealed class SettingsTourTests
     [Fact]
     public void EveryStepPointsAtARowTheCatalogHas()
     {
-        var catalog = new SettingsCatalog(new OpenClicky.Core.Dictation.DictationSettings(Preferences.InMemory()),
-            () => new OpenClickyShellSettings(), () => new OpenClicky.Core.Providers.AccountCapabilities(OpenClicky.Core.Providers.AccountKind.OwnKeys));
+        var catalog = new SettingsCatalog(new HiKlickey.Core.Dictation.DictationSettings(Preferences.InMemory()),
+            () => new HiKlickeyShellSettings(), () => new HiKlickey.Core.Providers.AccountCapabilities(HiKlickey.Core.Providers.AccountKind.OwnKeys));
         var ids = catalog.AllItems.Select(item => item.Id).ToHashSet();
         foreach (var step in SettingsTourStep.All.Where(step => step.TargetId is not null)) Assert.Contains(step.TargetId!, ids);
     }

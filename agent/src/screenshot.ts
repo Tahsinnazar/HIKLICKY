@@ -12,7 +12,7 @@ export function screenshotArgs(outPath: string, opts: { allDisplays?: boolean } 
 }
 
 export function defaultScreenshotPath(): string {
-  const dir = path.join(os.tmpdir(), "openclicky-screenshots");
+  const dir = path.join(os.tmpdir(), "HiKlickey-screenshots");
   fs.mkdirSync(dir, { recursive: true });
   return path.join(dir, `shot-${new Date().toISOString().replace(/[:.]/g, "-")}.png`);
 }
@@ -26,20 +26,20 @@ export function windowsScreenshotCommand(outPath: string, opts: { allDisplays?: 
   const bounds = opts.allDisplays ? "[System.Windows.Forms.SystemInformation]::VirtualScreen" : "[System.Windows.Forms.Screen]::PrimaryScreen.Bounds";
   const script = [
     "$ErrorActionPreference = 'Stop'",
-    "Add-Type -MemberDefinition '[DllImport(\"user32.dll\")] public static extern bool SetProcessDPIAware();' -Name Dpi -Namespace OpenClicky",
-    "[OpenClicky.Dpi]::SetProcessDPIAware() | Out-Null",
+    "Add-Type -MemberDefinition '[DllImport(\"user32.dll\")] public static extern bool SetProcessDPIAware();' -Name Dpi -Namespace HiKlickey",
+    "[HiKlickey.Dpi]::SetProcessDPIAware() | Out-Null",
     "Add-Type -AssemblyName System.Windows.Forms, System.Drawing",
     `$b = ${bounds}`,
     "$bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height",
     "$g = [System.Drawing.Graphics]::FromImage($bmp)",
     "$g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size)",
-    "$bmp.Save($env:OPENCLICKY_SCREENSHOT_PATH, [System.Drawing.Imaging.ImageFormat]::Png)",
+    "$bmp.Save($env:HiKlickey_SCREENSHOT_PATH, [System.Drawing.Imaging.ImageFormat]::Png)",
     "$g.Dispose(); $bmp.Dispose()",
   ].join("; ");
   return {
     bin: "powershell.exe",
     args: ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script],
-    env: { ...process.env, OPENCLICKY_SCREENSHOT_PATH: outPath },
+    env: { ...process.env, HiKlickey_SCREENSHOT_PATH: outPath },
   };
 }
 
@@ -80,7 +80,7 @@ function captureLinuxScreen(outPath: string): string {
 
 /**
  * Capture the screen to a PNG (macOS `screencapture`, Windows PowerShell, a Linux tool). Throws with
- * a permission hint on failure: on macOS the terminal running OpenClicky needs Screen Recording
+ * a permission hint on failure: on macOS the terminal running HiKlickey needs Screen Recording
  * access in System Settings → Privacy & Security.
  */
 export function captureScreen(outPath = defaultScreenshotPath(), opts: { allDisplays?: boolean; bin?: string } = {}): string {

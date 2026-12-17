@@ -1,13 +1,13 @@
 //
 //  LocalRewriteCheckTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  A rewrite from the on-device model is pasted only when it reads as one: not empty, not an
 //  answer to the text, not the same text, not a fragment or a ramble.
 //
 
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 private let original = "Hi John, I wanted to check whether you could send the report by tomorrow afternoon because the client meeting is on Thursday morning."
 

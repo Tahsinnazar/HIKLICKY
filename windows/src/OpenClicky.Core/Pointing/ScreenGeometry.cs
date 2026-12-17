@@ -1,6 +1,6 @@
 //
 //  ScreenGeometry.cs
-//  OpenClicky (Windows)
+//  HiKlickey (Windows)
 //
 //  Plain point / rect records for the pointing logic, standing in for CGPoint / CGRect.
 //
@@ -11,7 +11,7 @@
 //  used minY/maxY in AppKit space is converted where it is ported and says so.
 //
 
-namespace OpenClicky.Core.Pointing;
+namespace HiKlickey.Core.Pointing;
 
 public readonly record struct ScreenPoint(double X, double Y)
 {

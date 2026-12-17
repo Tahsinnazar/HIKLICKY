@@ -1,6 +1,6 @@
 //
 //  ScreenTextLocatorTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  `point_at` snapping: the Realtime model's pixel guess is off by 30–100 px, so the app looks for
 //  the element's visible text (OCR of the same screenshot) near the guess and points at that.
@@ -10,7 +10,7 @@ import AppKit
 import CoreGraphics
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct ScreenTextLocatorTests {
     private func line(_ text: String, x: CGFloat, y: CGFloat, width: CGFloat, height: CGFloat = 14) -> ScreenTextLine {

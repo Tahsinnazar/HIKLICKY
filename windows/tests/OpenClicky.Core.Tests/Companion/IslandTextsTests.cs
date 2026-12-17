@@ -1,14 +1,14 @@
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Core.Shortcuts;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Core.Shortcuts;
 
-namespace OpenClicky.Core.Tests.Companion;
+namespace HiKlickey.Core.Tests.Companion;
 
 public class IslandTextsTests
 {
     [Theory]
-    [InlineData(CompanionVoiceState.Idle, false, false, null, null, "openclicky")]
+    [InlineData(CompanionVoiceState.Idle, false, false, null, null, "HiKlickey")]
     [InlineData(CompanionVoiceState.Idle, false, true, null, null, "hands-free · just talk")]
     [InlineData(CompanionVoiceState.Idle, false, false, "ran: ls", null, "an agent is working")]
     [InlineData(CompanionVoiceState.Listening, true, false, null, null, "dictating")]
@@ -77,7 +77,7 @@ public class IslandTextsTests
         Assert.Equal("PARAKEET CAN'T HEAR YOU YET", download.Heading);
         var sentence = IslandEngineWarning.Make("Parakeet", "parakeet doesn't hear hindi", "open language settings")!;
         Assert.StartsWith("parakeet doesn't hear hindi.", sentence.Message);
-        Assert.Null(IslandEngineWarning.Make("OpenClicky", null, "x"));
+        Assert.Null(IslandEngineWarning.Make("HiKlickey", null, "x"));
     }
 
     [Fact]

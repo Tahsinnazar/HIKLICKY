@@ -1,13 +1,13 @@
 //
 //  ScreenNavigation.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Moving around an app by voice: scroll the window in front, click what the person named, find
 //  words on the page, find a file. Before this the fast lane could open a page but not move
 //  through it: "scroll down" was answered with how to use a trackpad and "click the first link"
 //  with a point at it (2026-10-29, Chrome, hands-free).
 //
-//  Every system call here needs the Accessibility permission OpenClicky already asks for. The
+//  Every system call here needs the Accessibility permission HiKlickey already asks for. The
 //  pure parts (scroll steps, coordinate flip, which clicks are refused, the Spotlight query) are
 //  unit-tested; the event posting is not.
 //
@@ -36,7 +36,7 @@ enum ScrollAmount: String, CaseIterable {
 
 enum ScrollResult: Equatable {
     case scrolled
-    /// No ordinary window in front (or OpenClicky itself is in front).
+    /// No ordinary window in front (or HiKlickey itself is in front).
     case noWindow
     case notAllowed
 }
@@ -54,7 +54,7 @@ enum ScreenClickResult: Equatable {
     case clicked
     /// A web link in a browser, loaded in its own tab (or a new selected tab when asked).
     case followedLink(URL, inNewTab: Bool)
-    /// The spot is on one of OpenClicky's own windows.
+    /// The spot is on one of HiKlickey's own windows.
     case ownWindow
     /// Under the Dock or the menu bar: a click there lands on them, not on the page.
     case underScreenEdge

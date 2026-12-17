@@ -1,6 +1,6 @@
 //
 //  IslandStyle.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The island's look as pure maths: its corners by state, where its black melts into glass, and
 //  the springs that unfold it. `NotchHUDView` draws from these; the tests pin the numbers.

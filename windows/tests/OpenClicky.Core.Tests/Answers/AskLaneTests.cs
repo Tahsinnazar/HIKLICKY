@@ -4,11 +4,11 @@
 
 using System.Net.Http;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Tests.Answers;
+namespace HiKlickey.Core.Tests.Answers;
 
 /// <summary>What the Ctrl + Win ask lane says (or does not say) when an answer does not arrive normally.</summary>
 public class AskLaneFailureTests
@@ -122,7 +122,7 @@ public class AskLaneFailureTests
     public void TheTokenSentenceIsKeptForARefusedToken()
     {
         var forbidden = new BackendHttpException(BackendHttpException.ServiceKind.Answers, 403, []);
-        Assert.Equal("something went wrong talking to the openclicky backend. check the backend and your token in the settings file.",
+        Assert.Equal("something went wrong talking to the HiKlickey backend. check the backend and your token in the settings file.",
                      AskLaneFailures.AskFailureSentence(forbidden));
         var badRequest = new BackendHttpException(BackendHttpException.ServiceKind.Answers, 400, []);
         Assert.Equal("something went wrong getting your answer. please ask again.", AskLaneFailures.AskFailureSentence(badRequest));
@@ -173,7 +173,7 @@ public class AskLanePromptsTests
     [Fact]
     public void TheAskLaneOffersQuickActionsWhenTheAgentLaneCantOrAPlanAnswers()
     {
-        Assert.True(AskLanePrompts.OffersQuickActionsToAskLane(agentLaneRuns: false, AnswerSource.OpenClickyAccount));
+        Assert.True(AskLanePrompts.OffersQuickActionsToAskLane(agentLaneRuns: false, AnswerSource.HiKlickeyAccount));
         Assert.True(AskLanePrompts.OffersQuickActionsToAskLane(agentLaneRuns: false, AnswerSource.OpenAI));
         Assert.True(AskLanePrompts.OffersQuickActionsToAskLane(agentLaneRuns: true, AnswerSource.ClaudeCodePlan));
         Assert.True(AskLanePrompts.OffersQuickActionsToAskLane(agentLaneRuns: true, AnswerSource.CodexPlan));
@@ -286,7 +286,7 @@ public class AskLanePromptLineEndingTests
     {
         Assert.DoesNotContain('\r', AskLanePrompts.CompanionVoiceResponseSystemPrompt);
         Assert.DoesNotContain('\r', AskLanePrompts.OnboardingDemoSystemPrompt);
-        Assert.StartsWith("you're openclicky, a friendly always-on companion", AskLanePrompts.CompanionVoiceResponseSystemPrompt);
+        Assert.StartsWith("you're HiKlickey, a friendly always-on companion", AskLanePrompts.CompanionVoiceResponseSystemPrompt);
         Assert.EndsWith("while the rest of your answer is still being written.", AskLanePrompts.CompanionVoiceResponseSystemPrompt);
     }
 }

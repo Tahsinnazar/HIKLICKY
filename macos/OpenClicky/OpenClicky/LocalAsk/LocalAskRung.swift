@@ -1,6 +1,6 @@
 //
 //  LocalAskRung.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The local ask rung: before the ask lane sends a screenshot to a cloud model, the on-device
 //  model gets one short chance to recognise a quick action or a rewrite. Gate → model → mapper,

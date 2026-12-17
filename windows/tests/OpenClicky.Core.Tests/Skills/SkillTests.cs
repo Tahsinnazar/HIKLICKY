@@ -1,9 +1,9 @@
-// Port of OpenClickyTests/SkillTests.swift — SKILL.md parsing, frontmost-app matching, and prompt
+// Port of HiKlickeyTests/SkillTests.swift — SKILL.md parsing, frontmost-app matching, and prompt
 // assembly for the talk lanes. Windows additions: process-name matching for `apps:`.
 
-using OpenClicky.Core.Skills;
+using HiKlickey.Core.Skills;
 
-namespace OpenClicky.Core.Tests.Skills;
+namespace HiKlickey.Core.Tests.Skills;
 
 public class SkillTests
 {
@@ -131,7 +131,7 @@ public class SkillTests
         Assert.Equal("terminal", AppSkillMatcher.Match(ssh, new[] { github, terminal })?.Id);
         var sshOnWindows = new FrontAppContext { ProcessName = "WindowsTerminal.exe", WindowTitle = "ssh — github.com" };
         Assert.Equal("terminal", AppSkillMatcher.Match(sshOnWindows, new[] { github, terminal })?.Id);
-        var browserTitle = new FrontAppContext { BundleIdentifier = "com.google.Chrome", WindowTitle = "openclicky - github.com", IsBrowser = true };
+        var browserTitle = new FrontAppContext { BundleIdentifier = "com.google.Chrome", WindowTitle = "HiKlickey - github.com", IsBrowser = true };
         Assert.Equal("github", AppSkillMatcher.Match(browserTitle, new[] { github, terminal, Chrome })?.Id);
     }
 

@@ -1,6 +1,6 @@
 //
 //  PlateTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The day's offers: reading the model's reply, what it is asked, when the
 //  day's cards are due, the digest, the store, where the dealt cards land, and the island's card.
@@ -9,7 +9,7 @@
 import CoreGraphics
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct PlatePromptTests {
 
@@ -182,15 +182,15 @@ struct PlateContextTests {
         let context = PlateContext(
             sessions: [
                 .init(agent: "claude", project: "site", title: "Fix the footer", lastEventAt: now.addingTimeInterval(-7200)),
-                .init(agent: "claude", project: "openclicky", title: "Release 0.12.2", lastEventAt: now.addingTimeInterval(-60)),
-                .init(agent: "codex", project: "openclicky", title: "Release 0.12.2", lastEventAt: now.addingTimeInterval(-600)),
-                .init(agent: "codex", project: "openclicky", title: "Windows dictation", lastEventAt: now.addingTimeInterval(-900)),
+                .init(agent: "claude", project: "HiKlickey", title: "Release 0.12.2", lastEventAt: now.addingTimeInterval(-60)),
+                .init(agent: "codex", project: "HiKlickey", title: "Release 0.12.2", lastEventAt: now.addingTimeInterval(-600)),
+                .init(agent: "codex", project: "HiKlickey", title: "Windows dictation", lastEventAt: now.addingTimeInterval(-900)),
                 .init(agent: "claude", project: "scratch", title: nil, lastEventAt: now.addingTimeInterval(-9000)),
             ],
             events: [.init(title: "Design review", start: now.addingTimeInterval(86_400), isAllDay: false)],
             notes: String(repeating: "n", count: 900))
         let digest = context.digest(now: now, calendar: calendar, locale: Locale(identifier: "en_US"))
-        #expect(digest.contains("- openclicky: Release 0.12.2; Windows dictation\n- site: Fix the footer\n- scratch"))
+        #expect(digest.contains("- HiKlickey: Release 0.12.2; Windows dictation\n- site: Fix the footer\n- scratch"))
         #expect(digest.contains(": Design review"))
         #expect(digest.contains(String(repeating: "n", count: PlateContext.maximumNoteCharacters)))
         #expect(!digest.contains(String(repeating: "n", count: PlateContext.maximumNoteCharacters + 1)))
@@ -424,11 +424,11 @@ struct IslandNoticeTests {
     }
 
     @MainActor @Test func aFinishedJobSaysSoWithItsFirstLine() {
-        let done = IslandNoticeCenter.jobFinishedNotice(OpenClickyAgentResultSummary(
+        let done = IslandNoticeCenter.jobFinishedNotice(HiKlickeyAgentResultSummary(
             threadId: "t1", title: "Compare tools", text: "The table is ready.\nSecond line.", artifacts: ["a.md", "b.md"], status: "completed", finishedAt: Date()))
         #expect(done.title == "A job is done" && done.tone == .done && done.actionTitle == "Open")
         #expect(done.detail == "The table is ready. \u{B7} 2 files")
-        let stopped = IslandNoticeCenter.jobFinishedNotice(OpenClickyAgentResultSummary(
+        let stopped = IslandNoticeCenter.jobFinishedNotice(HiKlickeyAgentResultSummary(
             threadId: "", title: "Compare tools", text: "", artifacts: [], status: "failed", finishedAt: Date()))
         #expect(stopped.title == "A job stopped early" && stopped.tone == .trouble && stopped.actionTitle == nil && stopped.detail == "Compare tools")
     }

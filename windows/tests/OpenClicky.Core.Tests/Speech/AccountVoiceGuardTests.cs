@@ -4,10 +4,10 @@
 
 using System.Diagnostics;
 using System.Text;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Tests.Speech;
+namespace HiKlickey.Core.Tests.Speech;
 
 public class AnswerVoiceSessionTests
 {
@@ -196,7 +196,7 @@ public class AccountVoiceRestRuleTests
 public class AccountVoiceRestResolveTests
 {
     private static SpeechVoiceChoice Resolve(string? picked, bool resting, bool kokoro = false) =>
-        SpeechVoiceChoices.Resolve(new OpenClickyShellSettings { SpeechVoice = picked }, hasAccount: true, kokoroInstalled: kokoro,
+        SpeechVoiceChoices.Resolve(new HiKlickeyShellSettings { SpeechVoice = picked }, hasAccount: true, kokoroInstalled: kokoro,
             languageCode: "en", accountVoiceIsResting: resting);
 
     /// <summary>The free voice comes before Kokoro now (#23); while it rests, Automatic passes it by.</summary>

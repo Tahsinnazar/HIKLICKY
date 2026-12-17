@@ -8,7 +8,7 @@ the same mechanism Steam uses for game controllers. Installing it needs root onc
 `pkexec`, the desktop's own password dialog. `remove` takes it away again.
 
 What it allows, honestly: any program running as this person while they are at the computer can
-then read what is typed, as any X11 program always could. OpenClicky only acts on its own keys and
+then read what is typed, as any X11 program always could. HiKlickey only acts on its own keys and
 never stores or sends a keystroke (see docs/linux.md, Privacy).
 """
 
@@ -23,12 +23,12 @@ from pathlib import Path
 from . import applog
 from .evdev import check_access
 
-RULE_PATH = Path("/etc/udev/rules.d/70-openclicky-input.rules")
-MODULES_PATH = Path("/etc/modules-load.d/openclicky-uinput.conf")
+RULE_PATH = Path("/etc/udev/rules.d/70-HiKlickey-input.rules")
+MODULES_PATH = Path("/etc/modules-load.d/HiKlickey-uinput.conf")
 # 70-: before systemd's 73-seat-late.rules, which turns the uaccess tag into the session's access.
 RULE = """\
-# OpenClicky (Wayland): lets the person at this computer read keyboards, mice and touchpads, and add
-# the virtual keyboard OpenClicky pastes with. Remove with `openclicky-linux setup --remove`.
+# HiKlickey (Wayland): lets the person at this computer read keyboards, mice and touchpads, and add
+# the virtual keyboard HiKlickey pastes with. Remove with `HiKlickey-linux setup --remove`.
 SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_KEYBOARD}=="1", TAG+="uaccess"
 SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_MOUSE}=="1", TAG+="uaccess"
 SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_TOUCHPAD}=="1", TAG+="uaccess"
@@ -42,9 +42,9 @@ def install_script(rule: str = RULE) -> str:
     to apply it to the devices already plugged in."""
     return f"""set -e
 umask 022
-cat > {RULE_PATH} <<'OPENCLICKY_RULE'
+cat > {RULE_PATH} <<'HiKlickey_RULE'
 {rule.rstrip()}
-OPENCLICKY_RULE
+HiKlickey_RULE
 echo uinput > {MODULES_PATH}
 modprobe uinput 2>/dev/null || true
 udevadm control --reload-rules

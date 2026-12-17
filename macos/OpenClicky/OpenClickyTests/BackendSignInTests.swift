@@ -1,6 +1,6 @@
 //
 //  BackendSignInTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  A 401 from the backend: refresh once, send once more, a second 401 signs out (F-06, F-20);
 //  the expiry sentence stays reachable on the account form (F-26); a polish failure says why
@@ -9,7 +9,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 /// Records what the injected session side was asked to do.
 private actor SignInRecorder {
@@ -36,7 +36,7 @@ struct BackendSignInTests {
         return request
     }
 
-    private func signIn(_ recorder: SignInRecorder, outcome: OpenClickyAuthSession.RejectionOutcome,
+    private func signIn(_ recorder: SignInRecorder, outcome: HiKlickeyAuthSession.RejectionOutcome,
                         renewedToken: String? = "new-token") -> BackendSignIn.SignInRejectionHandling {
         BackendSignIn.SignInRejectionHandling(
             handleRejection: { sentToken in await recorder.noteRejection(sentToken); return outcome },
@@ -48,50 +48,50 @@ struct BackendSignInTests {
 
     @Test func aTokenWithNothingToRefreshItSignsOut() {
         // F-06: a pasted or invite token used to answer "please ask that again" forever.
-        #expect(OpenClickyAuthSession.decisionAfterRejection(
+        #expect(HiKlickeyAuthSession.decisionAfterRejection(
             currentToken: "pasted", sentToken: nil, hasRefreshToken: false, tokenFromLastForcedRefresh: nil) == .signOut)
     }
 
     @Test func theSecond401AfterARefreshSignsOut() {
-        #expect(OpenClickyAuthSession.decisionAfterRejection(
+        #expect(HiKlickeyAuthSession.decisionAfterRejection(
             currentToken: "renewed", sentToken: nil, hasRefreshToken: true, tokenFromLastForcedRefresh: "renewed") == .signOut)
     }
 
     @Test func aFirst401Refreshes() {
-        #expect(OpenClickyAuthSession.decisionAfterRejection(
+        #expect(HiKlickeyAuthSession.decisionAfterRejection(
             currentToken: "current", sentToken: "current", hasRefreshToken: true, tokenFromLastForcedRefresh: "earlier") == .refresh)
     }
 
     @Test func aRequestSentWithAnOlderTokenIsJustSentAgain() {
         // Another caller refreshed while this request was out: nothing is wrong with the new token.
-        #expect(OpenClickyAuthSession.decisionAfterRejection(
+        #expect(HiKlickeyAuthSession.decisionAfterRejection(
             currentToken: "renewed", sentToken: "old", hasRefreshToken: true, tokenFromLastForcedRefresh: "renewed") == .alreadyRenewed)
     }
 
     @Test func noTokenHasNothingToSignOutOf() {
-        #expect(OpenClickyAuthSession.decisionAfterRejection(
+        #expect(HiKlickeyAuthSession.decisionAfterRejection(
             currentToken: nil, sentToken: nil, hasRefreshToken: false, tokenFromLastForcedRefresh: nil) == .nothingToSignOutOf)
     }
 
     @Test func theAskLaneSaysWhatHappened() {
-        #expect(OpenClickyAuthSession.spokenSentence(after: .tryAgain) == "please ask that again.")
-        #expect(OpenClickyAuthSession.spokenSentence(after: .signedOut) == OpenClickyAuthSession.spokenSignInExpiredSentence)
-        #expect(OpenClickyAuthSession.spokenSentence(after: .couldNotCheck) == OpenClickyAuthSession.unreachableMessage)
+        #expect(HiKlickeyAuthSession.spokenSentence(after: .tryAgain) == "please ask that again.")
+        #expect(HiKlickeyAuthSession.spokenSentence(after: .signedOut) == HiKlickeyAuthSession.spokenSignInExpiredSentence)
+        #expect(HiKlickeyAuthSession.spokenSentence(after: .couldNotCheck) == HiKlickeyAuthSession.unreachableMessage)
     }
 
     // MARK: F-26: the sentence is reachable
 
     @Test func theExpirySentenceSurvivesOpeningTheForm() {
-        #expect(OpenClickyAuthSession.flowSurvivesFreshForm(.failed(OpenClickyAuthSession.sessionExpiredMessage)))
-        #expect(!OpenClickyAuthSession.flowSurvivesFreshForm(.failed("that code didn't work. check it, or ask for a new one.")))
-        #expect(!OpenClickyAuthSession.flowSurvivesFreshForm(.idle))
-        #expect(!OpenClickyAuthSession.flowSurvivesFreshForm(.signedIn(confirmed: true)))
-        #expect(OpenClickyAuthSession.flowSurvivesFreshForm(.needsCode(email: "a@b.co")))
+        #expect(HiKlickeyAuthSession.flowSurvivesFreshForm(.failed(HiKlickeyAuthSession.sessionExpiredMessage)))
+        #expect(!HiKlickeyAuthSession.flowSurvivesFreshForm(.failed("that code didn't work. check it, or ask for a new one.")))
+        #expect(!HiKlickeyAuthSession.flowSurvivesFreshForm(.idle))
+        #expect(!HiKlickeyAuthSession.flowSurvivesFreshForm(.signedIn(confirmed: true)))
+        #expect(HiKlickeyAuthSession.flowSurvivesFreshForm(.needsCode(email: "a@b.co")))
     }
 
     @MainActor @Test func theSignInErrorReadsAsTheFormsSentence() {
-        #expect(BackendSignInError.expired.localizedDescription == OpenClickyAuthSession.sessionExpiredMessage)
-        #expect(BillingStatusModel.errorSentence(for: BackendSignInError.expired) == OpenClickyAuthSession.sessionExpiredMessage)
+        #expect(BackendSignInError.expired.localizedDescription == HiKlickeyAuthSession.sessionExpiredMessage)
+        #expect(BillingStatusModel.errorSentence(for: BackendSignInError.expired) == HiKlickeyAuthSession.sessionExpiredMessage)
     }
 
     // MARK: F-20: one path for every caller
@@ -231,7 +231,7 @@ struct BackendSignInTests {
         #expect(PolishFailureNotice.sentence(for: BackendSignInError.expired) == nil)
         #expect(PolishFailureNotice.sentence(for: AccountPolishError.unavailable(500)) == nil)
         #expect(PolishFailureNotice.sentence(for: CancellationError()) == nil)
-        // Not Sarvam's error any more: the log names OpenClicky.
-        #expect(BackendPolishError.refused(status: 500, message: "x").localizedDescription.hasPrefix("openclicky refused"))
+        // Not Sarvam's error any more: the log names HiKlickey.
+        #expect(BackendPolishError.refused(status: 500, message: "x").localizedDescription.hasPrefix("HiKlickey refused"))
     }
 }

@@ -1,13 +1,13 @@
 //
 //  SelectedTextReader.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The text the user has highlighted in the app in front, for the screen context of a turn.
 //  "What does this mean?" with a word selected is about that word, and pixels cannot say what is
 //  selected as reliably as the app can: in the sibling app Saathi, a question about a highlighted
 //  word was answered about the thing under the pointer instead.
 //
-//  Needs Accessibility, which OpenClicky already asks for. Nil without it, in a password field, or
+//  Needs Accessibility, which HiKlickey already asks for. Nil without it, in a password field, or
 //  when nothing is selected.
 //
 

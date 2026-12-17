@@ -1,6 +1,6 @@
 //
 //  BillingStatus.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  What the account has used (GET /billing/me) and the sentences that say it: the free
 //  allowance this month and today, the shared budget, the spoken characters. Also the island's
@@ -26,7 +26,7 @@ struct BillingSummary: Decodable, Equatable {
     let blocked: Bool
     /// "grant", "byok" or "unmetered"; older backends send neither of these two.
     var plan: String? = nil
-    /// For a grant login: whether it has an OpenClicky account (and is not paused).
+    /// For a grant login: whether it has an HiKlickey account (and is not paused).
     var onPlan: Bool? = nil
     /// Email-first accounts: false until the confirmation link is clicked; older backends omit it.
     var confirmed: Bool? = nil
@@ -101,7 +101,7 @@ final class BillingStatusModel: ObservableObject {
     @Published var errorText: String?
 
     func refresh() {
-        guard OpenClickyConfiguration.hasAccountToken else {
+        guard HiKlickeyConfiguration.hasAccountToken else {
             summary = nil
             return
         }
@@ -122,15 +122,15 @@ final class BillingStatusModel: ObservableObject {
     static func fetchSummary() async throws -> BillingSummary {
         // backendBaseURL is user-configurable (shell.json or an environment override), not
         // a compile-time literal, so a malformed value must throw instead of crashing the app.
-        guard let billingURL = URL(string: "\(OpenClickyConfiguration.backendBaseURL)/billing/me") else {
-            throw NSError(domain: "OpenClickyBilling", code: -1, userInfo: [NSLocalizedDescriptionKey: "backend URL is invalid"])
+        guard let billingURL = URL(string: "\(HiKlickeyConfiguration.backendBaseURL)/billing/me") else {
+            throw NSError(domain: "HiKlickeyBilling", code: -1, userInfo: [NSLocalizedDescriptionKey: "backend URL is invalid"])
         }
         var request = URLRequest(url: billingURL)
-        OpenClickyConfiguration.authorize(&request)
+        HiKlickeyConfiguration.authorize(&request)
         let (data, response) = try await BackendSignIn.send(request) { try await URLSession.shared.data(for: $0) }
         let statusCode = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard statusCode == 200 else {
-            throw NSError(domain: "OpenClickyBilling", code: statusCode, userInfo: [NSLocalizedDescriptionKey: statusCode == 401 ? "session expired, sign in again" : "backend answered \(statusCode)"])
+            throw NSError(domain: "HiKlickeyBilling", code: statusCode, userInfo: [NSLocalizedDescriptionKey: statusCode == 401 ? "session expired, sign in again" : "backend answered \(statusCode)"])
         }
         return try JSONDecoder().decode(BillingSummary.self, from: data)
     }

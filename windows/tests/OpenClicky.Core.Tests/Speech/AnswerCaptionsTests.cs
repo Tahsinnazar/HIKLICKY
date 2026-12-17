@@ -1,11 +1,11 @@
 // Captions of the spoken answer (Speech/AnswerCaptions): when they show, how they are saved, and how a long fast-voice
 // transcript is shortened to the words being said.
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Plugins.Teacher;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Plugins.Teacher;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Tests.Speech;
+namespace HiKlickey.Core.Tests.Speech;
 
 public class AnswerCaptionsTests
 {
@@ -66,7 +66,7 @@ public class AnswerCaptionsTests
     [Fact]
     public void TheChoiceIsCopiedWithTheSettings()
     {
-        var settings = new OpenClickyShellSettings { AnswerCaptions = "always" };
+        var settings = new HiKlickeyShellSettings { AnswerCaptions = "always" };
         Assert.Equal("always", settings.Clone().AnswerCaptions);
     }
 }

@@ -1,6 +1,6 @@
 //
 //  IslandGeometry.cs
-//  OpenClicky (Windows port of NotchHUD.swift's NotchGeometry and the pure layout of NotchHUDModel)
+//  HiKlickey (Windows port of NotchHUD.swift's NotchGeometry and the pure layout of NotchHUDModel)
 //
 //  The island: a solid black shape hanging from the top centre of each monitor (or a drawer on a
 //  screen edge, see HUDPlacement). Windows has no notch, so every display takes the Mac's
@@ -19,7 +19,7 @@
 //  rule that picks the target expansion is pure and is here as IslandExpansionRules.
 //
 
-namespace OpenClicky.Core.Pointing;
+namespace HiKlickey.Core.Pointing;
 
 /// <summary>Where the island hangs on one monitor (the Mac's NotchGeometry, always without a hardware notch).</summary>
 /// <param name="ScreenFrame">The monitor's bounds.</param>

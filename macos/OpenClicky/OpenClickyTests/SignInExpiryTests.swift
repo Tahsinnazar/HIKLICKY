@@ -1,21 +1,21 @@
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct SignInExpiryTests {
     @Test func aRefusedRefreshTokenEndsTheSession() {
         // 400 is what Supabase answers for an unknown or revoked refresh token (e.g. one issued by
         // the project before the move to US East).
-        #expect(OpenClickyAuthSession.refreshRejectionEndsSession(status: 400))
-        #expect(OpenClickyAuthSession.refreshRejectionEndsSession(status: 401))
-        #expect(OpenClickyAuthSession.refreshRejectionEndsSession(status: 403))
+        #expect(HiKlickeyAuthSession.refreshRejectionEndsSession(status: 400))
+        #expect(HiKlickeyAuthSession.refreshRejectionEndsSession(status: 401))
+        #expect(HiKlickeyAuthSession.refreshRejectionEndsSession(status: 403))
     }
 
     @Test func aPassingFailureKeepsTheSession() {
-        #expect(!OpenClickyAuthSession.refreshRejectionEndsSession(status: 0))
-        #expect(!OpenClickyAuthSession.refreshRejectionEndsSession(status: 429))
-        #expect(!OpenClickyAuthSession.refreshRejectionEndsSession(status: 500))
-        #expect(!OpenClickyAuthSession.refreshRejectionEndsSession(status: 503))
+        #expect(!HiKlickeyAuthSession.refreshRejectionEndsSession(status: 0))
+        #expect(!HiKlickeyAuthSession.refreshRejectionEndsSession(status: 429))
+        #expect(!HiKlickeyAuthSession.refreshRejectionEndsSession(status: 500))
+        #expect(!HiKlickeyAuthSession.refreshRejectionEndsSession(status: 503))
     }
 
     @MainActor @Test func aRefusedTokenIsASignInProblemNotABackendFailure() {
@@ -31,11 +31,11 @@ struct SignInExpiryTests {
     // BackendSignIn renews a refused token and asks again before the ask lane hears of it; what it
     // throws after that is said with the same sentences the ask lane used when it renewed itself.
     @Test func aSignInOneRenewalCouldNotSaveIsSaidAsBefore() {
-        #expect(OpenClickyAuthSession.spokenSentence(after: BackendSignInError.expired)
-                == OpenClickyAuthSession.spokenSentence(after: .signedOut))
-        #expect(OpenClickyAuthSession.spokenSentence(after: BackendSignInError.expired)
-                == "your openclicky sign-in has expired. sign in again in settings, account.")
-        #expect(OpenClickyAuthSession.spokenSentence(after: BackendSignInError.couldNotRenew)
-                == OpenClickyAuthSession.unreachableMessage)
+        #expect(HiKlickeyAuthSession.spokenSentence(after: BackendSignInError.expired)
+                == HiKlickeyAuthSession.spokenSentence(after: .signedOut))
+        #expect(HiKlickeyAuthSession.spokenSentence(after: BackendSignInError.expired)
+                == "your HiKlickey sign-in has expired. sign in again in settings, account.")
+        #expect(HiKlickeyAuthSession.spokenSentence(after: BackendSignInError.couldNotRenew)
+                == HiKlickeyAuthSession.unreachableMessage)
     }
 }

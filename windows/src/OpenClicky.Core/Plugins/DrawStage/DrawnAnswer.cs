@@ -1,6 +1,6 @@
 //
 //  DrawnAnswer.cs
-//  OpenClicky (Windows; no Swift twin yet)
+//  HiKlickey (Windows; no Swift twin yet)
 //
 //  A drawing that finished on the stage and is still up: what it answered, its whole program, where
 //  it was drawn, and its spoken lines with how long each took and its audio. A follow-up question
@@ -9,9 +9,9 @@
 //
 
 using System.Text.RegularExpressions;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Plugins.DrawStage;
+namespace HiKlickey.Core.Plugins.DrawStage;
 
 /// <summary>One spoken line of a drawing.</summary>
 /// <param name="Seconds">How long it was spoken for.</param>

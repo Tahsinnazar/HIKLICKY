@@ -6,9 +6,9 @@
 
 using System.Globalization;
 using Microsoft.Data.Sqlite;
-using OpenClicky.Core.Configuration;
+using HiKlickey.Core.Configuration;
 
-namespace OpenClicky.Core.Dictation;
+namespace HiKlickey.Core.Dictation;
 
 public enum TakeMode { Dictate, Edit, Clipboard }
 
@@ -52,8 +52,8 @@ public sealed record DayWords(DateTime Day, int Words);
 
 public sealed class TakeStore : IDisposable
 {
-    /// <summary>%LOCALAPPDATA%\OpenClicky\dictation.sqlite</summary>
-    public static string DefaultFilePath => OpenClickyPaths.DictationDatabaseFile;
+    /// <summary>%LOCALAPPDATA%\HiKlickey\dictation.sqlite</summary>
+    public static string DefaultFilePath => HiKlickeyPaths.DictationDatabaseFile;
 
     /// <summary>
     /// The installed app and a Debug build share this file: a write that meets the other's lock

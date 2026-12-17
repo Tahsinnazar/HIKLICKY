@@ -1,6 +1,6 @@
 //
 //  VoiceReliabilityTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The rules behind five fixes found by using the sibling app Saathi for a morning: when a
 //  Realtime connection is trusted, reused or replaced; what a refusal says; the one reply language;
@@ -9,7 +9,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct RealtimeConnectionRuleTests {
 
@@ -32,7 +32,7 @@ struct RealtimeConnectionRuleTests {
     }
 
     /// Every session is minted by the backend and billed, so the keep-warm loop reconnects in the
-    /// background only while OpenClicky is actually being used.
+    /// background only while HiKlickey is actually being used.
     @Test func keepWarmReconnectsOnlyWhileRecentlyUsed() {
         let now = Date()
         #expect(RealtimeVoiceClient.isRecentlyUsed(lastTurnStartedAt: now.addingTimeInterval(-60), now: now))
@@ -41,7 +41,7 @@ struct RealtimeConnectionRuleTests {
 
     /// Apple's voice-processing unit turns every other app's sound down while it exists, even
     /// stopped. Building it while connecting at launch, then only pausing it, left headphones quiet
-    /// until OpenClicky quit (2026-10-24). Push-to-talk now builds it at the press; hands-free,
+    /// until HiKlickey quit (2026-10-24). Push-to-talk now builds it at the press; hands-free,
     /// which listens all the time, still starts it with the connection.
     @Test func connectingStartsAudioOnlyInHandsFreeMode() {
         #expect(!RealtimeVoiceClient.startsAudioWhileConnecting(mode: .pushToTalk))
@@ -142,22 +142,22 @@ struct SettingsFileReloadTests {
     /// Only what a live session was opened with triggers a reconnect: a changed key or token does,
     /// a changed workspace does not.
     @Test func onlyCredentialChangesMakeTheSessionStale() {
-        var settings = OpenClickyShellSettings()
-        let original = OpenClickyConfiguration.credentialFingerprint(of: settings)
+        var settings = HiKlickeyShellSettings()
+        let original = HiKlickeyConfiguration.credentialFingerprint(of: settings)
         settings.workspace = "/tmp/elsewhere"
         settings.language = "hi"
-        #expect(OpenClickyConfiguration.credentialFingerprint(of: settings) == original)
+        #expect(HiKlickeyConfiguration.credentialFingerprint(of: settings) == original)
         settings.openaiApiKey = "sk-new"
-        #expect(OpenClickyConfiguration.credentialFingerprint(of: settings) != original)
-        var tokenChanged = OpenClickyShellSettings()
+        #expect(HiKlickeyConfiguration.credentialFingerprint(of: settings) != original)
+        var tokenChanged = HiKlickeyShellSettings()
         tokenChanged.token = "new-token"
-        #expect(OpenClickyConfiguration.credentialFingerprint(of: tokenChanged) != original)
+        #expect(HiKlickeyConfiguration.credentialFingerprint(of: tokenChanged) != original)
         // A Gemini key or a fast voice pick can move realtime to another vendor.
-        var geminiAdded = OpenClickyShellSettings()
+        var geminiAdded = HiKlickeyShellSettings()
         geminiAdded.geminiApiKey = "g"
-        #expect(OpenClickyConfiguration.credentialFingerprint(of: geminiAdded) != original)
-        var providerPicked = OpenClickyShellSettings()
+        #expect(HiKlickeyConfiguration.credentialFingerprint(of: geminiAdded) != original)
+        var providerPicked = HiKlickeyShellSettings()
         providerPicked.realtimeProvider = "gemini"
-        #expect(OpenClickyConfiguration.credentialFingerprint(of: providerPicked) != original)
+        #expect(HiKlickeyConfiguration.credentialFingerprint(of: providerPicked) != original)
     }
 }

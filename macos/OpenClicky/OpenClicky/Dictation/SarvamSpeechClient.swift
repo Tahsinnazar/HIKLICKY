@@ -1,6 +1,6 @@
 //
 //  SarvamSpeechClient.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Sarvam's speech and chat APIs with the user's own key: Saaras hears a take (REST, one WAV), the
 //  streaming socket hears it as it is spoken, a chat completion polishes the words, and Bulbul
@@ -94,7 +94,7 @@ struct SarvamSpeechClient: Sendable {
 
     static func transcriptionRequest(
         wav: Data, language: DictationLanguage, keyterms: [String], key: String, host: URL,
-        boundary: String = "openclicky-\(UUID().uuidString)"
+        boundary: String = "HiKlickey-\(UUID().uuidString)"
     ) -> URLRequest {
         var request = URLRequest(url: host.appendingPathComponent("speech-to-text"))
         request.httpMethod = "POST"

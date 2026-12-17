@@ -1,14 +1,14 @@
-# OpenClicky Accounts on the Anthropic Grant — Implementation Plan
+# HiKlickey Accounts on the Anthropic Grant — Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Anyone can sign up in the OpenClicky app with an email and get polished dictation, "ask about my screen" with pointing, spoken answers and quick actions, paid by FlowsXR's Anthropic grant (thinking) and ElevenLabs grant (voice), within hard spending limits.
+**Goal:** Anyone can sign up in the HiKlickey app with an email and get polished dictation, "ask about my screen" with pointing, spoken answers and quick actions, paid by FlowsXR's Anthropic grant (thinking) and ElevenLabs grant (voice), within hard spending limits.
 
 **Architecture:** The existing Hono backend gains a dollar-denominated spend ledger (reserve before a request, settle from the reply's real token usage) backed by Postgres functions in the shared Supabase, a server-side model policy, a `/v1/polish` route, an account plan gate that keeps grant requests on Claude/ElevenLabs only, and an ElevenLabs character pool. The macOS app gains sign-up, an account capability profile that routes every lane accordingly (Apple speech for hearing, `/v1/polish`, Claude tools for quick actions, ElevenLabs with the system voice as fallback), and clear limit messages.
 
-**Tech Stack:** TypeScript + Hono + vitest (backend, `backend/`), Supabase Postgres (PostgREST RPC) + Supabase Auth (GoTrue), Swift/SwiftUI + Swift Testing (`macos/OpenClicky/`).
+**Tech Stack:** TypeScript + Hono + vitest (backend, `backend/`), Supabase Postgres (PostgREST RPC) + Supabase Auth (GoTrue), Swift/SwiftUI + Swift Testing (`macos/HiKlickey/`).
 
-**Spec:** `docs/superpowers/specs/2026-10-08-openclicky-accounts-design.md`
+**Spec:** `docs/superpowers/specs/2026-10-08-HiKlickey-accounts-design.md`
 
 ## Global Constraints
 
@@ -17,12 +17,12 @@
 - Money is stored as integer micro-dollars (`1 USD = 1_000_000`). Price × tokens: `$X per million tokens × N tokens = X·N micro-dollars`.
 - Models (spec §5.1): `POLISH_MODEL=claude-haiku-4-5`, `EDIT_MODEL=claude-haiku-4-5`, `ASK_MODEL=claude-sonnet-5-5`, `GATE_MODEL=claude-haiku-4-5`. For grant requests the client's `model` is replaced, never trusted.
 - Prices USD/MTok (input / output / cache write / cache read): Haiku 4.5 1 / 5 / 1.25 / 0.10; Sonnet 5.5 2 / 10 / 2.50 / 0.20. An unknown model is refused before forwarding.
-- Grant requests may use only: `/v1/polish`, `/chat`, `/v1/messages`, `/tts`, `/billing/me`. Every other model route answers `402 {error:"not_on_plan"}` for grant requests. BYOK requests (header `x-openclicky-openai-key`) are never metered or gated.
+- Grant requests may use only: `/v1/polish`, `/chat`, `/v1/messages`, `/tts`, `/billing/me`. Every other model route answers `402 {error:"not_on_plan"}` for grant requests. BYOK requests (header `x-HiKlickey-openai-key`) are never metered or gated.
 - Error body contract: `402 { error: "personal_limit" | "daily_limit" | "monthly_budget" | "not_on_plan" | "accounts_full" | "blocked" | "tts_budget", resets_at?: string }`, `429 { error: "slow_down" }`. Upstream error text never reaches the client.
 - Invite-only accounts are retired: no `invite` admin command; `oc_subscriptions.monthly_credits_override` is no longer read.
 - App copy is lowercase, one sentence, names the consequence (spec §3).
-- Do not edit `macos/OpenClicky` Swift files to fix unrelated concurrency warnings (CLAUDE.md "Do NOT").
-- Run Mac tests with `cd macos/OpenClicky && pkill -x OpenClicky; xcodebuild test -project OpenClicky.xcodeproj -scheme OpenClicky -destination 'platform=macOS' -derivedDataPath build/DerivedData -only-testing:OpenClickyTests`; relaunch `/Applications/OpenClicky.app` afterwards.
+- Do not edit `macos/HiKlickey` Swift files to fix unrelated concurrency warnings (CLAUDE.md "Do NOT").
+- Run Mac tests with `cd macos/HiKlickey && pkill -x HiKlickey; xcodebuild test -project HiKlickey.xcodeproj -scheme HiKlickey -destination 'platform=macOS' -derivedDataPath build/DerivedData -only-testing:HiKlickeyTests`; relaunch `/Applications/HiKlickey.app` afterwards.
 - Backend tests: `npm test -w backend`; types: `npm run typecheck`; lint: `npm run lint`.
 
 ## Review Focus
@@ -52,18 +52,18 @@ Backend (`backend/`):
 - Modify `scripts/admin.mjs` — `budget`, `limit`, `daily`, `block`, `unblock`, `remove`, `max-accounts`; remove `invite`.
 - Tests: `test/prices.test.ts`, `test/ledger.test.ts`, `test/account.test.ts`, `test/polish.test.ts`, `test/grant-anthropic.test.ts`, `test/tts.test.ts`; update `test/app.test.ts`.
 
-Mac app (`macos/OpenClicky/OpenClicky/`):
+Mac app (`macos/HiKlickey/HiKlickey/`):
 - Create `AccountCapabilities.swift` — decoded `/billing/me`, the per-lane decisions, limit messages.
 - Create `Dictation/AccountTakePolisher.swift` — polisher that calls `/v1/polish`.
 - Create `Dictation/UI/AccountSheet.swift` — sign up / sign in / forgot password.
-- Modify `OpenClickyAuthSession.swift` — `signUp`, `waitForConfirmation`, `recover`.
+- Modify `HiKlickeyAuthSession.swift` — `signUp`, `waitForConfirmation`, `recover`.
 - Modify `BillingStatus.swift` — new `BillingSummary` shape, usage bar.
 - Modify `ClaudeAPI.swift` — optional `tools`, return tool calls from the stream.
 - Modify `CompanionManager.swift` — account lane routing (Apple hearing, no realtime, tools, limit messages).
 - Modify `Dictation/DictationTakeController.swift` — `makePolisher` picks the account polisher.
 - Modify `RealtimeVoiceClient.swift` — `anthropicToolDefinitions()` next to `fastActionToolDefinitions()`.
 - Modify `Dictation/UI/OnboardingWindow.swift`, `Dictation/UI/SettingsAccountPage.swift` — entry points to `AccountSheet`, usage bar.
-- Tests: `OpenClickyTests/AccountCapabilitiesTests.swift`, `OpenClickyTests/AccountTakePolisherTests.swift`, `OpenClickyTests/ClaudeToolStreamTests.swift`, `OpenClickyTests/AccountAuthTests.swift`.
+- Tests: `HiKlickeyTests/AccountCapabilitiesTests.swift`, `HiKlickeyTests/AccountTakePolisherTests.swift`, `HiKlickeyTests/ClaudeToolStreamTests.swift`, `HiKlickeyTests/AccountAuthTests.swift`.
 
 ---
 
@@ -769,7 +769,7 @@ describe("requireAccount", () => {
   });
 
   it("lets BYOK requests reach any route", async () => {
-    const res = await appWith(new MemorySpendLedger()).request("/v1/responses", { method: "POST", headers: { "x-openclicky-openai-key": "sk-own" } });
+    const res = await appWith(new MemorySpendLedger()).request("/v1/responses", { method: "POST", headers: { "x-HiKlickey-openai-key": "sk-own" } });
     expect(res.status).toBe(200);
   });
 
@@ -1455,7 +1455,7 @@ describe("sign-up support", () => {
   it("auth/confirmed is a page that sends people back to the app", async () => {
     const res = await createApp({ log: null }).request("/auth/confirmed");
     expect(res.headers.get("content-type")).toContain("text/html");
-    expect(await res.text()).toContain("go back to OpenClicky");
+    expect(await res.text()).toContain("go back to HiKlickey");
   });
 });
 ```
@@ -1489,7 +1489,7 @@ Expected: FAIL — `accountsOpen` missing / 404.
   app.get("/auth/confirmed", (c) =>
     c.html(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>You're in</title><body style="font:16px -apple-system,sans-serif;background:#F4F1EA;color:#22201C;display:grid;place-items:center;height:100vh;margin:0">
-<div style="text-align:center"><h1 style="font-family:Georgia,serif;font-weight:400">you're in.</h1><p>go back to OpenClicky — it signs you in on its own.</p></div></body>`),
+<div style="text-align:center"><h1 style="font-family:Georgia,serif;font-weight:400">you're in.</h1><p>go back to HiKlickey — it signs you in on its own.</p></div></body>`),
   );
 ```
 
@@ -1535,7 +1535,7 @@ Expected: PASS, lint 0 errors.
 
 ```bash
 git add backend/src/app.ts backend/test/app.test.ts
-git commit -m "feat(backend): sign-up through the backend (OpenClicky's own account cap), auth/config openness and a confirmation page"
+git commit -m "feat(backend): sign-up through the backend (HiKlickey's own account cap), auth/config openness and a confirmation page"
 ```
 
 ---
@@ -1634,7 +1634,7 @@ GLOBAL_MONTHLY_BUDGET_USD=1000
 ACCOUNT_MONTHLY_TTS_CHARS=20000
 MAX_ACCOUNTS=100
 ACCOUNTS_OPEN=false
-ACCOUNT_CONFIRM_REDIRECT_URL=https://api.openclicky.flowsxr.com/auth/confirmed
+ACCOUNT_CONFIRM_REDIRECT_URL=https://api.HiKlickey.flowsxr.com/auth/confirmed
 ```
 
 Remove `FREE_MONTHLY_CREDITS` (no longer read).
@@ -1646,9 +1646,9 @@ npm run admin -w backend -- budget
 ```
 Expected: `this month: $0.00 of $1000 · 0 spoken characters · accounts N of 100`.
 
-- [ ] **Step 4: Configure Supabase Auth** (self-hosted GoTrue at db.flowsxr.com; runbook `flowsxr-hq/infra/README.md`): email sign-up enabled, email confirmations **on** (`GOTRUE_MAILER_AUTOCONFIRM=false`), add `https://api.openclicky.flowsxr.com/auth/confirmed` to the allowed redirect URLs (`GOTRUE_URI_ALLOW_LIST`). Restart the auth container. Verify with a throwaway sign-up (`curl -X POST $SUPABASE_URL/auth/v1/signup -H "apikey: $PUB" -d '{"email":"openclicky-signup-test@flowsxr.com","password":"…"}'`) that an email arrives from hello@flowsxr.com and that a password grant before clicking the link fails with "Email not confirmed". Delete the test user afterwards (`npm run admin -w backend -- remove openclicky-signup-test@flowsxr.com`).
+- [ ] **Step 4: Configure Supabase Auth** (self-hosted GoTrue at db.flowsxr.com; runbook `flowsxr-hq/infra/README.md`): email sign-up enabled, email confirmations **on** (`GOTRUE_MAILER_AUTOCONFIRM=false`), add `https://api.HiKlickey.flowsxr.com/auth/confirmed` to the allowed redirect URLs (`GOTRUE_URI_ALLOW_LIST`). Restart the auth container. Verify with a throwaway sign-up (`curl -X POST $SUPABASE_URL/auth/v1/signup -H "apikey: $PUB" -d '{"email":"HiKlickey-signup-test@flowsxr.com","password":"…"}'`) that an email arrives from hello@flowsxr.com and that a password grant before clicking the link fails with "Email not confirmed". Delete the test user afterwards (`npm run admin -w backend -- remove HiKlickey-signup-test@flowsxr.com`).
 
-- [ ] **Step 5: Deploy** with `npm run deploy:backend -- --env` and check `https://api.openclicky.flowsxr.com/health` → `{"ok":true}` and `/auth/config` → `accountsOpen: false`.
+- [ ] **Step 5: Deploy** with `npm run deploy:backend -- --env` and check `https://api.HiKlickey.flowsxr.com/health` → `{"ok":true}` and `/auth/config` → `accountsOpen: false`.
 
 - [ ] **Step 6: Record** the outcome in `docs/HANDOVER-2026-09-13.md` style note or a new `docs/accounts-runbook.md` (commands above, where keys live, how to open sign-up) and commit:
 
@@ -1662,15 +1662,15 @@ git commit -m "docs: accounts runbook (schema, Supabase Auth settings, opening s
 ### Task 10: App — the account profile (`AccountCapabilities`) and the new `/billing/me`
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/AccountCapabilities.swift`
-- Modify: `macos/OpenClicky/OpenClicky/BillingStatus.swift` (`BillingSummary` → new shape)
-- Test: `macos/OpenClicky/OpenClickyTests/AccountCapabilitiesTests.swift`
+- Create: `macos/HiKlickey/HiKlickey/AccountCapabilities.swift`
+- Modify: `macos/HiKlickey/HiKlickey/BillingStatus.swift` (`BillingSummary` → new shape)
+- Test: `macos/HiKlickey/HiKlickeyTests/AccountCapabilitiesTests.swift`
 
 **Interfaces:**
 - Produces:
   - `struct BillingSummary: Decodable, Equatable { let byok: Bool; let spentMonthUsd: Double; let monthlyLimitUsd: Double; let spentTodayUsd: Double; let dailyLimitUsd: Double; let ttsCharsMonth: Int; let ttsCharsLimit: Int; let monthEnd: String; let dayEnd: String; let budgetExhausted: Bool; let blocked: Bool }`
   - `enum AccountKind { case ownKeys, account, signedOut }`
-  - `struct AccountCapabilities { let kind: AccountKind; static func current(settings: OpenClickyConfiguration.Settings) -> AccountCapabilities; var usesRealtime: Bool; var usesAgent: Bool; var hearsOnDevice: Bool; var polishPath: String /* "/v1/polish" or "/v1/chat/completions" */ }`
+  - `struct AccountCapabilities { let kind: AccountKind; static func current(settings: HiKlickeyConfiguration.Settings) -> AccountCapabilities; var usesRealtime: Bool; var usesAgent: Bool; var hearsOnDevice: Bool; var polishPath: String /* "/v1/polish" or "/v1/chat/completions" */ }`
   - `enum AccountLimitError: String { case personalLimit = "personal_limit", dailyLimit = "daily_limit", monthlyBudget = "monthly_budget", notOnPlan = "not_on_plan", accountsFull = "accounts_full", blocked = "blocked", ttsBudget = "tts_budget"; var message: String }`
   - `static func AccountLimitError.from(status: Int, body: Data) -> AccountLimitError?`
   - `enum UsageLevel { case plenty, runningLow, usedUp }`; `extension BillingSummary { var level: UsageLevel; var fractionUsed: Double }`
@@ -1678,10 +1678,10 @@ git commit -m "docs: accounts runbook (schema, Supabase Auth settings, opening s
 - [ ] **Step 1: Write the failing tests**
 
 ```swift
-// macos/OpenClicky/OpenClickyTests/AccountCapabilitiesTests.swift
+// macos/HiKlickey/HiKlickeyTests/AccountCapabilitiesTests.swift
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct AccountCapabilitiesTests {
     @Test func decodesTheNewBillingSummary() throws {
@@ -1723,7 +1723,7 @@ struct AccountCapabilitiesTests {
 
 - [ ] **Step 2: Run to verify failure**
 
-Run: the Mac test command from Global Constraints with `-only-testing:OpenClickyTests/AccountCapabilitiesTests`
+Run: the Mac test command from Global Constraints with `-only-testing:HiKlickeyTests/AccountCapabilitiesTests`
 Expected: FAIL — `AccountCapabilities` not found.
 
 - [ ] **Step 3: Implement**
@@ -1731,10 +1731,10 @@ Expected: FAIL — `AccountCapabilities` not found.
 Replace `BillingSummary` in `BillingStatus.swift` with the new fields (same order as the Interfaces block; memberwise init is synthesised). Update any view in `BillingStatus.swift` that read `used`/`limit`/`plan` to read `spentMonthUsd`/`monthlyLimitUsd` and show `level` (Task 15 restyles it).
 
 ```swift
-// macos/OpenClicky/OpenClicky/AccountCapabilities.swift
+// macos/HiKlickey/HiKlickey/AccountCapabilities.swift
 //
 //  AccountCapabilities.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  One answer to "what can this person use?", so every lane asks the same question: a free
 //  account (signed in, on the grant: Apple hears, Claude thinks, ElevenLabs speaks, no realtime,
@@ -1748,9 +1748,9 @@ enum AccountKind: Equatable { case ownKeys, account, signedOut }
 struct AccountCapabilities: Equatable {
     let kind: AccountKind
 
-    static func current(settings: OpenClickyConfiguration.Settings = OpenClickyConfiguration.settings) -> AccountCapabilities {
+    static func current(settings: HiKlickeyConfiguration.Settings = HiKlickeyConfiguration.settings) -> AccountCapabilities {
         if let key = settings.openaiApiKey, !key.trimmingCharacters(in: .whitespaces).isEmpty { return AccountCapabilities(kind: .ownKeys) }
-        if OpenClickyConfiguration.isConfigured { return AccountCapabilities(kind: .account) }
+        if HiKlickeyConfiguration.isConfigured { return AccountCapabilities(kind: .account) }
         return AccountCapabilities(kind: .signedOut)
     }
 
@@ -1775,9 +1775,9 @@ enum AccountLimitError: String, Equatable {
         switch self {
         case .personalLimit: return "you've used this month's free allowance — it comes back on the 1st. dictation still works."
         case .dailyLimit: return "you've used today's free allowance — it comes back tomorrow. dictation still works."
-        case .monthlyBudget: return "openclicky's free allowance is used up for now — you can keep going with your own key."
+        case .monthlyBudget: return "HiKlickey's free allowance is used up for now — you can keep going with your own key."
         case .notOnPlan: return "that needs your own key for now."
-        case .accountsFull: return "openclicky's free accounts are full right now — you can use your own key instead."
+        case .accountsFull: return "HiKlickey's free accounts are full right now — you can use your own key instead."
         case .blocked: return "this account is paused. dictation still works."
         case .ttsBudget: return ""
         }
@@ -1798,17 +1798,17 @@ extension BillingSummary {
 }
 ```
 
-If `OpenClickyConfiguration.Settings` has no `openaiApiKey` property under that name, use the property `OpenClickyConfiguration.usesOwnKeys` already reads (see `NotchHUDPanels.swift` `planDescription`) and adjust the test to match; do not add a second key setting.
+If `HiKlickeyConfiguration.Settings` has no `openaiApiKey` property under that name, use the property `HiKlickeyConfiguration.usesOwnKeys` already reads (see `NotchHUDPanels.swift` `planDescription`) and adjust the test to match; do not add a second key setting.
 
 - [ ] **Step 4: Run to verify pass**
 
-Run: the Mac test command with `-only-testing:OpenClickyTests/AccountCapabilitiesTests`, then the full `OpenClickyTests`.
+Run: the Mac test command with `-only-testing:HiKlickeyTests/AccountCapabilitiesTests`, then the full `HiKlickeyTests`.
 Expected: PASS.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add macos/OpenClicky/OpenClicky/AccountCapabilities.swift macos/OpenClicky/OpenClicky/BillingStatus.swift macos/OpenClicky/OpenClickyTests/AccountCapabilitiesTests.swift
+git add macos/HiKlickey/HiKlickey/AccountCapabilities.swift macos/HiKlickey/HiKlickey/BillingStatus.swift macos/HiKlickey/HiKlickeyTests/AccountCapabilitiesTests.swift
 git commit -m "feat(mac): one account profile decides every lane; plain sentences for each limit"
 ```
 
@@ -1817,9 +1817,9 @@ git commit -m "feat(mac): one account profile decides every lane; plain sentence
 ### Task 11: App — polish through `/v1/polish`
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/Dictation/AccountTakePolisher.swift`
-- Modify: `macos/OpenClicky/OpenClicky/Dictation/DictationTakeController.swift` (`makePolisher`), `macos/OpenClicky/OpenClicky/Dictation/DictationSettings.swift` (default for `polishOfflineTakes` when on an account)
-- Test: `macos/OpenClicky/OpenClickyTests/AccountTakePolisherTests.swift`
+- Create: `macos/HiKlickey/HiKlickey/Dictation/AccountTakePolisher.swift`
+- Modify: `macos/HiKlickey/HiKlickey/Dictation/DictationTakeController.swift` (`makePolisher`), `macos/HiKlickey/HiKlickey/Dictation/DictationSettings.swift` (default for `polishOfflineTakes` when on an account)
+- Test: `macos/HiKlickey/HiKlickeyTests/AccountTakePolisherTests.swift`
 
 **Interfaces:**
 - Consumes: `AccountCapabilities`, `AccountLimitError` (Task 10); protocol `TakePolisher` (`Dictation/TakeFormatter.swift`: `var displayName: String { get }`, `func polish(system: String, user: String) async throws -> String`).
@@ -1828,10 +1828,10 @@ git commit -m "feat(mac): one account profile decides every lane; plain sentence
 - [ ] **Step 1: Write the failing tests**
 
 ```swift
-// macos/OpenClicky/OpenClickyTests/AccountTakePolisherTests.swift
+// macos/HiKlickey/HiKlickeyTests/AccountTakePolisherTests.swift
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct AccountTakePolisherTests {
     private func response(_ status: Int) -> HTTPURLResponse {
@@ -1868,16 +1868,16 @@ Also add, in `TakeFormatterTests.swift` (existing file), a test that `TakeFormat
 
 - [ ] **Step 2: Run to verify failure**
 
-Run: Mac tests `-only-testing:OpenClickyTests/AccountTakePolisherTests`
+Run: Mac tests `-only-testing:HiKlickeyTests/AccountTakePolisherTests`
 Expected: FAIL — type not found.
 
 - [ ] **Step 3: Implement**
 
 ```swift
-// macos/OpenClicky/OpenClicky/Dictation/AccountTakePolisher.swift
+// macos/HiKlickey/HiKlickey/Dictation/AccountTakePolisher.swift
 //
 //  AccountTakePolisher.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Polish and Hey Clicky edits for signed-in accounts: the app says what to do and sends the
 //  words; the backend picks the model (a cheap one) and bills the grant. A limit throws a typed
@@ -1895,15 +1895,15 @@ struct AccountTakePolisher: TakePolisher {
     var purpose: String = "polish"
     var send: (URLRequest) async throws -> (Data, URLResponse) = { try await URLSession.shared.data(for: $0) }
 
-    var displayName: String { "OpenClicky" }
+    var displayName: String { "HiKlickey" }
 
     func polish(system: String, user: String) async throws -> String {
-        guard let url = URL(string: "\(OpenClickyConfiguration.backendBaseURL)/v1/polish") else { throw AccountPolishError.unavailable(0) }
+        guard let url = URL(string: "\(HiKlickeyConfiguration.backendBaseURL)/v1/polish") else { throw AccountPolishError.unavailable(0) }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.timeoutInterval = 20
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        OpenClickyConfiguration.authorize(&request)
+        HiKlickeyConfiguration.authorize(&request)
         request.httpBody = try JSONSerialization.data(withJSONObject: ["purpose": purpose, "system": system, "text": user])
         let (data, response) = try await send(request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
@@ -1920,7 +1920,7 @@ In `DictationTakeController.swift`, change `makePolisher()`:
 
 ```swift
     static func makePolisher() -> (any TakePolisher)? {
-        let sarvamKey = OpenClickyConfiguration.settings.sarvamKey?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let sarvamKey = HiKlickeyConfiguration.settings.sarvamKey?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         if !sarvamKey.isEmpty { return SarvamTakePolisher(client: SarvamSpeechClient(key: sarvamKey)) }
         switch AccountCapabilities.current().kind {
         case .account: return AccountTakePolisher()
@@ -1942,13 +1942,13 @@ In `DictationSettings.swift` `init`, after `polishOfflineTakes = defaults.bool(f
 
 - [ ] **Step 4: Run to verify pass**
 
-Run: Mac tests (`AccountTakePolisherTests`, `TakeFormatterTests`, then all `OpenClickyTests`).
+Run: Mac tests (`AccountTakePolisherTests`, `TakeFormatterTests`, then all `HiKlickeyTests`).
 Expected: PASS.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add macos/OpenClicky/OpenClicky/Dictation/AccountTakePolisher.swift macos/OpenClicky/OpenClicky/Dictation/DictationTakeController.swift macos/OpenClicky/OpenClicky/Dictation/DictationSettings.swift macos/OpenClicky/OpenClickyTests/AccountTakePolisherTests.swift macos/OpenClicky/OpenClickyTests/TakeFormatterTests.swift
+git add macos/HiKlickey/HiKlickey/Dictation/AccountTakePolisher.swift macos/HiKlickey/HiKlickey/Dictation/DictationTakeController.swift macos/HiKlickey/HiKlickey/Dictation/DictationSettings.swift macos/HiKlickey/HiKlickeyTests/AccountTakePolisherTests.swift macos/HiKlickey/HiKlickeyTests/TakeFormatterTests.swift
 git commit -m "feat(mac): account polish and edits go through /v1/polish; a limit still pastes the take"
 ```
 
@@ -1957,8 +1957,8 @@ git commit -m "feat(mac): account polish and edits go through /v1/polish; a limi
 ### Task 12: App — Claude tools in the ask lane (quick actions on accounts)
 
 **Files:**
-- Modify: `macos/OpenClicky/OpenClicky/ClaudeAPI.swift` (tools + tool-call parsing), `macos/OpenClicky/OpenClicky/RealtimeVoiceClient.swift` (add `anthropicToolDefinitions()`)
-- Test: `macos/OpenClicky/OpenClickyTests/ClaudeToolStreamTests.swift`
+- Modify: `macos/HiKlickey/HiKlickey/ClaudeAPI.swift` (tools + tool-call parsing), `macos/HiKlickey/HiKlickey/RealtimeVoiceClient.swift` (add `anthropicToolDefinitions()`)
+- Test: `macos/HiKlickey/HiKlickeyTests/ClaudeToolStreamTests.swift`
 
 **Interfaces:**
 - Consumes: `RealtimeVoiceClient.fastActionToolDefinitions()` (existing), `MacAction.parse(toolName:arguments:)` (existing).
@@ -1971,10 +1971,10 @@ git commit -m "feat(mac): account polish and edits go through /v1/polish; a limi
 - [ ] **Step 1: Write the failing tests**
 
 ```swift
-// macos/OpenClicky/OpenClickyTests/ClaudeToolStreamTests.swift
+// macos/HiKlickey/HiKlickeyTests/ClaudeToolStreamTests.swift
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct ClaudeToolStreamTests {
     @Test func anthropicToolsMirrorTheRealtimeOnes() {
@@ -2019,7 +2019,7 @@ struct ClaudeToolStreamTests {
 
 - [ ] **Step 2: Run to verify failure**
 
-Run: Mac tests `-only-testing:OpenClickyTests/ClaudeToolStreamTests`
+Run: Mac tests `-only-testing:HiKlickeyTests/ClaudeToolStreamTests`
 Expected: FAIL — `anthropicToolDefinitions` / `parseToolCalls` not found.
 
 - [ ] **Step 3: Implement**
@@ -2099,13 +2099,13 @@ Change `analyzeImageStreaming`:
 
 - [ ] **Step 4: Run to verify pass**
 
-Run: Mac tests (`ClaudeToolStreamTests`, then all `OpenClickyTests`).
+Run: Mac tests (`ClaudeToolStreamTests`, then all `HiKlickeyTests`).
 Expected: PASS; the app target builds.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add macos/OpenClicky/OpenClicky/ClaudeAPI.swift macos/OpenClicky/OpenClicky/RealtimeVoiceClient.swift macos/OpenClicky/OpenClicky/CompanionManager.swift macos/OpenClicky/OpenClickyTests/ClaudeToolStreamTests.swift
+git add macos/HiKlickey/HiKlickey/ClaudeAPI.swift macos/HiKlickey/HiKlickey/RealtimeVoiceClient.swift macos/HiKlickey/HiKlickey/CompanionManager.swift macos/HiKlickey/HiKlickeyTests/ClaudeToolStreamTests.swift
 git commit -m "feat(mac): the ask lane can offer the quick actions to Claude as tools and read its calls from the stream"
 ```
 
@@ -2114,8 +2114,8 @@ git commit -m "feat(mac): the ask lane can offer the quick actions to Claude as 
 ### Task 13: App — route the companion for accounts (hearing, tools, voice, limits)
 
 **Files:**
-- Modify: `macos/OpenClicky/OpenClicky/CompanionManager.swift`
-- Test: `macos/OpenClicky/OpenClickyTests/AccountCapabilitiesTests.swift` (add the pure routing helper tests)
+- Modify: `macos/HiKlickey/HiKlickey/CompanionManager.swift`
+- Test: `macos/HiKlickey/HiKlickeyTests/AccountCapabilitiesTests.swift` (add the pure routing helper tests)
 
 **Interfaces:**
 - Consumes: `AccountCapabilities`, `AccountLimitError` (Task 10); `ClaudeToolCall`, `RealtimeVoiceClient.anthropicToolDefinitions()` (Task 12); existing `macActionRunner`, `speakWithSystemVoice(_:)`, `elevenLabsTTSClient`, `BuddyDictationManager.init(transcriptionProvider:)`, `AppleSpeechTranscriptionProvider`.
@@ -2133,7 +2133,7 @@ git commit -m "feat(mac): the ask lane can offer the quick actions to Claude as 
 
 - [ ] **Step 2: Run to verify failure**
 
-Run: Mac tests `-only-testing:OpenClickyTests/AccountCapabilitiesTests`
+Run: Mac tests `-only-testing:HiKlickeyTests/AccountCapabilitiesTests`
 Expected: FAIL — `spokenReply` not found.
 
 - [ ] **Step 3: Implement in `CompanionManager.swift`**
@@ -2141,12 +2141,12 @@ Expected: FAIL — `spokenReply` not found.
 1. Realtime only on own keys:
 
 ```swift
-    private var usesRealtimeVoice: Bool { isRealtimeVoiceEnabled && OpenClickyConfiguration.isConfigured && AccountCapabilities.current().usesRealtime }
+    private var usesRealtimeVoice: Bool { isRealtimeVoiceEnabled && HiKlickeyConfiguration.isConfigured && AccountCapabilities.current().usesRealtime }
 ```
 
-2. Agent only on own keys: in `sendTranscriptToClaudeWithScreenshot`, change `if isAgentModeEnabled && OpenClickyConfiguration.isConfigured {` to `if isAgentModeEnabled && OpenClickyConfiguration.isConfigured && AccountCapabilities.current().usesAgent {`.
+2. Agent only on own keys: in `sendTranscriptToClaudeWithScreenshot`, change `if isAgentModeEnabled && HiKlickeyConfiguration.isConfigured {` to `if isAgentModeEnabled && HiKlickeyConfiguration.isConfigured && AccountCapabilities.current().usesAgent {`.
 
-3. Hearing on the Mac for accounts: where `BuddyDictationManager` is created for push-to-talk (search `BuddyDictationManager(` in `CompanionManager.swift`), when `AccountCapabilities.current().hearsOnDevice`, create it with `BuddyDictationManager(transcriptionProvider: AppleSpeechTranscriptionProvider())` (use the provider's existing initialiser; if it needs arguments, copy them from `BuddyTranscriptionProviderFactory.resolveProvider`'s `.appleSpeech` branch). Also re-apply it when the account changes: `BuddyDictationManager` already has a provider-swap method at line ~297 (`transcriptionProvider = provider`); call it from the place that observes sign-in/out (`OpenClickyAuthSession` store/signOut post `OpenClickyConfiguration` changes — subscribe where `CompanionManager` already watches settings reloads).
+3. Hearing on the Mac for accounts: where `BuddyDictationManager` is created for push-to-talk (search `BuddyDictationManager(` in `CompanionManager.swift`), when `AccountCapabilities.current().hearsOnDevice`, create it with `BuddyDictationManager(transcriptionProvider: AppleSpeechTranscriptionProvider())` (use the provider's existing initialiser; if it needs arguments, copy them from `BuddyTranscriptionProviderFactory.resolveProvider`'s `.appleSpeech` branch). Also re-apply it when the account changes: `BuddyDictationManager` already has a provider-swap method at line ~297 (`transcriptionProvider = provider`); call it from the place that observes sign-in/out (`HiKlickeyAuthSession` store/signOut post `HiKlickeyConfiguration` changes — subscribe where `CompanionManager` already watches settings reloads).
 
 4. Tools in the ask lane, after the screenshot call:
 
@@ -2196,23 +2196,23 @@ Append one line to the account system prompt (in the same `composeTalkInstructio
 
 - [ ] **Step 4: Run to verify pass**
 
-Run: Mac tests (all `OpenClickyTests`); build the app.
+Run: Mac tests (all `HiKlickeyTests`); build the app.
 Expected: PASS.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add macos/OpenClicky/OpenClicky/CompanionManager.swift macos/OpenClicky/OpenClickyTests/AccountCapabilitiesTests.swift
+git add macos/HiKlickey/HiKlickey/CompanionManager.swift macos/HiKlickey/HiKlickeyTests/AccountCapabilitiesTests.swift
 git commit -m "feat(mac): on an account the companion hears on the Mac, offers quick actions to Claude, and says plainly when a limit is reached"
 ```
 
 ---
 
-### Task 14: App — sign up, confirmation and recovery in `OpenClickyAuthSession`
+### Task 14: App — sign up, confirmation and recovery in `HiKlickeyAuthSession`
 
 **Files:**
-- Modify: `macos/OpenClicky/OpenClicky/OpenClickyAuthSession.swift`
-- Test: `macos/OpenClicky/OpenClickyTests/AccountAuthTests.swift`
+- Modify: `macos/HiKlickey/HiKlickey/HiKlickeyAuthSession.swift`
+- Test: `macos/HiKlickey/HiKlickeyTests/AccountAuthTests.swift`
 
 **Interfaces:**
 - Consumes: `/auth/config` new fields `accountsOpen`, `confirmRedirectUrl` (Task 7).
@@ -2228,16 +2228,16 @@ git commit -m "feat(mac): on an account the companion hears on the Mac, offers q
 - [ ] **Step 1: Write the failing tests**
 
 ```swift
-// macos/OpenClicky/OpenClickyTests/AccountAuthTests.swift
+// macos/HiKlickey/HiKlickeyTests/AccountAuthTests.swift
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct AccountAuthTests {
-    let config = OpenClickyAuthSession.AuthConfig(supabaseUrl: "https://db.example", publishableKey: "pk", accountsOpen: true, confirmRedirectUrl: "https://api.example/auth/confirmed")
+    let config = HiKlickeyAuthSession.AuthConfig(supabaseUrl: "https://db.example", publishableKey: "pk", accountsOpen: true, confirmRedirectUrl: "https://api.example/auth/confirmed")
 
     @Test func signUpGoesThroughTheBackend() throws {
-        let request = try #require(OpenClickyAuthSession.signUpRequest(backendBaseURL: "https://api.example", email: "gran@example.com", password: "long-enough-1"))
+        let request = try #require(HiKlickeyAuthSession.signUpRequest(backendBaseURL: "https://api.example", email: "gran@example.com", password: "long-enough-1"))
         #expect(request.url?.absoluteString == "https://api.example/auth/signup")
         #expect(request.httpMethod == "POST")
         let body = try JSONSerialization.jsonObject(with: request.httpBody!) as! [String: String]
@@ -2245,7 +2245,7 @@ struct AccountAuthTests {
     }
 
     @Test func oldBackendsWithoutTheFieldDecode() throws {
-        let decoded = try JSONDecoder().decode(OpenClickyAuthSession.AuthConfig.self, from: Data(#"{"supabaseUrl":"u","publishableKey":"k"}"#.utf8))
+        let decoded = try JSONDecoder().decode(HiKlickeyAuthSession.AuthConfig.self, from: Data(#"{"supabaseUrl":"u","publishableKey":"k"}"#.utf8))
         #expect(decoded.accountsOpen == nil)
     }
 }
@@ -2253,10 +2253,10 @@ struct AccountAuthTests {
 
 - [ ] **Step 2: Run to verify failure**
 
-Run: Mac tests `-only-testing:OpenClickyTests/AccountAuthTests`
+Run: Mac tests `-only-testing:HiKlickeyTests/AccountAuthTests`
 Expected: FAIL — `AuthConfig` is private / `signUpRequest` missing.
 
-- [ ] **Step 3: Implement** in `OpenClickyAuthSession.swift`:
+- [ ] **Step 3: Implement** in `HiKlickeyAuthSession.swift`:
 
 1. Change `private struct AuthConfig` to `struct AuthConfig` and add `let accountsOpen: Bool?` and `let confirmRedirectUrl: String?`.
 2. Add:
@@ -2281,7 +2281,7 @@ Expected: FAIL — `AuthConfig` is private / `signUpRequest` missing.
         do {
             let config = try await authConfig()
             guard config.accountsOpen != false else { signUpState = .full; return }
-            guard let request = Self.signUpRequest(backendBaseURL: OpenClickyConfiguration.backendBaseURL, email: email, password: password) else { signUpState = .failed("sign-up isn't available right now"); return }
+            guard let request = Self.signUpRequest(backendBaseURL: HiKlickeyConfiguration.backendBaseURL, email: email, password: password) else { signUpState = .failed("sign-up isn't available right now"); return }
             let (data, response) = try await URLSession.shared.data(for: request)
             let status = (response as? HTTPURLResponse)?.statusCode ?? 0
             guard (200..<300).contains(status) else {
@@ -2329,7 +2329,7 @@ Expected: PASS.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add macos/OpenClicky/OpenClicky/OpenClickyAuthSession.swift macos/OpenClicky/OpenClickyTests/AccountAuthTests.swift
+git add macos/HiKlickey/HiKlickey/HiKlickeyAuthSession.swift macos/HiKlickey/HiKlickeyTests/AccountAuthTests.swift
 git commit -m "feat(mac): sign up with an email, wait for the confirmation link, and recover a password"
 ```
 
@@ -2338,20 +2338,20 @@ git commit -m "feat(mac): sign up with an email, wait for the confirmation link,
 ### Task 15: App — the account sheet, walkthrough entry and usage bar
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/Dictation/UI/AccountSheet.swift`
-- Modify: `macos/OpenClicky/OpenClicky/Dictation/UI/OnboardingWindow.swift`, `macos/OpenClicky/OpenClicky/Dictation/UI/SettingsAccountPage.swift`, `macos/OpenClicky/OpenClicky/NotchHUDPanels.swift` (settings tab summary row "account · N% used")
+- Create: `macos/HiKlickey/HiKlickey/Dictation/UI/AccountSheet.swift`
+- Modify: `macos/HiKlickey/HiKlickey/Dictation/UI/OnboardingWindow.swift`, `macos/HiKlickey/HiKlickey/Dictation/UI/SettingsAccountPage.swift`, `macos/HiKlickey/HiKlickey/NotchHUDPanels.swift` (settings tab summary row "account · N% used")
 
 **Interfaces:**
-- Consumes: `OpenClickyAuthSession.signUp/recover/signIn/signUpState` (Task 14); `BillingSummary.level/fractionUsed` (Task 10); `BillingStatusModel.refresh()` (existing); Paper components (`PaperCard`, `PaperRow`, `PaperPillButtonStyle`, `PaperHeading`).
+- Consumes: `HiKlickeyAuthSession.signUp/recover/signIn/signUpState` (Task 14); `BillingSummary.level/fractionUsed` (Task 10); `BillingStatusModel.refresh()` (existing); Paper components (`PaperCard`, `PaperRow`, `PaperPillButtonStyle`, `PaperHeading`).
 - Produces: `struct AccountSheet: View { init(startIn mode: AccountSheet.Mode = .create, onDone: @escaping () -> Void) }` with `enum Mode { case create, signIn }`; `struct AccountUsageBar: View { let summary: BillingSummary }`.
 
 - [ ] **Step 1: Build `AccountSheet`** (Paper look, lowercase copy):
 
 ```swift
-// macos/OpenClicky/OpenClicky/Dictation/UI/AccountSheet.swift
+// macos/HiKlickey/HiKlickey/Dictation/UI/AccountSheet.swift
 //
 //  AccountSheet.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Create a free account or sign in, in the app: email and password, then "check your email" while
 //  the session waits for the confirmation link and signs in on its own.
@@ -2363,7 +2363,7 @@ struct AccountSheet: View {
     enum Mode { case create, signIn }
     @State var mode: Mode
     let onDone: () -> Void
-    @ObservedObject private var auth = OpenClickyAuthSession.shared
+    @ObservedObject private var auth = HiKlickeyAuthSession.shared
     @State private var email = ""
     @State private var password = ""
     @State private var info: String?
@@ -2385,7 +2385,7 @@ struct AccountSheet: View {
                 PaperCard(padding: 16) {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("check your email").font(Paper.rowTitle).foregroundStyle(Paper.ink)
-                        Text("we sent a link to \(address). tap it, then come back — openclicky signs you in on its own.")
+                        Text("we sent a link to \(address). tap it, then come back — HiKlickey signs you in on its own.")
                             .font(Paper.caption).foregroundStyle(Paper.inkSecondary)
                     }
                 }
@@ -2468,13 +2468,13 @@ struct AccountUsageBar: View {
 
 - [ ] **Step 5: Build, run tests, look at it**
 
-Run: Mac tests (all `OpenClickyTests`), then `cd macos/OpenClicky && scripts/release.sh --no-notarize` and open Settings → account and the walkthrough's last chapter.
+Run: Mac tests (all `HiKlickeyTests`), then `cd macos/HiKlickey && scripts/release.sh --no-notarize` and open Settings → account and the walkthrough's last chapter.
 Expected: tests pass; the sheet opens; "create account" is disabled until the password has 8 characters.
 
 - [ ] **Step 6: Commit**
 
 ```bash
-git add macos/OpenClicky/OpenClicky/Dictation/UI/AccountSheet.swift macos/OpenClicky/OpenClicky/Dictation/UI/OnboardingWindow.swift macos/OpenClicky/OpenClicky/Dictation/UI/SettingsAccountPage.swift macos/OpenClicky/OpenClicky/NotchHUDPanels.swift
+git add macos/HiKlickey/HiKlickey/Dictation/UI/AccountSheet.swift macos/HiKlickey/HiKlickey/Dictation/UI/OnboardingWindow.swift macos/HiKlickey/HiKlickey/Dictation/UI/SettingsAccountPage.swift macos/HiKlickey/HiKlickey/NotchHUDPanels.swift
 git commit -m "feat(mac): create an account in the app, from the walkthrough or settings, and see how much is left"
 ```
 
@@ -2483,18 +2483,18 @@ git commit -m "feat(mac): create an account in the app, from the walkthrough or 
 ### Task 16: End-to-end on the hosted backend, release, open sign-up (ops — confirm each outward step)
 
 **Files:**
-- Modify: `macos/OpenClicky/VERSION` (0.8.0), `macos/OpenClicky/AGENTS.md` (Key Files rows for the new files), `README.md` (accounts paragraph)
+- Modify: `macos/HiKlickey/VERSION` (0.8.0), `macos/HiKlickey/AGENTS.md` (Key Files rows for the new files), `README.md` (accounts paragraph)
 
-- [ ] **Step 1: End-to-end with sign-up still closed.** Temporarily allow one test address: `npm run admin -w backend -- max-accounts <current+1>` is not needed while closed; instead set `ACCOUNTS_OPEN=true` only on a local backend run (`npm run dev -w backend` with `.dev.vars`) pointed at by the app via `OPENCLICKY_BACKEND_URL`, and:
-  1. Sign up `openclicky-e2e@flowsxr.com` in the app; confirm the email arrives and the link lands on `/auth/confirmed`; the app signs in on its own.
+- [ ] **Step 1: End-to-end with sign-up still closed.** Temporarily allow one test address: `npm run admin -w backend -- max-accounts <current+1>` is not needed while closed; instead set `ACCOUNTS_OPEN=true` only on a local backend run (`npm run dev -w backend` with `.dev.vars`) pointed at by the app via `HiKlickey_BACKEND_URL`, and:
+  1. Sign up `HiKlickey-e2e@flowsxr.com` in the app; confirm the email arrives and the link lands on `/auth/confirmed`; the app signs in on its own.
   2. Dictate with fn into TextEdit → polished text pastes; `admin budget` shows a few hundred micro-dollars.
   3. ⌃⌥ "where can I check my battery health?" in System Settings → spoken by ElevenLabs, pointer on Battery.
   4. ⌃×2 "make a folder called E2E Test on my desktop" → folder appears, sentence spoken.
-  5. `npm run admin -w backend -- daily openclicky-e2e@flowsxr.com --usd 0.001` → next ⌃⌥ question speaks the daily-limit sentence; dictation still pastes (unpolished).
-  6. Clean up: delete the folder, `admin remove openclicky-e2e@flowsxr.com`.
+  5. `npm run admin -w backend -- daily HiKlickey-e2e@flowsxr.com --usd 0.001` → next ⌃⌥ question speaks the daily-limit sentence; dictation still pastes (unpolished).
+  6. Clean up: delete the folder, `admin remove HiKlickey-e2e@flowsxr.com`.
   Record the results in `docs/accounts-runbook.md`.
 
-- [ ] **Step 2: Bump and document** — `echo 0.8.0 > macos/OpenClicky/VERSION`; add Key Files rows (`AccountCapabilities.swift`, `AccountTakePolisher.swift`, `AccountSheet.swift`; backend `ledger.ts`, `account.ts`, `polish.ts`, `anthropicGrant.ts`, `tts.ts`, `prices.ts`, `modelPolicy.ts`) to `macos/OpenClicky/AGENTS.md` and the backend README section; commit.
+- [ ] **Step 2: Bump and document** — `echo 0.8.0 > macos/HiKlickey/VERSION`; add Key Files rows (`AccountCapabilities.swift`, `AccountTakePolisher.swift`, `AccountSheet.swift`; backend `ledger.ts`, `account.ts`, `polish.ts`, `anthropicGrant.ts`, `tts.ts`, `prices.ts`, `modelPolicy.ts`) to `macos/HiKlickey/AGENTS.md` and the backend README section; commit.
 
 - [ ] **Step 3: Release** (with Prasanth's go-ahead): `npm run release:mac:publish`; push `main`.
 
@@ -2503,6 +2503,6 @@ git commit -m "feat(mac): create an account in the app, from the walkthrough or 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add macos/OpenClicky/VERSION macos/OpenClicky/AGENTS.md README.md docs/accounts-runbook.md
+git add macos/HiKlickey/VERSION macos/HiKlickey/AGENTS.md README.md docs/accounts-runbook.md
 git commit -m "chore: 0.8.0 — free accounts on the grant"
 ```

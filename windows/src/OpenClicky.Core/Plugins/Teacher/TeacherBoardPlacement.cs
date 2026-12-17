@@ -1,6 +1,6 @@
 //
 //  TeacherBoardPlacement.cs
-//  OpenClicky (Windows port of Plugins/Teacher/TeacherBoardPlacement.swift)
+//  HiKlickey (Windows port of Plugins/Teacher/TeacherBoardPlacement.swift)
 //
 //  Where a lesson is drawn: the largest empty stretch of the screen the student is looking at
 //  (the white margins beside a Google results page), found on the screenshot the question already
@@ -15,10 +15,10 @@
 //  here is pure and unit-tested.
 //
 
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Pointing;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Pointing;
 
-namespace OpenClicky.Core.Plugins.Teacher;
+namespace HiKlickey.Core.Plugins.Teacher;
 
 /// <summary>How the board looks where it lands.</summary>
 public enum TeacherBoardStyle

@@ -1,6 +1,6 @@
 //
 //  AgentResultCardWindow.cs
-//  OpenClicky (Windows port of NotchHUDPanels.swift's AgentResultPanelManager and AgentResultView)
+//  HiKlickey (Windows port of NotchHUDPanels.swift's AgentResultPanelManager and AgentResultView)
 //
 //  The floating card HeyClicky shows top-right when an agent finishes or one is opened: title,
 //  status, the agent's summary, Copy, and a "Follow up with agent" field. It floats at the top
@@ -14,14 +14,14 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Windows.Overlay;
-using OpenClicky.Windows.Theme;
-using static OpenClicky.Windows.Island.IslandUi;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Windows.Overlay;
+using HiKlickey.Windows.Theme;
+using static HiKlickey.Windows.Island.IslandUi;
 
-namespace OpenClicky.Windows.Island;
+namespace HiKlickey.Windows.Island;
 
 public sealed class AgentResultCardWindow : Window
 {
@@ -53,7 +53,7 @@ public sealed class AgentResultCardWindow : Window
     {
         this.model = model;
         this.screens = screens;
-        Title = $"{OpenClicky.Core.Configuration.ProductIdentity.Name} agent";
+        Title = $"{HiKlickey.Core.Configuration.ProductIdentity.Name} agent";
         FloatingWindowSupport.Configure(this, clickThrough: false);
         SizeToContent = SizeToContent.Height;
         Width = CardWidth + ShadowMargin * 2;

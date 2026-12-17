@@ -1,6 +1,6 @@
 //
 //  CompanionShortcutRecognizerTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The keyboard shortcuts (dictate, Hey Clicky, talk, text, hands-free) recognised from modifier
 //  events. The dictation key is identified by its key code on the flagsChanged event, as macOS
@@ -9,7 +9,7 @@
 
 import AppKit
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct CompanionShortcutRecognizerTests {
     private static let fnKeyCode: UInt16 = 63

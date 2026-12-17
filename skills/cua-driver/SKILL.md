@@ -1,11 +1,11 @@
 ---
 name: cua-driver
-description: Drive native macOS apps and browser UI through OpenClicky's local computer-use MCP server, backed by Cua Driver. Snapshot AX state, act by element_token with delivery_mode "background", keep work backgrounded, prefer the user's default browser, and verify via the action's effect field plus re-snapshot. Use when the user asks you to operate, drive, automate, or perform a GUI task in a real macOS application on the host.
+description: Drive native macOS apps and browser UI through HiKlickey's local computer-use MCP server, backed by Cua Driver. Snapshot AX state, act by element_token with delivery_mode "background", keep work backgrounded, prefer the user's default browser, and verify via the action's effect field plus re-snapshot. Use when the user asks you to operate, drive, automate, or perform a GUI task in a real macOS application on the host.
 ---
 
 # cua-driver
 
-Orchestrates macOS app automation through Cua. In OpenClicky's managed
+Orchestrates macOS app automation through Cua. In HiKlickey's managed
 runtime, this skill is the instruction surface, but the callable tool
 server is named `computer-use`. Call the local MCP tools by name
 (`launch_app`, `get_window_state`, `click`, `set_value`, etc.) instead
@@ -16,12 +16,12 @@ the loop in this skill rather than calling tools ad-hoc. The
 snapshot-before-action invariant is not optional and silently breaks if
 you skip it.
 
-## OpenClicky managed runtime rules
+## HiKlickey managed runtime rules
 
-OpenClicky ships Cua Driver as a local `computer-use` MCP server: the
+HiKlickey ships Cua Driver as a local `computer-use` MCP server: the
 app supervises an embedded `cua-driver` daemon (spawned inside
-OpenClicky.app, so macOS attributes Accessibility and Screen Recording use
-to OpenClicky itself) and Codex talks to it through a thin stdio proxy.
+HiKlickey.app, so macOS attributes Accessibility and Screen Recording use
+to HiKlickey itself) and Codex talks to it through a thin stdio proxy.
 In this product runtime:
 
 - Use the `computer-use` MCP tools directly. Do not run the
@@ -31,9 +31,9 @@ In this product runtime:
   Composio integration when one is exposed and suitable. Do not silently
   use Computer Use as a substitute for a missing/expired connector on
   private account data, and do not offer to connect that integration
-  yourself. Tell the user to open OpenClicky Settings -> Integrations and
+  yourself. Tell the user to open HiKlickey Settings -> Integrations and
   connect/reconnect the named app, offer voice/in-app guidance through
-  setup, and do not use Computer Use to operate OpenClicky's own
+  setup, and do not use Computer Use to operate HiKlickey's own
   Settings/Integrations setup flow. Use visible UI only for the original
   third-party app task when the user asked for it, approved it, or the app
   has no shipped connector route.
@@ -62,7 +62,7 @@ In this product runtime:
   `get_window_state`.
 - **Every input tool call (`click`, `right_click`, `type_text`,
   `press_key`, `hotkey`, `scroll`) MUST pass `delivery_mode:
-  "background"`.** OpenClicky's runtime policy makes the argument
+  "background"`.** HiKlickey's runtime policy makes the argument
   required and refuses any other value: `"foreground"` (which would
   briefly front the target) is denied, and desktop-scope pixel input
   (which would move the user's real pointer) cannot satisfy background
@@ -75,7 +75,7 @@ In this product runtime:
   focus. Desktop-scope coordinates (`scope: "desktop"` or a desktop
   `target`) are the form that warps the real pointer; that path is
   blocked here.
-- Not exposed in OpenClicky's default runtime: `move_cursor`, `drag`, `double_click`,
+- Not exposed in HiKlickey's default runtime: `move_cursor`, `drag`, `double_click`,
   recording, replay, or zoom. If a task genuinely needs one of those
   (e.g. drag-and-drop), stop and say so instead of pretending.
 - Stop before purchases, sends, deletes, payments, account changes,
@@ -85,7 +85,7 @@ In this product runtime:
 ## The no-foreground contract — read this first
 
 **The user's frontmost app MUST NOT change.** This is the whole
-reason OpenClicky ships Computer Use. Users pay for the right to keep typing in
+reason HiKlickey ships Computer Use. Users pay for the right to keep typing in
 their editor while an agent drives another app in the background.
 Violate this rule and every other nice property the driver gives
 you (no cursor warp, no Space switch, no window raise) stops
@@ -207,7 +207,7 @@ is safe even for apps that normally foreground on media-load
 ## Defaults — always prefer the local MCP tools over shell shims
 
 Every reference to `click(...)`, `get_window_state(...)`, etc. in this
-skill means call the same-named tool on OpenClicky's local `computer-use`
+skill means call the same-named tool on HiKlickey's local `computer-use`
 MCP server. The standalone `cua-driver` CLI examples in upstream docs
 are for local development only; they are not the product runtime path.
 
@@ -221,7 +221,7 @@ contract" above:
 | Find a pid | `list_apps` or `launch_app`'s return | `pgrep`, `ps`, `osascript frontmost` |
 | Enumerate an app's windows | `list_windows({pid})` — or read the `windows` array `launch_app` already returns | `osascript 'every window of app …'` |
 | Click / type / scroll / keys | `click`, `type_text`, `scroll`, `press_key`, `hotkey` — always with `delivery_mode: "background"` | `osascript`, `cliclick`, raw `CGEvent`, `open <url>` |
-| Drag / drag-and-drop / marquee select | Not exposed in OpenClicky's default runtime; stop and explain that this build lacks drag | `cliclick dd:`, `osascript drag` |
+| Drag / drag-and-drop / marquee select | Not exposed in HiKlickey's default runtime; stop and explain that this build lacks drag | `cliclick dd:`, `osascript drag` |
 | Screenshot a window | the PNG `get_window_state` already returns | `screencapture` |
 | Screenshot the full display | `get_desktop_state` | `screencapture` |
 | Quit an app | ask the user first, then `hotkey({pid, keys:["cmd","q"], delivery_mode:"background"})` | `kill`, `killall`, `pkill` |
@@ -229,7 +229,7 @@ contract" above:
 
 ### The narrow frontmost carve-out
 
-OpenClicky's default runtime has no activation tool and does not allow
+HiKlickey's default runtime has no activation tool and does not allow
 `osascript` activation. If the user explicitly asks for frontmost state
 ("bring Chrome to the front", "make it frontmost", "I want to see X"),
 say that this build can keep working in the background but cannot
@@ -254,7 +254,7 @@ When a Computer Use call surprises you, diagnose the local MCP state first:
 
 Only after those are ruled out, and only if the user's action
 genuinely needs frontmost state, stop and explain the foreground
-requirement. OpenClicky's default runtime does not expose an activation
+requirement. HiKlickey's default runtime does not expose an activation
 tool.
 
 ### Self-check pattern
@@ -282,19 +282,19 @@ editor state.
 ## Prerequisites — check before starting
 
 1. Confirm the `computer-use` MCP server is available in the current
-   Codex session. OpenClicky starts it automatically (an embedded
+   Codex session. HiKlickey starts it automatically (an embedded
    cua-driver daemon the app supervises; the MCP entry is a thin proxy
    to it). If the server is ABSENT, the usual cause is that
    Accessibility / Screen Recording aren't granted yet — stop and ask
-   the user to grant them to OpenClicky.app in System Settings, then start
+   the user to grant them to HiKlickey.app in System Settings, then start
    a new agent task.
 2. Call `check_permissions({})`. `prompt` is ignored in this embedded
    runtime — the driver never raises its own permission dialogs, and
    `source.attribution` reports `"host"` because grants belong to
-   OpenClicky.app. If Accessibility or Screen Recording is missing, stop
-   and ask the user to grant them to OpenClicky.app in System Settings.
+   HiKlickey.app. If Accessibility or Screen Recording is missing, stop
+   and ask the user to grant them to HiKlickey.app in System Settings.
 3. Do not start daemons, install CuaDriver.app, or invoke standalone
-   shell commands. In OpenClicky, the daemon is already running.
+   shell commands. In HiKlickey, the daemon is already running.
 
 ## Using the local MCP tools
 
@@ -328,7 +328,7 @@ any subset of `arc_flow`, `arc_size`, `spring`, `glide_duration_ms`,
 is `set_agent_cursor_theme({"session","theme_id"})` — only installed
 theme ids; there is no per-call styling.
 
-The overlay lives in OpenClicky's embedded daemon; no setup needed.
+The overlay lives in HiKlickey's embedded daemon; no setup needed.
 
 ## The core invariant — snapshot before AND after every action
 
@@ -428,7 +428,7 @@ side effects) and gives you the pid in one call — no `list_apps` hop.
 - `launch_app({name: "Calculator"})` — when bundle_id isn't known.
 
 `launch_app` is the **background-safe launch primitive** — that's the
-entire point of OpenClicky Computer Use: agents drive apps in the background while
+entire point of HiKlickey Computer Use: agents drive apps in the background while
 the user keeps typing in their real foreground app. The driver calls
 LaunchServices without activating the target and suppresses/undoes the
 target's own self-activation (the response's
@@ -523,7 +523,7 @@ background window-scoped pixel (`x, y` read straight off the
 `get_window_state` PNG — the driver reverses the Retina scale, and the
 events post to the pid without moving the user's pointer) →
 re-snapshot. The upstream driver has a further `foreground` rung;
-OpenClicky's policy blocks it, so if both background rungs and `page`
+HiKlickey's policy blocks it, so if both background rungs and `page`
 fail, stop and say the task would need foreground interaction. Never
 feed an element's `frame` values into `x, y` — frames are
 screen-absolute logical points, pixel args are screenshot pixels; only
@@ -548,7 +548,7 @@ window and carries the window binding itself):
 | List an app's windows | `list_windows({pid})` | returns `window_id`, `title`, `bounds`, `z_index`, `is_on_screen`, `on_current_space`. Already included in `launch_app`'s response — only call this for long-lived pids |
 | Snapshot a window | `get_window_state({pid, window_id})` | returns `structuredContent.elements` + `tree_markdown` + screenshot; supersedes the previous snapshot's tokens for that window |
 | Left click | `click({pid, element_token, delivery_mode:"background"})` | default `action: "press"` |
-| Double-click / open | `click({pid, element_token, action: "open", delivery_mode:"background"})` when the element advertises an open action | `double_click` is not exposed in OpenClicky's default runtime |
+| Double-click / open | `click({pid, element_token, action: "open", delivery_mode:"background"})` when the element advertises an open action | `double_click` is not exposed in HiKlickey's default runtime |
 | Right click / context menu | `right_click({pid, element_token, delivery_mode:"background"})` or `click(..., action: "show_menu")` | Chromium web-content coerces pixel right-click to left — see `WEB_APPS.md` |
 | Type into an element | `type_text({pid, text, element_token, delivery_mode:"background"})` | `AXSelectedText` write; focuses first; CGEvent char fallback |
 | Set whole field value | `set_value({pid, element_token, value})` | sliders, steppers, text fields; **use for keyboard-commit workarounds on minimized windows** |
@@ -645,7 +645,7 @@ an in-window `AXStaticText`, title bar, or toolbar. For *dispatching*
 actions, use in-window `element_token` targets, toolbar controls,
 command palettes, keyboard shortcuts, or `page` where available. If
 the only workable path is a coordinate/pixel click, stop and say that
-this OpenClicky runtime does not expose pixel mode.
+this HiKlickey runtime does not expose pixel mode.
 
 When the target IS frontmost, the menu-bar flow below is fine and
 the canonical path for menus.
@@ -689,7 +689,7 @@ the user requested genuinely requires frontmost (Preview rotate,
 View menu document manipulation, editor commands). If either
 check fails, don't activate.
 
-When both checks pass, OpenClicky's default runtime still does not expose
+When both checks pass, HiKlickey's default runtime still does not expose
 an activation tool and does not allow `osascript` activation. Stop and
 tell the user the action requires the target app to be frontmost. If
 they bring it frontmost or explicitly approve a future foreground-mode
@@ -765,7 +765,7 @@ Supported backends:
 Sandboxed Electron apps (VS Code, Cursor) strip `require` and Electron
 APIs there. Useful for: `process.env`, `process.versions`, `process.cwd()`,
 `process.pid`. Do not relaunch user apps with debugging flags in
-OpenClicky's default runtime; only use a debug-port page target if the
+HiKlickey's default runtime; only use a debug-port page target if the
 runtime already exposes it.
 
 Arc returns no values; Firefox has no JS-via-AppleEvents support — see
@@ -796,7 +796,7 @@ single most common failure mode.
 
 ## Recording trajectories
 
-OpenClicky's default runtime does not expose `set_recording`, `get_recording_state`, or `replay_trajectory`.
+HiKlickey's default runtime does not expose `set_recording`, `get_recording_state`, or `replay_trajectory`.
 If the user asks to record, replay, or export a browser/app trajectory,
 stop and explain that this build cannot do it through Computer Use.
 
@@ -816,8 +816,8 @@ runtime that explicitly exposes those tools.
 | `background_unavailable` | The driver truly cannot deliver this action without fronting (e.g. desktop target, modified click) | Don't retry with foreground (blocked here) — find an AX/keyboard/`page` path or report the blocker |
 | `AX action AXPress failed with code …` | Element doesn't support AXPress | Try `show_menu`, `confirm`, `cancel`, or `pick` |
 | macOS system-alert beep on `press_key` with no visible change | Target window is minimized; Return / Space / Tab commits don't establish real renderer focus on minimized windows | AX-click a clickable equivalent (Go button, Submit button, checkbox) instead of pressing the key; see "Keyboard commits on minimized windows" under the Browser section |
-| `Accessibility permission not granted` | TCC not granted | Stop; tell user to grant to OpenClicky.app in System Settings |
-| `Screen Recording permission not granted` | TCC not granted for capture | Affects `get_window_state` / `get_desktop_state` capture. Grant to OpenClicky.app in System Settings — the driver can't operate without it |
+| `Accessibility permission not granted` | TCC not granted | Stop; tell user to grant to HiKlickey.app in System Settings |
+| `Screen Recording permission not granted` | TCC not granted for capture | Affects `get_window_state` / `get_desktop_state` capture. Grant to HiKlickey.app in System Settings — the driver can't operate without it |
 
 ## Things to avoid
 

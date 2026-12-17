@@ -7,7 +7,7 @@ using System.Net;
 using System.Net.WebSockets;
 using System.Text;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 public enum SpeechWebSocketMessageKind
 {

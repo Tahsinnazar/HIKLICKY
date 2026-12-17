@@ -1,16 +1,16 @@
 # Free accounts on the grant: runbook
 
-How to turn on OpenClicky's free accounts on the hosted backend, and how to look after them
-afterwards. Design: `docs/superpowers/specs/2026-10-10-openclicky-email-first-accounts-design.md`
+How to turn on HiKlickey's free accounts on the hosted backend, and how to look after them
+afterwards. Design: `docs/superpowers/specs/2026-10-10-HiKlickey-email-first-accounts-design.md`
 (email-first, which replaced the password sign-up of
-`docs/superpowers/specs/2026-10-08-openclicky-accounts-design.md`). Plan:
-`docs/superpowers/plans/2026-10-10-openclicky-email-first-accounts.md`.
+`docs/superpowers/specs/2026-10-08-HiKlickey-accounts-design.md`). Plan:
+`docs/superpowers/plans/2026-10-10-HiKlickey-email-first-accounts.md`.
 
 ## 0. Where the accounts live
 
-OpenClicky has its **own Supabase Cloud project**: `openclicky`, ref `xtwigoyipqnlmyywbsja`, region
+HiKlickey has its **own Supabase Cloud project**: `HiKlickey`, ref `xtwigoyipqnlmyywbsja`, region
 `us-east-1`, URL `https://xtwigoyipqnlmyywbsja.supabase.co`. Its `auth.users`, Auth
-settings and email sending belong to OpenClicky alone, so the steps below need no sign-off from
+settings and email sending belong to HiKlickey alone, so the steps below need no sign-off from
 other products. It replaced the shared self-hosted Supabase at db.flowsxr.com, which was deleted on
 2026-11-05.
 
@@ -79,7 +79,7 @@ ACCOUNT_DAILY_USD=2
 GLOBAL_MONTHLY_BUDGET_USD=1000
 ACCOUNT_MONTHLY_TTS_CHARS=500000
 MAX_ACCOUNTS=100
-ACCOUNT_CONFIRM_REDIRECT_URL=https://api.openclicky.flowsxr.com/auth/confirmed
+ACCOUNT_CONFIRM_REDIRECT_URL=https://api.HiKlickey.flowsxr.com/auth/confirmed
 SUPABASE_URL=https://xtwigoyipqnlmyywbsja.supabase.co
 SUPABASE_PUBLISHABLE_KEY=<sb_publishable_…>
 SUPABASE_SERVICE_KEY=<sb_secret_…>
@@ -110,7 +110,7 @@ the legacy Stripe path reads it); delete them from the file. `/auth/config` no l
 Deploy it with:
 
 ```bash
-export OPENCLICKY_SERVER=root@api.openclicky.flowsxr.com
+export HiKlickey_SERVER=root@api.HiKlickey.flowsxr.com
 DEPLOY_ENV_FILE=backend/.hosted.vars npm run deploy:backend -- --env
 ```
 
@@ -160,10 +160,10 @@ with `auth-settings.json`:
   "rate_limit_anonymous_users": 300,
   "mailer_otp_length": 6,
   "mailer_otp_exp": 3600,
-  "mailer_subjects_email_change": "Confirm your OpenClicky email",
-  "mailer_templates_email_change_content": "<p>Hi! Confirm this email for your free OpenClicky account:</p><p><a href=\"{{ .ConfirmationURL }}\">Confirm my email</a></p><p>If you didn't ask for this, ignore this email.</p>",
-  "mailer_subjects_magic_link": "Your OpenClicky code",
-  "mailer_templates_magic_link_content": "<p>Your OpenClicky sign-in code is</p><h2>{{ .Token }}</h2><p>It works for an hour. If you didn't ask for it, ignore this email.</p>",
+  "mailer_subjects_email_change": "Confirm your HiKlickey email",
+  "mailer_templates_email_change_content": "<p>Hi! Confirm this email for your free HiKlickey account:</p><p><a href=\"{{ .ConfirmationURL }}\">Confirm my email</a></p><p>If you didn't ask for this, ignore this email.</p>",
+  "mailer_subjects_magic_link": "Your HiKlickey code",
+  "mailer_templates_magic_link_content": "<p>Your HiKlickey sign-in code is</p><h2>{{ .Token }}</h2><p>It works for an hour. If you didn't ask for it, ignore this email.</p>",
   "mailer_secure_email_change_enabled": false
 }
 ```
@@ -178,12 +178,12 @@ Two template changes for the 2026-10-11 sign-up guard (not applied yet):
 
 - **Now, with the backend deploy:** the "confirm signup" template (`mailer_subjects_confirmation`,
   `mailer_templates_confirmation_content`) must show the code, because a newcomer past the guest
-  caps signs up with one: subject "Your OpenClicky code", body as the magic-link one above
+  caps signs up with one: subject "Your HiKlickey code", body as the magic-link one above
   (`{{ .Token }}`). Without it they get a link and no code to type.
 - **Once an app with the guest code box has shipped and spread:** the "email change" template
   should carry the code instead of the link, so the link can no longer confirm whoever typed the
-  email: `<p>Your OpenClicky confirmation code is</p><h2>{{ .Token }}</h2><p>Type it into
-  openclicky. If you didn't ask for this, ignore this email.</p>`. Older apps can't type it, so
+  email: `<p>Your HiKlickey confirmation code is</p><h2>{{ .Token }}</h2><p>Type it into
+  HiKlickey. If you didn't ask for this, ignore this email.</p>`. Older apps can't type it, so
   their guests could not confirm: hold this until most people have updated.
 
 **Email templates (since 2026-10-30):** the sign-in, sign-up and email-confirm mails all show the
@@ -192,8 +192,8 @@ code in one layout with a short "three things to try" intro. They are built, not
 (PATCH it as above; it replaces the template fields in the JSON above) and a preview of each mail.
 
 Check the fields read back. Already in place and unchanged:
-`mailer_autoconfirm=false`, `site_url=https://api.openclicky.flowsxr.com`, the `uri_allow_list`
-containing `https://api.openclicky.flowsxr.com/auth/confirmed`, SMTP through Resend from
+`mailer_autoconfirm=false`, `site_url=https://api.HiKlickey.flowsxr.com`, the `uri_allow_list`
+containing `https://api.HiKlickey.flowsxr.com/auth/confirmed`, SMTP through Resend from
 hello@flowsxr.com, `rate_limit_email_sent=30` per hour (raise it before opening sign-up widely: every
 guest sends one email). The allow-list's old `/auth/reset` entry is unused and can go.
 
@@ -213,7 +213,7 @@ set -a; . backend/.hosted.vars; set +a; npm run admin -w backend -- add <email>
 Confirming a guest by hand (support case, link lost): through the Auth admin API,
 `PUT /auth/v1/admin/users/<id>` with `{"email": "<their email>", "email_confirm": true}`.
 `{"email_confirm": true}` alone is **not enough**: it stamps `email_confirmed_at` but leaves the
-email pending and `is_anonymous` true, so OpenClicky still treats the user as a guest (seen live on
+email pending and `is_anonymous` true, so HiKlickey still treats the user as a guest (seen live on
 2026-10-10).
 
 ## 6. End-to-end check and test-user cleanup
@@ -246,7 +246,7 @@ Clean up afterwards: delete the test auth users (`DELETE /auth/v1/admin/users/<i
 4. `admin add <email>` for Prasanth and anyone who should have the grant from day one (§5).
 5. Release the app, 0.8.0.
 6. With Prasanth's go-ahead: `ACCOUNTS_OPEN=true` in `backend/.hosted.vars`, deploy, and check
-   `curl -s https://api.openclicky.flowsxr.com/auth/config` → `"accountsOpen": true`.
+   `curl -s https://api.HiKlickey.flowsxr.com/auth/config` → `"accountsOpen": true`.
 7. Revoke `SUPABASE_ACCESS_TOKEN` (supabase.com → Account → Access Tokens) and remove it from
    `backend/.supabase-cloud.secrets`. Make a new one when Auth settings next need changing.
 

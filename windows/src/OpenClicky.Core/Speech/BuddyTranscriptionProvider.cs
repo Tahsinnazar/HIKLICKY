@@ -2,9 +2,9 @@
 // streaming session fed the take's audio, and the provider that opens one). The factory that picks
 // the backend from shell.json is in BuddyTranscriptionProviderFactory.cs.
 
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 /// <summary>One take being heard. Audio arrives on the capture thread; the callbacks given to the
 /// provider may be raised on any thread.</summary>

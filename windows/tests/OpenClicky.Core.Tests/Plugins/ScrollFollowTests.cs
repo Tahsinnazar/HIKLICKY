@@ -3,10 +3,10 @@
 // a tall page of rows of pixels, a toolbar that stays put over it, and the strip a window onto them.
 
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Plugins.DrawStage;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Plugins.DrawStage;
 
-namespace OpenClicky.Core.Tests.Plugins;
+namespace HiKlickey.Core.Tests.Plugins;
 
 public class ScrollFollowTests
 {

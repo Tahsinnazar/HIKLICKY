@@ -5,14 +5,14 @@
 // retained audio and its retry, and the inactivity timeout.
 
 using Microsoft.Data.Sqlite;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Shortcuts;
-using OpenClicky.Core.Tests.Speech;
-using static OpenClicky.Core.Dictation.DictationTakeController;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Shortcuts;
+using HiKlickey.Core.Tests.Speech;
+using static HiKlickey.Core.Dictation.DictationTakeController;
 
-namespace OpenClicky.Core.Tests.Dictation;
+namespace HiKlickey.Core.Tests.Dictation;
 
 /// <summary>A model that waits, then answers the same words whatever it is asked.</summary>
 internal sealed class SlowPolisher(double seconds, string answer) : ITakePolisher
@@ -85,7 +85,7 @@ internal sealed class TakeHarness : IDisposable
     /// <summary>What the host says is missing for the engine (null: it can run).</summary>
     public string? UnavailableReason { get; set; }
 
-    private readonly string scratchDirectory = Path.Combine(Path.GetTempPath(), $"openclicky-take-tests-{Guid.NewGuid():N}");
+    private readonly string scratchDirectory = Path.Combine(Path.GetTempPath(), $"HiKlickey-take-tests-{Guid.NewGuid():N}");
 
     public TakeHarness(ITakePolisher? polisher = null, FocusedFieldSnapshot? field = null, TimeProvider? timeProvider = null)
     {
@@ -834,7 +834,7 @@ public sealed class DictationTakeControllerTests
         // What was dictated before Ctrl and not typed yet is copied; the instruction is not.
         Assert.Equal(["my friend"], h.Copied);
         var record = h.Rows()[0];
-        Assert.Equal(OpenClicky.Core.Dictation.TakeMode.Dictate, record.Mode);
+        Assert.Equal(HiKlickey.Core.Dictation.TakeMode.Dictate, record.Mode);
         Assert.Equal("hello there my friend", record.RawText);
         Assert.DoesNotContain("formal", record.FormattedText);
     });
@@ -858,9 +858,9 @@ public sealed class DictationTakeControllerTests
         Assert.Equal(["Quit now and type hello world"], h.Pasted);
     }, field: TakeHarness.Field("WindowsTerminal.exe", "Terminal", "Edit", editable: true, value: ""));
 
-    /// <summary>The record page's box is OpenClicky's own: typed live it would get the words twice (F-23).</summary>
+    /// <summary>The record page's box is HiKlickey's own: typed live it would get the words twice (F-23).</summary>
     [Fact]
-    public Task OpenClickysOwnWindowIsNeverTypedIntoLive() => TakeHarness.Run(async h =>
+    public Task HiKlickeysOwnWindowIsNeverTypedIntoLive() => TakeHarness.Run(async h =>
     {
         h.FocusedTarget = TakeHarness.Target(TakeHarness.OwnProcessId, "record-box", "Edit");
         h.Handle(Pressed);
@@ -1019,7 +1019,7 @@ public sealed class DictationTakeControllerTests
             h.Capture.DeliverFinal("make it formal");
             await h.WaitForState(TakeState.Idle);
             Assert.Equal(["Polished."], h.Pasted);
-            Assert.Equal(OpenClicky.Core.Dictation.TakeMode.Edit, h.Rows()[0].Mode);
+            Assert.Equal(HiKlickey.Core.Dictation.TakeMode.Edit, h.Rows()[0].Mode);
         }, polisher: polisher, field: SelectedTypo);
         Assert.Equal(1, polisher.Calls);
     }

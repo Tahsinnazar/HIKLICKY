@@ -1,5 +1,5 @@
-from openclicky_linux.formatter import apply_dictionary, format_locally, remove_fillers, sentence_cased
-from openclicky_linux.space import DictationSpace, DictionaryTerm, SpokenShortcut
+from HiKlickey_linux.formatter import apply_dictionary, format_locally, remove_fillers, sentence_cased
+from HiKlickey_linux.space import DictationSpace, DictionaryTerm, SpokenShortcut
 
 
 def test_fillers_go_with_the_comma_after_them():

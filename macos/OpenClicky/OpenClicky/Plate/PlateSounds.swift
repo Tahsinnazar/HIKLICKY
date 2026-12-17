@@ -1,6 +1,6 @@
 //
 //  PlateSounds.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The small sounds of the cards: one landing, a stamp, paper crumpling, the ball dropping in
 //  the bin, the last card handled. Synthesised here from sines and noise, like the dictation

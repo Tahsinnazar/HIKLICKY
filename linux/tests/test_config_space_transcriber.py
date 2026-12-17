@@ -3,9 +3,9 @@ import json
 
 import pytest
 
-from openclicky_linux.config import HOSTED_BACKEND_URL, LinuxSettings, load_settings
-from openclicky_linux.space import load_space
-from openclicky_linux.transcriber import TranscriptionError, route_for
+from HiKlickey_linux.config import HOSTED_BACKEND_URL, LinuxSettings, load_settings
+from HiKlickey_linux.space import load_space
+from HiKlickey_linux.transcriber import TranscriptionError, route_for
 
 
 def test_settings_come_from_shell_json_with_the_environment_winning(tmp_path):
@@ -16,7 +16,7 @@ def test_settings_come_from_shell_json_with_the_environment_winning(tmp_path):
     assert settings == LinuxSettings(openai_api_key="sk-file", account_token="tok", backend_url="http://localhost:8787",
                                      language_code="en-IN", dictation_key="Alt_R")
     assert settings.bare_language_code == "en"
-    overridden = load_settings(shell_json, environment={"OPENCLICKY_OPENAI_KEY": "sk-env", "BACKEND_URL": "http://other"})
+    overridden = load_settings(shell_json, environment={"HiKlickey_OPENAI_KEY": "sk-env", "BACKEND_URL": "http://other"})
     assert overridden.openai_api_key == "sk-env"
     assert overridden.backend_url == "http://other"
 
@@ -64,5 +64,5 @@ def test_an_account_goes_to_the_backend_as_base64_json():
 
 
 def test_no_key_and_no_account_names_what_is_missing():
-    with pytest.raises(TranscriptionError, match="openai key or an openclicky account"):
+    with pytest.raises(TranscriptionError, match="openai key or an HiKlickey account"):
         route_for(b"", LinuxSettings())

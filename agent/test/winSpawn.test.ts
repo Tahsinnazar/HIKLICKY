@@ -60,7 +60,7 @@ describe("Windows spawning", () => {
   it("captures the screen with PowerShell, the path passed out of band", () => {
     const command = windowsScreenshotCommand("C:\\Temp\\it's a shot.png");
     expect(command.bin).toBe("powershell.exe");
-    expect(command.env.OPENCLICKY_SCREENSHOT_PATH).toBe("C:\\Temp\\it's a shot.png");
+    expect(command.env.HiKlickey_SCREENSHOT_PATH).toBe("C:\\Temp\\it's a shot.png");
     expect(command.args.at(-1)).toContain("PrimaryScreen.Bounds");
     expect(command.args.at(-1)).not.toContain("it's a shot");
     expect(windowsScreenshotCommand("x.png", { allDisplays: true }).args.at(-1)).toContain("VirtualScreen");

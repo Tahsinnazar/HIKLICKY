@@ -1,6 +1,6 @@
 //
 //  GeminiAnswerProvider.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Answers through Google's Gemini API (`streamGenerateContent` with `alt=sse`). Gemini has its
 //  own shapes: turns are `contents` with roles user/model, images are `inlineData`, tools are

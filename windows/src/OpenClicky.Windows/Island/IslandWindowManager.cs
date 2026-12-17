@@ -1,6 +1,6 @@
 //
 //  IslandWindowManager.cs
-//  OpenClicky (Windows port of NotchHUD.swift's NotchHUDManager)
+//  HiKlickey (Windows port of NotchHUD.swift's NotchHUDManager)
 //
 //  One island per monitor, hanging from the top centre (below a taskbar docked at the top) or as a
 //  drawer on a screen edge. The pointer comes out of the primary monitor's island. Hover is polled
@@ -11,17 +11,17 @@
 
 using System.ComponentModel;
 using System.Windows.Threading;
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Plugins;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Windows.Overlay;
-using OpenClicky.Windows.Plugins.ClipboardList;
-using OpenClicky.Windows.Plugins.CodingAgents;
-using OpenClicky.Windows.Plugins.Media;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Plugins;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Windows.Overlay;
+using HiKlickey.Windows.Plugins.ClipboardList;
+using HiKlickey.Windows.Plugins.CodingAgents;
+using HiKlickey.Windows.Plugins.Media;
 
-namespace OpenClicky.Windows.Island;
+namespace HiKlickey.Windows.Island;
 
 public sealed class IslandWindowManager : IDisposable
 {

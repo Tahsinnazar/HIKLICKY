@@ -3,9 +3,9 @@
 
 using System.Text;
 using Microsoft.Data.Sqlite;
-using OpenClicky.Core.Dictation;
+using HiKlickey.Core.Dictation;
 
-namespace OpenClicky.Core.Tests.Dictation;
+namespace HiKlickey.Core.Tests.Dictation;
 
 public sealed class TakeStoreTests : IDisposable
 {
@@ -13,7 +13,7 @@ public sealed class TakeStoreTests : IDisposable
 
     private TakeStore MakeStore()
     {
-        var store = new TakeStore(Path.Combine(Path.GetTempPath(), $"openclicky-takes-{Guid.NewGuid()}.sqlite"));
+        var store = new TakeStore(Path.Combine(Path.GetTempPath(), $"HiKlickey-takes-{Guid.NewGuid()}.sqlite"));
         stores.Add(store);
         return store;
     }
@@ -181,7 +181,7 @@ public sealed class TakeStoreTests : IDisposable
     }
 
     /// <summary>
-    /// Two OpenClicky processes (the installed app and a Debug build) share one file: a write that
+    /// Two HiKlickey processes (the installed app and a Debug build) share one file: a write that
     /// meets the other's lock waits for it instead of failing at once with SQLITE_BUSY (F-33).
     /// </summary>
     [Fact]
@@ -213,7 +213,7 @@ public sealed class TakeStoreTests : IDisposable
 
 public sealed class TakeAudioStoreTests : IDisposable
 {
-    private readonly TakeAudioStore store = new(Path.Combine(Path.GetTempPath(), $"openclicky-audio-{Guid.NewGuid()}"));
+    private readonly TakeAudioStore store = new(Path.Combine(Path.GetTempPath(), $"HiKlickey-audio-{Guid.NewGuid()}"));
 
     public void Dispose() => store.DiscardAll();
 

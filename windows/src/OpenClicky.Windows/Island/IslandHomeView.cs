@@ -1,6 +1,6 @@
 //
 //  IslandHomeView.cs
-//  OpenClicky (Windows port of IslandHome.swift's IslandHomeView)
+//  HiKlickey (Windows port of IslandHome.swift's IslandHomeView)
 //
 //  Home in the island's slot: the columns that are on side by side (now playing, the calendar,
 //  then the weather and System tiles packed together), a hairline between groups. The sizes and
@@ -10,13 +10,13 @@
 
 using System.Windows;
 using System.Windows.Controls;
-using OpenClicky.Core.Companion;
-using OpenClicky.Windows.Plugins.Calendar;
-using OpenClicky.Windows.Plugins.Media;
-using OpenClicky.Windows.Plugins.SystemStats;
-using OpenClicky.Windows.Plugins.Weather;
+using HiKlickey.Core.Companion;
+using HiKlickey.Windows.Plugins.Calendar;
+using HiKlickey.Windows.Plugins.Media;
+using HiKlickey.Windows.Plugins.SystemStats;
+using HiKlickey.Windows.Plugins.Weather;
 
-namespace OpenClicky.Windows.Island;
+namespace HiKlickey.Windows.Island;
 
 internal sealed class IslandHomeView : StackPanel, IIslandContent
 {

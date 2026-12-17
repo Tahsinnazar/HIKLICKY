@@ -1,6 +1,6 @@
 # r/ClaudeCode post: physical Clicky (November 2026)
 
-Video: `~/Downloads/OpenClicky-handheld-settings-2026-11-29/physical-clicky-video.mp4` (52 s, captions burned in),
+Video: `~/Downloads/HiKlickey-handheld-settings-2026-11-29/physical-clicky-video.mp4` (52 s, captions burned in),
 uploaded natively, not as a YouTube link.
 
 ## r/ClaudeCode rules that apply (read 2026-11-29 from Prasanth's screenshot)
@@ -9,7 +9,7 @@ uploaded natively, not as a YouTube link.
 |---|---|
 | 1 Stay on topic: posts must be about Claude Code | The angle is driving Claude Code sessions and building the plugin with Claude Code, not "my voice app" |
 | 2 Use the right flair | Pick the "Built with Claude Code" / showcase flair from the picker |
-| 4 No spam or low-effort promotion: no referral links, disguised ads, repeated promotion | Only openclicky.org and the GitHub repo; first post there; says plainly it's my project |
+| 4 No spam or low-effort promotion: no referral links, disguised ads, repeated promotion | Only HiKlickey.org and the GitHub repo; first post there; says plainly it's my project |
 | 5 Projects & showcases: simple sharing goes in the weekly showcase thread; standalone Built with Claude Code posts must be detailed and explain **what you built, how Claude Code was used, and what you learned** | The body has those three sections, with real detail |
 | 6 Use megathreads when required | Not a usage-limit/outage topic, so a standalone post is fine |
 | Sidebar: no link-only or disguised self-promotion | Text post with video, the links are a footnote |
@@ -27,7 +27,7 @@ Pick one:
 ## Body
 
 ```
-I usually have three or four Claude Code sessions going in different terminal tabs. I got tired of reaching for the keyboard just to type "yes go ahead" or "check the log and fix it", so I got a small push-to-talk handheld and spent a day with Claude Code making it work with OpenClicky, the open source voice assistant I work on.
+I usually have three or four Claude Code sessions going in different terminal tabs. I got tired of reaching for the keyboard just to type "yes go ahead" or "check the log and fix it", so I got a small push-to-talk handheld and spent a day with Claude Code making it work with HiKlickey, the open source voice assistant I work on.
 
 **What I built**
 
@@ -67,9 +67,9 @@ Mac app, free and MIT. Code and app links in the comments if anyone wants to loo
 
 ```
 Links:
-- App (free, notarised, Mac): https://openclicky.org
-- Code (MIT): https://github.com/prasanthsasikumar/openclicky
-  The plugin is in macos/OpenClicky/OpenClicky/Plugins/Handheld, and the report layout is written up at the top of Devices/WhisPromptHandheld.swift
+- App (free, notarised, Mac): https://HiKlickey.org
+- Code (MIT): https://github.com/prasanthsasikumar/HiKlickey
+  The plugin is in macos/HiKlickey/HiKlickey/Plugins/Handheld, and the report layout is written up at the top of Devices/WhisPromptHandheld.swift
 
 No device? The same things work from the keyboard (fn to dictate). You can use your own API key (it goes straight to the vendor) or a free account.
 ```

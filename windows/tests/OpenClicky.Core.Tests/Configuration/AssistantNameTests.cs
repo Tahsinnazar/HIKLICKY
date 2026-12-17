@@ -1,9 +1,9 @@
 // The assistant's name: what a typed name is kept as, and how the prompts that introduce the assistant use it.
 
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Configuration;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Configuration;
 
-namespace OpenClicky.Core.Tests.Configuration;
+namespace HiKlickey.Core.Tests.Configuration;
 
 public class AssistantNameTests
 {
@@ -22,20 +22,20 @@ public class AssistantNameTests
     [Fact]
     public void TheDefaultNameLeavesPromptsAsTheyAre()
     {
-        const string prompt = "you're openclicky, a friendly companion.";
-        Assert.Equal(prompt, AssistantName.Introduce(prompt, "OpenClicky"));
-        Assert.Equal(prompt, AssistantName.Introduce(prompt, "openclicky"));
+        const string prompt = "you're HiKlickey, a friendly companion.";
+        Assert.Equal(prompt, AssistantName.Introduce(prompt, "HiKlickey"));
+        Assert.Equal(prompt, AssistantName.Introduce(prompt, "HiKlickey"));
     }
 
     [Fact]
     public void AChosenNameIsWhoTheModelIs()
     {
-        var prompt = AssistantName.Introduce("you're openclicky, a friendly companion. You are OpenClicky, fast.", "Dyna");
+        var prompt = AssistantName.Introduce("you're HiKlickey, a friendly companion. You are HiKlickey, fast.", "Dyna");
         Assert.StartsWith("you're Dyna, a friendly companion. You are Dyna, fast.", prompt);
         Assert.Contains("your name is Dyna", prompt);
 
         var asked = AssistantName.Introduce(AskLanePrompts.CompanionVoiceResponseSystemPrompt, "Dyna");
         Assert.Contains("you're Dyna", asked);
-        Assert.DoesNotContain("you're openclicky", asked);
+        Assert.DoesNotContain("you're HiKlickey", asked);
     }
 }

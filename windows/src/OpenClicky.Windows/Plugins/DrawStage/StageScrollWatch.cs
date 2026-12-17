@@ -1,6 +1,6 @@
 //
 //  StageScrollWatch.cs
-//  OpenClicky (Windows; no Swift twin yet)
+//  HiKlickey (Windows; no Swift twin yet)
 //
 //  Keeps the marks a drawing points at the screen with (a circle round a button, an arrow to a line)
 //  on what they point at when it scrolls. The page lists those marks ("screenMarks"); while there are
@@ -8,20 +8,20 @@
 //  out of screen captures, so the grab sees the page, not the drawing) and ScreenMarkFollower says
 //  which moved; the page glides them there ("scrolled") and forgets those that scrolled out of sight.
 //
-//  When OpenClicky's windows are let into screen captures (--openclicky-capturable-windows) the grab
+//  When HiKlickey's windows are let into screen captures (--HiKlickey-capturable-windows) the grab
 //  would see the drawing itself, so the marks are left where they are.
 //
 
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Plugins.DrawStage;
-using OpenClicky.Windows.Overlay;
-using OpenClicky.Windows.Platform;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Plugins.DrawStage;
+using HiKlickey.Windows.Overlay;
+using HiKlickey.Windows.Platform;
 
-namespace OpenClicky.Windows.Plugins.DrawStage;
+namespace HiKlickey.Windows.Plugins.DrawStage;
 
 internal sealed class StageScrollWatch(Action<string> post)
 {
@@ -45,7 +45,7 @@ internal sealed class StageScrollWatch(Action<string> post)
             if (listed.Count > 0 && !saidLeftAlone)
             {
                 saidLeftAlone = true;
-                AppLog.Write("draw: marks on the screen don't follow scrolling while OpenClicky's windows are in screen captures");
+                AppLog.Write("draw: marks on the screen don't follow scrolling while HiKlickey's windows are in screen captures");
             }
             return;
         }

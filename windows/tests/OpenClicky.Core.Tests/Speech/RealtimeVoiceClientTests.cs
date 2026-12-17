@@ -4,13 +4,13 @@
 // — the push-to-talk turn and a point_at call snapped to the screenshot's text.
 
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Tests.Speech;
+namespace HiKlickey.Core.Tests.Speech;
 
 public class RealtimeSocketUrlTests
 {
@@ -67,7 +67,7 @@ public class RealtimeConnectionRuleTests
         Assert.True(RealtimeVoiceClient.NeedsPing(DateTimeOffset.MinValue, Now));
     }
 
-    /// <summary>Every session is minted and billed, so keep-warm reconnects only while OpenClicky is used.</summary>
+    /// <summary>Every session is minted and billed, so keep-warm reconnects only while HiKlickey is used.</summary>
     [Fact]
     public void KeepWarmReconnectsOnlyWhileRecentlyUsed()
     {

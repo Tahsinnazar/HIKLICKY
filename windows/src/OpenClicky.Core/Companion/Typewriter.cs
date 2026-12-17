@@ -1,6 +1,6 @@
 //
 //  Typewriter.cs
-//  OpenClicky (Windows)
+//  HiKlickey (Windows)
 //
 //  The captions type out one character every 30 ms, as the Mac's Timer does. Windows timers tick
 //  every 15.6 ms, so a 30 ms delay often lasts 31 or 47 ms and a long caption would type a third
@@ -10,7 +10,7 @@
 using System.Diagnostics;
 using System.Globalization;
 
-namespace OpenClicky.Core.Companion;
+namespace HiKlickey.Core.Companion;
 
 public static class Typewriter
 {

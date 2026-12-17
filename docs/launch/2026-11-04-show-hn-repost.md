@@ -9,7 +9,7 @@ voice navigation, do-things-for-me, the local Apple Intelligence rung, draw-to-e
 ## Rules (the part that went wrong before)
 
 - **Nobody is asked to upvote or comment.** Not friends, not the Discord, not the lab, not a group chat.
-  The HN link is not sent to anyone. Other channels get the project link (openclicky.org or the repo),
+  The HN link is not sent to anyone. Other channels get the project link (HiKlickey.org or the repo),
   never the HN thread. Early votes from direct links trip the ring detector and the post is penalised.
 - **One account: im_psk.** Never a friend's account.
 - **Never delete and resubmit.** If it sinks, it sinks; deleting and reposting is buried as a duplicate.
@@ -24,11 +24,11 @@ voice navigation, do-things-for-me, the local Apple Intelligence rung, draw-to-e
 ## Step 1: email the moderators — sent 2026-11-04 from prasanth@ahlab.org, awaiting reply
 
 To: hn@ycombinator.com
-Subject: Show HN repost — OpenClicky
+Subject: Show HN repost — HiKlickey
 
 > Hi,
 >
-> On 8 October I posted a Show HN for OpenClicky, an open-source voice assistant that points at things on
+> On 8 October I posted a Show HN for HiKlickey, an open-source voice assistant that points at things on
 > your screen: https://news.ycombinator.com/item?id=50003527. It got one point and no comments.
 >
 > Since then it has grown a lot: Windows and Linux clients, moving around the screen by voice, doing
@@ -36,7 +36,7 @@ Subject: Show HN repost — OpenClicky
 > explains. Would it be all right to repost it as a new Show HN, or would you rather put the old one in
 > the second-chance pool? Happy with whichever you prefer.
 >
-> Account: im_psk. Repo: https://github.com/prasanthsasikumar/openclicky
+> Account: im_psk. Repo: https://github.com/prasanthsasikumar/HiKlickey
 >
 > Thanks,
 > Prasanth
@@ -57,13 +57,13 @@ If they re-up the old post, skip step 3 and go straight to step 4 on the old thr
 When: Tuesday to Thursday, 8:00–10:00 ET, after the moderators reply. Thursday 2026-11-05 if they
 answer fast, else Tuesday 2026-11-10.
 
-URL: https://github.com/prasanthsasikumar/openclicky (source, downloads and demo on one page).
+URL: https://github.com/prasanthsasikumar/HiKlickey (source, downloads and demo on one page).
 
 Title (HN allows 80 characters; counts below are exact):
 
-1. `Show HN: OpenClicky – voice assistant that points at and draws on your screen` (77) ← preferred
-2. `Show HN: OpenClicky – ask your screen out loud, it points and draws the answer` (78)
-3. `Show HN: OpenClicky – open-source voice helper for Mac/Windows that points at things` (84, too long)
+1. `Show HN: HiKlickey – voice assistant that points at and draws on your screen` (77) ← preferred
+2. `Show HN: HiKlickey – ask your screen out loud, it points and draws the answer` (78)
+3. `Show HN: HiKlickey – open-source voice helper for Mac/Windows that points at things` (84, too long)
 
 No "open-source" in the title; the GitHub URL says it. No version number, no exclamation marks.
 
@@ -71,7 +71,7 @@ First comment, posted right after submitting:
 
 > I posted this a month ago and it sank, so here it is again with a lot more in it.
 >
-> OpenClicky is a voice assistant that knows what's on your screen. Hold control+option on a Mac (Ctrl+Win
+> HiKlickey is a voice assistant that knows what's on your screen. Hold control+option on a Mac (Ctrl+Win
 > on Windows) and ask "where do I change the deploy branch?": a small pointer flies out of the notch and
 > lands on the setting while it answers out loud. Since the last post it also moves around for you
 > ("click the first link", "switch to the YouTube tab", "scroll down slowly", "find my tax return"),
@@ -81,7 +81,7 @@ First comment, posted right after submitting:
 > front, with the recogniser running on the machine.
 >
 > It's MIT. Mac app in Swift, a Windows port in C#/WPF by Tan Wei Jie (with the drawing stage and the 3D
-> figures by darkworks), a Linux client in Python/GTK by another contributor, all sharing one backend (Hono, runs on Node or Workers) and the same ~/.openclicky files.
+> figures by darkworks), a Linux client in Python/GTK by another contributor, all sharing one backend (Hono, runs on Node or Workers) and the same ~/.HiKlickey files.
 > Pointing works by asking the model for coordinates and then snapping to OCR'd on-screen text, because
 > the raw guess is 30–100 px off. On macOS 26, simple requests ("open Safari", "set the volume to thirty")
 > are handled by Apple's on-device model with no screenshot leaving the machine.

@@ -1,6 +1,6 @@
 //
 //  ClipboardStore.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The Clipboard plugin's one live instance. The pasteboard has no change notification, so its
 //  change count is polled twice a second, but only while the plugin is switched on; switching it

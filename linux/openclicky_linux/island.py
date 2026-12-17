@@ -1,18 +1,18 @@
 """The island (the Mac's `NotchHUD`): a small black shape at the top centre of the screen, under the
-desktop's top bar, or a drawer on the left or right edge (Settings → General → Where OpenClicky
+desktop's top bar, or a drawer on the left or right edge (Settings → General → Where HiKlickey
 lives; "hidden" shows nothing until a shortcut is used).
 
 - **collapsed**: a thin handle;
 - **peek**: hovering shows the pointer's status (or a live coding session, or the track playing)
   and "click to open";
-- **busy**: while OpenClicky listens, thinks, speaks, guides or an agent works, a strip says which,
+- **busy**: while HiKlickey listens, thinks, speaks, guides or an agent works, a strip says which,
   with a stop button (esc's job);
 - **open**: a click shows the band (the pointer's status, the voice on or off, dock the pointer,
   Settings, quit) and under it one component at a time: Shortcuts, Transcript (the last take),
   Agent, and every plugin switched on (`island_plugins.py`), in the order Settings gives.
 
 The black melts into a see-through glass below it, as far as Settings → General → Glass says (0:
-all black). On Wayland the island is an XWayland window like the rest of OpenClicky's.
+all black). On Wayland the island is an XWayland window like the rest of HiKlickey's.
 """
 
 from __future__ import annotations
@@ -136,15 +136,15 @@ def component_for(moment: Moment, available: list[str], chosen: str | None, now:
 def glass_css(glass_level: float) -> bytes:
     """Black at the top melting into glass below, as far as `glass_level` (0: all black)."""
     bottom_alpha = 1.0 - 0.55 * max(0.0, min(1.0, glass_level))
-    return (".openclicky-island { background-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 30%, "
+    return (".HiKlickey-island { background-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 30%, "
             f"rgba(16,16,18,{bottom_alpha:.2f}) 100%); background-color: transparent; border-radius: 0 0 16px 16px; color: #f4f1ec; }}"
-            ".openclicky-island.side-left { border-radius: 0 16px 16px 0; } .openclicky-island.side-right { border-radius: 16px 0 0 16px; }"
-            ".openclicky-island label { color: #f4f1ec; } .openclicky-island .dim { color: alpha(#f4f1ec, 0.55); }"
-            ".openclicky-island button { color: #f4f1ec; background: alpha(#ffffff, 0.08); border: none; box-shadow: none;"
-            " padding: 2px 8px; min-height: 22px; } .openclicky-island button:hover { background: alpha(#ffffff, 0.18); }"
-            ".openclicky-island button.chosen { background: alpha(#f0452b, 0.55); }"
-            ".openclicky-island-handle { background-color: rgba(0,0,0,0.85); border-radius: 0 0 4px 4px; }"
-            ".openclicky-island .busy-dot { color: #f0452b; }").encode()
+            ".HiKlickey-island.side-left { border-radius: 0 16px 16px 0; } .HiKlickey-island.side-right { border-radius: 16px 0 0 16px; }"
+            ".HiKlickey-island label { color: #f4f1ec; } .HiKlickey-island .dim { color: alpha(#f4f1ec, 0.55); }"
+            ".HiKlickey-island button { color: #f4f1ec; background: alpha(#ffffff, 0.08); border: none; box-shadow: none;"
+            " padding: 2px 8px; min-height: 22px; } .HiKlickey-island button:hover { background: alpha(#ffffff, 0.18); }"
+            ".HiKlickey-island button.chosen { background: alpha(#f0452b, 0.55); }"
+            ".HiKlickey-island-handle { background-color: rgba(0,0,0,0.85); border-radius: 0 0 4px 4px; }"
+            ".HiKlickey-island .busy-dot { color: #f0452b; }").encode()
 
 
 @dataclass
@@ -310,16 +310,16 @@ class Island:
         for child in self.body.get_children():
             self.body.remove(child)
         style = self.body.get_style_context()
-        for name in ("openclicky-island", "openclicky-island-handle", "side-left", "side-right"):
+        for name in ("HiKlickey-island", "HiKlickey-island-handle", "side-left", "side-right"):
             style.remove_class(name)
         if self.state == "collapsed":
-            style.add_class("openclicky-island-handle")
+            style.add_class("HiKlickey-island-handle")
             handle = Gtk.Box()
             width, height = HANDLE_SIZE if self.placement == "notch" else (HANDLE_SIZE[1], HANDLE_SIZE[0] // 2)
             handle.set_size_request(width, height)
             self.body.pack_start(handle, False, False, 0)
         else:
-            style.add_class("openclicky-island")
+            style.add_class("HiKlickey-island")
             if self.placement in ("left", "right"):
                 style.add_class(f"side-{self.placement}")
             self.body.set_border_width(10)
@@ -401,7 +401,7 @@ class Island:
         settings.set_tooltip_text("Settings")
         settings.connect("clicked", lambda _button: self.hooks.open_settings())
         quit_button = Gtk.Button(label="quit")
-        quit_button.set_tooltip_text("Quit OpenClicky")
+        quit_button.set_tooltip_text("Quit HiKlickey")
         quit_button.connect("clicked", lambda _button: self.hooks.quit())
         for widget in (voice, dock, settings, quit_button):
             band.pack_start(widget, False, False, 0)

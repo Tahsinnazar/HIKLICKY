@@ -1,20 +1,20 @@
 using System.Diagnostics;
 using System.IO;
 using System.Windows.Threading;
-using OpenClicky.Core.Platform;
-using static OpenClicky.Windows.Platform.NativeMethods;
+using HiKlickey.Core.Platform;
+using static HiKlickey.Windows.Platform.NativeMethods;
 
-namespace OpenClicky.Windows.Platform;
+namespace HiKlickey.Windows.Platform;
 
 /// <summary>
-/// <c>--openclicky-platform-smoke</c>: exercises the OS layer on the machine it runs on and prints
+/// <c>--HiKlickey-platform-smoke</c>: exercises the OS layer on the machine it runs on and prints
 /// what it saw (monitors, microphones, the app in front, browser tabs, a capture + OCR, the keyboard
 /// hook, voices, speech languages…). Read-only apart from a brief microphone open and one injected
 /// F24 keystroke. Not wired into App yet; Program.cs calls <see cref="RunAsync"/> when it sees the flag.
 /// </summary>
 public static class PlatformSmoke
 {
-    public const string Flag = "--openclicky-platform-smoke";
+    public const string Flag = "--HiKlickey-platform-smoke";
 
     public static async Task<int> RunAsync(TextWriter output)
     {
@@ -210,7 +210,7 @@ public static class PlatformSmoke
                 var app = services.DesktopActions.FindApplication(appName);
                 output.WriteLine($"find app \"{appName}\": {(app is null ? "-" : $"{app.DisplayName} ({app.Kind}) {app.Target}")}");
             }
-            foreach (var command in new[] { "openclicky", "claude", "codex", "node" })
+            foreach (var command in new[] { "HiKlickey", "claude", "codex", "node" })
             {
                 output.WriteLine($"resolve {command}: {services.Processes.ResolveExecutable(command) ?? "-"}");
             }

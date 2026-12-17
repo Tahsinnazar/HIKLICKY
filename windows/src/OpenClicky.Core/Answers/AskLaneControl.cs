@@ -1,4 +1,4 @@
-// Port of macos/OpenClicky/OpenClicky/AskLaneControl.swift
+// Port of macos/HiKlickey/HiKlickey/AskLaneControl.swift
 //
 // The person stays in charge of the ask lane. Esc stops it at any time: a press still listening,
 // a question on its way, an answer being said, or a guide waiting for a click. A dictation take
@@ -8,7 +8,7 @@
 
 using System.Text.RegularExpressions;
 
-namespace OpenClicky.Core.Answers;
+namespace HiKlickey.Core.Answers;
 
 /// <summary>Where one press of esc goes.</summary>
 public enum EscapeTarget

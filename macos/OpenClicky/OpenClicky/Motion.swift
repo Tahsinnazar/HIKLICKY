@@ -1,8 +1,8 @@
 //
 //  Motion.swift
-//  OpenClicky
+//  HiKlickey
 //
-//  OpenClicky's motion vocabulary in one place, so every surface moves the same way: one curve
+//  HiKlickey's motion vocabulary in one place, so every surface moves the same way: one curve
 //  for anything that changes shape, three springs (settle, pop, bounce), short ease-outs for
 //  hover and content, a short ease-in for leaving. Reduce Motion turns each into a brief fade.
 //  New surfaces take their animations from here; older ones move over as they are touched.

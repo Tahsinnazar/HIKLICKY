@@ -1,8 +1,8 @@
 //
 //  BuddySmoke.swift
-//  OpenClicky
+//  HiKlickey
 //
-//  Debug only. `OpenClicky --openclicky-buddy-smoke [stay|exit]` makes the pointer play its states
+//  Debug only. `HiKlickey --HiKlickey-buddy-smoke [stay|exit]` makes the pointer play its states
 //  by itself, for a screen recording: four flights between fixed places on the main display (a
 //  long one, a medium one, a short hop), the hold on a target, the flight back to the mouse, then
 //  listening (with a made-up loudness), thinking, a drawing on its way, speaking and idle. Nothing is heard, asked or

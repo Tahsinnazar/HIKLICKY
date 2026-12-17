@@ -3,19 +3,19 @@
 // Kokoro: an open 82M-parameter voice model that runs on this PC, free and offline, through
 // sherpa-onnx (the org.k2fsa.sherpa.onnx package ships the engine next to the exe); only the model
 // (350 MB) is downloaded, when Kokoro is picked in Settings or on its own once the welcome tour is
-// done, checked against a pinned SHA-256 and unpacked into %LOCALAPPDATA%\OpenClicky\Models.
+// done, checked against a pinned SHA-256 and unpacked into %LOCALAPPDATA%\HiKlickey\Models.
 //
-// The loaded model takes about 400 MB of memory, so it lives in a helper process (OpenClicky.exe
-// --openclicky-kokoro-helper, SherpaHelperMain) that runs only around a conversation:
+// The loaded model takes about 400 MB of memory, so it lives in a helper process (HiKlickey.exe
+// --HiKlickey-kokoro-helper, SherpaHelperMain) that runs only around a conversation:
 // `PrepareForAnswer` starts and warms it the moment the ask shortcut is pressed, and it is ended
 // after three minutes without an answer, or at once on memory pressure.
 
 using System.Text.Json.Serialization;
 using CommunityToolkit.Mvvm.ComponentModel;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 public sealed partial class KokoroVoice : ObservableObject
 {
@@ -25,7 +25,7 @@ public sealed partial class KokoroVoice : ObservableObject
     /// <summary>The sherpa-onnx version the helper runs (the org.k2fsa.sherpa.onnx package).</summary>
     public const string RuntimeVersion = "1.13.8";
 
-    public const string HelperFlag = "--openclicky-kokoro-helper";
+    public const string HelperFlag = "--HiKlickey-kokoro-helper";
 
     /// <summary>Kokoro v1.0, multilingual, full precision.</summary>
     public static ModelDownload ModelDownload { get; } = new(
@@ -35,7 +35,7 @@ public sealed partial class KokoroVoice : ObservableObject
     /// <summary>What Settings says before the download, rounded.</summary>
     public const string DownloadSizeText = "350 MB";
 
-    public static string Folder => Path.Combine(OpenClickyPaths.ModelsDirectory, "Kokoro");
+    public static string Folder => Path.Combine(HiKlickeyPaths.ModelsDirectory, "Kokoro");
     public static string ModelFolder => Path.Combine(Folder, "kokoro-multi-lang-v1_0");
 
     /// <summary>Whether the engine is there (SherpaLibrary.isEmbedded on the Mac); the app sets it.</summary>
@@ -55,7 +55,7 @@ public sealed partial class KokoroVoice : ObservableObject
 
     /// <summary>Set when the person removed Kokoro or cancelled its download: it is never fetched again on
     /// its own (picking it in Settings clears this).</summary>
-    public const string DeclinedKey = "openclicky.kokoro.declined";
+    public const string DeclinedKey = "HiKlickey.kokoro.declined";
 
     private readonly SherpaHelperClient engine;
     private readonly IProcessRunner processRunner;
@@ -73,7 +73,7 @@ public sealed partial class KokoroVoice : ObservableObject
     public Func<bool> IsCurrentVoice { get; set; } = () => false;
 
     /// <summary>The speaker picked in Settings (shell.json `kokoroSpeaker`).</summary>
-    public Func<int?> PickedSpeaker { get; set; } = () => OpenClickyConfiguration.Settings.KokoroSpeaker;
+    public Func<int?> PickedSpeaker { get; set; } = () => HiKlickeyConfiguration.Settings.KokoroSpeaker;
 
     public KokoroVoice(IProcessRunner processRunner, INetworkReachability network, Preferences preferences, string helperExecutablePath, IMainThread? mainThread = null)
     {
@@ -106,7 +106,7 @@ public sealed partial class KokoroVoice : ObservableObject
         {
 #if DEBUG
             // Lets the voice smoke see the unload without waiting three minutes.
-            if (int.TryParse(Environment.GetEnvironmentVariable("OPENCLICKY_KOKORO_IDLE_SECONDS"), out var overrideSeconds))
+            if (int.TryParse(Environment.GetEnvironmentVariable("HiKlickey_KOKORO_IDLE_SECONDS"), out var overrideSeconds))
                 return TimeSpan.FromSeconds(overrideSeconds);
 #endif
             return TimeSpan.FromSeconds(IdleUnloadSeconds);
@@ -256,11 +256,11 @@ public sealed partial class KokoroVoice : ObservableObject
                 SetState(ModelInstallState.Installed);
                 if (isAutomatic)
                 {
-                    var settings = OpenClickyConfiguration.Settings;
+                    var settings = HiKlickeyConfiguration.Settings;
                     var voice = VoiceAfterAutomaticDownload(settings.SpeechVoice, ReplyLanguage.CurrentCode);
                     if (voice != settings.SpeechVoice)
                     {
-                        OpenClickyConfiguration.Update(changed => changed.SpeechVoice = voice);
+                        HiKlickeyConfiguration.Update(changed => changed.SpeechVoice = voice);
                         AppLog.Write("kokoro: now the voice");
                     }
                 }

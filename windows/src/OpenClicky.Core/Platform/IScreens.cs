@@ -1,4 +1,4 @@
-namespace OpenClicky.Core.Platform;
+namespace HiKlickey.Core.Platform;
 
 /// <summary>One monitor (NSScreen).</summary>
 /// <param name="DeviceName">GDI device name, e.g. "\\.\DISPLAY1" (stable while the monitor stays connected).</param>
@@ -116,7 +116,7 @@ public sealed record CompanionScreenCapture(
     }
 }
 
-/// <summary>Screenshots of the monitors (ScreenCaptureKit on the Mac; GDI BitBlt here). OpenClicky's own overlay windows are left out through WDA_EXCLUDEFROMCAPTURE.</summary>
+/// <summary>Screenshots of the monitors (ScreenCaptureKit on the Mac; GDI BitBlt here). HiKlickey's own overlay windows are left out through WDA_EXCLUDEFROMCAPTURE.</summary>
 public interface IScreenCapture
 {
     /// <summary>Every monitor (or only the cursor's), cursor screen first, labelled as on the Mac.</summary>

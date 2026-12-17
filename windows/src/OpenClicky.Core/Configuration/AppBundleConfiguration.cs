@@ -5,7 +5,7 @@
 
 using System.Reflection;
 
-namespace OpenClicky.Core.Configuration;
+namespace HiKlickey.Core.Configuration;
 
 public static class AppBundleConfiguration
 {

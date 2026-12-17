@@ -1,6 +1,6 @@
 //
 //  IslandDrop.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The island as a drop target: a drag from another app unfolds it to the shelf, a drop adds
 //  what was dragged, and the island stays open a moment so the new tile is seen. Only with the

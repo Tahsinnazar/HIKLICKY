@@ -2,13 +2,13 @@
 // assignment (by Windows process name), and the JSON files (the Mac's shape).
 
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Dictation;
+using HiKlickey.Core.Dictation;
 
-namespace OpenClicky.Core.Tests.Dictation;
+namespace HiKlickey.Core.Tests.Dictation;
 
 public sealed class DictationSpaceTests : IDisposable
 {
-    private readonly string directory = Path.Combine(Path.GetTempPath(), $"openclicky-space-{Guid.NewGuid()}");
+    private readonly string directory = Path.Combine(Path.GetTempPath(), $"HiKlickey-space-{Guid.NewGuid()}");
 
     public void Dispose()
     {

@@ -1,6 +1,6 @@
 //
 //  WindowSwitcherModel.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The handheld's window switcher, as plain data: which windows it lists, which one is in front
 //  of the stack, and where each card sits around it. Press the wheel's button and the open
@@ -45,7 +45,7 @@ enum SwitcherWindowList {
         }
     }
 
-    /// The windows on screen now, front to back. Titles need Screen Recording, which OpenClicky
+    /// The windows on screen now, front to back. Titles need Screen Recording, which HiKlickey
     /// has for its questions; without it every window goes by its app's name.
     static func current() -> [SwitcherWindow] {
         let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]

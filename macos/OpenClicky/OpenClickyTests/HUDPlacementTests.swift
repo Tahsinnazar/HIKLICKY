@@ -1,6 +1,6 @@
 //
 //  HUDPlacementTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  Where the island sits for each placement, and the goodbye lines.
 //
@@ -8,7 +8,7 @@
 import Testing
 import Foundation
 import CoreGraphics
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 struct HUDPlacementTests {
@@ -136,7 +136,7 @@ struct HUDPlacementTests {
 
     @Test func everyGoodbyeSaysHowToComeBackOrIsShort() {
         for farewell in Farewell.all {
-            #expect(farewell.text.contains("openclicky") || farewell.text.contains("⌘ space"))
+            #expect(farewell.text.contains("HiKlickey") || farewell.text.contains("⌘ space"))
             #expect(farewell.text.count <= 90)
         }
     }

@@ -1,6 +1,6 @@
 //
 //  SystemPromptGuard.cs
-//  OpenClicky (Windows port of SystemPromptGuard.swift)
+//  HiKlickey (Windows port of SystemPromptGuard.swift)
 //
 //  Keeps the pointer off Windows's own permission and password prompts. Asked how to save a file
 //  while a macOS "would like to access files in your Documents folder" prompt was on screen, the
@@ -14,7 +14,7 @@
 //  from EnumWindows + DWM bounds on the OS side.
 //
 
-namespace OpenClicky.Core.Pointing;
+namespace HiKlickey.Core.Pointing;
 
 /// <summary>One on-screen window: its owner's process image name ("consent.exe"), bounds (global coordinates, y down,
 /// the same space as the point being checked) and, when known, its window class.</summary>

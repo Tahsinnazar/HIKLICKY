@@ -1,6 +1,6 @@
 //
 //  NotchHUDPanels.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The open island, one short panel (the pointer, the shortcuts, Settings and quit; no tabs), and
 //  the floating result card (top-right) with "Follow up with agent". Drawn with the refinement
@@ -104,8 +104,8 @@ struct NotchBandRow: View {
                     .accessibilityLabel("settings")
                 Button(action: { companionManager.quitWithFarewell() }) { Image(systemName: "power") }
                     .buttonStyle(IslandIconButtonStyle(size: 11, frameScale: 2))
-                    .help("quit openclicky")
-                    .accessibilityLabel("quit openclicky")
+                    .help("quit HiKlickey")
+                    .accessibilityLabel("quit HiKlickey")
             }
             .frame(maxWidth: sideWidth, alignment: .trailing)
         }
@@ -258,7 +258,7 @@ enum NotchVoiceDestination {
         case .parakeet:
             // Downloaded but pinned to a language it doesn't hear: downloading again would not help.
             return reason == DictationEngineResolver.parakeetLanguageNotHeardReason ? "pick a language parakeet hears ›" : "download parakeet ›"
-        case .offline, .openclicky, .assemblyai:
+        case .offline, .HiKlickey, .assemblyai:
             return "set up backend ›"
         }
     }
@@ -335,12 +335,12 @@ struct NotchPanelBody: View {
         }
     }
 
-    /// (i): the buddy types out what OpenClicky does, next to itself. The panel closes so the
+    /// (i): the buddy types out what HiKlickey does, next to itself. The panel closes so the
     /// buddy is in view.
     private var infoButton: some View {
         Button(action: {
             model.close()
-            companionManager.explainWhatOpenClickyDoes()
+            companionManager.explainWhatHiKlickeyDoes()
         }) {
             Text("i")
                 .font(.system(size: 17, design: .serif).italic())
@@ -564,7 +564,7 @@ final class AgentResultPanelManager {
     private var panel: AgentResultPanel?
     /// The card's content, and whether it is up (the island's agent component reads both).
     let state = AgentResultPanelState()
-    private let agentClient = OpenClickyAgentClient()
+    private let agentClient = HiKlickeyAgentClient()
 
     func show(threadId: String, companionManager: CompanionManager) {
         state.threadId = threadId

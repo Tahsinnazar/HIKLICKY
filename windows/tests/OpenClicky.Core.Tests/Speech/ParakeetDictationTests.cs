@@ -4,9 +4,9 @@
 // belongs to the dictation port and is tested there.
 
 using System.Buffers.Binary;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Tests.Speech;
+namespace HiKlickey.Core.Tests.Speech;
 
 public class ParakeetDictationTests
 {
@@ -26,7 +26,7 @@ public class ParakeetDictationTests
         Assert.Equal("parakeet", ParakeetDictation.EngineAfterAutomaticDownload("offline"));
         Assert.Equal("parakeet", ParakeetDictation.EngineAfterAutomaticDownload("moonshine"));
         Assert.Equal("sarvam", ParakeetDictation.EngineAfterAutomaticDownload("sarvam"));
-        Assert.Equal("openclicky", ParakeetDictation.EngineAfterAutomaticDownload("openclicky"));
+        Assert.Equal("HiKlickey", ParakeetDictation.EngineAfterAutomaticDownload("HiKlickey"));
     }
 
     [Fact]

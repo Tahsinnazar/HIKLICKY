@@ -1,9 +1,9 @@
 // The companion's OrbModel (what the orb window draws) as the take controller's IDictationOrb: the
 // controller's DictationOrbPhase records map onto OrbPhase, everything else is the same property.
 
-using OpenClicky.Core.Dictation;
+using HiKlickey.Core.Dictation;
 
-namespace OpenClicky.Core.Companion;
+namespace HiKlickey.Core.Companion;
 
 public sealed class OrbModelDictationAdapter(OrbModel orb) : IDictationOrb
 {

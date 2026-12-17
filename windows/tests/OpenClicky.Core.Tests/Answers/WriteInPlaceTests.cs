@@ -1,11 +1,11 @@
-// Port of macos/OpenClicky/OpenClickyTests/WriteInPlaceTests.swift (+ the Farewell test from
+// Port of macos/HiKlickey/HiKlickeyTests/WriteInPlaceTests.swift (+ the Farewell test from
 // HUDPlacementTests and a test of the ported replace flow over a fake host).
 // theQuestionCarriesTheExactWords (CompanionManager.askUserPrompt) is in AskLaneTests.cs (AskLanePrompts.AskUserPrompt).
 
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Tests.Answers;
+namespace HiKlickey.Core.Tests.Answers;
 
 public class WriteInPlaceTests
 {
@@ -16,7 +16,7 @@ public class WriteInPlaceTests
     [Fact]
     public void AHighlightIsTheTarget()
     {
-        var target = WritingTarget.Target(Field(value: "Hi Ravi, see you at 5. Amma", selected: "see you at 5."), ownProcessName: "OpenClicky.exe");
+        var target = WritingTarget.Target(Field(value: "Hi Ravi, see you at 5. Amma", selected: "see you at 5."), ownProcessName: "HiKlickey.exe");
         Assert.Equal(WritingScope.Selection, target?.Scope);
         Assert.Equal("see you at 5.", target?.Text);
     }
@@ -24,7 +24,7 @@ public class WriteInPlaceTests
     [Fact]
     public void WithoutAHighlightTheWholeBoxIsTheTarget()
     {
-        var target = WritingTarget.Target(Field(value: "Hi Ravi,\nsee you at 5.\nAmma"), ownProcessName: "OpenClicky.exe");
+        var target = WritingTarget.Target(Field(value: "Hi Ravi,\nsee you at 5.\nAmma"), ownProcessName: "HiKlickey.exe");
         Assert.Equal(WritingScope.WholeField, target?.Scope);
         Assert.Equal("Hi Ravi,\nsee you at 5.\nAmma", target?.Text);
     }
@@ -35,8 +35,8 @@ public class WriteInPlaceTests
         Assert.Null(WritingTarget.Target(Field(value: "   "), ownProcessName: "x"));
         Assert.Null(WritingTarget.Target(Field(value: "secret", secure: true), ownProcessName: "x"));
         Assert.Null(WritingTarget.Target(Field(value: "a page", editable: false), ownProcessName: "x"));
-        Assert.Null(WritingTarget.Target(Field(value: "my own window", app: "OpenClicky.exe"), ownProcessName: "OpenClicky.exe"));
-        Assert.Null(WritingTarget.Target(Field(value: "my own window", app: "openclicky"), ownProcessName: "OpenClicky.exe"));
+        Assert.Null(WritingTarget.Target(Field(value: "my own window", app: "HiKlickey.exe"), ownProcessName: "HiKlickey.exe"));
+        Assert.Null(WritingTarget.Target(Field(value: "my own window", app: "HiKlickey"), ownProcessName: "HiKlickey.exe"));
         Assert.Null(WritingTarget.Target(Field(value: new string('a', WritingTarget.MaximumCharacters + 1)), ownProcessName: "x"));
     }
 
@@ -115,7 +115,7 @@ public class WriteInPlaceTests
     [Fact]
     public void ACopiedHighlightIsTheTargetWhenUiAutomationReadsNothing()
     {
-        var target = WritingTarget.Target(NothingReadable(), copiedSelection: "see you at 5.", ownProcessName: "OpenClicky.exe");
+        var target = WritingTarget.Target(NothingReadable(), copiedSelection: "see you at 5.", ownProcessName: "HiKlickey.exe");
         Assert.Equal(WritingScope.Selection, target?.Scope);
         Assert.Equal(WritingSource.Clipboard, target?.Source);
         Assert.Equal("see you at 5.", target?.Text);
@@ -135,7 +135,7 @@ public class WriteInPlaceTests
     {
         Assert.Null(WritingTarget.Target(Field(value: "a page", editable: false), copiedSelection: "a page", ownProcessName: "x"));
         Assert.Null(WritingTarget.Target(Field(value: "secret", secure: true), copiedSelection: "secret", ownProcessName: "x"));
-        Assert.Null(WritingTarget.Target(NothingReadable("OpenClicky.exe"), copiedSelection: "mine", ownProcessName: "OpenClicky.exe"));
+        Assert.Null(WritingTarget.Target(NothingReadable("HiKlickey.exe"), copiedSelection: "mine", ownProcessName: "HiKlickey.exe"));
         Assert.Null(WritingTarget.Target(NothingReadable(), copiedSelection: " \n", ownProcessName: "x"));
         Assert.Null(WritingTarget.Target(NothingReadable(), copiedSelection: null, ownProcessName: "x"));
         Assert.Null(WritingTarget.Target(NothingReadable(), copiedSelection: new string('a', WritingTarget.MaximumCharacters + 1), ownProcessName: "x"));
@@ -218,7 +218,7 @@ public class WriteInPlaceTests
     {
         foreach (var body in new[] { UnreadableBody(), UnreadableBody(value: null), UnreadableBody(role: "Group"), UnreadableBody(value: "\r") })
         {
-            var target = WritingTarget.Target(body, copiedSelection: null, ownProcessName: "OpenClicky.exe");
+            var target = WritingTarget.Target(body, copiedSelection: null, ownProcessName: "HiKlickey.exe");
             Assert.Equal(WritingSource.ScreenOnly, target?.Source);
             Assert.Equal(WritingScope.WholeField, target?.Scope);
             Assert.Equal("OUTLOOK.EXE", target?.AppProcessName);
@@ -232,9 +232,9 @@ public class WriteInPlaceTests
         Assert.Equal(WritingSource.Clipboard, WritingTarget.Target(UnreadableBody(), copiedSelection: "tmrw", ownProcessName: "x")?.Source);
         // An empty plain text box is empty, not unreadable.
         Assert.Null(WritingTarget.Target(UnreadableBody(role: "Edit"), copiedSelection: null, ownProcessName: "x"));
-        // A page that is not editable, OpenClicky's own window, or a terminal is no target.
+        // A page that is not editable, HiKlickey's own window, or a terminal is no target.
         Assert.Null(WritingTarget.Target(UnreadableBody(editable: false), copiedSelection: null, ownProcessName: "x"));
-        Assert.Null(WritingTarget.Target(UnreadableBody(app: "OpenClicky.exe"), copiedSelection: null, ownProcessName: "OpenClicky.exe"));
+        Assert.Null(WritingTarget.Target(UnreadableBody(app: "HiKlickey.exe"), copiedSelection: null, ownProcessName: "HiKlickey.exe"));
         Assert.Null(WritingTarget.Target(UnreadableBody(app: "WindowsTerminal.exe"), copiedSelection: null, ownProcessName: "x"));
         // A box with text UI Automation reads is that text, not the screen's.
         Assert.Equal(WritingSource.Accessibility, WritingTarget.Target(UnreadableBody(value: "Hi Ravi"), copiedSelection: null, ownProcessName: "x")?.Source);
@@ -289,7 +289,7 @@ public class WriteInPlaceTests
     {
         foreach (var farewell in Farewell.All)
         {
-            Assert.True(farewell.Text.Contains("openclicky") || farewell.Text.Contains("windows key"), farewell.Text);
+            Assert.True(farewell.Text.Contains("HiKlickey") || farewell.Text.Contains("windows key"), farewell.Text);
             Assert.True(farewell.Text.Length <= 90, farewell.Text);
         }
         Assert.Contains(Farewell.Random(), Farewell.All);

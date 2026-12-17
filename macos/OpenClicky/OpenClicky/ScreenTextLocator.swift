@@ -1,6 +1,6 @@
 //
 //  ScreenTextLocator.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  `point_at` snapping. The Realtime model's pixel coordinates are consistently 30–100 px off (its
 //  vision grounding is coarse), so the buddy would land next to the element instead of on it. The

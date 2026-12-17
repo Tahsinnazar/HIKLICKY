@@ -1,6 +1,6 @@
 //
 //  TeacherListening.cs
-//  OpenClicky (Windows port of Plugins/Teacher/TeacherListening.swift)
+//  HiKlickey (Windows port of Plugins/Teacher/TeacherListening.swift)
 //
 //  Whether the person can hear Clicky right now. In a loud room with the volume at 31 %, a
 //  student typed "please solve this equation on the screen" and the whole answer went to a voice
@@ -10,9 +10,9 @@
 //  (ITeacherBoardSurface.CurrentOutput, the default output device's endpoint volume).
 //
 
-using OpenClicky.Core.Pointing;
+using HiKlickey.Core.Pointing;
 
-namespace OpenClicky.Core.Plugins.Teacher;
+namespace HiKlickey.Core.Plugins.Teacher;
 
 public static class TeacherListening
 {

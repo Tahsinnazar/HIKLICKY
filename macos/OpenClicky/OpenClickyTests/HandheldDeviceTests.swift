@@ -1,6 +1,6 @@
 //
 //  HandheldDeviceTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The WhisPrompt handheld's key events, decoded from reports recorded off the device
 //  (2026-11-27, with its maker's app quit).
@@ -8,7 +8,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct HandheldDeviceTests {
     private let whisprompt = HandheldDeviceCatalog.device(vendorID: 0x303a, productID: 0x8001)!

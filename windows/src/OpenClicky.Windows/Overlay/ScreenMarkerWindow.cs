@@ -1,6 +1,6 @@
 //
 //  ScreenMarkerWindow.cs
-//  OpenClicky (Windows)
+//  HiKlickey (Windows)
 //
 //  Core's ScreenMarker draws with this: a window over the monitor under the pointer, dimmed a
 //  little while the person draws a loop with a yellow marker round what they want to ask about
@@ -8,11 +8,11 @@
 //  goes and the window lets every click through, until the question about it has been answered.
 //  Its shortcut (Ctrl+Alt+M unless Settings pick another) starts a mark from anywhere, like the
 //  island's marker button; it is held only while drawn answers are on. The window is left out
-//  of screenshots like OpenClicky's other windows, so the model sees the screen and a close-up of
+//  of screenshots like HiKlickey's other windows, so the model sees the screen and a close-up of
 //  the marked part, never the marker over it.
 //
 
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Localization;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -20,11 +20,11 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Shapes;
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Windows.Overlay;
+namespace HiKlickey.Windows.Overlay;
 
 public sealed class ScreenMarkerWindow : IScreenMarkerSurface, IDisposable
 {
@@ -84,7 +84,7 @@ public sealed class ScreenMarkerWindow : IScreenMarkerSurface, IDisposable
             },
         };
         canvas.Children.Add(hint);
-        window = new Window { Content = canvas, Title = $"{OpenClicky.Core.Configuration.ProductIdentity.Name} marker" };
+        window = new Window { Content = canvas, Title = $"{HiKlickey.Core.Configuration.ProductIdentity.Name} marker" };
         FloatingWindowSupport.Configure(window, clickThrough: false, noActivate: false);
         window.Left = screen.BoundsInDips.X;
         window.Top = screen.BoundsInDips.Y;
@@ -209,7 +209,7 @@ public sealed class ScreenMarkerWindow : IScreenMarkerSurface, IDisposable
         if (hotkeyWindow is null)
         {
             // A message-only window to receive WM_HOTKEY on the UI thread.
-            hotkeyWindow = new HwndSource(new HwndSourceParameters("OpenClicky marker hotkey") { ParentWindow = new nint(-3), WindowStyle = 0 });
+            hotkeyWindow = new HwndSource(new HwndSourceParameters("HiKlickey marker hotkey") { ParentWindow = new nint(-3), WindowStyle = 0 });
             hotkeyWindow.AddHook((nint hwnd, int message, nint wParam, nint lParam, ref bool handled) =>
             {
                 if (message == WM_HOTKEY && wParam == HotkeyId)

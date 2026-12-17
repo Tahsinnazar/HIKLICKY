@@ -1,6 +1,6 @@
 //
 //  BackendProxyURLFallbackTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  ClaudeAPI and AnswerVoicePlayer build their backend URL from the user-configurable backend
 //  base URL (shell.json or an environment override), not a compile-time literal. A malformed value
@@ -9,7 +9,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct BackendProxyURLFallbackTests {
     @Test func claudeAPIUsesTheProxyURLWhenItParses() {
@@ -22,7 +22,7 @@ struct BackendProxyURLFallbackTests {
         // version, which is what makes it a good stand-in for "the configured backend URL is
         // malformed" in this test.
         let url = ClaudeAPI.resolvedAPIURL(fromProxyURL: "")
-        #expect(url.absoluteString == "\(OpenClickyConfiguration.hostedBackendURL)/chat")
+        #expect(url.absoluteString == "\(HiKlickeyConfiguration.hostedBackendURL)/chat")
     }
 
     @Test func elevenLabsUsesTheProxyURLWhenItParses() {
@@ -32,7 +32,7 @@ struct BackendProxyURLFallbackTests {
 
     @Test func elevenLabsFallsBackToTheHostedBackendWhenTheProxyURLDoesNotParse() {
         let url = AnswerVoicePlayer.resolvedProxyURL(fromProxyURL: "")
-        #expect(url.absoluteString == "\(OpenClickyConfiguration.hostedBackendURL)/tts")
+        #expect(url.absoluteString == "\(HiKlickeyConfiguration.hostedBackendURL)/tts")
     }
 
     // F-31: the backend URL is read per request, so an edit to shell.json reaches the next question.

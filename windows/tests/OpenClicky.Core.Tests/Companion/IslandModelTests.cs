@@ -1,8 +1,8 @@
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Core.Shortcuts;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Core.Shortcuts;
 
-namespace OpenClicky.Core.Tests.Companion;
+namespace HiKlickey.Core.Tests.Companion;
 
 public class IslandModelTests
 {
@@ -82,7 +82,7 @@ public class IslandModelTests
         Assert.Equal(IslandExpansion.Compact, model.Expansion);
         clock.Advance(0.5);
         Assert.Equal(IslandExpansion.Compact, model.Expansion);
-        model.SetCaption("hi, i'm openclicky");
+        model.SetCaption("hi, i'm HiKlickey");
         Assert.False(model.IsShowingCaption);
         model.SetBusy(false);
         Assert.True(model.IsShowingCaption);

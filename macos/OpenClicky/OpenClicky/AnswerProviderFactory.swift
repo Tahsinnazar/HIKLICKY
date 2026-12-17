@@ -1,6 +1,6 @@
 //
 //  AnswerProviderFactory.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The provider for a source ProviderRouter picked: the key it needs from the credentials, the
 //  model (shell.json `answerModels`, else the source's default), and for the two plans the CLI's
@@ -30,9 +30,9 @@ nonisolated enum AnswerProviderFactory {
                 throw missing(source, "codex isn't installed on this mac.")
             }
             return CodexAnswerProvider(executablePath: path, model: model)
-        case .anthropic, .openClickyAccount:
+        case .anthropic, .HiKlickeyAccount:
             // ClaudeAPI answers these itself; the router never hands them over.
-            throw missing(source, "answers through openclicky's own path.")
+            throw missing(source, "answers through HiKlickey's own path.")
         }
     }
 

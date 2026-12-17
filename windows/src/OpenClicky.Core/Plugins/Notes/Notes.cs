@@ -1,17 +1,17 @@
 //
 //  Notes.cs
-//  OpenClicky (Windows port of Plugins/Notes/NotesStore.swift and NotesIslandView.swift's component)
+//  HiKlickey (Windows port of Plugins/Notes/NotesStore.swift and NotesIslandView.swift's component)
 //
 //  The Notes plugin's text: one plain-text file on this PC, read once and written a moment after
 //  typing pauses, so a keystroke never waits on the disk. The editor is
-//  OpenClicky.Windows/Plugins/Notes.
+//  HiKlickey.Windows/Plugins/Notes.
 //
 
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Core.Plugins.Notes;
+namespace HiKlickey.Core.Plugins.Notes;
 
 /// <summary>The plugin's component: a scratch pad that is always one hover away.</summary>
 public static class NotesPlugin
@@ -27,8 +27,8 @@ public static class NotesPlugin
 /// </summary>
 public sealed class NotesStore
 {
-    /// <summary>%LOCALAPPDATA%\OpenClicky\Notes\notes.txt</summary>
-    public static string DefaultFilePath => Path.Combine(OpenClickyPaths.AppDataDirectory, "Notes", "notes.txt");
+    /// <summary>%LOCALAPPDATA%\HiKlickey\Notes\notes.txt</summary>
+    public static string DefaultFilePath => Path.Combine(HiKlickeyPaths.AppDataDirectory, "Notes", "notes.txt");
 
     public static readonly TimeSpan DefaultSaveDelay = TimeSpan.FromMilliseconds(600);
 

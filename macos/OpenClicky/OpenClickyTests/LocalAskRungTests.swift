@@ -1,6 +1,6 @@
 //
 //  LocalAskRungTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The rung's decisions with a fake model: a mapped quick action, a decline, a slow model that
 //  loses to the budget, a failing model, rewrites that pass or fail the check, and a cancelled
@@ -9,7 +9,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 private struct FakeModel: LocalAskModel {
     var displayName: String { "fake" }
@@ -153,7 +153,7 @@ struct LocalAskRungTests {
         let defaults = UserDefaults(suiteName: "local-ask-\(UUID().uuidString)")!
         #expect(DictationSettings(defaults: defaults).answerSimpleRequestsOnThisMac)
         DictationSettings(defaults: defaults).answerSimpleRequestsOnThisMac = false
-        #expect(defaults.bool(forKey: "openclicky.ask.onThisMac") == false)
+        #expect(defaults.bool(forKey: "HiKlickey.ask.onThisMac") == false)
         #expect(DictationSettings(defaults: defaults).answerSimpleRequestsOnThisMac == false)
     }
 }

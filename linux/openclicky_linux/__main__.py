@@ -1,4 +1,4 @@
-"""`python -m openclicky_linux`: dictation, the pointer and asking by text, on X11 and Wayland.
+"""`python -m HiKlickey_linux`: dictation, the pointer and asking by text, on X11 and Wayland.
 
 - hold left ctrl, speak, let go: the words are typed where your cursor is
 - tap left ctrl twice: ask about your screen; the pointer answers and points
@@ -46,9 +46,9 @@ def _describe_setup(dictation_key: str) -> int:
     if is_wayland_session():
         from . import inputaccess
 
-        print(f"session: wayland{'' if has_xwayland() else ' without xwayland (openclicky needs it for its windows)'}")
+        print(f"session: wayland{'' if has_xwayland() else ' without xwayland (HiKlickey needs it for its windows)'}")
         print("keyboard and typing: " + ("allowed" if inputaccess.is_granted()
-                                         else "not allowed yet: run `openclicky-linux setup` once (it asks for your password)"))
+                                         else "not allowed yet: run `HiKlickey-linux setup` once (it asks for your password)"))
         problems += 0 if inputaccess.is_granted() and has_xwayland() else 1
     else:
         print("session: x11")
@@ -63,13 +63,13 @@ def _describe_setup(dictation_key: str) -> int:
     try:
         route = route_for(b"", settings, offline_installed=offline.is_ready())
         print("transcription: " + {"offline": "offline, on this computer", "openai": "your openai key",
-                                   "backend": "openclicky account at " + settings.backend_url}[route.kind])
+                                   "backend": "HiKlickey account at " + settings.backend_url}[route.kind])
     except TranscriptionError as missing:
         print(f"transcription: missing ({missing})")
         problems += 1
     try:
         asking = request_for("", Screenshot(b"", 0, 0, 1.0), Conversation(), settings)
-        print(f"answers: {'openclicky account at ' + settings.backend_url if asking.kind == 'backend' else 'your ' + asking.kind + ' key'}")
+        print(f"answers: {'HiKlickey account at ' + settings.backend_url if asking.kind == 'backend' else 'your ' + asking.kind + ' key'}")
     except AskError as missing:
         print(f"answers: missing ({missing})")
         problems += 1
@@ -85,7 +85,7 @@ def _describe_setup(dictation_key: str) -> int:
 
 
 @dataclass
-class OpenClickyApp:
+class HiKlickeyApp:
     dictation: Any  # DictationTakeController
     asking: Any  # AskController
     listener: Any  # DictationKeyListener
@@ -146,7 +146,7 @@ def wire_up(dictation_key: str, start_recording: Callable[[], Any], transcribe: 
             display_name: str | None = None, with_tray: bool = False,
             on_quit: Callable[[], None] = lambda: None,
             wayland: bool = False, virtual_keyboard: Any = None,
-            input_device_paths: Callable[[], list[str]] | None = None) -> OpenClickyApp:
+            input_device_paths: Callable[[], list[str]] | None = None) -> HiKlickeyApp:
     """The app's parts joined together on the GTK main loop (the key listener is not started yet).
     The X11 tests run exactly this, with a stand-in microphone, engine and model. `wayland` swaps in
     the input devices, the virtual keyboard (`virtual_keyboard`), the desktop's screenshot and the
@@ -279,7 +279,7 @@ def wire_up(dictation_key: str, start_recording: Callable[[], Any], transcribe: 
 
     def live_typing_wanted(window):
         """The take's style and dictionary when it may type as it is spoken: no model will clean it
-        up (the clean-up rewrites the whole take), and not a terminal or OpenClicky's own window."""
+        up (the clean-up rewrites the whole take), and not a terminal or HiKlickey's own window."""
         if window is UNTOLD_WINDOW:
             # Wayland names no window; XWayland names an X11 app in front. Typed into a terminal a
             # word can be a command (less quits on "q"), so a window that cannot be told is never typed into.
@@ -341,7 +341,7 @@ def wire_up(dictation_key: str, start_recording: Callable[[], Any], transcribe: 
         play_earcon=lambda name: earcons.play(name) if load_settings().sounds else None,
         quiet_minutes=lambda: load_settings().quiet_minutes,
         live_typing_wanted=live_typing_wanted,
-        # On Wayland only OpenClicky's own keys are known (the person's ctrl or alt elsewhere is not).
+        # On Wayland only HiKlickey's own keys are known (the person's ctrl or alt elsewhere is not).
         can_type_now=(lambda: not recognizer.any_modifier_down) if wayland
         else (lambda: not recognizer.any_modifier_down and not x_modifiers_held(xlib_display)),
         type_text=type_live,
@@ -374,7 +374,7 @@ def wire_up(dictation_key: str, start_recording: Callable[[], Any], transcribe: 
         voice.begin(current.language_code, current.kokoro_speaker, choice=choice, settings=current)
 
     def say_notice(caption: str) -> None:
-        """A failure the Mac says in its recorded voice ("i couldn't reach openclicky…") is said here too."""
+        """A failure the Mac says in its recorded voice ("i couldn't reach HiKlickey…") is said here too."""
         name = speech_voices.notice_for(caption)
         if voice is None or name is None or not load_settings().speak_answers:
             return
@@ -501,7 +501,7 @@ def wire_up(dictation_key: str, start_recording: Callable[[], Any], transcribe: 
 
         def agent_task(task: str) -> str:
             if not lanes.agent_lane_runs(load_settings()):
-                return "The agent lane is not available: it needs the openclicky command-line tool and agent mode on."
+                return "The agent lane is not available: it needs the HiKlickey command-line tool and agent mode on."
             return lanes._run_agent(task, [], lambda text: GLib.idle_add(lambda: (pointer.show_caption(text[:120], None), False)[1]))
 
         def heard(role: str, words: str) -> None:
@@ -570,7 +570,7 @@ def wire_up(dictation_key: str, start_recording: Callable[[], Any], transcribe: 
             island_holder["island"].set_placement(new_settings.island_placement)
         start_reading_text_boxes()
 
-    # Every OpenClicky window (Settings, the ask box) carries the pointer as its icon.
+    # Every HiKlickey window (Settings, the ask box) carries the pointer as its icon.
     Gtk.Window.set_default_icon(pointer_icon(64))
     settings_window = SettingsWindow(on_saved=settings_saved, on_paste_last=dictation.paste_last_take)
     words_holder: dict = {}
@@ -700,7 +700,7 @@ def wire_up(dictation_key: str, start_recording: Callable[[], Any], transcribe: 
         key_name=lambda: KEY_NAMES.get(dictation_key, dictation_key),
         can_ask=lambda: answers_module.answering_source(load_settings()) is not None,
         on_free_account=lambda: answers_module.answering_source(load_settings()) is not None
-        and answers_module.answering_source(load_settings()).id == "openClickyAccount",
+        and answers_module.answering_source(load_settings()).id == "HiKlickeyAccount",
         say=say_line, stop_saying=lambda: voice.stop() if voice is not None else None,
         takes=lambda: [text for text, message in dictation.finished_takes if text and message != "asked the pointer"],
         answers_given=lambda: len(asking.conversation.exchanges) + fast_answers[0],
@@ -793,13 +793,13 @@ def wire_up(dictation_key: str, start_recording: Callable[[], Any], transcribe: 
         **listener_options,
     )
     listener_holder["listener"] = listener
-    return OpenClickyApp(dictation=dictation, asking=asking, listener=listener, pointer=pointer,
+    return HiKlickeyApp(dictation=dictation, asking=asking, listener=listener, pointer=pointer,
                          composer=composer, settings_window=settings_window, tray=tray, take_store=take_store, island=island_view,
                          welcome_tour=welcome_tour)
 
 
 def on_the_account(work: Callable[[], Any]) -> Any:
-    """A request that may go to the OpenClicky account: the session renewed first if it is about to
+    """A request that may go to the HiKlickey account: the session renewed first if it is about to
     expire, and once more if the backend still refuses it (the Mac's `BackendSignIn`)."""
     from . import accounts
 
@@ -846,7 +846,7 @@ def _open_settings_only() -> int:
 
 
 def _setup(remove: bool) -> int:
-    """`openclicky-linux setup`: the first-run setup window (on Wayland, the permission first);
+    """`HiKlickey-linux setup`: the first-run setup window (on Wayland, the permission first);
     `--remove`: take Wayland's keyboard permission away again."""
     from . import inputaccess
 
@@ -854,9 +854,9 @@ def _setup(remove: bool) -> int:
         try:
             inputaccess.revoke()
         except inputaccess.SetupFailed as failure:
-            print(f"openclicky: {failure}", file=sys.stderr)
+            print(f"HiKlickey: {failure}", file=sys.stderr)
             return 1
-        print("openclicky: the keyboard permission is removed.")
+        print("HiKlickey: the keyboard permission is removed.")
         return 0
     from .onboarding import run_setup_window
 
@@ -871,25 +871,25 @@ def _start_desktop_session() -> tuple[bool, Any] | None:
     if not wayland:
         return False, None
     if not has_xwayland():
-        print("openclicky needs xwayland on wayland (its pointer and orb are x11 windows, the only kind that may place "
+        print("HiKlickey needs xwayland on wayland (its pointer and orb are x11 windows, the only kind that may place "
               "itself). it is on by default in gnome, kde and sway; check that DISPLAY is set.", file=sys.stderr)
         return None
     from . import inputaccess
     from .uinput import VirtualKeyboard
 
     if not inputaccess.is_granted():
-        print("openclicky: without the keyboard permission it cannot hear the shortcuts on wayland. "
-              "run `openclicky-linux setup` when you are ready.", file=sys.stderr)
+        print("HiKlickey: without the keyboard permission it cannot hear the shortcuts on wayland. "
+              "run `HiKlickey-linux setup` when you are ready.", file=sys.stderr)
         return None
     try:
         return True, VirtualKeyboard()
     except OSError as problem:
-        print(f"openclicky could not make its virtual keyboard: {problem}. run `openclicky-linux setup` again.", file=sys.stderr)
+        print(f"HiKlickey could not make its virtual keyboard: {problem}. run `HiKlickey-linux setup` again.", file=sys.stderr)
         return None
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="openclicky-linux", description="Dictation, the pointer and asking about your screen, for Linux (X11 and Wayland).")
+    parser = argparse.ArgumentParser(prog="HiKlickey-linux", description="Dictation, the pointer and asking about your screen, for Linux (X11 and Wayland).")
     parser.add_argument("command", nargs="?", choices=["settings", "setup"],
                         help="settings: open only the Settings window; setup: the first-run setup (and Wayland's permission)")
     parser.add_argument("--key", help="X keysym of the dictation key (default: linuxDictationKey in shell.json, else Control_L)")
@@ -913,9 +913,9 @@ def main(argv: list[str] | None = None) -> int:
 
     from . import instance
 
-    # Another OpenClicky already runs: it opens its Settings, and this one ends (two would paste twice).
+    # Another HiKlickey already runs: it opens its Settings, and this one ends (two would paste twice).
     if instance.forward_to_running("settings"):
-        print("openclicky is already running: its settings are open.")
+        print("HiKlickey is already running: its settings are open.")
         return 0
     # Claimed now, before the setup window, so a second start meanwhile is forwarded too.
     later_starts: dict[str, Callable[[str], None]] = {"handle": lambda _request: None}
@@ -983,7 +983,7 @@ def main(argv: list[str] | None = None) -> int:
         # A dictation key this keyboard does not have, an X server without RECORD, or input devices
         # that cannot be read: one sentence, not a traceback.
         applog.append(f"could not start: {problem}")
-        print(f"openclicky could not start: {problem}", file=sys.stderr)
+        print(f"HiKlickey could not start: {problem}", file=sys.stderr)
         return 1
     later_starts["handle"] = lambda request: GLib.idle_add(lambda: (app.settings_window.show(), False)[1])
     from .tour import DONE_KEY, tour_is_done
@@ -1016,7 +1016,7 @@ def main(argv: list[str] | None = None) -> int:
                 return
             if found is not None:
                 GLib.idle_add(lambda: (app.settings_window.show_update(found),
-                                       app.dictation.show_notice(f"openclicky {found.version} is ready: settings, general"), False)[-1])
+                                       app.dictation.show_notice(f"HiKlickey {found.version} is ready: settings, general"), False)[-1])
         threading.Thread(target=run, daemon=True).start()
         return True
 
@@ -1033,7 +1033,7 @@ def main(argv: list[str] | None = None) -> int:
     GLib.timeout_add_seconds(accounts.REFRESH_CHECK_SECONDS, keep_signed_in)
     GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGINT, lambda: (Gtk.main_quit(), False)[1])
     GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGTERM, lambda: (Gtk.main_quit(), False)[1])
-    print(f"openclicky: hold {dictation_key} and speak, let go to type it (esc cancels). hold it with left alt to ask "
+    print(f"HiKlickey: hold {dictation_key} and speak, let go to type it (esc cancels). hold it with left alt to ask "
           f"the pointer out loud; tap left ctrl twice to ask by typing. settings are in the tray icon. ctrl+c quits. log: {log_file or 'none (its folder could not be written)'}")
     try:
         Gtk.main()

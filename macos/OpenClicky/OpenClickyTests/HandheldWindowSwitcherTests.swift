@@ -1,6 +1,6 @@
 //
 //  HandheldWindowSwitcherTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The handheld's wheel: its button opens a stack of the open windows, the wheel moves through
 //  it, and the button again brings the one in front forward.
@@ -9,7 +9,7 @@
 import CoreGraphics
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 struct HandheldWindowSwitcherTests {
@@ -45,14 +45,14 @@ struct HandheldWindowSwitcherTests {
 
     @Test func onlyOrdinaryWindowsOfOtherAppsAreListedFrontFirst() {
         let listed = SwitcherWindowList.windows(from: [
-            window(1, app: "Safari", title: "OpenClicky"),
+            window(1, app: "Safari", title: "HiKlickey"),
             window(2, app: "Dock", title: "", layer: 20),
-            window(3, app: "OpenClicky", title: "Settings", pid: 7),
+            window(3, app: "HiKlickey", title: "Settings", pid: 7),
             window(4, app: "Terminal", title: "zsh", pid: 200),
             window(5, app: "Safari", title: "", width: 30, height: 30),
         ], ownProcessID: 7)
         #expect(listed.map(\.windowNumber) == [1, 4])
-        #expect(listed.first?.title == "OpenClicky")
+        #expect(listed.first?.title == "HiKlickey")
         #expect(listed.first?.appName == "Safari")
     }
 

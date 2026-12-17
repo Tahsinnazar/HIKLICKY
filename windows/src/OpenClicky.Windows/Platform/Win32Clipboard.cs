@@ -1,9 +1,9 @@
 using System.Runtime.InteropServices;
 using System.Text;
-using OpenClicky.Core.Platform;
-using static OpenClicky.Windows.Platform.NativeMethods;
+using HiKlickey.Core.Platform;
+using static HiKlickey.Windows.Platform.NativeMethods;
 
-namespace OpenClicky.Windows.Platform;
+namespace HiKlickey.Windows.Platform;
 
 /// <summary>
 /// The raw Win32 clipboard (not the OLE one, so it works from any thread, STA or not). Opening it
@@ -243,7 +243,7 @@ public sealed class ClipboardChangeListener : IClipboardChangeListener
     public void Start()
     {
         if (loopThread is not null) return;
-        loopThread = new MessageLoopThread("OpenClicky clipboard listener", HandleMessage);
+        loopThread = new MessageLoopThread("HiKlickey clipboard listener", HandleMessage);
         var windowHandle = loopThread.WindowHandle;
         if (windowHandle == 0 || !loopThread.Invoke(() => AddClipboardFormatListener(windowHandle)))
         {

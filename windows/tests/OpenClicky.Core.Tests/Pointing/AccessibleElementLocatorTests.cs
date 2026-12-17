@@ -1,8 +1,8 @@
 // Port of AccessibleElementLocatorTests.swift, with UI Automation control types for roles.
 
-using OpenClicky.Core.Pointing;
+using HiKlickey.Core.Pointing;
 
-namespace OpenClicky.Core.Tests.Pointing;
+namespace HiKlickey.Core.Tests.Pointing;
 
 public class AccessibleElementLocatorTests
 {
@@ -13,16 +13,16 @@ public class AccessibleElementLocatorTests
     private static AccessibleElementCandidate[] RepositoryRows => new[]
     {
         Candidate("Edit", 900, 300, "Button", "clicky-experiments", "Your repositories"),
-        Candidate("Edit", 900, 420, "Button", "openclicky", "Your repositories"),
+        Candidate("Edit", 900, 420, "Button", "HiKlickey", "Your repositories"),
         Candidate("Edit", 900, 540, "Button", "dotfiles", "Your repositories"),
     };
 
     [Fact]
     public void TheRowNamedInTheRequestWinsOverTheNearerRow()
     {
-        var match = AccessibleElementLocator.BestMatch("Edit", "how do I edit the openclicky repository",
+        var match = AccessibleElementLocator.BestMatch("Edit", "how do I edit the HiKlickey repository",
             new ScreenPoint(880, 320), RepositoryRows, 400, 128);
-        Assert.Equal("openclicky", match?.ContainerTitles[0]);
+        Assert.Equal("HiKlickey", match?.ContainerTitles[0]);
     }
 
     [Fact]

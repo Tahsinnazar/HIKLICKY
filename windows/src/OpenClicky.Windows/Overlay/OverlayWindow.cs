@@ -1,6 +1,6 @@
 //
 //  OverlayWindow.cs
-//  OpenClicky (Windows port of OverlayWindow.swift: OverlayWindow + BlueCursorView)
+//  HiKlickey (Windows port of OverlayWindow.swift: OverlayWindow + BlueCursorView)
 //
 //  A full-screen, transparent, click-through window per monitor hosting the pointer buddy. Each
 //  monitor's overlay checks whether the mouse is on its monitor and only shows the buddy when it
@@ -21,19 +21,19 @@
 //  laid out in full-monitor coordinates and shifted by the viewport's origin, so nothing else changes.
 //
 
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Localization;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Shapes;
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Windows.Theme;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Windows.Theme;
 
-namespace OpenClicky.Windows.Overlay;
+namespace HiKlickey.Windows.Overlay;
 
 /// <summary>The buddy's behavioural mode.</summary>
 internal enum BuddyNavigationMode
@@ -48,7 +48,7 @@ internal enum BuddyNavigationMode
 
 public sealed class OverlayWindow : Window
 {
-    private static string FullWelcomeMessage => L.T("Hi, I'm OpenClicky.");
+    private static string FullWelcomeMessage => L.T("Hi, I'm HiKlickey.");
     private static string[] NavigationPointerPhrases =>
         [L.T("right here!"), L.T("this one!"), L.T("over here!"), L.T("click this!"), L.T("here it is!"), L.T("found it!")];
     private static readonly Random PhraseRandom = new();
@@ -139,7 +139,7 @@ public sealed class OverlayWindow : Window
         screenFrame = screen.FrameInPixels();
         screenWidth = screen.BoundsInDips.Width;
         screenHeight = screen.BoundsInDips.Height;
-        Title = $"{OpenClicky.Core.Configuration.ProductIdentity.Name} pointer";
+        Title = $"{HiKlickey.Core.Configuration.ProductIdentity.Name} pointer";
         FloatingWindowSupport.Configure(this, clickThrough: true);
         viewportWidth = Math.Min(ViewportLeftReach + ViewportRightReach, screenWidth);
         viewportHeight = Math.Min(ViewportTopReach + ViewportBottomReach, screenHeight);

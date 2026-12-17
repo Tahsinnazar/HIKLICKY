@@ -1,6 +1,6 @@
 //
 //  SettingsTour.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  A one-minute tour of Settings: Clicky flies to the key settings in the real window, "clicks"
 //  each page in the sidebar (a ripple, then the page opens), and says what it is for in recorded
@@ -111,7 +111,7 @@ struct SettingsTourStep {
 @MainActor
 final class SettingsTourController: ObservableObject {
     /// Set once the tour has played (or been stopped), so it doesn't start on its own again.
-    nonisolated static let hasPlayedKey = "openclicky.settingsTourPlayed"
+    nonisolated static let hasPlayedKey = "HiKlickey.settingsTourPlayed"
 
     @Published private(set) var isRunning = false
 

@@ -1,33 +1,33 @@
 //
-//  OpenClickyConfiguration.swift
-//  OpenClicky
+//  HiKlickeyConfiguration.swift
+//  HiKlickey
 //
-//  OpenClicky integration: where the backend lives, the user's token, and how to
-//  run the `openclicky` CLI. Read from ~/.openclicky/shell.json (shared with the
-//  minimal OpenClickyShell) with environment overrides. The app never holds
-//  provider keys — only the user's OpenClicky token, which the backend verifies.
+//  HiKlickey integration: where the backend lives, the user's token, and how to
+//  run the `HiKlickey` CLI. Read from ~/.HiKlickey/shell.json (shared with the
+//  minimal HiKlickeyShell) with environment overrides. The app never holds
+//  provider keys — only the user's HiKlickey token, which the backend verifies.
 //
 
 import AppKit
 import Foundation
 
-struct OpenClickyShellSettings: Codable {
-    /// Command used to run the CLI, e.g. ["openclicky"] or ["node", "/path/to/openclicky/agent/dist/cli.js"].
-    var cliCommand: [String] = ["openclicky"]
+struct HiKlickeyShellSettings: Codable {
+    /// Command used to run the CLI, e.g. ["HiKlickey"] or ["node", "/path/to/HiKlickey/agent/dist/cli.js"].
+    var cliCommand: [String] = ["HiKlickey"]
     /// The hosted backend by default (invite accounts and bring-your-own-key both go there); a
     /// self-hosted backend is one line in shell.json (`http://localhost:8787`).
-    var backendUrl: String = OpenClickyConfiguration.hostedBackendURL
+    var backendUrl: String = HiKlickeyConfiguration.hostedBackendURL
     var token: String = ""
     /// Working directory for agent runs (created on demand).
-    var workspace: String = NSString(string: "~/OpenClicky").expandingTildeInPath
+    var workspace: String = NSString(string: "~/HiKlickey").expandingTildeInPath
     var model: String = ""
     var voiceSeconds: Int = 5
-    /// "openai" (via the OpenClicky backend, default), "assemblyai" (needs ASSEMBLYAI_API_KEY on the backend), or "apple".
+    /// "openai" (via the HiKlickey backend, default), "assemblyai" (needs ASSEMBLYAI_API_KEY on the backend), or "apple".
     var transcriptionProvider: String? = nil
-    /// The language OpenClicky speaks and transcribes, as a language code ("en", "hi"). Unset is
+    /// The language HiKlickey speaks and transcribes, as a language code ("en", "hi"). Unset is
     /// English. See ReplyLanguage.swift for why it is one fixed language and not "follow the user".
     var language: String? = nil
-    /// Opt in to launching at login (upstream OpenClicky registered itself unconditionally).
+    /// Opt in to launching at login (upstream HiKlickey registered itself unconditionally).
     var registerAsLoginItem: Bool? = nil
     /// Optional MCP servers for the agent (rendered into the Codex config by the CLI).
     /// Composio: `composioMcpUrl` (https://connect.composio.dev/mcp) plus your `ck_…` key from
@@ -41,13 +41,13 @@ struct OpenClickyShellSettings: Codable {
     /// Directory of app-teaching skills (`app-skills/` in the repo). Defaults to the checkout the CLI runs from.
     var appSkillsPath: String? = nil
     /// Bring your own key: your OpenAI key (and optionally an Anthropic key for the Claude lanes).
-    /// Sent to the backend with every request in `x-openclicky-*` headers; the backend runs the
-    /// request on them instead of its own keys and meters nothing. Leave empty to use OpenClicky's
+    /// Sent to the backend with every request in `x-HiKlickey-*` headers; the backend runs the
+    /// request on them instead of its own keys and meters nothing. Leave empty to use HiKlickey's
     /// keys under your plan.
     var openaiApiKey: String? = nil
     var anthropicApiKey: String? = nil
     /// Your Sarvam key (dashboard.sarvam.ai): Saaras transcribes takes and a Sarvam model polishes
-    /// them, straight from this Mac. Never sent to the OpenClicky backend.
+    /// them, straight from this Mac. Never sent to the HiKlickey backend.
     var sarvamKey: String? = nil
     /// More keys that can answer questions (AnswerProvider.swift), each straight to its vendor:
     /// OpenRouter (one key for Claude, GPT, Gemini, Llama…), Google Gemini, Groq, Mistral, xAI,
@@ -85,7 +85,7 @@ struct OpenClickyShellSettings: Codable {
     /// automatic (Apple Mail when it has accounts here, else Gmail). Settings → Voice.
     var emailApp: String? = nil
     /// Own Spotify app credentials for the "play <song>" lookup, as "clientId:clientSecret";
-    /// without them the OpenClicky backend looks the song up. Settings → Keys & Plans.
+    /// without them the HiKlickey backend looks the song up. Settings → Keys & Plans.
     var spotifyCredentials: String? = nil
     /// The Kokoro speaker picked in Settings (its id in the model); nil → the language's default.
     var kokoroSpeaker: Int? = nil
@@ -95,21 +95,21 @@ struct OpenClickyShellSettings: Codable {
     /// The Mac voice picked in Settings (an AVSpeechSynthesisVoice identifier); nil → the best one
     /// installed for the reply language.
     var macVoiceIdentifier: String? = nil
-    /// Written by sign-in (OpenClickyAuthSession): the refresh token that keeps `token` fresh, when it
+    /// Written by sign-in (HiKlickeyAuthSession): the refresh token that keeps `token` fresh, when it
     /// expires (unix seconds), and whose account it is. Absent when the token was pasted by hand.
     var refreshToken: String? = nil
     var tokenExpiresAt: Double? = nil
     var accountEmail: String? = nil
 }
 
-extension OpenClickyShellSettings {
+extension HiKlickeyShellSettings {
     /// A field missing from the file takes its default: a short, hand-written shell.json is a
     /// normal file (the synthesised decoder refused one without every field, and the app then
     /// started from the defaults). A field of the wrong type still fails, so a mistake is reported
     /// instead of being quietly replaced.
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        let defaults = OpenClickyShellSettings()
+        let defaults = HiKlickeyShellSettings()
         cliCommand = try container.decodeIfPresent([String].self, forKey: .cliCommand) ?? defaults.cliCommand
         backendUrl = try container.decodeIfPresent(String.self, forKey: .backendUrl) ?? defaults.backendUrl
         token = try container.decodeIfPresent(String.self, forKey: .token) ?? defaults.token
@@ -154,10 +154,10 @@ extension OpenClickyShellSettings {
     }
 }
 
-enum OpenClickyConfiguration {
+enum HiKlickeyConfiguration {
     /// Where the app talks to unless shell.json says otherwise.
-    static let hostedBackendURL = "https://api.openclicky.org"
-    /// Connectors (Composio app connections): the "connect <app> to openclicky?" card, the composio
+    static let hostedBackendURL = "https://api.HiKlickey.org"
+    /// Connectors (Composio app connections): the "connect <app> to HiKlickey?" card, the composio
     /// tile in the HUD, and the Composio tools handed to the agent. Off for 0.8.0; a later release
     /// turns them back on by flipping this.
     static let connectorsEnabled = false
@@ -166,9 +166,9 @@ enum OpenClickyConfiguration {
         guard connectorsEnabled, let url = settings.composioMcpUrl, !url.isEmpty else { return nil }
         return url
     }
-    static let settingsFileURL = URL(fileURLWithPath: NSString(string: "~/.openclicky/shell.json").expandingTildeInPath)
+    static let settingsFileURL = URL(fileURLWithPath: NSString(string: "~/.HiKlickey/shell.json").expandingTildeInPath)
 
-    private(set) static var settings: OpenClickyShellSettings = load()
+    private(set) static var settings: HiKlickeyShellSettings = load()
 
     static func reload() {
         settings = load()
@@ -176,11 +176,11 @@ enum OpenClickyConfiguration {
 
     /// Posted when shell.json changed on disk in a way that matters to a live connection: the
     /// token, the backend, or one of the user's own keys.
-    static let credentialsChangedNotification = Notification.Name("openClickyCredentialsChanged")
+    static let credentialsChangedNotification = Notification.Name("HiKlickeyCredentialsChanged")
 
     /// What a live session was opened with. When this changes, the session is stale. The Gemini
     /// key and the fast voice pick are in it because either can move realtime to another vendor.
-    nonisolated static func credentialFingerprint(of shellSettings: OpenClickyShellSettings) -> [String] {
+    nonisolated static func credentialFingerprint(of shellSettings: HiKlickeyShellSettings) -> [String] {
         [shellSettings.backendUrl, shellSettings.token, shellSettings.openaiApiKey ?? "", shellSettings.anthropicApiKey ?? "",
          shellSettings.geminiApiKey ?? "", shellSettings.realtimeProvider ?? ""]
     }
@@ -220,14 +220,14 @@ enum OpenClickyConfiguration {
     }
 
     /// File settings, then environment overrides (handy when launching from a terminal):
-    /// OPENCLICKY_SHELL_CLI ("node /path/cli.js"), BACKEND_URL, OPENCLICKY_TOKEN, OPENCLICKY_WORKSPACE, OPENCLICKY_MODEL.
+    /// HiKlickey_SHELL_CLI ("node /path/cli.js"), BACKEND_URL, HiKlickey_TOKEN, HiKlickey_WORKSPACE, HiKlickey_MODEL.
     /// The overrides live only in memory: `update` starts from the file alone, so it never writes them.
-    private static func load() -> OpenClickyShellSettings {
+    private static func load() -> HiKlickeyShellSettings {
         load(fileURL: settingsFileURL, environment: ProcessInfo.processInfo.environment)
     }
 
-    static func load(fileURL: URL, environment: [String: String]) -> OpenClickyShellSettings {
-        var loadedSettings = OpenClickyShellSettings()
+    static func load(fileURL: URL, environment: [String: String]) -> HiKlickeyShellSettings {
+        var loadedSettings = HiKlickeyShellSettings()
         switch readSettingsFile(at: fileURL) {
         case .readable(let fileSettings, _):
             loadedSettings = fileSettings
@@ -238,12 +238,12 @@ enum OpenClickyConfiguration {
             // The defaults stand in for this launch; the file itself is left for the person to fix.
             noteUnreadableSettingsFile(reason, fileURL: fileURL)
         }
-        if let cli = environment["OPENCLICKY_SHELL_CLI"], !cli.isEmpty { loadedSettings.cliCommand = cli.split(separator: " ").map(String.init) }
+        if let cli = environment["HiKlickey_SHELL_CLI"], !cli.isEmpty { loadedSettings.cliCommand = cli.split(separator: " ").map(String.init) }
         if let value = environment["BACKEND_URL"], !value.isEmpty { loadedSettings.backendUrl = value }
-        if let value = environment["OPENCLICKY_TOKEN"], !value.isEmpty { loadedSettings.token = value }
-        if let value = environment["OPENCLICKY_WORKSPACE"], !value.isEmpty { loadedSettings.workspace = value }
-        if let value = environment["OPENCLICKY_MODEL"], !value.isEmpty { loadedSettings.model = value }
-        if let value = environment["OPENCLICKY_TRANSCRIPTION_PROVIDER"], !value.isEmpty { loadedSettings.transcriptionProvider = value }
+        if let value = environment["HiKlickey_TOKEN"], !value.isEmpty { loadedSettings.token = value }
+        if let value = environment["HiKlickey_WORKSPACE"], !value.isEmpty { loadedSettings.workspace = value }
+        if let value = environment["HiKlickey_MODEL"], !value.isEmpty { loadedSettings.model = value }
+        if let value = environment["HiKlickey_TRANSCRIPTION_PROVIDER"], !value.isEmpty { loadedSettings.transcriptionProvider = value }
         return loadedSettings
     }
 
@@ -251,7 +251,7 @@ enum OpenClickyConfiguration {
     /// can keep what this build does not know), or a file that does not read, and why.
     enum SettingsFileReading {
         case missing
-        case readable(OpenClickyShellSettings, jsonObject: [String: Any])
+        case readable(HiKlickeyShellSettings, jsonObject: [String: Any])
         case unreadable(String)
     }
 
@@ -265,13 +265,13 @@ enum OpenClickyConfiguration {
         }
         // An empty file has nothing in it to lose.
         if String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            return .readable(OpenClickyShellSettings(), jsonObject: [:])
+            return .readable(HiKlickeyShellSettings(), jsonObject: [:])
         }
         guard let jsonObject = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
             return .unreadable("it isn't valid json")
         }
         do {
-            return .readable(try JSONDecoder().decode(OpenClickyShellSettings.self, from: data), jsonObject: jsonObject)
+            return .readable(try JSONDecoder().decode(HiKlickeyShellSettings.self, from: data), jsonObject: jsonObject)
         } catch DecodingError.typeMismatch(_, let context) {
             return .unreadable("\"\(context.codingPath.map(\.stringValue).joined(separator: "."))\" has the wrong kind of value")
         } catch {
@@ -282,10 +282,10 @@ enum OpenClickyConfiguration {
     /// The sentence saying why shell.json is neither used nor written, while it does not read.
     private(set) static var settingsFileProblem: String?
     /// Posted on the main actor when shell.json stops reading; the object is the sentence.
-    static let settingsFileUnreadableNotification = Notification.Name("openClickySettingsFileUnreadable")
+    static let settingsFileUnreadableNotification = Notification.Name("HiKlickeySettingsFileUnreadable")
 
     nonisolated static func unreadableSettingsFileSentence(reason: String) -> String {
-        "your settings file (~/.openclicky/shell.json) has a mistake in it: \(reason). openclicky won't change it until it's fixed."
+        "your settings file (~/.HiKlickey/shell.json) has a mistake in it: \(reason). HiKlickey won't change it until it's fixed."
     }
 
     /// Logs and shows the problem once per distinct problem (every refused write would repeat it).
@@ -312,7 +312,7 @@ enum OpenClickyConfiguration {
         }
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        guard let data = try? encoder.encode(OpenClickyShellSettings()) else { return }
+        guard let data = try? encoder.encode(HiKlickeyShellSettings()) else { return }
         try? writeShellSettingsData(data, toFileAt: settingsFileURL, fileManager: fileManager)
     }
 
@@ -322,7 +322,7 @@ enum OpenClickyConfiguration {
     }
 
     /// Changes shell.json in place (sign-in writes the session here) and reloads the settings.
-    static func update(_ change: (inout OpenClickyShellSettings) -> Void) {
+    static func update(_ change: (inout HiKlickeyShellSettings) -> Void) {
         update(fileAt: settingsFileURL, change)
         reload()
     }
@@ -333,8 +333,8 @@ enum OpenClickyConfiguration {
     /// exists but does not read is never written: starting from the defaults instead would throw
     /// away every key in it. Returns whether the file was written.
     @discardableResult
-    static func update(fileAt fileURL: URL, _ change: (inout OpenClickyShellSettings) -> Void) -> Bool {
-        var fileSettings = OpenClickyShellSettings()
+    static func update(fileAt fileURL: URL, _ change: (inout HiKlickeyShellSettings) -> Void) -> Bool {
+        var fileSettings = HiKlickeyShellSettings()
         var fileJSONObject: [String: Any] = [:]
         switch readSettingsFile(at: fileURL) {
         case .missing:
@@ -367,7 +367,7 @@ enum OpenClickyConfiguration {
         }
     }
 
-    private static func encodedJSONObject(of shellSettings: OpenClickyShellSettings) throws -> [String: Any] {
+    private static func encodedJSONObject(of shellSettings: HiKlickeyShellSettings) throws -> [String: Any] {
         (try JSONSerialization.jsonObject(with: JSONEncoder().encode(shellSettings)) as? [String: Any]) ?? [:]
     }
 
@@ -378,7 +378,7 @@ enum OpenClickyConfiguration {
     /// write. That "unconditionally" matters: an existing file from before this function existed
     /// (or one loosened by some other tool) gets tightened on its very next write, not only on
     /// first creation. Pulled out as a pure, injectable helper so it can be exercised against a
-    /// temp directory in tests instead of the user's real `~/.openclicky`.
+    /// temp directory in tests instead of the user's real `~/.HiKlickey`.
     static func writeShellSettingsData(
         _ data: Data,
         toFileAt fileURL: URL,
@@ -422,7 +422,7 @@ enum OpenClickyConfiguration {
         return trimmedToken.isEmpty ? nil : trimmedToken
     }
 
-    /// True when this Mac is signed in to an OpenClicky account (a token in shell.json). The account
+    /// True when this Mac is signed in to an HiKlickey account (a token in shell.json). The account
     /// routes (/billing/me, /auth/*, AssemblyAI) need it; model calls do not (see `isConfigured`).
     static var hasAccountToken: Bool { token != nil }
 
@@ -431,7 +431,7 @@ enum OpenClickyConfiguration {
     /// `ProviderRouter`'s decision.
     static var isConfigured: Bool { isConfigured(settings) }
 
-    nonisolated static func isConfigured(_ shellSettings: OpenClickyShellSettings) -> Bool {
+    nonisolated static func isConfigured(_ shellSettings: HiKlickeyShellSettings) -> Bool {
         let credentials = ProviderCredentials(settings: shellSettings)
         // An account, an OpenAI key (it also covers speech and dictation), or anything that can answer.
         return credentials.accountToken != nil || credentials.openAIKey != nil || !credentials.answerSourcesInOrder.isEmpty
@@ -449,7 +449,7 @@ enum OpenClickyConfiguration {
     }
 
     static func resolvedCuaDriverBin(
-        from settings: OpenClickyShellSettings,
+        from settings: HiKlickeyShellSettings,
         environment: [String: String],
         isExecutable: (String) -> Bool = { FileManager.default.isExecutableFile(atPath: $0) }
     ) -> String? {
@@ -481,10 +481,10 @@ enum OpenClickyConfiguration {
     /// Same layout as the CLI's `agent/src/skillsLibrary.ts`, so both sides see the same skills.
     static var userSkillsDirectory: URL {
         let environment = ProcessInfo.processInfo.environment
-        if let override = environment["OPENCLICKY_USER_SKILLS_DIR"], !override.isEmpty {
+        if let override = environment["HiKlickey_USER_SKILLS_DIR"], !override.isEmpty {
             return URL(fileURLWithPath: NSString(string: override).expandingTildeInPath, isDirectory: true)
         }
-        return URL(fileURLWithPath: NSString(string: "~/.openclicky/skills").expandingTildeInPath, isDirectory: true)
+        return URL(fileURLWithPath: NSString(string: "~/.HiKlickey/skills").expandingTildeInPath, isDirectory: true)
     }
 
     /// The app-teaching skills inside the app (`Contents/Resources/app-skills`), copied from the
@@ -494,7 +494,7 @@ enum OpenClickyConfiguration {
     }
 
     /// App-teaching skills (`app-skills/` in the checkout): `appSkillsPath` from shell.json, else derived from
-    /// the CLI path (`…/agent/dist/cli.js` → `…/app-skills`), else `~/.openclicky/app-skills`.
+    /// the CLI path (`…/agent/dist/cli.js` → `…/app-skills`), else `~/.HiKlickey/app-skills`.
     static var appSkillsDirectory: URL {
         if let configured = settings.appSkillsPath?.trimmingCharacters(in: .whitespacesAndNewlines), !configured.isEmpty {
             return URL(fileURLWithPath: NSString(string: configured).expandingTildeInPath, isDirectory: true)
@@ -506,7 +506,7 @@ enum OpenClickyConfiguration {
             let candidate = root.appendingPathComponent("app-skills", isDirectory: true)
             if FileManager.default.fileExists(atPath: candidate.path) { return candidate }
         }
-        return URL(fileURLWithPath: NSString(string: "~/.openclicky/app-skills").expandingTildeInPath, isDirectory: true)
+        return URL(fileURLWithPath: NSString(string: "~/.HiKlickey/app-skills").expandingTildeInPath, isDirectory: true)
     }
 
     // MARK: - Bring your own key
@@ -517,7 +517,7 @@ enum OpenClickyConfiguration {
     }
 
     /// True when this Mac pays its own provider bills: an OpenAI key is set in shell.json.
-    static func usesOwnKeys(_ settings: OpenClickyShellSettings = settings) -> Bool {
+    static func usesOwnKeys(_ settings: HiKlickeyShellSettings = settings) -> Bool {
         cleaned(settings.openaiApiKey) != nil
     }
     static var usesOwnKeys: Bool { usesOwnKeys(settings) }
@@ -532,27 +532,27 @@ enum OpenClickyConfiguration {
         }
     }
 
-    /// Environment for the `openclicky` CLI subprocess. Provider keys are stripped on purpose; the
-    /// user's own keys travel under OpenClicky names so the CLI forwards them as headers.
+    /// Environment for the `HiKlickey` CLI subprocess. Provider keys are stripped on purpose; the
+    /// user's own keys travel under HiKlickey names so the CLI forwards them as headers.
     static var cliProcessEnvironment: [String: String] { cliProcessEnvironment(from: settings) }
 
-    static func cliProcessEnvironment(from settings: OpenClickyShellSettings) -> [String: String] {
+    static func cliProcessEnvironment(from settings: HiKlickeyShellSettings) -> [String: String] {
         var environment = ProcessInfo.processInfo.environment
         var backendUrl = settings.backendUrl.trimmingCharacters(in: .whitespacesAndNewlines)
         while backendUrl.hasSuffix("/") { backendUrl.removeLast() }
         environment["BACKEND_URL"] = backendUrl.isEmpty ? hostedBackendURL : backendUrl
-        if let token = cleaned(settings.token) { environment["OPENCLICKY_TOKEN"] = token }
-        if let model = cleaned(settings.model) { environment["OPENCLICKY_MODEL"] = model }
-        environment["OPENCLICKY_WORKSPACE"] = NSString(string: settings.workspace).expandingTildeInPath
-        if let writableRoots = settings.writableRoots { environment["OPENCLICKY_WRITABLE_ROOTS"] = writableRoots.joined(separator: ",") }
+        if let token = cleaned(settings.token) { environment["HiKlickey_TOKEN"] = token }
+        if let model = cleaned(settings.model) { environment["HiKlickey_MODEL"] = model }
+        environment["HiKlickey_WORKSPACE"] = NSString(string: settings.workspace).expandingTildeInPath
+        if let writableRoots = settings.writableRoots { environment["HiKlickey_WRITABLE_ROOTS"] = writableRoots.joined(separator: ",") }
         if connectorsEnabled, let composioMcpUrl = settings.composioMcpUrl, !composioMcpUrl.isEmpty { environment["COMPOSIO_MCP_URL"] = composioMcpUrl }
         if connectorsEnabled, let composioApiKey = settings.composioApiKey, !composioApiKey.isEmpty { environment["COMPOSIO_API_KEY"] = composioApiKey }
         if let cuaDriverBin = settings.cuaDriverBin, !cuaDriverBin.isEmpty { environment["CUA_DRIVER_BIN"] = cuaDriverBin }
-        if let openaiApiKey = cleaned(settings.openaiApiKey) { environment["OPENCLICKY_OPENAI_KEY"] = openaiApiKey }
-        if let anthropicApiKey = cleaned(settings.anthropicApiKey) { environment["OPENCLICKY_ANTHROPIC_KEY"] = anthropicApiKey }
+        if let openaiApiKey = cleaned(settings.openaiApiKey) { environment["HiKlickey_OPENAI_KEY"] = openaiApiKey }
+        if let anthropicApiKey = cleaned(settings.anthropicApiKey) { environment["HiKlickey_ANTHROPIC_KEY"] = anthropicApiKey }
         environment.removeValue(forKey: "OPENAI_API_KEY")
         environment.removeValue(forKey: "ANTHROPIC_API_KEY")
-        // GUI apps get a minimal PATH; add the usual CLI locations so `openclicky`, `codex`, `node`, `ffmpeg` resolve.
+        // GUI apps get a minimal PATH; add the usual CLI locations so `HiKlickey`, `codex`, `node`, `ffmpeg` resolve.
         let homeDirectory = NSHomeDirectory()
         let extraPathEntries = ["\(homeDirectory)/.local/bin", "/opt/homebrew/bin", "/usr/local/bin", "\(homeDirectory)/.npm-global/bin"]
         environment["PATH"] = (extraPathEntries + [environment["PATH"] ?? "/usr/bin:/bin"]).joined(separator: ":")

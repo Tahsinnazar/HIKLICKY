@@ -1,14 +1,14 @@
-// Port of macos/OpenClicky/OpenClickyTests/ScreenNavigationTests.swift: the pure parts of moving
+// Port of macos/HiKlickey/HiKlickeyTests/ScreenNavigationTests.swift: the pure parts of moving
 // around by voice. How far a scroll goes (in wheel notches here, pixels on the Mac), which clicks
 // are left to the person, the SendInput coordinate (the Mac's AppKit flip), the Windows Search
 // query a spoken name becomes (the Mac's Spotlight query), and the ranking. Not ported:
 // ownerOfWindow (Windows asks WindowFromPoint, the click's own hit test). Added: the bounded walk
 // and the check that Ctrl+F really moved the focus into a new text field.
 
-using OpenClicky.Core.Actions;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Actions;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Tests.Actions;
+namespace HiKlickey.Core.Tests.Actions;
 
 public sealed class ScreenNavigationTests : IDisposable
 {
@@ -80,7 +80,7 @@ public sealed class ScreenNavigationTests : IDisposable
         Assert.False(ScreenNavigation.ContinuousScrollShouldStop(10, 10, 99, new PixelPoint(510, 420), scrollPoint));
         // The pointer moved more than 40 px: they took over.
         Assert.True(ScreenNavigation.ContinuousScrollShouldStop(10, 10, 99, new PixelPoint(545, 400), scrollPoint));
-        // Another app came to the front, but not OpenClicky's own island.
+        // Another app came to the front, but not HiKlickey's own island.
         Assert.True(ScreenNavigation.ContinuousScrollShouldStop(11, 10, 99, scrollPoint, scrollPoint));
         Assert.False(ScreenNavigation.ContinuousScrollShouldStop(99, 10, 99, scrollPoint, scrollPoint));
     }

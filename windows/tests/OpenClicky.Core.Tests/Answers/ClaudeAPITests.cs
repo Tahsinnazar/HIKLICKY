@@ -8,12 +8,12 @@
 using System.Net;
 using System.Text;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Tests.Providers;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Tests.Providers;
 
-namespace OpenClicky.Core.Tests.Answers;
+namespace HiKlickey.Core.Tests.Answers;
 
 public class ClaudeToolStreamTests
 {
@@ -99,8 +99,8 @@ public class BackendProxyUrlFallbackTests
     [Fact]
     public void ClaudeApiFallsBackToTheHostedBackendWhenTheProxyUrlDoesNotParse()
     {
-        Assert.Equal($"{OpenClickyConfiguration.HostedBackendUrl}/chat", ClaudeAPI.ResolvedApiUrl("").AbsoluteUri);
-        Assert.Equal($"{OpenClickyConfiguration.HostedBackendUrl}/chat", ClaudeAPI.ResolvedApiUrl("not a url").AbsoluteUri);
+        Assert.Equal($"{HiKlickeyConfiguration.HostedBackendUrl}/chat", ClaudeAPI.ResolvedApiUrl("").AbsoluteUri);
+        Assert.Equal($"{HiKlickeyConfiguration.HostedBackendUrl}/chat", ClaudeAPI.ResolvedApiUrl("not a url").AbsoluteUri);
     }
 
     // F-31: the backend URL is read per request, so an edit to shell.json reaches the next question.
@@ -205,7 +205,7 @@ public class ClaudeApiRequestTests : IDisposable
         await Api(Account).AnalyzeImageStreamingAsync(OneImage, "s", null, "q", null, _ => { }, default, 8192, forDrawing: true);
 
         var (request, bodyText) = Assert.Single(recorder.Requests);
-        Assert.Equal("drawing", request.HeaderValue("X-OpenClicky-Purpose"));
+        Assert.Equal("drawing", request.HeaderValue("X-HiKlickey-Purpose"));
         var body = JsonNode.Parse(bodyText)!;
         Assert.Equal(8192, body["max_tokens"]!.GetValue<int>());
         Assert.Equal("between_tools", body["thinking"]!["type"]!.GetValue<string>());
@@ -218,13 +218,13 @@ public class ClaudeApiRequestTests : IDisposable
             ? new HttpResponseMessage(HttpStatusCode.Unauthorized) { Content = new StringContent("""{"error":"sign in again"}""") }
             : Sse(AnswerEvents);
         var signIn = new BackendSignIn.SignInRejectionHandling(
-            _ => Task.FromResult(OpenClickyAuthSession.RejectionOutcome.TryAgain),
+            _ => Task.FromResult(HiKlickeyAuthSession.RejectionOutcome.TryAgain),
             () => Task.FromResult<string?>("renewed-token"),
             () => Task.CompletedTask);
         await Api(Account, signIn).AnalyzeImageStreamingAsync(OneImage, "s", null, "q", null, _ => { }, default, 8192, forDrawing: true);
 
         Assert.Equal(2, recorder.Requests.Count);
-        Assert.Equal("drawing", recorder.Requests[1].Request.HeaderValue("X-OpenClicky-Purpose"));
+        Assert.Equal("drawing", recorder.Requests[1].Request.HeaderValue("X-HiKlickey-Purpose"));
     }
 
     [Fact]
@@ -234,7 +234,7 @@ public class ClaudeApiRequestTests : IDisposable
         await Api(Account).AnalyzeImageStreamingAsync(OneImage, "s", null, "q", null, _ => { });
 
         var (request, bodyText) = Assert.Single(recorder.Requests);
-        Assert.Null(request.HeaderValue("X-OpenClicky-Purpose"));
+        Assert.Null(request.HeaderValue("X-HiKlickey-Purpose"));
         Assert.Null(JsonNode.Parse(bodyText)!["thinking"]);
     }
 
@@ -246,9 +246,9 @@ public class ClaudeApiRequestTests : IDisposable
         var thinkingModel = new ClaudeAPI(() => "https://backend.example/chat", "claude-sonnet-5-5", () => OwnKey, warmUpConnection: false);
         await thinkingModel.AnalyzeImageStreamingAsync(OneImage, "s", null, "q", null, _ => { }, default, 8192, forDrawing: true);
 
-        Assert.Null(recorder.Requests[0].Request.HeaderValue("X-OpenClicky-Purpose"));
+        Assert.Null(recorder.Requests[0].Request.HeaderValue("X-HiKlickey-Purpose"));
         Assert.Null(JsonNode.Parse(recorder.Requests[0].Body)!["thinking"]);
-        Assert.Null(recorder.Requests[1].Request.HeaderValue("X-OpenClicky-Purpose"));
+        Assert.Null(recorder.Requests[1].Request.HeaderValue("X-HiKlickey-Purpose"));
         Assert.Equal("between_tools", JsonNode.Parse(recorder.Requests[1].Body)!["thinking"]!["type"]!.GetValue<string>());
     }
 
@@ -280,7 +280,7 @@ public class ClaudeApiRequestTests : IDisposable
             ? new HttpResponseMessage(HttpStatusCode.Unauthorized) { Content = new StringContent("""{"error":"sign in again"}""") }
             : Sse(AnswerEvents);
         var signIn = new BackendSignIn.SignInRejectionHandling(
-            _ => Task.FromResult(OpenClickyAuthSession.RejectionOutcome.TryAgain),
+            _ => Task.FromResult(HiKlickeyAuthSession.RejectionOutcome.TryAgain),
             () => Task.FromResult<string?>("renewed-token"),
             () => Task.CompletedTask);
         var result = await Api(Account, signIn).AnalyzeImageStreamingAsync(OneImage, "s", null, "q", null, _ => { });

@@ -18,9 +18,9 @@ from gi.repository import Gdk, GdkX11, Gtk  # noqa: E402,F401
 from Xlib import X, XK, display as xdisplay  # noqa: E402
 from Xlib.ext import xtest  # noqa: E402
 
-from openclicky_linux.__main__ import wire_up  # noqa: E402
-from openclicky_linux.recorder import SAMPLE_RATE  # noqa: E402
-from openclicky_linux.x11 import DictationKeyListener, focused_window  # noqa: E402
+from HiKlickey_linux.__main__ import wire_up  # noqa: E402
+from HiKlickey_linux.recorder import SAMPLE_RATE  # noqa: E402
+from HiKlickey_linux.x11 import DictationKeyListener, focused_window  # noqa: E402
 
 keyboard = xdisplay.Display()
 
@@ -128,7 +128,7 @@ import os  # noqa: E402
 
 from Xlib.ext import xtest as _xtest  # noqa: E402,F811
 
-SCREENSHOT_DIRECTORY = os.environ.get("OPENCLICKY_SCREENSHOT_DIR")
+SCREENSHOT_DIRECTORY = os.environ.get("HiKlickey_SCREENSHOT_DIR")
 
 
 def screenshot(name: str) -> None:
@@ -202,7 +202,7 @@ def scenario_ask_and_point() -> dict:
 
     def stand_in_model(question, screenshot_taken, conversation, **_streaming):
         # One picture per monitor; the private display has one.
-        from openclicky_linux.ask import as_screen_list
+        from HiKlickey_linux.ask import as_screen_list
         pictures = as_screen_list(screenshot_taken)
         asked.append([question, len(pictures), pictures[0].width, pictures[0].height, len(pictures[0].png_bytes) > 1000])
         time.sleep(0.4)
@@ -263,7 +263,7 @@ def scenario_settings_window() -> dict:
     screenshot("settings")
     settings.save_button.clicked()
     pump(0.3)
-    shell_json = os.path.join(os.environ["OPENCLICKY_HOME"], "shell.json")
+    shell_json = os.path.join(os.environ["HiKlickey_HOME"], "shell.json")
     with open(shell_json, encoding="utf-8") as saved_file:
         saved = json.load(saved_file)
     return {"shortcuts_shown": shortcuts_shown, "shortcuts_after_picking_right_alt": shortcuts_after_picking_right_alt,
@@ -303,7 +303,7 @@ def scenario_shake_to_appear() -> dict:
     return seen
 
 
-# MARK: live: a real model through the person's own key (only with OPENCLICKY_LIVE=1)
+# MARK: live: a real model through the person's own key (only with HiKlickey_LIVE=1)
 
 def editor_window():
     """A small editor-like app: a toolbar of labelled buttons and a text area, at known places."""
@@ -344,7 +344,7 @@ def scenario_live_questions() -> dict:
     move_mouse(300, 400)
     pump(0.3)
     results = []
-    for index, question in enumerate(json.loads(os.environ["OPENCLICKY_LIVE_QUESTIONS"])):
+    for index, question in enumerate(json.loads(os.environ["HiKlickey_LIVE_QUESTIONS"])):
         started = time.monotonic()
         app.asking.submit(question)
         pump(60, until=lambda: not app.asking.is_answering and app.pointer.mode != "flying"
@@ -412,7 +412,7 @@ def app_with_a_settings_dialog():
 
 def scenario_guided_steps() -> dict:
     window, settings_button, dialog, dark_mode = app_with_a_settings_dialog()
-    live = os.environ.get("OPENCLICKY_LIVE") == "1"
+    live = os.environ.get("HiKlickey_LIVE") == "1"
     questions = []
 
     def stand_in_model(question, screenshot_taken, conversation, **_streaming):
@@ -427,8 +427,8 @@ def scenario_guided_steps() -> dict:
         return "[POINT:none] that's it, dark mode is on."
 
     if live:
-        from openclicky_linux.ask import ask as ask_model
-        from openclicky_linux.config import load_settings
+        from HiKlickey_linux.ask import ask as ask_model
+        from HiKlickey_linux.config import load_settings
 
         def model(question, screenshot_taken, conversation, **streaming):
             questions.append(question)
@@ -503,8 +503,8 @@ def scenario_ctrl_click() -> dict:
 
 def scenario_hidpi_screenshot() -> dict:
     """Run with GDK_SCALE=2: the picture has twice the pixels of the screen GTK reports."""
-    from openclicky_linux.pointing import point_on_screens
-    from openclicky_linux.screen import capture_screens, screen_size
+    from HiKlickey_linux.pointing import point_on_screens
+    from HiKlickey_linux.screen import capture_screens, screen_size
     pictures = capture_screens()
     return {"screen": list(screen_size()), "picture": [pictures[0].width, pictures[0].height], "scale": pictures[0].scale,
             "middle_of_the_picture_on_screen": list(point_on_screens(pictures[0].width / 2, pictures[0].height / 2, None, pictures))}
@@ -514,8 +514,8 @@ def scenario_paste_problems() -> dict:
     """The paste's checks right before the keystroke: a keystroke that cannot be sent, and a window
     that changed since the take ended. Either way the words must stay on the clipboard (no restore
     over them) and the problem must be reported."""
-    from openclicky_linux import desktop
-    from openclicky_linux.controller import FocusedWindow
+    from HiKlickey_linux import desktop
+    from HiKlickey_linux.controller import FocusedWindow
 
     clipboard = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD)
     outcomes = {}
@@ -565,8 +565,8 @@ _SILENCE = "import sys, time\nwhile True:\n    sys.stdout.buffer.write(bytes(320
 
 
 def scenario_microphone_settings() -> dict:
-    from openclicky_linux import recorder, windows
-    from openclicky_linux.recorder import Microphone
+    from HiKlickey_linux import recorder, windows
+    from HiKlickey_linux.recorder import Microphone
 
     windows.list_microphones = lambda: [Microphone("alsa_input.usb-yeti", "Yeti Stereo Microphone"),
                                         Microphone("alsa_input.builtin", "Built-in Audio")]
@@ -600,7 +600,7 @@ def scenario_microphone_settings() -> dict:
     combo.set_active_id("alsa_input.usb-yeti")
     settings.save_button.clicked()
     pump(0.3)
-    with open(os.path.join(os.environ["OPENCLICKY_HOME"], "shell.json"), encoding="utf-8") as saved_file:
+    with open(os.path.join(os.environ["HiKlickey_HOME"], "shell.json"), encoding="utf-8") as saved_file:
         saved = json.load(saved_file)
     # A test still running when the window closes is stopped (the microphone is never left open).
     settings.test_microphone(seconds=30)
@@ -631,9 +631,9 @@ def scenario_offline_dictation() -> dict:
     the model's English sample, released, and the words typed into a text box."""
     import wave as wave_module
 
-    from openclicky_linux import offline
-    from openclicky_linux.config import load_settings
-    from openclicky_linux.transcriber import transcribe
+    from HiKlickey_linux import offline
+    from HiKlickey_linux.config import load_settings
+    from HiKlickey_linux.transcriber import transcribe
 
     with wave_module.open(str(offline.model_folder() / "test_wavs" / "en.wav")) as wav_file:
         speech = _resampled_to_16_khz(wav_file.readframes(wav_file.getnframes()), wav_file.getframerate())
@@ -678,7 +678,7 @@ def scenario_offline_settings() -> dict:
     import tempfile
     import threading
 
-    from openclicky_linux import offline
+    from HiKlickey_linux import offline
 
     served = tempfile.mkdtemp()
     buffer = io.BytesIO()
@@ -816,8 +816,8 @@ def scenario_left_ctrl() -> dict:
 def scenario_live_minimize() -> dict:
     """On a display with a window manager: where the pointer lands for "how do i minimize this
     window?" (the title bar's small minimize button, near its right end)."""
-    from openclicky_linux.ask import ask as ask_model
-    from openclicky_linux.config import load_settings
+    from HiKlickey_linux.ask import ask as ask_model
+    from HiKlickey_linux.config import load_settings
 
     window = Gtk.Window(title="Notes — shopping list")
     window.set_default_size(900, 560)
@@ -842,7 +842,7 @@ def scenario_live_minimize() -> dict:
 
 import struct as _struct  # noqa: E402
 
-from openclicky_linux.evdev import EV_KEY, EV_SYN, KEY_LEFTCTRL, KEY_RIGHTCTRL, DeviceKind  # noqa: E402
+from HiKlickey_linux.evdev import EV_KEY, EV_SYN, KEY_LEFTCTRL, KEY_RIGHTCTRL, DeviceKind  # noqa: E402
 
 
 class ShiftInsertKeyboard:
@@ -947,8 +947,8 @@ def scenario_wayland_compositor_never_takes_up_the_words() -> dict:
 
 
 def scenario_setup_window_walkthrough() -> dict:
-    from openclicky_linux import autostart, preferences
-    from openclicky_linux.onboarding import SetupWindow
+    from HiKlickey_linux import autostart, preferences
+    from HiKlickey_linux.onboarding import SetupWindow
 
     finished: list = []
     window = SetupWindow(wayland=False, on_closed=finished.append)
@@ -980,9 +980,9 @@ def scenario_setup_window_walkthrough() -> dict:
 
 
 def scenario_words_window() -> dict:
-    from openclicky_linux.history import TakeRecord, TakeStore
-    from openclicky_linux.space import load_space
-    from openclicky_linux.words_window import WordsWindow
+    from HiKlickey_linux.history import TakeRecord, TakeStore
+    from HiKlickey_linux.space import load_space
+    from HiKlickey_linux.words_window import WordsWindow
 
     store = TakeStore()
     store.insert(TakeRecord(raw_text="um hello from the test", formatted_text="Hello from the test", app_name="gedit"))
@@ -1021,7 +1021,7 @@ def scenario_words_window() -> dict:
 
 def scenario_live_typing() -> dict:
     """Live typing's keystrokes into a text box: the layout's own keys, and characters it lacks."""
-    from openclicky_linux.x11 import LiveKeyboard
+    from HiKlickey_linux.x11 import LiveKeyboard
 
     window = Gtk.Window(title="typing target")
     entry = Gtk.Entry()

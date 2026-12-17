@@ -4,13 +4,13 @@
 // around a take (`DictationHost`: the focused field, the front app, the paste, live typing's
 // keystrokes / clipboard copy / clock, the polisher). The real capture side is the Speech port's
 // BuddyDictationManager; the real host is built from the Platform layer by
-// OpenClicky.Windows/Dictation/WindowsDictationHost. Tests drive fakes, since a real session needs
+// HiKlickey.Windows/Dictation/WindowsDictationHost. Tests drive fakes, since a real session needs
 // a microphone.
 
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Dictation;
+namespace HiKlickey.Core.Dictation;
 
 /// <summary>
 /// The microphone-and-engine side of a take, as the take controller sees it. Every member is called
@@ -76,7 +76,7 @@ public sealed class DictationHost
     public Func<string, FocusedFieldSnapshot, Task<PasteLandingResult>> VerifyPasteAsync { get; init; } = (_, _) => Task.FromResult(PasteLandingResult.Posted);
     public Func<ITakePolisher?> MakePolisher { get; init; } = DictationEngineResolver.MakePolisher;
     public Func<DictationEngineChoice, string?> EngineUnavailableReason { get; init; } = DictationEngineResolver.UnavailableReason;
-    /// <summary>This process (OpenClicky's own windows are never typed into live, and the box never pastes into them).</summary>
+    /// <summary>This process (HiKlickey's own windows are never typed into live, and the box never pastes into them).</summary>
     public int OwnProcessId { get; init; } = Environment.ProcessId;
     public string OwnProcessName { get; init; } = LiveTypingExclusions.OwnProcessName;
 }

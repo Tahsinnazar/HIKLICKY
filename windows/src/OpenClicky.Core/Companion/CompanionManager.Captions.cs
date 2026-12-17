@@ -1,18 +1,18 @@
 //
 //  CompanionManager.Captions.cs
-//  OpenClicky (Windows port of CompanionManager.swift: captions, notices, pointer presence,
+//  HiKlickey (Windows port of CompanionManager.swift: captions, notices, pointer presence,
 //  the window's entry points and quitting)
 //
 
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Plugins.Teacher;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Core.Settings;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Plugins.Teacher;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Core.Settings;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Companion;
+namespace HiKlickey.Core.Companion;
 
 public sealed partial class CompanionManager
 {
@@ -25,8 +25,8 @@ public sealed partial class CompanionManager
         Overlay.ScheduleTransientHideIfNeeded();
     }
 
-    /// <summary>The island's (i): the buddy types out what OpenClicky does next to itself.</summary>
-    public void ExplainWhatOpenClickyDoes()
+    /// <summary>The island's (i): the buddy types out what HiKlickey does next to itself.</summary>
+    public void ExplainWhatHiKlickeyDoes()
     {
         Overlay.CancelTransientHide();
         Overlay.ShowCaption(IslandTexts.ExplainMessage(DictationSettings.DictationKey), 8);
@@ -148,7 +148,7 @@ public sealed partial class CompanionManager
 
     // MARK: - The window
 
-    /// <summary>OpenClicky's one window at a section or a settings page (a settings page wins).</summary>
+    /// <summary>HiKlickey's one window at a section or a settings page (a settings page wins).</summary>
     public void ShowDictationWindow(DictationSection? section = null, DictationSettingsPage? settingsPage = null)
     {
         // The island would otherwise stay open over the window, since the pointer is still on it.
@@ -173,7 +173,7 @@ public sealed partial class CompanionManager
 
     /// <summary>
     /// Quits with a goodbye: a short chime and a line typed into the island that tells how to bring
-    /// OpenClicky back (no voice). A second quit while the goodbye shows quits at once.
+    /// HiKlickey back (no voice). A second quit while the goodbye shows quits at once.
     /// </summary>
     public void QuitWithFarewell()
     {

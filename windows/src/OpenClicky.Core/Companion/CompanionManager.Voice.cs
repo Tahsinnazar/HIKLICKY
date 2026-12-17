@@ -1,18 +1,18 @@
 //
 //  CompanionManager.Voice.cs
-//  OpenClicky (Windows port of CompanionManager.swift: the shortcuts, push-to-talk, hands-free)
+//  HiKlickey (Windows port of CompanionManager.swift: the shortcuts, push-to-talk, hands-free)
 //
 
-using OpenClicky.Core.Localization;
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Plugins.DrawStage;
-using OpenClicky.Core.Plugins.Teacher;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Shortcuts;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Localization;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Plugins.DrawStage;
+using HiKlickey.Core.Plugins.Teacher;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Shortcuts;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Companion;
+namespace HiKlickey.Core.Companion;
 
 public sealed partial class CompanionManager
 {
@@ -211,7 +211,7 @@ public sealed partial class CompanionManager
     /// the standard lane listens on this PC and asks as Ctrl + Win would.</summary>
     public void ToggleHandsFree()
     {
-        if (!UsesRealtimeVoice && !OpenClickyConfiguration.IsConfigured)
+        if (!UsesRealtimeVoice && !HiKlickeyConfiguration.IsConfigured)
         {
             // Nothing could answer: no key, no plan and no account.
             Overlay.StreamCursorCaption(ProviderRouter.NeedsAnthropicKeySentence, holdSeconds: 6);

@@ -1,6 +1,6 @@
 //
 //  RecordDictationKeyModel.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  "Record a key…" in Settings → Dictation: listens for the next key from the key watcher (so keys
 //  that never reach a window, like F-keys mapped to system actions, still record), refuses keys

@@ -1,6 +1,6 @@
 //
 //  CompanionManager.NoRightControl.cs
-//  OpenClicky (Windows only)
+//  HiKlickey (Windows only)
 //
 //  Many laptops have no right Ctrl, the default dictation key. The tour's dictate step finds out
 //  (FirstRunTourController.AdoptDictationKey); a skipped tour never did, and right Alt then did
@@ -9,15 +9,15 @@
 //  the keyboard has one, and right Alt is left alone from then on.
 //
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Shortcuts;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Shortcuts;
 
-namespace OpenClicky.Core.Companion;
+namespace HiKlickey.Core.Companion;
 
 public sealed partial class CompanionManager
 {
     /// <summary>True once right Ctrl has been pressed on this PC.</summary>
-    public const string RightControlSeenKey = "openclicky.rightControlSeen";
+    public const string RightControlSeenKey = "HiKlickey.rightControlSeen";
 
     /// <summary>Right Alt takes over only while right Ctrl dictates and has never been pressed here.</summary>
     private void UpdateRightAltAdoption() =>

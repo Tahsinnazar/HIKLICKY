@@ -1,7 +1,7 @@
 """Wayland (GNOME, KDE): the screenshot a question carries, taken through the ScreenCast portal.
 
 GNOME's screenshot portal asks "share this screenshot?" for every single picture, and remembers
-nothing. The screen cast portal asks once ("share your screens with OpenClicky?") and hands back a
+nothing. The screen cast portal asks once ("share your screens with HiKlickey?") and hands back a
 restore token: with it, every later question's picture is taken without asking, until the person
 revokes it. So each question opens a short screen cast of every monitor (the token restores it
 silently), takes one frame of each through PipeWire (GStreamer's `pipewiresrc`), and closes it:
@@ -84,7 +84,7 @@ class _Portal:
 
     def token(self) -> str:
         self._counter += 1
-        return f"openclicky{os.getpid()}_{self._counter}_{int(time.monotonic() * 1000)}"
+        return f"HiKlickey{os.getpid()}_{self._counter}_{int(time.monotonic() * 1000)}"
 
     def request(self, method: str, parameters, options: dict, timeout_seconds: float = PORTAL_TIMEOUT_SECONDS) -> dict:
         GLib = self.GLib

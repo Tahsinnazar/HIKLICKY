@@ -3,9 +3,9 @@
 // partial/final flow, the flush on release, the fallback realtime → chunked → upload, and the upload's
 // silence gate.
 
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Tests.Speech;
+namespace HiKlickey.Core.Tests.Speech;
 
 public class SarvamTranscriptionTests
 {
@@ -55,7 +55,7 @@ public class SarvamTranscriptionTests
         var socket = new FakeSpeechWebSocket { OpensOnConnect = true };
         var log = new TranscriptLog();
         var provider = new SarvamTranscriptionProvider(() => "hi-IN", () => " key\n", wire: () => wire, makeSocket: () => socket);
-        var session = await provider.StartStreamingSessionAsync(["OpenClicky"], log.Partial, log.Final, log.Error);
+        var session = await provider.StartStreamingSessionAsync(["HiKlickey"], log.Partial, log.Final, log.Error);
         Assert.Equal("key", socket.ConnectedHeaders!["Api-Subscription-Key"]);
         Assert.Equal([SarvamRealtimeModel.V4], wire.RealtimeModelsAsked);
 

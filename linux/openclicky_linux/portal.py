@@ -4,7 +4,7 @@ On Wayland an app cannot read the screen; it asks the desktop:
 
 - `grim` on wlroots desktops (Sway, Hyprland, river), which hand any client the screen;
 - else the screenshot portal (`org.freedesktop.portal.Screenshot`, GNOME and KDE), not interactive.
-  GNOME asks once whether OpenClicky may take screenshots, and remembers the answer (first-run
+  GNOME asks once whether HiKlickey may take screenshots, and remembers the answer (first-run
   setup takes one, so that question comes then and not with the first real question).
 
 GNOME 42's portal saves its picture as `~/Pictures/Screenshot.png`, over whatever was there. A file
@@ -58,7 +58,7 @@ def _portal_screenshot_uri(timeout_seconds: float) -> str:
     context.push_thread_default()
     try:
         bus = Gio.bus_get_sync(Gio.BusType.SESSION)
-        token = f"openclicky{os.getpid()}_{int(time.monotonic() * 1000)}"
+        token = f"HiKlickey{os.getpid()}_{int(time.monotonic() * 1000)}"
         sender = bus.get_unique_name()[1:].replace(".", "_")
         handle = f"/org/freedesktop/portal/desktop/request/{sender}/{token}"
         answer: dict = {}
@@ -86,8 +86,8 @@ def _portal_screenshot_uri(timeout_seconds: float) -> str:
     if "response" not in answer:
         raise ScreenshotRefused("the desktop did not answer the screenshot request")
     if answer["response"] != 0:
-        raise ScreenshotRefused("the desktop refused the screenshot. allow openclicky to take screenshots, then ask again "
-                                "(gnome: settings, privacy, screenshots; or run `openclicky-linux setup`)")
+        raise ScreenshotRefused("the desktop refused the screenshot. allow HiKlickey to take screenshots, then ask again "
+                                "(gnome: settings, privacy, screenshots; or run `HiKlickey-linux setup`)")
     uri = answer["results"].get("uri", "")
     if not uri.startswith("file://"):
         raise ScreenshotRefused("the desktop's screenshot came back somewhere it cannot be read")
@@ -116,7 +116,7 @@ def take_portal_screenshot(timeout_seconds: float = PORTAL_TIMEOUT_SECONDS) -> b
         kept_aside: list[tuple[Path, Path]] = []
         for path in _expected_portal_paths():
             if path.exists():
-                aside = Path(tempfile.mkstemp(prefix=".openclicky-kept-", suffix=".png", dir=path.parent)[1])
+                aside = Path(tempfile.mkstemp(prefix=".HiKlickey-kept-", suffix=".png", dir=path.parent)[1])
                 os.replace(path, aside)
                 kept_aside.append((path, aside))
         try:

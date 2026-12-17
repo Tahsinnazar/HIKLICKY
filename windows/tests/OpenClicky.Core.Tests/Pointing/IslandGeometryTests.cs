@@ -4,9 +4,9 @@
 // port) and everyGoodbyeSaysHowToComeBackOrIsShort (Farewell, Answers port). The timing of the 0.4 s grace period
 // lives with the island window; the rules it applies are tested here.
 
-using OpenClicky.Core.Pointing;
+using HiKlickey.Core.Pointing;
 
-namespace OpenClicky.Core.Tests.Pointing;
+namespace HiKlickey.Core.Tests.Pointing;
 
 public class IslandGeometryTests
 {

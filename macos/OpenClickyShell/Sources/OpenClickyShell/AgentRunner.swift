@@ -9,7 +9,7 @@ struct ActivityEntry: Identifiable, Equatable {
     var text: String
 }
 
-/// Runs the `openclicky` CLI as a subprocess and turns its `--events` JSON Lines into a timeline.
+/// Runs the `HiKlickey` CLI as a subprocess and turns its `--events` JSON Lines into a timeline.
 /// This is the thin bridge HeyClicky's CodexRuntimeBridge plays; the heavy lifting stays in agent/.
 @MainActor
 final class AgentRunner: ObservableObject {
@@ -31,8 +31,8 @@ final class AgentRunner: ObservableObject {
 
     init(settings: ShellSettings) {
         self.settings = settings
-        appendSystem("OpenClicky shell ready. Backend \(settings.backendUrl). Workspace \(settings.workspace).")
-        if settings.token.isEmpty { appendSystem("No token configured — set \"token\" in ~/.openclicky/shell.json (see README: Auth flow).") }
+        appendSystem("HiKlickey shell ready. Backend \(settings.backendUrl). Workspace \(settings.workspace).")
+        if settings.token.isEmpty { appendSystem("No token configured — set \"token\" in ~/.HiKlickey/shell.json (see README: Auth flow).") }
     }
 
     /// Plain-text rendering of the timeline (used by --smoke-run and for copy/paste).
@@ -52,7 +52,7 @@ final class AgentRunner: ObservableObject {
 
     func appendSystem(_ line: String) { entries.append(ActivityEntry(kind: .system, text: line)) }
 
-    /// `openclicky do <text>` — the gate decides ask vs. agent. Resumes the last thread when following.
+    /// `HiKlickey do <text>` — the gate decides ask vs. agent. Resumes the last thread when following.
     func submit(_ text: String) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, !isRunning else { return }
@@ -66,7 +66,7 @@ final class AgentRunner: ObservableObject {
         launch(args)
     }
 
-    /// `openclicky voice` — record N seconds, transcribe via the backend, route through the gate.
+    /// `HiKlickey voice` — record N seconds, transcribe via the backend, route through the gate.
     func voice() {
         guard !isRunning else { return }
         appendSystem("listening \(settings.voiceSeconds)s…")
@@ -75,7 +75,7 @@ final class AgentRunner: ObservableObject {
         launch(args)
     }
 
-    /// `openclicky talk` — always-on Realtime conversation; runs until Stop.
+    /// `HiKlickey talk` — always-on Realtime conversation; runs until Stop.
     func talk() {
         guard !isRunning else { return }
         appendSystem("talk session (Stop to hang up)")
@@ -152,7 +152,7 @@ final class AgentRunner: ObservableObject {
         for line in chunk.split(separator: "\n") {
             let l = String(line).replacingOccurrences(of: "▸ ", with: "")
             if let r = l.range(of: "thread: ") { lastThreadId = String(l[r.upperBound...]).trimmingCharacters(in: .whitespaces) }
-            if l.hasPrefix("you: ") || l.hasPrefix("openclicky: ") { entries.append(ActivityEntry(kind: .agent, text: l)) }
+            if l.hasPrefix("you: ") || l.hasPrefix("HiKlickey: ") { entries.append(ActivityEntry(kind: .agent, text: l)) }
             else if !l.isEmpty { entries.append(ActivityEntry(kind: .event, text: l)); status = l }
         }
     }

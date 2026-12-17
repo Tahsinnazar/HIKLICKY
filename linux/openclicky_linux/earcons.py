@@ -52,7 +52,7 @@ class EarconPlayer:
 
     def _file_for(self, name: str) -> Path:
         if name not in self._files or not self._files[name].exists():
-            descriptor, path = tempfile.mkstemp(prefix=f"openclicky-{name}-", suffix=".wav")
+            descriptor, path = tempfile.mkstemp(prefix=f"HiKlickey-{name}-", suffix=".wav")
             with os.fdopen(descriptor, "wb") as file, wave.open(file, "wb") as wav_file:
                 wav_file.setnchannels(1)
                 wav_file.setsampwidth(2)

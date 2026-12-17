@@ -1,6 +1,6 @@
 //
 //  BuddyDictationManager.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The microphone-and-engine side of push to talk, shared by dictation (one manager per take
 //  controller, behind `DictationCapturing`) and the companion's ⌃⌥ talk lane. Captures microphone
@@ -447,7 +447,7 @@ final class BuddyDictationManager: NSObject, ObservableObject {
 
     private func buildTranscriptionKeyterms() -> [String] {
         let baseKeyterms = [
-            "OpenClicky",
+            "HiKlickey",
             "Codex",
             "Claude",
             "Anthropic",

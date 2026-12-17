@@ -1,6 +1,6 @@
 //
 //  MicrophoneDevices.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The microphones this Mac has, by name and UID, and how a chosen one is handed to an
 //  `AVAudioEngine`: the engine's input node is an AUHAL unit, and its current device can be set

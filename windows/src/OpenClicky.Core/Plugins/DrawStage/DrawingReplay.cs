@@ -1,6 +1,6 @@
 //
 //  DrawingReplay.cs
-//  OpenClicky (Windows; no Swift twin yet)
+//  HiKlickey (Windows; no Swift twin yet)
 //
 //  "Play it again": a drawing that finished (DrawnAnswer) is drawn again where it is, with the voice it had, so a child
 //  can watch an explanation again without asking again. Nothing goes to the model and no voice is fetched: the program is
@@ -14,7 +14,7 @@
 
 using System.Text.RegularExpressions;
 
-namespace OpenClicky.Core.Plugins.DrawStage;
+namespace HiKlickey.Core.Plugins.DrawStage;
 
 public static partial class DrawingReplay
 {

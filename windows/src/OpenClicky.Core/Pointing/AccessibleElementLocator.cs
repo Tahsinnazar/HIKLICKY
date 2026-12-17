@@ -1,18 +1,18 @@
 //
 //  AccessibleElementLocator.cs
-//  OpenClicky (Windows port of the ranking half of AccessibleElementLocator.swift)
+//  HiKlickey (Windows port of the ranking half of AccessibleElementLocator.swift)
 //
 //  `point_at` for captions that appear more than once ("Edit" on every row of a list). OCR reads
 //  pixels, so every one of those captions looks identical and only distance separates them, which
 //  the model's own 30–100 px error is enough to get wrong. UI Automation knows more than the pixels
 //  do: each control carries a control type, and it sits inside a row or group that has its own name,
-//  so "the Edit button on the openclicky row" is answerable from the request itself.
+//  so "the Edit button on the HiKlickey row" is answerable from the request itself.
 //
-//  The tree walk is OS code (OpenClicky.Windows/Platform, UI Automation over the foreground window);
+//  The tree walk is OS code (HiKlickey.Windows/Platform, UI Automation over the foreground window);
 //  it follows the limits below and hands the candidates here.
 //
 
-namespace OpenClicky.Core.Pointing;
+namespace HiKlickey.Core.Pointing;
 
 /// <summary>One control from the UI Automation tree, already mapped into the screenshot the model saw.</summary>
 /// <param name="Role">The control type: a UIA ControlType programmatic name without the "ControlType." prefix
@@ -57,7 +57,7 @@ public static class AccessibleElementLocator
     ///
     /// Candidates are the controls carrying that caption within <paramref name="maxDistance"/> of the model's guess. They
     /// are ranked by what the request says rather than by distance alone: a word of the request appearing in a
-    /// candidate's container titles ("openclicky" naming the row) is strong evidence, and an actionable role beats a
+    /// candidate's container titles ("HiKlickey" naming the row) is strong evidence, and an actionable role beats a
     /// static label repeating the same caption. Distance only breaks ties. When the two best candidates score the same
     /// and are closer together than <paramref name="ambiguityMargin"/>, nothing here can tell them apart either, so null
     /// is returned and the caller falls through to the Claude grounding pass.</summary>

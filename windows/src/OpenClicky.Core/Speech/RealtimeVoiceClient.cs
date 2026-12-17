@@ -6,7 +6,7 @@
 // - A Gemini key (alone, or picked in Settings) runs the same turns on Gemini Live instead: the
 //   client still speaks OpenAI's events, and GeminiLiveDialect translates them both ways.
 // - The microphone is a communications capture (echo cancellation where Windows has it), so it can
-//   stay open while OpenClicky talks (full duplex, barge-in).
+//   stay open while HiKlickey talks (full duplex, barge-in).
 // - Push-to-talk: audio streams while the shortcut is held; on release a 400 ms tail is kept, then
 //   the buffer is committed and a response requested. Always-on: server VAD turns.
 // - `send_to_agent` tool calls hand real work to the agent lane and speak the result.
@@ -23,13 +23,13 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using CommunityToolkit.Mvvm.ComponentModel;
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 /// <summary>The screen context attached to a Realtime turn: the JPEG the model sees, a caption with the
 /// pointer position, and the capture it came from, so `point_at` coordinates map back onto the display.</summary>
@@ -100,7 +100,7 @@ public sealed class RealtimeVoiceException : Exception
 
     private static string Describe(RealtimeVoiceErrorKind kind, string detail) => kind switch
     {
-        RealtimeVoiceErrorKind.NotConfigured => "OpenClicky backend token is not configured.",
+        RealtimeVoiceErrorKind.NotConfigured => "HiKlickey backend token is not configured.",
         RealtimeVoiceErrorKind.NotConnected => "Realtime session is not connected.",
         RealtimeVoiceErrorKind.Backend => $"Realtime session could not be created: {detail}",
         RealtimeVoiceErrorKind.Audio => $"Audio setup failed: {detail}",
@@ -111,7 +111,7 @@ public sealed class RealtimeVoiceException : Exception
 public sealed partial class RealtimeVoiceClient : ObservableObject, IDisposable
 {
     public const string DefaultInstructions =
-        "You are OpenClicky, a friendly, fast Windows voice assistant. "
+        "You are HiKlickey, a friendly, fast Windows voice assistant. "
         + "Keep spoken replies short (one or two sentences). Every request comes with a screenshot of the user's current screen "
         + "(with the pointer position noted): \"this\", \"here\", \"that\" refer to what is on screen, usually near the pointer. Look "
         + "at the screenshot and answer about it directly; never say you cannot see the screen and never mention a camera. "
@@ -207,7 +207,7 @@ public sealed partial class RealtimeVoiceClient : ObservableObject, IDisposable
         var detail = string.IsNullOrEmpty(stated) ? "no client secret" : stated;
         return statusCode switch
         {
-            401 or 403 => $"the backend refused ({statusCode}): {detail}. Check your sign-in, or your own OpenAI key in %USERPROFILE%\\.openclicky\\shell.json.",
+            401 or 403 => $"the backend refused ({statusCode}): {detail}. Check your sign-in, or your own OpenAI key in %USERPROFILE%\\.HiKlickey\\shell.json.",
             0 => detail,
             _ => $"the backend answered {statusCode}: {detail}",
         };
@@ -595,10 +595,10 @@ public sealed partial class RealtimeVoiceClient : ObservableObject, IDisposable
 
     private async Task OpenConnectionAsync(RealtimeTurnMode mode)
     {
-        if (!OpenClickyConfiguration.IsConfigured) throw new RealtimeVoiceException(RealtimeVoiceErrorKind.NotConfigured);
+        if (!HiKlickeyConfiguration.IsConfigured) throw new RealtimeVoiceException(RealtimeVoiceErrorKind.NotConfigured);
         var connectInstructions = CurrentInstructions();
         var credentials = ProviderRouter.CurrentCredentials();
-        var provider = RealtimeVoiceProviders.Choose(credentials, OpenClickyConfiguration.PreferredRealtimeProvider);
+        var provider = RealtimeVoiceProviders.Choose(credentials, HiKlickeyConfiguration.PreferredRealtimeProvider);
         if (provider == RealtimeVoiceProvider.Gemini && credentials.GeminiKey is { } geminiKey)
         {
             await OpenGeminiConnectionAsync(geminiKey, mode, connectInstructions);
@@ -622,13 +622,13 @@ public sealed partial class RealtimeVoiceClient : ObservableObject, IDisposable
                 throw new ProviderRouteUnavailableException(ProviderCapability.Realtime, route.Sentence ?? ProviderRouter.NeedsOpenAIKeySentence);
             default:
             {
-                var secretUrl = $"{OpenClickyConfiguration.BackendBaseUrl}/agent/realtime/session";
+                var secretUrl = $"{HiKlickeyConfiguration.BackendBaseUrl}/agent/realtime/session";
                 if (!Uri.TryCreate(secretUrl, UriKind.Absolute, out var secretUri))
-                    throw new RealtimeVoiceException(RealtimeVoiceErrorKind.InvalidUrl, $"OpenClicky backend URL is invalid: {OpenClickyConfiguration.BackendBaseUrl}");
+                    throw new RealtimeVoiceException(RealtimeVoiceErrorKind.InvalidUrl, $"HiKlickey backend URL is invalid: {HiKlickeyConfiguration.BackendBaseUrl}");
                 var body = new JsonObject { ["instructions"] = connectInstructions };
                 if (voice is not null) body["voice"] = voice;
                 var secretRequest = new HttpRequestMessage(HttpMethod.Post, secretUri) { Content = DirectProviderRequests.JsonContent(body) };
-                OpenClickyConfiguration.Authorize(secretRequest);
+                HiKlickeyConfiguration.Authorize(secretRequest);
                 secretResponse = await BackendSignIn.SendAsync(secretRequest);
                 break;
             }
@@ -902,7 +902,7 @@ public sealed partial class RealtimeVoiceClient : ObservableObject, IDisposable
             {
                 ["type"] = "function",
                 ["name"] = "send_to_agent",
-                ["description"] = "Hand a task that requires doing work (files, code, commands, apps, research) to the OpenClicky agent. Returns a short result summary.",
+                ["description"] = "Hand a task that requires doing work (files, code, commands, apps, research) to the HiKlickey agent. Returns a short result summary.",
                 ["parameters"] = new JsonObject
                 {
                     ["type"] = "object",
@@ -1307,7 +1307,7 @@ public sealed partial class RealtimeVoiceClient : ObservableObject, IDisposable
         var consent = microphonePermission?.ReadConsent() ?? MicrophoneConsent.Unknown;
         if (!isAudioWired) Log(MicrophoneAuthorizationDescription(consent));
         if (consent is MicrophoneConsent.DeniedForDevice or MicrophoneConsent.DeniedForAllApps or MicrophoneConsent.DeniedForDesktopApps)
-            throw new RealtimeVoiceException(RealtimeVoiceErrorKind.Audio, "microphone access is denied for OpenClicky (Settings → Privacy & security → Microphone)");
+            throw new RealtimeVoiceException(RealtimeVoiceErrorKind.Audio, "microphone access is denied for HiKlickey (Settings → Privacy & security → Microphone)");
         if (!isAudioWired)
         {
             isAudioWired = true;
@@ -1781,7 +1781,7 @@ public sealed partial class RealtimeVoiceClient : ObservableObject, IDisposable
     /// point_at's locator chain, the buddy flies there, a real left click (a web link in the browser in
     /// front is loaded in its own tab instead, or a new selected tab for new_tab), then act-then-look. Never
     /// clicks a control whose words commit something (ScreenNavigation.ClickIsRisky), a target nothing
-    /// located (the model's raw guess), OpenClicky's own window, or once the turn moved on (Esc, the
+    /// located (the model's raw guess), HiKlickey's own window, or once the turn moved on (Esc, the
     /// person speaking) while the locator was still working: those are pointed at instead, or dropped.
     /// </summary>
     private async Task ClickAsync(Task? previousPointing, ScreenPoint guess, string label, string elementText, bool wantsNewTab, string? userRequest,
@@ -1857,8 +1857,8 @@ public sealed partial class RealtimeVoiceClient : ObservableObject, IDisposable
                         clickOutput = $"Not clicked: {label} is at the edge of the screen, under the taskbar. Call scroll with amount little (down if it is near the bottom, up if near the top), then call click again for it without asking.";
                         break;
                     case Actions.ScreenClickResult.OwnWindow:
-                        clickLog = "refused, OpenClicky's own window";
-                        clickOutput = "Not clicked: that spot is on OpenClicky's own window.";
+                        clickLog = "refused, HiKlickey's own window";
+                        clickOutput = "Not clicked: that spot is on HiKlickey's own window.";
                         break;
                     default:
                         clickLog = "refused, Windows would not take the click";

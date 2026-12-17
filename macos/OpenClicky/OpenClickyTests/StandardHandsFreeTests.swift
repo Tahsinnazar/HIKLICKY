@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 /// Standard hands-free: cutting spoken turns out of the microphone, and the fixed sign-offs.
 struct StandardHandsFreeTests {

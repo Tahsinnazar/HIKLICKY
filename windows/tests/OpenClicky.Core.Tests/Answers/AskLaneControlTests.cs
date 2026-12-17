@@ -1,16 +1,16 @@
-// Port of macos/OpenClicky/OpenClickyTests/AskLaneControlTests.swift
+// Port of macos/HiKlickey/HiKlickeyTests/AskLaneControlTests.swift
 //
 // Esc stops the ask lane at any time, except that a dictation take in progress keeps esc to itself.
 // A question pauses before its screen is sent, unless the pause is off or a guide asks for itself.
 // An [UNSURE] reply is never spoken with its marker and never points, even with a tag.
 
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Tests.Answers;
+namespace HiKlickey.Core.Tests.Answers;
 
 public class AskLaneControlTests
 {

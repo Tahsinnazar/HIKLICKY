@@ -1,4 +1,4 @@
-// Port of FocusedFieldReader.isEditable (macos/OpenClicky/OpenClicky/Dictation/FocusedFieldReader.swift)
+// Port of FocusedFieldReader.isEditable (macos/HiKlickey/HiKlickey/Dictation/FocusedFieldReader.swift)
 //
 // Which focused element counts as a text box, for a dictation take's paste and for "rephrase this".
 // A browser page with nothing clicked reports the page itself as focused (UI Automation's Document,
@@ -6,9 +6,9 @@
 // back, so the words were lost instead of waiting for a click into a box, and a rewrite took the
 // whole page's text as "the text box" (the Mac, 2026-10-23). A Document is now a text box only with
 // evidence: a writable value, text that UI Automation does not report read-only, or an editable
-// ancestor. The UIA reads themselves are OpenClicky.Windows/Platform/FocusedElementReader.cs.
+// ancestor. The UIA reads themselves are HiKlickey.Windows/Platform/FocusedElementReader.cs.
 
-namespace OpenClicky.Core.Platform;
+namespace HiKlickey.Core.Platform;
 
 /// <summary>What a Document's text says about typing into it (UIA's IsReadOnly text attribute over the whole document).</summary>
 public enum DocumentTextAccess

@@ -1,6 +1,6 @@
 # Local speech: your own speech server
 
-OpenClicky can hear your questions and speak its answers with models you run yourself, on this PC or another
+HiKlickey can hear your questions and speak its answers with models you run yourself, on this PC or another
 one on your network. Nothing goes to a cloud service, nothing is counted, and it works with no account or key.
 
 Windows only for now. The Mac app already hears and speaks offline with Parakeet and Kokoro on the Mac itself.
@@ -22,8 +22,8 @@ among them), and one place for a whole classroom's PCs to share.
 
 1. Start a speech server (below) and note its address, such as `http://localhost:11434` (Ollama),
    `http://localhost:8000` (Speaches), or another PC's, such as `http://192.168.0.8:8000`.
-2. In OpenClicky: **Settings → Clicky → Your models → Speech server**. Type the address and press **Turn on**.
-   OpenClicky lists the models the server has.
+2. In HiKlickey: **Settings → Clicky → Your models → Speech server**. Type the address and press **Turn on**.
+   HiKlickey lists the models the server has.
 3. Pick a model under **Hears your questions** and one under **Speaks answers**. Each is optional: you can
    hear with the server and speak with Kokoro, or the other way round. A voice model also takes a voice name
    (`af_heart` for Kokoro; empty uses the server's default).
@@ -63,7 +63,7 @@ Ollama 0.40 and later answer OpenAI's audio requests on the same address as thei
 ollama pull gemma4:e2b
 ```
 
-In OpenClicky use `http://localhost:11434` and pick `gemma4:e2b` to hear. On a Mac, `ollama pull phonon` adds a
+In HiKlickey use `http://localhost:11434` and pick `gemma4:e2b` to hear. On a Mac, `ollama pull phonon` adds a
 voice (English; voices Zoey, Easton, Freya).
 
 To reach Ollama on another PC, start it there with `OLLAMA_HOST=0.0.0.0` and allow port 11434 through its firewall.
@@ -90,15 +90,15 @@ curl -X POST http://localhost:8000/v1/models/speaches-ai/Kokoro-82M-v1.0-ONNX
 
 `curl "http://localhost:8000/v1/registry?task=text-to-speech"` lists the voices it can download
 (`task=automatic-speech-recognition` the hearing models); the `speaches-cli` tool (`uvx speaches-cli`) does the same.
-Pick any large-v3-turbo model the registry lists. In OpenClicky use `http://localhost:8000`, pick the Whisper
+Pick any large-v3-turbo model the registry lists. In HiKlickey use `http://localhost:8000`, pick the Whisper
 model to hear and `speaches-ai/Kokoro-82M-v1.0-ONNX` to speak, with the voice `af_heart`.
 
 Speaches unloads a model after 5 idle minutes, so the first question after a pause takes a second or two longer.
-It sends a Piper voice's answer as one WAV per sentence; OpenClicky joins them, so every sentence is spoken.
+It sends a Piper voice's answer as one WAV per sentence; HiKlickey joins them, so every sentence is spoken.
 
 ## Option 3: anything else that speaks OpenAI's audio API
 
-OpenClicky sends two requests, so any server that answers them works:
+HiKlickey sends two requests, so any server that answers them works:
 
 - `POST /v1/audio/transcriptions`: a WAV as `file`, with `model`, and `language` and `prompt` when known.
   The reply is `{ "text": "…" }`.
@@ -113,7 +113,7 @@ the key box; it is sent as `Authorization: Bearer …`.
 
 - **"Nothing answered at …"**: the server isn't running, the address is wrong, or a firewall blocks it. From
   another PC, Ollama needs `OLLAMA_HOST=0.0.0.0`.
-- **The first question is slow**: the server loads its model on first use. OpenClicky waits up to 45 seconds
+- **The first question is slow**: the server loads its model on first use. HiKlickey waits up to 45 seconds
   for the words, then the next questions are quick.
 - **It still answers in the old voice**: check that **Fast voice** is off, and that **Talking → Voice** says
   "Your speech server".
@@ -125,5 +125,5 @@ the key box; it is sent as `Authorization: Bearer …`.
 - **Slow from another place**: through a VPN each request also waits for the network. On the same network the
   server answers in well under a second; through a slow VPN it can take two or three.
 
-Everything you say goes only to the address you typed. The app's log (`%LOCALAPPDATA%\OpenClicky\Logs\app.log`)
+Everything you say goes only to the address you typed. The app's log (`%LOCALAPPDATA%\HiKlickey\Logs\app.log`)
 notes each failed request, but never what was said.

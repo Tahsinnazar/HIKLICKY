@@ -1,6 +1,6 @@
 //
 //  AgentsIslandView.cs
-//  OpenClicky (Windows port of Plugins/CodingAgents/AgentsIslandView.swift)
+//  HiKlickey (Windows port of Plugins/CodingAgents/AgentsIslandView.swift)
 //
 //  The Coding agents plugin's row: up to three session rows (agent, project, what it is doing, a
 //  running bar while live) on the left, Claude's two plan-limit rings on the right. The app's one
@@ -12,13 +12,13 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
-using OpenClicky.Core.Plugins.CodingAgents;
-using OpenClicky.Core.Plugins.SystemStats;
-using OpenClicky.Windows.Island;
-using OpenClicky.Windows.Plugins.SystemStats;
-using OpenClicky.Windows.Theme;
+using HiKlickey.Core.Plugins.CodingAgents;
+using HiKlickey.Core.Plugins.SystemStats;
+using HiKlickey.Windows.Island;
+using HiKlickey.Windows.Plugins.SystemStats;
+using HiKlickey.Windows.Theme;
 
-namespace OpenClicky.Windows.Plugins.CodingAgents;
+namespace HiKlickey.Windows.Plugins.CodingAgents;
 
 internal sealed class AgentsIslandView : Grid, IIslandContent
 {

@@ -1,6 +1,6 @@
 //
 //  FrontmostAppObserver.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  What the user is looking at when they release push-to-talk: the frontmost app and, for browsers,
 //  the front tab's URL (Accessibility API) so `AppSkillMatcher` can pick the matching app skill.

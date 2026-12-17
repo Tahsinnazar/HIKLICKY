@@ -15,10 +15,10 @@
 - Deployment target macOS 14.2; Swift Testing (`import Testing`, `#expect`, `@Test`); no new dependencies.
 - Copy lower-case and short; SF Symbols only.
 - Optional components are off by default: `enabledIDs` unset → `[]`.
-- Test command (one suite): `cd macos/OpenClicky && xcodebuild test -project OpenClicky.xcodeproj -scheme OpenClicky -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO -only-testing:OpenClickyTests/<Suite> 2>&1 | tail -6`
+- Test command (one suite): `cd macos/HiKlickey && xcodebuild test -project HiKlickey.xcodeproj -scheme HiKlickey -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO -only-testing:HiKlickeyTests/<Suite> 2>&1 | tail -6`
 - Swift Testing quirk: compare against a single literal (`== 57`), never a literal sum.
-- Files under `macos/OpenClicky/OpenClicky/` are auto-included (synchronized group); no project edits.
-- Commit messages describe OpenClicky's own features; end with `Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>`.
+- Files under `macos/HiKlickey/HiKlickey/` are auto-included (synchronized group); no project edits.
+- Commit messages describe HiKlickey's own features; end with `Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>`.
 
 ## Review Focus
 
@@ -33,11 +33,11 @@
 ### Task 1: The switchboard in the registry, the settings and the selector
 
 **Files:**
-- Modify: `macos/OpenClicky/OpenClicky/IslandComponents.swift`
-- Test: `macos/OpenClicky/OpenClickyTests/IslandComponentSelectorTests.swift`
+- Modify: `macos/HiKlickey/HiKlickey/IslandComponents.swift`
+- Test: `macos/HiKlickey/HiKlickeyTests/IslandComponentSelectorTests.swift`
 
 **Interfaces:**
-- Produces: `protocol IslandComponent { var isOptional: Bool { get } }` with a protocol extension defaulting to `false`; `IslandComponentSettings.enabledIDs: [String]` (key `openclicky.island.enabledComponents`, unset → `[]`); `IslandComponentSettings.isEnabled(_ id: String, in registry: [any IslandComponent]) -> Bool`; `static func enabledIDs(in registry:settings:) -> Set<String>`; `IslandComponentSelector.select(registry:order:defaultID:override:context:enabled: Set<String>)` (the old signature stays as a convenience that passes every id, so existing tests compile unchanged).
+- Produces: `protocol IslandComponent { var isOptional: Bool { get } }` with a protocol extension defaulting to `false`; `IslandComponentSettings.enabledIDs: [String]` (key `HiKlickey.island.enabledComponents`, unset → `[]`); `IslandComponentSettings.isEnabled(_ id: String, in registry: [any IslandComponent]) -> Bool`; `static func enabledIDs(in registry:settings:) -> Set<String>`; `IslandComponentSelector.select(registry:order:defaultID:override:context:enabled: Set<String>)` (the old signature stays as a convenience that passes every id, so existing tests compile unchanged).
 
 - [ ] **Step 1: Write the failing tests** in `IslandComponentSelectorTests`:
 
@@ -66,7 +66,7 @@
 }
 ```
 
-- [ ] **Step 2: Run** `-only-testing:OpenClickyTests/IslandComponentSelectorTests`. Expected: build FAILS (`extra argument 'enabled'`, no member `enabledIDs`).
+- [ ] **Step 2: Run** `-only-testing:HiKlickeyTests/IslandComponentSelectorTests`. Expected: build FAILS (`extra argument 'enabled'`, no member `enabledIDs`).
 
 - [ ] **Step 3: Implement** in `IslandComponents.swift`: the `isOptional` requirement + extension default; `enabledKey`, `enabledIDs` get/set, `isEnabled(_:in:)` (non-optional → true; optional → `enabledIDs.contains`), the static `enabledIDs(in:settings:)`; `select(...enabled:)` filters `registry` by `enabled.contains($0.id)` before availability, and `defaultID` falls back to `IslandComponentRegistry.shortcutsID` when not enabled; keep the old `select` signature calling the new one with every registry id.
 
@@ -77,9 +77,9 @@
 ### Task 2: The model and Settings carry the enabled set
 
 **Files:**
-- Modify: `macos/OpenClicky/OpenClicky/NotchHUD.swift` (`recomputeSelection`, init)
-- Modify: `macos/OpenClicky/OpenClicky/Dictation/UI/SettingsGeneralPage.swift`
-- Test: `macos/OpenClicky/OpenClickyTests/NotchHUDModelTests.swift`
+- Modify: `macos/HiKlickey/HiKlickey/NotchHUD.swift` (`recomputeSelection`, init)
+- Modify: `macos/HiKlickey/HiKlickey/Dictation/UI/SettingsGeneralPage.swift`
+- Test: `macos/HiKlickey/HiKlickeyTests/NotchHUDModelTests.swift`
 
 **Interfaces:**
 - Consumes: Task 1.
@@ -113,8 +113,8 @@
 ### Task 3: System stats snapshot and formatter
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/SystemStats.swift`
-- Test: `macos/OpenClicky/OpenClickyTests/SystemStatsTests.swift`
+- Create: `macos/HiKlickey/HiKlickey/SystemStats.swift`
+- Test: `macos/HiKlickey/HiKlickeyTests/SystemStatsTests.swift`
 
 **Interfaces:**
 - Produces: `struct SystemStatsSnapshot: Equatable { var cpu: Double; var memoryUsed: Int64; var memoryTotal: Int64; var diskFree: Int64; var diskTotal: Int64; var battery: Battery?; struct Battery: Equatable { var level: Double; var isCharging: Bool; var isPluggedIn: Bool } ; static let empty }`; `protocol SystemStatsSampling { mutating func sample() -> SystemStatsSnapshot }`; `enum SystemStatsFormatter { static func percent(_:) ; gigabytes(_:) ; memory(used:total:) ; disk(free:) ; battery(level:isCharging:) }`; `enum SystemStatsTone { static func isWarning(cpuOrMemoryOrDisk fraction: Double) -> Bool; static func isWarning(batteryLevel: Double) -> Bool }`.
@@ -149,8 +149,8 @@
 ### Task 4: The store samples only while watched
 
 **Files:**
-- Modify: `macos/OpenClicky/OpenClicky/SystemStats.swift`
-- Test: `macos/OpenClicky/OpenClickyTests/SystemStatsTests.swift`
+- Modify: `macos/HiKlickey/HiKlickey/SystemStats.swift`
+- Test: `macos/HiKlickey/HiKlickeyTests/SystemStatsTests.swift`
 
 **Interfaces:**
 - Produces: `@MainActor final class SystemStatsStore: ObservableObject { @Published private(set) var snapshot: SystemStatsSnapshot; init(sampler: any SystemStatsSampling, interval: TimeInterval = 2); func beginWatching(); func endWatching(); var isSampling: Bool }` — ref-counted: the first `beginWatching` samples at once and starts the timer; the last `endWatching` stops it.
@@ -180,8 +180,8 @@
 ### Task 5: The live sampler
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/SystemStatsSampler.swift`
-- Test: `macos/OpenClicky/OpenClickyTests/SystemStatsTests.swift`
+- Create: `macos/HiKlickey/HiKlickey/SystemStatsSampler.swift`
+- Test: `macos/HiKlickey/HiKlickeyTests/SystemStatsTests.swift`
 
 **Interfaces:**
 - Produces: `struct MachSystemStatsSampler: SystemStatsSampling` with `static func cpuFraction(previous: [UInt32]?, current: [UInt32]) -> Double` (four ticks per CPU: user, system, idle, nice; busy = user + system + nice over total delta; `nil` previous → 0; zero delta → 0).
@@ -212,9 +212,9 @@
 ### Task 6: The System component and its tile row
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/SystemIslandView.swift`
-- Modify: `macos/OpenClicky/OpenClicky/IslandComponents.swift` (registry), `NotchHUD.swift` (`NotchHUDManager.systemStats`), `UITour.swift` (one shot), `AGENTS.md` rows
-- Test: `macos/OpenClicky/OpenClickyTests/IslandComponentSelectorTests.swift`, `SystemStatsTests.swift`
+- Create: `macos/HiKlickey/HiKlickey/SystemIslandView.swift`
+- Modify: `macos/HiKlickey/HiKlickey/IslandComponents.swift` (registry), `NotchHUD.swift` (`NotchHUDManager.systemStats`), `UITour.swift` (one shot), `AGENTS.md` rows
+- Test: `macos/HiKlickey/HiKlickeyTests/IslandComponentSelectorTests.swift`, `SystemStatsTests.swift`
 
 **Interfaces:**
 - Consumes: Tasks 1, 3, 4, 5.
@@ -248,5 +248,5 @@
 
 - [ ] **Step 2: Run** both suites. Expected: FAIL.
 - [ ] **Step 3: Implement**: the component in the registry (`all` appends `SystemIslandComponent()`); the manager owns `let systemStats = SystemStatsStore(sampler: MachSystemStatsSampler())`; the view (`@ObservedObject store`, `onAppear { store.beginWatching() }`, `onDisappear { store.endWatching() }`, `HStack(spacing: 12)` of 56 pt tiles: 28 pt ring (`Circle().trim`, 3 pt stroke, track `Color.white.opacity(0.12)`, fill white or `DS.warning`), 9 pt figure inside, 10 pt caption in text3 showing `long` while hovered, centred in the slot). The tour's notch pass enables `system` through a `debugSetEnabledComponents([...])` hook, selects it, shoots `04c-panel-system`, restores. AGENTS.md rows for the two new files.
-- [ ] **Step 4: Run** the two suites, then build Debug and run the island tour (`OPENCLICKY_TOUR_ONLY=island`), look at `04c-panel-system`. Expected: tests PASS; the shot shows three or four rings under the band.
+- [ ] **Step 4: Run** the two suites, then build Debug and run the island tour (`HiKlickey_TOUR_ONLY=island`), look at `04c-panel-system`. Expected: tests PASS; the shot shows three or four rings under the band.
 - [ ] **Step 5: Commit** `Island: a System component with CPU, memory, disk and battery rings`.

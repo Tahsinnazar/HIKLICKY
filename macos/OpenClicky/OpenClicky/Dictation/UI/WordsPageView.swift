@@ -1,6 +1,6 @@
 //
 //  WordsPageView.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  "Your words": the record and history pages as one, drawn like the settings pages (a grouped
 //  form with the system's own type and controls). At the top, how to dictate and who hears you;
@@ -152,7 +152,7 @@ struct WordsPageView: View {
     /// The resolver's reasons are written in lower case ("needs your sarvam key") for the orb;
     /// this page writes sentences, so the first letter and the product names get their capitals.
     static func sentenceCased(_ lowercaseSentence: String) -> String {
-        let properNames = ["openclicky": "OpenClicky", "openai": "OpenAI", "assemblyai": "AssemblyAI", "sarvam": "Sarvam", "mac": "Mac"]
+        let properNames = ["HiKlickey": "HiKlickey", "openai": "OpenAI", "assemblyai": "AssemblyAI", "sarvam": "Sarvam", "mac": "Mac"]
         var sentence = lowercaseSentence
         for (lowercaseName, properName) in properNames {
             sentence = sentence.replacingOccurrences(of: "\\b\(lowercaseName)\\b", with: properName, options: .regularExpression)
@@ -531,7 +531,7 @@ struct WordsPageView: View {
 }
 
 /// A change this page makes to the history file (delete, pin, save an edit). A failure — the file
-/// locked by another OpenClicky past the busy timeout, a full disk — is logged rather than lost.
+/// locked by another HiKlickey past the busy timeout, a full disk — is logged rather than lost.
 private enum WordsHistoryWrite {
     @discardableResult
     static func perform(_ whatIsWritten: String, takeID: UUID, _ write: () throws -> Void) -> Bool {
@@ -716,7 +716,7 @@ private struct WordsTakeDetailSheet: View {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { _ = FrontAppTextInserter.insert(textToPaste) }
                 }
                 .pointerCursor()
-                .help("Hides OpenClicky, then pastes into the app behind it")
+                .help("Hides HiKlickey, then pastes into the app behind it")
                 Button("Delete", role: .destructive) {
                     WordsHistoryWrite.perform("delete", takeID: take.id, { try companionManager.dictationTakeStore?.delete(takeID: take.id) })
                     companionManager.dictationTakeController.historyDidChange()

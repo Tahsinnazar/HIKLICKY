@@ -1,4 +1,4 @@
-namespace OpenClicky.Core.Platform;
+namespace HiKlickey.Core.Platform;
 
 /// <summary>One recognised word, its box in the original image's pixels (origin top-left).</summary>
 public sealed record RecognizedTextWord(string Text, DoubleRect Box);

@@ -1,6 +1,6 @@
 //
 //  OrbPanel.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The orb: a small floating pill at the bottom of the screen that shows the take as it happens —
 //  resting as two dashes, bars while listening, a line while the words are on their way, and a
@@ -394,7 +394,7 @@ private struct OrbPillView: View {
     }
 }
 
-/// OpenClicky's mark, small: a rounded pointer with a dot — the buddy's arrow, simplified.
+/// HiKlickey's mark, small: a rounded pointer with a dot — the buddy's arrow, simplified.
 struct OrbMarkShape: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()

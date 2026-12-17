@@ -5,17 +5,17 @@
 //   focused field / target / nearby captions → IFocusedElementReader (UI Automation, bounded)
 //   paste / live typing / copy               → ITextInserter (Ctrl+V, KEYEVENTF_UNICODE, the clipboard)
 //   paste verification                       → PasteLanding.VerifyAsync over the reader and inserter
-//   front app                                → the foreground window's process image name (OpenClicky's own included)
+//   front app                                → the foreground window's process image name (HiKlickey's own included)
 //   secure input                             → the focused element's IsPassword (Windows has no global switch)
 //   held modifiers                           → the keyboard hook's key state
 //   accessibility trusted                    → always: UI Automation needs no permission
 
 using System.IO;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Platform;
-using OpenClicky.Windows.Platform;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Platform;
+using HiKlickey.Windows.Platform;
 
-namespace OpenClicky.Windows.Dictation;
+namespace HiKlickey.Windows.Dictation;
 
 public static class WindowsDictationHost
 {
@@ -63,7 +63,7 @@ public static class WindowsDictationHost
         OwnProcessName = Path.GetFileName(Environment.ProcessPath) ?? LiveTypingExclusions.OwnProcessName,
     };
 
-    /// <summary>The image name of the process that owns the foreground window ("chrome.exe"), OpenClicky's own included.</summary>
+    /// <summary>The image name of the process that owns the foreground window ("chrome.exe"), HiKlickey's own included.</summary>
     /// <summary>
     /// Ctrl+V into the app in front, except a classic console window (ConsoleWindowClass), which ignores a
     /// Ctrl+V another program sends: there the words are typed as keystrokes instead. Line breaks and tabs

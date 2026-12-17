@@ -1,9 +1,9 @@
 //
 //  ScreenMarkerSmoke.cs
-//  OpenClicky (Windows)
+//  HiKlickey (Windows)
 //
 //  Checks the screen marker without a person's hand:
-//    OpenClicky --openclicky-marker-smoke
+//    HiKlickey --HiKlickey-marker-smoke
 //  opens the marker over the monitor under the pointer, draws a loop round its middle a second
 //  later, prints the mark's bounds (physical pixels), keeps the mark up for three seconds (left in
 //  screenshots, so one can be taken), and takes it away.
@@ -11,14 +11,14 @@
 
 using System.Windows;
 using System.Windows.Threading;
-using OpenClicky.Core.Platform;
-using OpenClicky.Windows.Platform;
+using HiKlickey.Core.Platform;
+using HiKlickey.Windows.Platform;
 
-namespace OpenClicky.Windows.Overlay;
+namespace HiKlickey.Windows.Overlay;
 
 internal static class ScreenMarkerSmoke
 {
-    public const string Flag = "--openclicky-marker-smoke";
+    public const string Flag = "--HiKlickey-marker-smoke";
 
     public static int Run()
     {

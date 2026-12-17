@@ -1,4 +1,4 @@
-// Ports OpenClickyAuthSession.swift. Email-first accounts. The one question is the email (POST
+// Ports HiKlickeyAuthSession.swift. Email-first accounts. The one question is the email (POST
 // /auth/start): a new email is signed in at once, unconfirmed, with a link mailed to it; an email
 // that already has an account is mailed a 6-digit code (POST /auth/code). No passwords. The
 // session is kept alive (Supabase Auth, whose details the backend publishes at GET /auth/config):
@@ -12,13 +12,13 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using CommunityToolkit.Mvvm.ComponentModel;
-using OpenClicky.Core.Configuration;
+using HiKlickey.Core.Configuration;
 
-namespace OpenClicky.Core.Providers;
+namespace HiKlickey.Core.Providers;
 
-public sealed partial class OpenClickyAuthSession : ObservableObject
+public sealed partial class HiKlickeyAuthSession : ObservableObject
 {
-    public static OpenClickyAuthSession Shared { get; } = new();
+    public static HiKlickeyAuthSession Shared { get; } = new();
 
     [ObservableProperty] private bool isRefreshing;
     [ObservableProperty] private string? lastErrorText;
@@ -81,8 +81,8 @@ public sealed partial class OpenClickyAuthSession : ObservableObject
     }
 
     /// <summary>Email of the signed-in account, when the session came from a sign-in (not a pasted token).</summary>
-    public string? AccountEmail => NonEmpty(OpenClickyConfiguration.Settings.AccountEmail);
-    public bool CanRefresh => NonEmpty(OpenClickyConfiguration.Settings.RefreshToken) is not null;
+    public string? AccountEmail => NonEmpty(HiKlickeyConfiguration.Settings.AccountEmail);
+    public bool CanRefresh => NonEmpty(HiKlickeyConfiguration.Settings.RefreshToken) is not null;
 
     /// <summary>
     /// Refreshes a stale session at launch and keeps refreshing on a timer. Property changes are
@@ -113,7 +113,7 @@ public sealed partial class OpenClickyAuthSession : ObservableObject
         else context.Post(_ => action(), null);
     }
 
-    public const string UnreachableMessage = "couldn't reach openclicky right now, try again in a minute.";
+    public const string UnreachableMessage = "couldn't reach HiKlickey right now, try again in a minute.";
 
     public sealed record Session(
         [property: JsonPropertyName("access_token"), JsonRequired] string AccessToken,
@@ -155,7 +155,7 @@ public sealed partial class OpenClickyAuthSession : ObservableObject
         Post(backendBaseUrl, "/auth/confirm", new() { ["code"] = code }, token);
 
     public const string BadCodeMessage = "that code didn't work. check it, or ask for a new one.";
-    public const string AccountsUnavailableMessage = "openclicky's accounts are having trouble right now, try again in a few minutes.";
+    public const string AccountsUnavailableMessage = "HiKlickey's accounts are having trouble right now, try again in a few minutes.";
 
     /// <summary>"wait about 3 minutes" when the backend said how long (Retry-After, in seconds).</summary>
     public static string SlowDownMessage(int? retryAfterSeconds)
@@ -272,7 +272,7 @@ public sealed partial class OpenClickyAuthSession : ObservableObject
         if (!CanStart(EmailFlow)) return;
         var trimmed = email.Trim().ToLowerInvariant();
         var device = DeviceIdentity.Current;
-        var request = device is null ? null : StartRequest(OpenClickyConfiguration.BackendBaseUrl, trimmed, device);
+        var request = device is null ? null : StartRequest(HiKlickeyConfiguration.BackendBaseUrl, trimmed, device);
         if (request is null)
         {
             LastErrorText = UnreachableMessage;
@@ -285,15 +285,15 @@ public sealed partial class OpenClickyAuthSession : ObservableObject
     }
 
     /// <summary>
-    /// Try it with no email: a guest made from this PC's device hash alone, on OpenClicky's credits.
+    /// Try it with no email: a guest made from this PC's device hash alone, on HiKlickey's credits.
     /// False when the backend wants an email after all or cannot be reached.
     /// </summary>
     public async Task<bool> StartGuestWithoutEmailAsync()
     {
-        if (OpenClickyConfiguration.IsConfigured) return false;
+        if (HiKlickeyConfiguration.IsConfigured) return false;
         var device = DeviceIdentity.Current;
         if (device is null) return false;
-        var request = Post(OpenClickyConfiguration.BackendBaseUrl, "/auth/guest", new() { ["device"] = device });
+        var request = Post(HiKlickeyConfiguration.BackendBaseUrl, "/auth/guest", new() { ["device"] = device });
         if (request is null) return false;
         try
         {
@@ -333,19 +333,19 @@ public sealed partial class OpenClickyAuthSession : ObservableObject
     /// </summary>
     public async Task StartGuestIfNothingCanAnswerAsync()
     {
-        if (!ShouldStartGuestBeforeAsking(ProviderRouter.Current(ProviderCapability.Claude), OpenClickyConfiguration.HasAccountToken)) return;
+        if (!ShouldStartGuestBeforeAsking(ProviderRouter.Current(ProviderCapability.Claude), HiKlickeyConfiguration.HasAccountToken)) return;
         AppLog.Write("sign-in: nothing can answer this question; starting a guest first");
         await StartGuestWithoutEmailAsync();
     }
 
     /// <summary>Signed in as a guest that has not given an email yet.</summary>
-    public bool IsGuestWithoutEmail => OpenClickyConfiguration.HasAccountToken && AccountEmail is null;
+    public bool IsGuestWithoutEmail => HiKlickeyConfiguration.HasAccountToken && AccountEmail is null;
 
     public async Task SubmitCodeAsync(string code, CancellationToken cancellationToken = default)
     {
         if (EmailFlow is not EmailFlowState.NeedsCodeState needsCode) return;
         var digits = new string(code.Where(char.IsDigit).ToArray());
-        var request = CodeRequest(OpenClickyConfiguration.BackendBaseUrl, needsCode.Email, digits, DeviceIdentity.Current);
+        var request = CodeRequest(HiKlickeyConfiguration.BackendBaseUrl, needsCode.Email, digits, DeviceIdentity.Current);
         if (request is null) return;
         await RunAsync(request, needsCode.Email, EmailFlowState.CheckingCode(needsCode.Email), null, cancellationToken);
     }
@@ -403,9 +403,9 @@ public sealed partial class OpenClickyAuthSession : ObservableObject
     public async Task<bool> ResendLinkAsync()
     {
         await RefreshIfNeededAsync();
-        var token = OpenClickyConfiguration.Settings.Token;
+        var token = HiKlickeyConfiguration.Settings.Token;
         if (string.IsNullOrEmpty(token)) return false;
-        var request = ResendRequest(OpenClickyConfiguration.BackendBaseUrl, token);
+        var request = ResendRequest(HiKlickeyConfiguration.BackendBaseUrl, token);
         if (request is null) return false;
         int status;
         try
@@ -428,9 +428,9 @@ public sealed partial class OpenClickyAuthSession : ObservableObject
     public async Task<string?> ConfirmEmailAsync(string code)
     {
         await RefreshIfNeededAsync();
-        var token = OpenClickyConfiguration.Settings.Token;
+        var token = HiKlickeyConfiguration.Settings.Token;
         var digits = new string(code.Where(char.IsDigit).ToArray());
-        var request = string.IsNullOrEmpty(token) ? null : ConfirmRequest(OpenClickyConfiguration.BackendBaseUrl, token, digits);
+        var request = string.IsNullOrEmpty(token) ? null : ConfirmRequest(HiKlickeyConfiguration.BackendBaseUrl, token, digits);
         if (request is null) return UnreachableMessage;
         // Not through BackendSignIn: this route's 401 is a wrong code, not a dead sign-in.
         int status;
@@ -581,8 +581,8 @@ public sealed partial class OpenClickyAuthSession : ObservableObject
     /// </summary>
     public void SignOut(bool becauseSignInExpired)
     {
-        var hadSession = OpenClickyConfiguration.HasAccountToken;
-        OpenClickyConfiguration.Update(settings =>
+        var hadSession = HiKlickeyConfiguration.HasAccountToken;
+        HiKlickeyConfiguration.Update(settings =>
         {
             settings.Token = "";
             settings.RefreshToken = null;
@@ -627,7 +627,7 @@ public sealed partial class OpenClickyAuthSession : ObservableObject
             }
             else
             {
-                var settings = OpenClickyConfiguration.Settings;
+                var settings = HiKlickeyConfiguration.Settings;
                 var refreshToken = NonEmpty(settings.RefreshToken);
                 if (refreshToken is null) return RefreshOutcome.NotNeeded;
                 var expiresAt = settings.TokenExpiresAt ?? 0;
@@ -725,7 +725,7 @@ public sealed partial class OpenClickyAuthSession : ObservableObject
     /// </summary>
     public async Task<RejectionOutcome> HandleBackendRejectionAsync(string? sentToken = null)
     {
-        var decision = DecisionAfterRejection(OpenClickyConfiguration.Token, sentToken, CanRefresh, tokenFromLastForcedRefresh);
+        var decision = DecisionAfterRejection(HiKlickeyConfiguration.Token, sentToken, CanRefresh, tokenFromLastForcedRefresh);
         AppLog.Write($"sign-in: backend refused the token (401): {decision.RawValue()}");
         switch (decision)
         {
@@ -740,7 +740,7 @@ public sealed partial class OpenClickyAuthSession : ObservableObject
                 switch (await RefreshIfNeededAsync(force: true))
                 {
                     case RefreshOutcome.Refreshed:
-                        tokenFromLastForcedRefresh = OpenClickyConfiguration.Token;
+                        tokenFromLastForcedRefresh = HiKlickeyConfiguration.Token;
                         return RejectionOutcome.TryAgain;
                     case RefreshOutcome.SignedOut:
                         return RejectionOutcome.SignedOut;
@@ -751,7 +751,7 @@ public sealed partial class OpenClickyAuthSession : ObservableObject
     }
 
     public const string AskAgainSentence = "please ask that again.";
-    public const string SpokenSignInExpiredSentence = "your openclicky sign-in has expired. sign in again in settings, account.";
+    public const string SpokenSignInExpiredSentence = "your HiKlickey sign-in has expired. sign in again in settings, account.";
     public const string OwnKeyRefusedSentence = "your own api key was refused. check it in settings, keys & plans.";
 
     public static string SpokenSentence(RejectionOutcome outcome) => outcome switch
@@ -783,7 +783,7 @@ public sealed partial class OpenClickyAuthSession : ObservableObject
             return OwnKeyRefusedSentence;
         }
         // No account on this PC, only own keys: there is no sign-in to expire, so never "sign in again".
-        if (!OpenClickyConfiguration.HasAccountToken && OpenClickyConfiguration.IsConfigured)
+        if (!HiKlickeyConfiguration.HasAccountToken && HiKlickeyConfiguration.IsConfigured)
         {
             AppLog.Write("sign-in: 401 on a pc with own keys and no account; nothing to sign out of");
             return OwnKeyRefusedSentence;
@@ -810,7 +810,7 @@ public sealed partial class OpenClickyAuthSession : ObservableObject
     private static async Task<AuthConfig> AuthConfigAsync()
     {
         // The backend URL is user-configurable, so a malformed value must throw, not crash.
-        if (!Uri.TryCreate($"{OpenClickyConfiguration.BackendBaseUrl}/auth/config", UriKind.Absolute, out var url))
+        if (!Uri.TryCreate($"{HiKlickeyConfiguration.BackendBaseUrl}/auth/config", UriKind.Absolute, out var url))
             throw new AuthRequestException("backend URL is invalid");
         using var response = await HttpClients.Shared.GetAsync(url);
         if ((int)response.StatusCode != 200) throw new AuthRequestException("this backend has no sign-in configured");
@@ -844,7 +844,7 @@ public sealed partial class OpenClickyAuthSession : ObservableObject
 
     private static void Store(Session session, string email)
     {
-        OpenClickyConfiguration.Update(settings =>
+        HiKlickeyConfiguration.Update(settings =>
         {
             settings.Token = session.AccessToken;
             settings.RefreshToken = session.RefreshToken;

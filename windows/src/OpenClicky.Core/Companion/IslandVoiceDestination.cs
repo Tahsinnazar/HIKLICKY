@@ -1,10 +1,10 @@
 // Port of NotchHUDPanels.swift's NotchVoiceDestination: what the island says about the dictation
 // engine (the voice pill's call to action) and where its button leads.
 
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Settings;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Settings;
 
-namespace OpenClicky.Core.Companion;
+namespace HiKlickey.Core.Companion;
 
 public static class IslandVoiceDestination
 {

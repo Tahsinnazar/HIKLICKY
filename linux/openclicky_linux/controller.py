@@ -106,7 +106,7 @@ class DictationHost:
     # Minutes of quiet that end a tapped take (0: never).
     quiet_minutes: Callable[[], float] = lambda: 0
     # Live typing: (style, space) when a take into `window` may be typed as it is spoken (no model
-    # will clean it up, not a terminal or OpenClicky's own window), else None; whether a keystroke
+    # will clean it up, not a terminal or HiKlickey's own window), else None; whether a keystroke
     # may go now (no modifier held: it would merge); typing a phrase (False: it could not).
     live_typing_wanted: Callable[["FocusedWindow | None"], Any] = lambda _window: None
     can_type_now: Callable[[], bool] = lambda: False

@@ -1,6 +1,6 @@
 //
 //  CalendarSettings.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The Calendar plugin's rows in Settings: the island switch, the quick add switch, calendar
 //  access, and a checkbox per calendar under a section per account.
@@ -29,7 +29,7 @@ extension SettingsCatalog {
                     title: "Add events from the island", detail: "A + beside the week to add an event without opening Calendar."))),
             SettingsItem(
                 id: "calendar.access",
-                title: "Calendar access", detail: "OpenClicky reads your events only to show them on the island.",
+                title: "Calendar access", detail: "HiKlickey reads your events only to show them on the island.",
                 keywords: ["calendar", "permission", "privacy", "allow", "access"],
                 view: AnyView(CalendarAccessRow(store: store))),
         ]
@@ -81,10 +81,10 @@ private struct CalendarAccessRow: View {
 
     private var detail: String {
         switch store.access {
-        case .allowed: return "OpenClicky reads your events only to show them on the island."
+        case .allowed: return "HiKlickey reads your events only to show them on the island."
         case .notDetermined: return "macOS asks once; the island shows your events after you allow it."
-        case .writeOnly: return "OpenClicky may add events but not read them. Allow full access in System Settings."
-        case .denied, .restricted: return "Turned off for OpenClicky. Turn it on under Privacy & Security → Calendars."
+        case .writeOnly: return "HiKlickey may add events but not read them. Allow full access in System Settings."
+        case .denied, .restricted: return "Turned off for HiKlickey. Turn it on under Privacy & Security → Calendars."
         }
     }
 

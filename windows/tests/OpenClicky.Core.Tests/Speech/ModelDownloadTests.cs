@@ -4,10 +4,10 @@
 using System.Formats.Tar;
 using System.Text;
 using ICSharpCode.SharpZipLib.BZip2;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Tests.Speech;
+namespace HiKlickey.Core.Tests.Speech;
 
 public class ModelDownloadTests
 {
@@ -37,7 +37,7 @@ public class ModelDownloadTests
     [Fact]
     public async Task AModelAppearsOnlyOnceItIsWhollyUnpacked()
     {
-        var folder = Path.Combine(Path.GetTempPath(), $"openclicky-unpack-{Guid.NewGuid():N}");
+        var folder = Path.Combine(Path.GetTempPath(), $"HiKlickey-unpack-{Guid.NewGuid():N}");
         Directory.CreateDirectory(folder);
         try
         {
@@ -92,7 +92,7 @@ public class ModelDownloadTests
 
     private static async Task InATemporaryFolder(Func<string, Task> body)
     {
-        var folder = Path.Combine(Path.GetTempPath(), $"openclicky-unpack-{Guid.NewGuid():N}");
+        var folder = Path.Combine(Path.GetTempPath(), $"HiKlickey-unpack-{Guid.NewGuid():N}");
         Directory.CreateDirectory(folder);
         try { await body(folder); }
         finally { Directory.Delete(folder, recursive: true); }

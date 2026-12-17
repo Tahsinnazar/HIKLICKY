@@ -1,6 +1,6 @@
 //
 //  AccountVoiceGuard.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Keeps a slow or failing account voice (the backend's /tts, ElevenLabs) from making anyone wait.
 //  Each answer gets an `AnswerVoiceSession`: a piece whose account audio is late or fails is spoken

@@ -1,16 +1,16 @@
 //
 //  OrbModel.cs
-//  OpenClicky (Windows port of the model half of Dictation/OrbPanel.swift)
+//  HiKlickey (Windows port of the model half of Dictation/OrbPanel.swift)
 //
 //  What the orb shows (phase, live words, the transcript box, the microphone level, the hint) and
 //  the orb's settings as the dictation settings store them. The window is Orb/OrbWindow.cs.
 //
 
 using CommunityToolkit.Mvvm.ComponentModel;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Shortcuts;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Shortcuts;
 
-namespace OpenClicky.Core.Companion;
+namespace HiKlickey.Core.Companion;
 
 public enum OrbPhaseKind
 {

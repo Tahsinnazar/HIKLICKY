@@ -141,7 +141,7 @@ Officially yes for WPF/WinForms (the get-started page has WPF and WinForms tabs 
 - `AICapabilities.HasAICapability` (2.1.3) lets apps "determine whether the device is a Copilot+ PC" — [Windows App SDK 2.x release notes](https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/release-notes/windows-app-sdk-2-0?pivots=stable)
 
 ### Inferences
-- For OpenClicky's shape (Windows client is WPF, currently unsigned/unpackaged): using Phi Silica/Aion requires taking on MSIX or sparse packaging plus the `systemAIModels` capability; Foundry Local requires neither (but .NET 9 for its quickstart, and a per-app model download). `WindowsPackageType=None` in the WPF tab is inconsistent with editing an appxmanifest and with the troubleshooting page's identity requirement; writer should flag this as a documentation contradiction, not a loophole.
+- For HiKlickey's shape (Windows client is WPF, currently unsigned/unpackaged): using Phi Silica/Aion requires taking on MSIX or sparse packaging plus the `systemAIModels` capability; Foundry Local requires neither (but .NET 9 for its quickstart, and a per-app model download). `WindowsPackageType=None` in the WPF tab is inconsistent with editing an appxmanifest and with the troubleshooting page's identity requirement; writer should flag this as a documentation contradiction, not a loophole.
 - ARM64 debug builds had problems as of Feb 2026 (moderator: "Debug support for ARM64 is still limited"); build Release for device tests.
 
 ### Gaps
@@ -171,7 +171,7 @@ Phi Silica is a ~3.3B-parameter, 4-bit (QuaRot+GPTQ) derivative of Phi-3.5-mini 
 - Semantic search / RAG: `AppContentIndex` APIs stable in 2.5.1 as a LAF; "semantic matching" only "on supported NPU-enabled devices" — [release notes](https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/release-notes/windows-app-sdk-2-0?pivots=stable) and [release channels](https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/release-channels)
 
 ### Inferences
-- Intent classification and structured output are well covered (JSON-schema API + text-to-table + Microsoft's own "intent detection" use-case language for Aion). Tool calling must be emulated by asking for JSON that names an action — exactly the `[ACTION:]`-line style already used elsewhere in OpenClicky — and then dispatching in app code; the JSON API is the right primitive because it is schema-constrained and (per the watermark list) not watermarked.
+- Intent classification and structured output are well covered (JSON-schema API + text-to-table + Microsoft's own "intent detection" use-case language for Aion). Tool calling must be emulated by asking for JSON that names an action — exactly the `[ACTION:]`-line style already used elsewhere in HiKlickey — and then dispatching in app code; the JSON API is the right primitive because it is schema-constrained and (per the watermark list) not watermarked.
 - Strip the four-code-point watermark before parsing any free-text output; do not rely on its position.
 - 4k context and 8 languages mean long-document summarisation and non-Latin accessibility use should route to cloud per Microsoft's own guidance.
 

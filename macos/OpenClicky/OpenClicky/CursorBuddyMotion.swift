@@ -1,6 +1,6 @@
 //
 //  CursorBuddyMotion.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The pointer's motion as plain maths, so it can be unit-tested and tuned in one place: the arc
 //  it flies along, the streak it leaves, how loudness becomes bar height, how the thinking dots

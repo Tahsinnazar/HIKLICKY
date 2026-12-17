@@ -47,7 +47,7 @@ const env = (): Env => ({
   BYOK_ANTHROPIC_BASE_URL: upstreamUrl,
 });
 const app = createApp({ log: null });
-const ownKey = (extra: Record<string, string> = {}) => ({ "content-type": "application/json", "x-openclicky-openai-key": "sk-user", "x-forwarded-for": "203.0.113.7", ...extra });
+const ownKey = (extra: Record<string, string> = {}) => ({ "content-type": "application/json", "x-HiKlickey-openai-key": "sk-user", "x-forwarded-for": "203.0.113.7", ...extra });
 const ask = (headers: Record<string, string>, over: Partial<Env> = {}, path = "/v1/chat/completions") =>
   app.request(path, { method: "POST", headers, body: JSON.stringify({ model: "gpt-4o-mini", messages: [], stream: true }) }, { ...env(), ...over });
 
@@ -65,7 +65,7 @@ describe("own key, no account", () => {
     const without = await ask(ownKey(), {}, "/v1/messages");
     expect(without.status).toBe(402);
     expect(await without.json()).toEqual({ error: "byok_missing_anthropic_key" });
-    const withKey = await ask(ownKey({ "x-openclicky-anthropic-key": "ak-user" }), {}, "/chat");
+    const withKey = await ask(ownKey({ "x-HiKlickey-anthropic-key": "ak-user" }), {}, "/chat");
     expect(withKey.status).toBe(200);
     await withKey.text();
     expect(seen.map((s) => s.apiKey)).toEqual(["ak-user"]);

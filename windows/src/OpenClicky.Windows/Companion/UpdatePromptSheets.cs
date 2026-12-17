@@ -6,11 +6,11 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Windows.AppWindow;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Windows.AppWindow;
 using WpfUi = Wpf.Ui.Controls;
 
-namespace OpenClicky.Windows.Companion;
+namespace HiKlickey.Windows.Companion;
 
 public enum UpdateChoice
 {
@@ -32,8 +32,8 @@ public sealed class UpdatePromptSheets(Dispatcher dispatcher, DictationSettings 
         var choice = UpdateChoice.Later;
         var sheet = new SheetWindow(Owner(), settings, "Software Update", 480);
         var body = Ui.VStack(8,
-            Ui.Text($"A new version of OpenClicky is available", 16, SettingsLook.TextPrimary, FontWeights.SemiBold),
-            Ui.Text($"OpenClicky {offer.Version} is available; you have {offer.CurrentVersion}. Would you like to install it now? OpenClicky restarts to finish.",
+            Ui.Text($"A new version of HiKlickey is available", 16, SettingsLook.TextPrimary, FontWeights.SemiBold),
+            Ui.Text($"HiKlickey {offer.Version} is available; you have {offer.CurrentVersion}. Would you like to install it now? HiKlickey restarts to finish.",
                     13, SettingsLook.TextSecondary));
         var notes = offer.Notes.Trim();
         if (notes.Length > 0)

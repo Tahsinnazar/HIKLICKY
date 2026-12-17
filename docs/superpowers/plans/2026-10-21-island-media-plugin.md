@@ -14,7 +14,7 @@
 
 - Deployment target macOS 14.2; Swift Testing; no new dependencies. Files under `Plugins/Media/`.
 - Never launch Music or Spotify: script a player only when `NSRunningApplication` lists it.
-- `NSAppleEventsUsageDescription` in Info.plist: "OpenClicky shows what Music or Spotify is playing on the island and lets you pause or skip."
+- `NSAppleEventsUsageDescription` in Info.plist: "HiKlickey shows what Music or Spotify is playing on the island and lets you pause or skip."
 - Copy lower-case: "nothing playing", "play something in music or spotify".
 - Test runner: `t.sh Suite[,Suite]`. Commit messages end with `Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>`.
 
@@ -30,7 +30,7 @@
 
 ### Task 1: Snapshot, parser, clock
 
-**Files:** Create `macos/OpenClicky/OpenClicky/Plugins/Media/MediaSnapshot.swift`; Test `macos/OpenClicky/OpenClickyTests/MediaPluginTests.swift`.
+**Files:** Create `macos/HiKlickey/HiKlickey/Plugins/Media/MediaSnapshot.swift`; Test `macos/HiKlickey/HiKlickeyTests/MediaPluginTests.swift`.
 
 **Interfaces:** `enum MediaPlayer: String { case music, spotify; var bundleIdentifier: String; var displayName: String }`; `struct MediaSnapshot: Equatable { player, isPlaying, title, artist, album, position, duration, artworkKey, artworkURL: URL?, sampledAt; func position(at:) -> TimeInterval; static let fieldSeparator = "\u{1E}"; static func parse(_ line: String, player: MediaPlayer, sampledAt: Date) -> MediaSnapshot? }`; `enum MediaFormatter { static func clock(_:) -> String }`.
 
@@ -110,7 +110,7 @@ struct MediaPluginTests {
 
 ### Task 3: The AppleScript source
 
-**Files:** Create `Plugins/Media/AppleScriptMediaSource.swift`; Modify `OpenClicky/Info.plist` (usage description); Test `MediaPluginTests.swift`.
+**Files:** Create `Plugins/Media/AppleScriptMediaSource.swift`; Modify `HiKlickey/Info.plist` (usage description); Test `MediaPluginTests.swift`.
 
 **Interfaces:** `struct AppleScriptMediaSource: MediaSourcing { static func pick(running: [MediaPlayer], playing: Set<MediaPlayer>) -> MediaPlayer? (a playing one first, Spotify before Music on a tie, else the first running); static func nowPlayingScript(for player: MediaPlayer) -> String; static func commandScript(_ command: MediaCommand, for player: MediaPlayer) -> String; static func runningPlayers() -> [MediaPlayer] }`.
 

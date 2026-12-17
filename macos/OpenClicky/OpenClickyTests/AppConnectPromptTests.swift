@@ -1,8 +1,8 @@
 //
 //  AppConnectPromptTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
-//  The "Connect <app> to OpenClicky" card: example prompts read from a skill body, and the
+//  The "Connect <app> to HiKlickey" card: example prompts read from a skill body, and the
 //  remembered answers (Yes / No / Not now) that decide whether the card opens again.
 //
 
@@ -10,7 +10,7 @@ import AppKit
 import Foundation
 import SwiftUI
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct AppConnectPromptTests {
 
@@ -114,7 +114,7 @@ struct AppConnectPromptLayoutTests {
         let sizingController = NSHostingController(rootView: AppConnectPromptView(prompt: prompt, controller: controller))
         let fittedSize = sizingController.sizeThatFits(in: CGSize(width: 512, height: 400))
         #expect(fittedSize.width <= 512)
-        if let outputPath = ProcessInfo.processInfo.environment["OPENCLICKY_CARD_SNAPSHOT"],
+        if let outputPath = ProcessInfo.processInfo.environment["HiKlickey_CARD_SNAPSHOT"],
            let bitmap = hostingView.bitmapImageRepForCachingDisplay(in: hostingView.bounds) {
             hostingView.cacheDisplay(in: hostingView.bounds, to: bitmap)
             try bitmap.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: outputPath))

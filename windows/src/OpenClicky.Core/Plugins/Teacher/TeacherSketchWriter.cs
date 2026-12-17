@@ -1,6 +1,6 @@
 //
 //  TeacherSketchWriter.cs
-//  OpenClicky (Windows port of Plugins/Teacher/TeacherSketchWriter.swift)
+//  HiKlickey (Windows port of Plugins/Teacher/TeacherSketchWriter.swift)
 //
 //  The Realtime voice model talks well and draws badly: asked for refraction it ran the incoming
 //  ray straight down the normal. So on that lane it only says what to draw, and a text model
@@ -18,11 +18,11 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Plugins.Teacher;
+namespace HiKlickey.Core.Plugins.Teacher;
 
 public static class TeacherSketchWriter
 {
@@ -50,7 +50,7 @@ public static class TeacherSketchWriter
         if (credentials.AnthropicKey is { } anthropicKey) return new Route.Anthropic(anthropicKey);
         if (credentials.AccountToken is not null) return new Route.Account();
         var fastSources = credentials.AnswerSourcesInOrder.Where(source => source is not (AnswerSource.ClaudeCodePlan or AnswerSource.CodexPlan
-            or AnswerSource.OpenClickyAccount or AnswerSource.Anthropic or AnswerSource.OpenAI));
+            or AnswerSource.HiKlickeyAccount or AnswerSource.Anthropic or AnswerSource.OpenAI));
         return fastSources.Select(source => (Route?)new Route.AnswerSourceRoute(source)).FirstOrDefault();
     }
 
@@ -116,11 +116,11 @@ public static class TeacherSketchWriter
                     break;
                 case Route.Account:
                 {
-                    var request = new HttpRequestMessage(HttpMethod.Post, $"{OpenClickyConfiguration.BackendBaseUrl}/chat")
+                    var request = new HttpRequestMessage(HttpMethod.Post, $"{HiKlickeyConfiguration.BackendBaseUrl}/chat")
                     {
                         Content = DirectProviderRequests.JsonContent(ClaudeBody(userPrompt, screenshotJpeg)),
                     };
-                    OpenClickyConfiguration.Authorize(request);
+                    HiKlickeyConfiguration.Authorize(request);
                     // Null at max_tokens: half a drawing is not drawn.
                     reply = await SendAsync(request, goesToBackend: true, DirectProviderRequests.AnthropicReplyText, timeout.Token);
                     break;
@@ -129,7 +129,7 @@ public static class TeacherSketchWriter
                 {
                     // ClaudeAPI hands these to the source's answer provider (1,024 tokens); a plan is slow but
                     // still draws what the Realtime lane described.
-                    var answers = new ClaudeAPI(() => $"{OpenClickyConfiguration.BackendBaseUrl}/chat");
+                    var answers = new ClaudeAPI(() => $"{HiKlickeyConfiguration.BackendBaseUrl}/chat");
                     IReadOnlyList<(byte[] Data, string Label)> images = screenshotJpeg is null ? [] : [(screenshotJpeg, "the student's screen")];
                     var (text, _) = await answers.AnalyzeImageAsync(images, SystemPrompt, null, userPrompt, timeout.Token);
                     reply = string.IsNullOrWhiteSpace(text) ? null : text;

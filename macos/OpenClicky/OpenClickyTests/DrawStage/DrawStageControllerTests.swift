@@ -1,6 +1,6 @@
 //
 //  DrawStageControllerTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The controller between the app and the page: messages wait for the page's `ready`, the page's
 //  events reach the handlers an answer sets, a photo the page wants is found and sent back.
@@ -9,7 +9,7 @@
 import AppKit
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 struct DrawStageControllerTests {

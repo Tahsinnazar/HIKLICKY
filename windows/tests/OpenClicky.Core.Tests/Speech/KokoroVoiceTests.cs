@@ -2,9 +2,9 @@
 // and the WAV the helper sends back.
 
 using System.Buffers.Binary;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Tests.Speech;
+namespace HiKlickey.Core.Tests.Speech;
 
 public class KokoroVoiceTests
 {
@@ -50,7 +50,7 @@ public class KokoroVoiceTests
         Assert.Equal("https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2", KokoroVoice.ModelDownload.Url.ToString());
         Assert.Equal("60703707bc05ccd48d60e1eb723f38b07d6e474795a0b6a588d7220400e0f7a4", KokoroVoice.ModelDownload.Sha256);
         Assert.Equal(349_886_476, KokoroVoice.ModelDownload.Bytes);
-        Assert.Equal("--openclicky-kokoro-helper", KokoroVoice.HelperFlag);
+        Assert.Equal("--HiKlickey-kokoro-helper", KokoroVoice.HelperFlag);
     }
 
     [Fact]

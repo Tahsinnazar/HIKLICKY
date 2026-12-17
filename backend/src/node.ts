@@ -12,5 +12,5 @@ loadDotenv({ path: path.join(backendRoot, "..", ".env"), quiet: true });
 
 const port = Number(process.env.PORT ?? 8787);
 serve({ fetch: app.fetch, port }, (info) => {
-  console.log(`openclicky backend listening on http://localhost:${info.port}`);
+  console.log(`HiKlickey backend listening on http://localhost:${info.port}`);
 });

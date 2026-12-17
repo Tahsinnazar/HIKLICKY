@@ -99,8 +99,8 @@ describe.skipIf(!hasCodex)("CodexAgent (real codex, fake model)", () => {
       const r1 = await agent.run("create a file called hello.txt containing 'hi'");
       const first = requests.find((r) => r.body.instructions)!;
       expect(first.body.model).toBe("gpt-5.2");
-      expect(first.body.instructions).toMatch(/^You are OpenClicky's temporary Codex agent mode\./); // skills/ModelInstructions.md
-      expect(JSON.stringify(first.body)).toContain("openclicky-artifacts"); // skills/ loaded via [[skills.config]]
+      expect(first.body.instructions).toMatch(/^You are HiKlickey's temporary Codex agent mode\./); // skills/ModelInstructions.md
+      expect(JSON.stringify(first.body)).toContain("HiKlickey-artifacts"); // skills/ loaded via [[skills.config]]
       expect(r1.status).toBe("completed");
       expect(r1.error).toBeUndefined();
       expect(fs.readFileSync(path.join(workspace, "hello.txt"), "utf8")).toBe("hi");

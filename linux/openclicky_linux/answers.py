@@ -14,7 +14,7 @@
   tools, so they are listed in the prompt and asked for as `[ACTION: name {json}]` lines.
 - **Test**: one tiny question (what colour is this red square?) to a single source.
 
-Own keys go straight to their vendor; only the account goes to the OpenClicky backend.
+Own keys go straight to their vendor; only the account goes to the HiKlickey backend.
 """
 
 from __future__ import annotations
@@ -65,7 +65,7 @@ SOURCES = (
            "https://api.groq.com/openai/v1/chat/completions"),
     Source("claudeCodePlan", "Claude Code (your Claude plan)", "Claude Code"),
     Source("codexPlan", "Codex (your ChatGPT plan)", "Codex"),
-    Source("openClickyAccount", "OpenClicky free credits", "free credits"),
+    Source("HiKlickeyAccount", "HiKlickey free credits", "free credits"),
 )
 SOURCES_BY_ID = {source.id: source for source in SOURCES}
 NEEDS_A_WAY_TO_ANSWER = ("i can answer that once you add your email for a free account, in settings, account. a key from openai, "
@@ -111,7 +111,7 @@ def can_answer(source: Source, settings) -> bool:
         return settings.use_claude_code_plan and plan_cli("claude") is not None
     if source.id == "codexPlan":
         return settings.use_codex_plan and plan_cli("codex") is not None
-    if source.id == "openClickyAccount":
+    if source.id == "HiKlickeyAccount":
         return bool(settings.account_token)
     return bool(getattr(settings, source.key_field or "", None))
 
@@ -130,7 +130,7 @@ def answering_source(settings) -> Source | None:
 
 
 def model_for(source: Source, settings) -> str | None:
-    if source.id in ("anthropic", "openClickyAccount"):
+    if source.id in ("anthropic", "HiKlickeyAccount"):
         return settings.claude_model or DEFAULT_CLAUDE_MODEL
     # The Mac keys `answerModels` by the source's id ("openRouter"); earlier Linux files said "openrouter".
     overrides = settings.answer_models or {}
@@ -241,7 +241,7 @@ def http_request(source: Source, request: AnswerRequest, settings, stream: bool 
         return urllib.request.Request(ANTHROPIC_MESSAGES_URL, data=json.dumps(anthropic_body(request, model, stream)).encode(), method="POST",
                                       headers={"x-api-key": settings.anthropic_api_key, "anthropic-version": ANTHROPIC_VERSION,
                                                "Content-Type": "application/json"})
-    if source.id == "openClickyAccount":
+    if source.id == "HiKlickeyAccount":
         return urllib.request.Request(f"{settings.backend_url}/chat", data=json.dumps(anthropic_body(request, model, stream)).encode(),
                                       method="POST", headers={"Authorization": f"Bearer {settings.account_token}",
                                                               "anthropic-version": ANTHROPIC_VERSION, "Content-Type": "application/json"})
@@ -254,7 +254,7 @@ def http_request(source: Source, request: AnswerRequest, settings, stream: bool 
         headers = {"Authorization": f"Bearer {getattr(settings, source.key_field)}", "Content-Type": "application/json"}
         if source.id == "openRouter":
             # OpenRouter's app attribution headers: shown on its dashboard, never needed to answer.
-            headers.update({"HTTP-Referer": "https://openclicky.org", "X-Title": "OpenClicky for Linux"})
+            headers.update({"HTTP-Referer": "https://HiKlickey.org", "X-Title": "HiKlickey for Linux"})
         return urllib.request.Request(source.chat_completions_url, data=json.dumps(openai_body(request, model, stream)).encode(),
                                       method="POST", headers=headers)
     raise ValueError(f"{source.id} does not answer over HTTP")
@@ -426,11 +426,11 @@ def _vendor_message(body: bytes) -> str:
 
 
 def _refusal_sentence(source: Source, status: int, body: bytes) -> AnswerError:
-    vendor = "the openclicky backend" if source.id == "openClickyAccount" else source.short_name.lower()
+    vendor = "the HiKlickey backend" if source.id == "HiKlickeyAccount" else source.short_name.lower()
     if status == 401:
-        return AnswerError(f"{vendor} refused the key or token. check it in settings.", account_refused=source.id == "openClickyAccount")
-    if status == 402 and source.id == "openClickyAccount":
-        return AnswerError("your openclicky allowance is used up for now.")
+        return AnswerError(f"{vendor} refused the key or token. check it in settings.", account_refused=source.id == "HiKlickeyAccount")
+    if status == 402 and source.id == "HiKlickeyAccount":
+        return AnswerError("your HiKlickey allowance is used up for now.")
     if status == 402:
         return AnswerError(f"{vendor} says the key is out of credit.")
     message = _vendor_message(body)
@@ -439,8 +439,8 @@ def _refusal_sentence(source: Source, status: int, body: bytes) -> AnswerError:
 
 def stream_http(source: Source, request: AnswerRequest, settings, on_text: Callable[[str], None]) -> tuple[str, list[ToolCall]]:
     """Asks an HTTP source and hands each piece of the answer to `on_text` as it arrives."""
-    vendor = "the openclicky backend" if source.id == "openClickyAccount" else source.short_name.lower()
-    reader = AnthropicStream() if source.id in ("anthropic", "openClickyAccount") else GeminiStream() if source.id == "gemini" else OpenAIStream()
+    vendor = "the HiKlickey backend" if source.id == "HiKlickeyAccount" else source.short_name.lower()
+    reader = AnthropicStream() if source.id in ("anthropic", "HiKlickeyAccount") else GeminiStream() if source.id == "gemini" else OpenAIStream()
     try:
         with urllib.request.urlopen(http_request(source, request, settings), timeout=REQUEST_TIMEOUT_SECONDS) as response:
             for raw_line in response:
@@ -604,7 +604,7 @@ def ask_claude_code(request: AnswerRequest, model: str | None, on_text: Callable
                                                     "data": base64.b64encode(image.data).decode("ascii")}})
     content.append({"type": "text", "text": request.user_prompt})
     message = json.dumps({"type": "user", "message": {"role": "user", "content": content}}, sort_keys=True) + "\n"
-    with tempfile.TemporaryDirectory(prefix="openclicky-plan-") as scratch:
+    with tempfile.TemporaryDirectory(prefix="HiKlickey-plan-") as scratch:
         process = subprocess.Popen(arguments, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, cwd=scratch)
         assert process.stdin is not None and process.stdout is not None
         process.stdin.write(message)
@@ -677,7 +677,7 @@ def ask_codex(request: AnswerRequest, model: str | None, on_text: Callable[[str]
     if executable is None:
         raise AnswerError("Codex isn't installed: npm install -g @openai/codex, then codex login.")
     system_prompt = request.system_prompt + ("\n\n" + plan_instruction_block(request.tools) if request.tools else "")
-    with tempfile.TemporaryDirectory(prefix="openclicky-plan-") as scratch:
+    with tempfile.TemporaryDirectory(prefix="HiKlickey-plan-") as scratch:
         image_paths = []
         for index, image in enumerate(request.images, start=1):
             path = Path(scratch) / f"image-{index}.{'png' if image.media_type == 'image/png' else 'jpg'}"
@@ -757,7 +757,7 @@ def check(source: Source, settings) -> str:
         except (urllib.error.URLError, OSError, TimeoutError):
             return "Couldn't reach Anthropic."
         return f"✓ Works. It answered in {time.monotonic() - started:.1f} s."
-    if source.id == "openClickyAccount":
+    if source.id == "HiKlickeyAccount":
         return "The free credits are checked by asking Clicky."
     if not can_answer(source, settings) and source.id not in ("claudeCodePlan", "codexPlan"):
         return "Add the key first."

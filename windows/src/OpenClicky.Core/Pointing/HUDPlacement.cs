@@ -1,6 +1,6 @@
 //
 //  HUDPlacement.cs
-//  OpenClicky (Windows port of HUDPlacement.swift)
+//  HiKlickey (Windows port of HUDPlacement.swift)
 //
 //  Where the island lives: hanging from the top centre of the screen (the default; the Mac's notch),
 //  tucked against the left or right edge of the screen as a drawer, or nowhere at all while idle
@@ -9,9 +9,9 @@
 //  reads the same on both.
 //
 
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Core.Pointing;
+namespace HiKlickey.Core.Pointing;
 
 public enum HUDPlacement
 {
@@ -26,7 +26,7 @@ public static class HUDPlacements
 {
     public static readonly IReadOnlyList<HUDPlacement> AllCases = new[] { HUDPlacement.Notch, HUDPlacement.Left, HUDPlacement.Right, HUDPlacement.Hidden };
 
-    public const string DefaultsKey = "openclicky.hudPlacement";
+    public const string DefaultsKey = "HiKlickey.hudPlacement";
 
     public static string RawValue(this HUDPlacement placement) => placement switch
     {

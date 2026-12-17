@@ -1,12 +1,12 @@
-// Port of the pure parts of macos/OpenClicky/OpenClickyTests/LiveTypingTests.swift.
+// Port of the pure parts of macos/HiKlickey/HiKlickeyTests/LiveTypingTests.swift.
 // LivePhraseFormatter's tests run over TakeFormatter's local pass (TakeContextPhraseFormatting).
 // Not ported here: PasteLandingTests, KeyboardTextChunkingTests and onlyRealTextRolesAreTypedInto
 // (they test FocusedFieldReader / PasteLanding / FrontAppTextInserter, OS-side code in other folders).
 
 using System.Text.RegularExpressions;
-using OpenClicky.Core.Dictation;
+using HiKlickey.Core.Dictation;
 
-namespace OpenClicky.Core.Tests.Dictation;
+namespace HiKlickey.Core.Tests.Dictation;
 
 internal static class LiveTypingTestTiming
 {
@@ -360,11 +360,11 @@ public class LiveTypingDecisionTests
 
     /// <summary>The record page's "try it here" box would get the words twice (F-23).</summary>
     [Fact]
-    public void OpenClickysOwnWindowsAreNeverTypedIntoLive()
+    public void HiKlickeysOwnWindowsAreNeverTypedIntoLive()
     {
         Assert.NotNull(LiveTypingExclusions.ReasonNotToType(new LiveTypingTargetIdentity(1, null), null, ownProcessId: 1));
-        Assert.NotNull(LiveTypingExclusions.ReasonNotToType(new LiveTypingTargetIdentity(2, "OpenClicky.exe"), null, ownProcessId: 1));
-        Assert.NotNull(LiveTypingExclusions.ReasonNotToType(new LiveTypingTargetIdentity(2, "openclicky"), null, ownProcessId: 1));
+        Assert.NotNull(LiveTypingExclusions.ReasonNotToType(new LiveTypingTargetIdentity(2, "HiKlickey.exe"), null, ownProcessId: 1));
+        Assert.NotNull(LiveTypingExclusions.ReasonNotToType(new LiveTypingTargetIdentity(2, "HiKlickey"), null, ownProcessId: 1));
     }
 
     [Fact]
@@ -388,7 +388,7 @@ public class LiveTypingDecisionTests
     [Fact]
     public void ASessionHasTypedOnceAPhraseWentOut()
     {
-        var session = new LiveTypingSession(new StableWordCommitter(), new OpenClicky.Core.Platform.FocusedTextTarget { ProcessId = 1, RuntimeId = "1.2", Role = "Edit" },
+        var session = new LiveTypingSession(new StableWordCommitter(), new HiKlickey.Core.Platform.FocusedTextTarget { ProcessId = 1, RuntimeId = "1.2", Role = "Edit" },
             new TakeFormattingContext { Style = DictationSpace.Empty.Style(null) });
         Assert.False(session.HasTyped);
         session.TypedPhraseCount += 1;

@@ -1,27 +1,27 @@
 //
 //  AgentJobsTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The menu bar's "Finished Jobs" list: which threads are jobs, and what a row says.
 //
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct AgentJobsTests {
-    private func thread(_ id: String, _ preview: String, cwd: String = "/Users/x/OpenClicky", updatedAt: Double) -> OpenClickyThreadSummary {
-        OpenClickyThreadSummary(id: id, preview: preview, cwd: cwd, createdAt: updatedAt - 60, updatedAt: updatedAt, status: "notLoaded", modelProvider: "openclicky")
+    private func thread(_ id: String, _ preview: String, cwd: String = "/Users/x/HiKlickey", updatedAt: Double) -> HiKlickeyThreadSummary {
+        HiKlickeyThreadSummary(id: id, preview: preview, cwd: cwd, createdAt: updatedAt - 60, updatedAt: updatedAt, status: "notLoaded", modelProvider: "HiKlickey")
     }
 
     @Test func onlyTheWorkFoldersThreadsNewestFirst() {
         let threads = [
             thread("old", "a", updatedAt: 100),
             thread("elsewhere", "b", cwd: "/Users/x/Documents/project", updatedAt: 300),
-            thread("new", "c", cwd: "/Users/x/OpenClicky/", updatedAt: 200),
+            thread("new", "c", cwd: "/Users/x/HiKlickey/", updatedAt: 200),
         ]
-        #expect(AgentJobsMenu.jobs(in: threads, workspace: "/Users/x/OpenClicky").map(\.id) == ["new", "old"])
-        #expect(AgentJobsMenu.jobs(in: threads, workspace: "/Users/x/OpenClicky", limit: 1).map(\.id) == ["new"])
+        #expect(AgentJobsMenu.jobs(in: threads, workspace: "/Users/x/HiKlickey").map(\.id) == ["new", "old"])
+        #expect(AgentJobsMenu.jobs(in: threads, workspace: "/Users/x/HiKlickey", limit: 1).map(\.id) == ["new"])
     }
 
     @Test func aRowSaysWhatWasAskedInOneShortLine() {
@@ -50,9 +50,9 @@ struct AgentJobsTests {
 
     /// A web job is named as one; a files job is the tool's default, so an older tool still runs it.
     @Test func aWebJobSaysSoToTheTool() {
-        let plain = OpenClickyAgentClient.runArguments(task: "tidy downloads", workspace: "/w", screenshotPath: nil, threadId: nil, model: nil, access: .files)
+        let plain = HiKlickeyAgentClient.runArguments(task: "tidy downloads", workspace: "/w", screenshotPath: nil, threadId: nil, model: nil, access: .files)
         #expect(plain == ["run", "tidy downloads", "--events", "--cwd", "/w"])
-        let web = OpenClickyAgentClient.runArguments(task: "t", workspace: "/w", screenshotPath: "/s.jpg", threadId: "th", model: "m", access: .web)
+        let web = HiKlickeyAgentClient.runArguments(task: "t", workspace: "/w", screenshotPath: "/s.jpg", threadId: "th", model: "m", access: .web)
         #expect(web == ["run", "t", "--events", "--cwd", "/w", "--access", "web", "--image", "/s.jpg", "--thread", "th", "--model", "m"])
     }
 }

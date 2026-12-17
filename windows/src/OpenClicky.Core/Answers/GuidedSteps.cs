@@ -1,8 +1,8 @@
-// Port of macos/OpenClicky/OpenClicky/GuidedSteps.swift
+// Port of macos/HiKlickey/HiKlickey/GuidedSteps.swift
 //
 // Step by step guidance in the ask lane. Asked how to do something that takes several steps on
 // screen ("how do i send an email with an attachment"), Clicky says and points at only the first
-// step and ends its reply with the [NEXT] marker. OpenClicky then waits for the person to do it:
+// step and ends its reply with the [NEXT] marker. HiKlickey then waits for the person to do it:
 // a click, or Return or Tab after typing. A moment later (so a menu or a dialog has time to open)
 // it asks again on its own with a fresh screenshot, and the reply is the next step, until a reply
 // comes without the marker.
@@ -14,14 +14,14 @@
 //
 // Clicks and keys are watched only while a guide waits for a step. On the Mac that is a
 // listen-only global NSEvent monitor; on Windows the OS side implements `IGuidedStepInputSource`
-// (low-level mouse/keyboard hooks, listen-only, ignoring OpenClicky's own windows) and maps each
+// (low-level mouse/keyboard hooks, listen-only, ignoring HiKlickey's own windows) and maps each
 // event with `GuidedStepInputMapping`. Esc, a new question, the island's stop button, two minutes
 // of nothing, or the step limit end the guide.
 
 using System.Text.RegularExpressions;
-using OpenClicky.Core.Pointing;
+using HiKlickey.Core.Pointing;
 
-namespace OpenClicky.Core.Answers;
+namespace HiKlickey.Core.Answers;
 
 /// <summary>The [NEXT] marker that ends a reply which is one step of a guide.</summary>
 public static class GuidedStepMarker
@@ -83,13 +83,13 @@ public static class GuidedStepRules
         _ => askIsPending ? new GuidedStepReaction.PostponePendingAsk(SettleSecondsWhileTyping) : new GuidedStepReaction.Ignore(),
     };
 
-    /// <summary>How OpenClicky's own question starts, as the ask prompt describes it.</summary>
+    /// <summary>How HiKlickey's own question starts, as the ask prompt describes it.</summary>
     public const string NextStepRequestOpening = "(i did that step. this is my screen now. what's next?";
     /// <summary>How it starts instead when the click landed far from where the pointer pointed.</summary>
     public const string OffTargetRequestOpening = "(i clicked about";
 
     /// <summary>
-    /// The question OpenClicky asks for the person once they did a step. It repeats what they first
+    /// The question HiKlickey asks for the person once they did a step. It repeats what they first
     /// asked, because the conversation keeps only the last ten exchanges. A click that was off target
     /// says how far off, so the model checks the new screen before going on.
     /// </summary>
@@ -169,7 +169,7 @@ public static class GuidedStepInputMapping
 
 /// <summary>
 /// The OS side of the guide watcher: a listen-only source of clicks (left button up) and key downs
-/// anywhere except OpenClicky's own windows, already mapped with GuidedStepInputMapping.
+/// anywhere except HiKlickey's own windows, already mapped with GuidedStepInputMapping.
 /// </summary>
 public interface IGuidedStepInputSource
 {

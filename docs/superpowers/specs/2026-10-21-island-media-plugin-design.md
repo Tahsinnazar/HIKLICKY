@@ -1,6 +1,6 @@
 # Now Playing plugin
 
-Date: 2026-10-21. Scope: a fourth island plugin under `macos/OpenClicky/OpenClicky/Plugins/Media/`.
+Date: 2026-10-21. Scope: a fourth island plugin under `macos/HiKlickey/HiKlickey/Plugins/Media/`.
 Builds on the plugins design (`2026-10-21-island-components-design.md`).
 
 ## Intent
@@ -13,8 +13,8 @@ Settings → General → Plugins, like every plugin.
 
 1. **Reads the player through its scripting interface.** Apple Music (`com.apple.Music`) and
    Spotify (`com.spotify.client`), through AppleScript, only when that app is running (never
-   launches it). macOS asks once per app whether OpenClicky may control it; the app declares why
-   (`NSAppleEventsUsageDescription`: "OpenClicky shows what Music or Spotify is playing on the
+   launches it). macOS asks once per app whether HiKlickey may control it; the app declares why
+   (`NSAppleEventsUsageDescription`: "HiKlickey shows what Music or Spotify is playing on the
    island and lets you pause or skip.").
 2. **The moment's component while something plays.** With the plugin on and a track playing, the
    slot shows it (after the transcript and the agent in the contextual chain); paused or stopped,

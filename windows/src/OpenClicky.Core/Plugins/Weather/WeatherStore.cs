@@ -1,17 +1,17 @@
 //
 //  WeatherStore.cs
-//  OpenClicky (Windows port of Plugins/Weather/WeatherStore.swift)
+//  HiKlickey (Windows port of Plugins/Weather/WeatherStore.swift)
 //
 //  The weather tile's live state: where the person is (Windows' location, or a place they typed),
 //  today's weather there from Open-Meteo, and the unit to show it in. It fetches only while the
 //  weather is on and a tile is on screen: every 30 minutes after a good reply, after 2 after a bad
-//  one. The location itself is the platform's (OpenClicky.Windows/Plugins/Weather).
+//  one. The location itself is the platform's (HiKlickey.Windows/Plugins/Weather).
 //
 
 using System.Net.Http;
-using OpenClicky.Core.Configuration;
+using HiKlickey.Core.Configuration;
 
-namespace OpenClicky.Core.Plugins.Weather;
+namespace HiKlickey.Core.Plugins.Weather;
 
 /// <summary>What the tile shows.</summary>
 public abstract record WeatherTileState
@@ -66,7 +66,7 @@ public sealed class WeatherStore : IDisposable
     private static readonly Lazy<HttpClient> SharedHttpClient = new(() =>
     {
         var client = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("OpenClicky");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("HiKlickey");
         return client;
     });
 

@@ -1,6 +1,6 @@
 //
 //  KokoroVoice.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Kokoro: an open 82M-parameter voice model that runs on this Mac, free and offline, through
 //  sherpa-onnx's C library. The engine ships inside the app (Contents/Frameworks, signed with the
@@ -40,7 +40,7 @@ final class KokoroVoice: ObservableObject {
 
     nonisolated static var folder: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("OpenClicky/Kokoro", isDirectory: true)
+            .appendingPathComponent("HiKlickey/Kokoro", isDirectory: true)
     }
     /// The engine, inside the app.
     nonisolated static var libraryFolder: URL { SherpaLibrary.folder }
@@ -87,7 +87,7 @@ final class KokoroVoice: ObservableObject {
             var seconds = Self.idleUnloadSeconds
             #if DEBUG
             // Lets the voice smoke see the unload without waiting three minutes.
-            if let override = ProcessInfo.processInfo.environment["OPENCLICKY_KOKORO_IDLE_SECONDS"].flatMap(UInt64.init) { seconds = override }
+            if let override = ProcessInfo.processInfo.environment["HiKlickey_KOKORO_IDLE_SECONDS"].flatMap(UInt64.init) { seconds = override }
             #endif
             try? await Task.sleep(nanoseconds: seconds * 1_000_000_000)
             guard !Task.isCancelled else { return }
@@ -157,7 +157,7 @@ final class KokoroVoice: ObservableObject {
     /// `text` in Kokoro's voice, as WAV bytes. The first call loads the model (about 3 s).
     func audio(for text: String, languageCode: String = ReplyLanguage.currentCode) async throws -> Data {
         guard Self.isInstalled else { throw KokoroError.notInstalled }
-        guard let speaker = Self.speaker(forLanguage: languageCode, picked: OpenClickyConfiguration.settings.kokoroSpeaker) else {
+        guard let speaker = Self.speaker(forLanguage: languageCode, picked: HiKlickeyConfiguration.settings.kokoroSpeaker) else {
             throw KokoroError.languageNotSpoken
         }
         let request = KokoroEngine.Request(text: text, speakerID: speaker.id, languageHint: Self.languageHint(for: languageCode),

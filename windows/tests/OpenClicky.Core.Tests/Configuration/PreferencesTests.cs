@@ -1,14 +1,14 @@
 // New on Windows: the UserDefaults replacement keeps typed values, defaults, per-key change
 // events, and survives a reload from its file.
 
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Tests.Configuration;
+namespace HiKlickey.Core.Tests.Configuration;
 
 public sealed class PreferencesTests : IDisposable
 {
-    private readonly string temporaryDirectory = Path.Combine(Path.GetTempPath(), $"openclicky-preferences-test-{Guid.NewGuid()}");
+    private readonly string temporaryDirectory = Path.Combine(Path.GetTempPath(), $"HiKlickey-preferences-test-{Guid.NewGuid()}");
     private string FilePath => Path.Combine(temporaryDirectory, "preferences.json");
 
     public void Dispose()

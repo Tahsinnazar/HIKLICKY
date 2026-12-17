@@ -1,6 +1,6 @@
 //
 //  DrawStageSmoke.cs
-//  OpenClicky (Windows; no Swift twin yet)
+//  HiKlickey (Windows; no Swift twin yet)
 //
 //  Draws a program on the cursor's screen without a voice turn, then exits: the stage's own sample
 //  (Assets/DrawStage/samples/rocket.js) or a program file, streamed a few characters at a time the
@@ -13,38 +13,38 @@
 //  samples/heart-reply.md), or the answer model's own reply to the question (needs a key or an
 //  account in shell.json). Its lines are said by this PC's voice with --voice, else on a silent
 //  clock. --then reply:<file> answers a follow-up about the drawing (keep() adds to it), and
-//  --save saves the drawing at the end, as a question's would be (Videos\OpenClicky). --pieces offers
+//  --save saves the drawing at the end, as a question's would be (Videos\HiKlickey). --pieces offers
 //  the model 3D pieces (f.piece) whatever Settings say; they are made by the maker Settings pick.
 //  --program <file.js> writes the program the model wrote (a follow-up's after it), to read or replay. --replay plays the
 //  finished drawing again with its own voice ("play it again", DrawingReplay) before saving or the shot.
 //
-//    OpenClicky --openclicky-drawstage-smoke [program.js] [--speech] [--shot <file.png>]
-//    OpenClicky --openclicky-drawstage-smoke reply:<file> | lesson:<question> [--then reply:<file>] [--voice] [--save] [--language <code>] [--shot <file.png>]
+//    HiKlickey --HiKlickey-drawstage-smoke [program.js] [--speech] [--shot <file.png>]
+//    HiKlickey --HiKlickey-drawstage-smoke reply:<file> | lesson:<question> [--then reply:<file>] [--voice] [--save] [--language <code>] [--shot <file.png>]
 //                                            [--program <file.js>] [--replay]
 //
 //  --language asks the lesson in that language (ReplyLanguage: ur for Urdu), whatever Settings say.
 //
 //  --scroll <folder> checks that marks pointing at the screen follow it when it scrolls (ScrollFollowSmoke).
 //
-//    OpenClicky --openclicky-drawstage-smoke --scroll <folder>
+//    HiKlickey --HiKlickey-drawstage-smoke --scroll <folder>
 //
 
 using System.Collections.Concurrent;
 using System.IO;
 using System.Windows;
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Plugins.DrawStage;
-using OpenClicky.Core.Speech;
-using OpenClicky.Windows.Overlay;
-using OpenClicky.Windows.Platform;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Plugins.DrawStage;
+using HiKlickey.Core.Speech;
+using HiKlickey.Windows.Overlay;
+using HiKlickey.Windows.Platform;
 
-namespace OpenClicky.Windows.Plugins.DrawStage;
+namespace HiKlickey.Windows.Plugins.DrawStage;
 
 internal static class DrawStageSmoke
 {
-    public const string Flag = "--openclicky-drawstage-smoke";
+    public const string Flag = "--HiKlickey-drawstage-smoke";
 
     /// <summary>The canvas the sample is drawn on is this wide (a screenshot's width); its height follows the screen.</summary>
     private const int CanvasWidth = 1280;
@@ -199,18 +199,18 @@ internal static class DrawStageSmoke
             }
             var question = source["lesson:".Length..];
             Console.WriteLine($"smoke: asking the answer model (wants a drawing: {DrawStageLesson.WantsADrawing(question)})");
-            var answers = DrawStageLesson.WriterFor(OpenClickyConfiguration.Settings, new ClaudeAPI(() => $"{OpenClickyConfiguration.BackendBaseUrl}/chat"));
+            var answers = DrawStageLesson.WriterFor(HiKlickeyConfiguration.Settings, new ClaudeAPI(() => $"{HiKlickeyConfiguration.BackendBaseUrl}/chat"));
             return async (onReplySoFar, token) => (await answers.AnalyzeImageStreamingAsync(
                 [Core.Companion.CompanionManager.ImageLabeledWithItsPixelSize(capture)],
                 DrawStageLesson.SystemPrompt(capture.ScreenshotWidthInPixels, capture.ScreenshotHeightInPixels,
-                    DrawStageLesson.DetailFrom(OpenClickyConfiguration.Settings.DrawingDetail), OpenClickyConfiguration.Settings.DrawingInstructions,
-                    pieces || DrawStageLesson.OffersPieces(OpenClickyConfiguration.Settings), languageCode),
+                    DrawStageLesson.DetailFrom(HiKlickeyConfiguration.Settings.DrawingDetail), HiKlickeyConfiguration.Settings.DrawingInstructions,
+                    pieces || DrawStageLesson.OffersPieces(HiKlickeyConfiguration.Settings), languageCode),
                 null,
                 drawingUp is null ? DrawStageLesson.UserPrompt(question) : DrawStageLesson.FollowUpPrompt(question, drawingUp),
                 null,
                 onReplySoFar,
                 token,
-                DrawStageLesson.OutputTokens(DrawStageLesson.DetailFrom(OpenClickyConfiguration.Settings.DrawingDetail)),
+                DrawStageLesson.OutputTokens(DrawStageLesson.DetailFrom(HiKlickeyConfiguration.Settings.DrawingDetail)),
                 forDrawing: true)).Text;
         }
 
@@ -238,12 +238,12 @@ internal static class DrawStageSmoke
         stage.Logged += line => { if (line.StartsWith("error: ", StringComparison.Ordinal)) errors++; };
         stage.LineAdded += (k, text) => Console.WriteLine($"smoke: line {k}: {text}");
         // As in the app: the Quiz me button unless Settings turns quizzes off, and the lines a quiz would say.
-        stage.OffersQuiz = () => DrawStageLesson.QuizFrom(OpenClickyConfiguration.Settings.DrawingQuiz) != DrawingQuiz.Off;
+        stage.OffersQuiz = () => DrawStageLesson.QuizFrom(HiKlickeyConfiguration.Settings.DrawingQuiz) != DrawingQuiz.Off;
         stage.SayRequested += text => Console.WriteLine($"smoke: say: {text}");
         stage.Logged += line => { if (line.StartsWith("piece", StringComparison.Ordinal) || line.StartsWith("no piece", StringComparison.Ordinal)) Console.WriteLine($"smoke: {line}"); };
         // Pieces (f.piece) are made as a question's are: by the maker Settings picks, the drawing model when it fails.
-        var pieceWorkshop = new PieceWorkshop(() => PieceMakers.For(OpenClickyConfiguration.Settings,
-            DrawStageLesson.WriterFor(OpenClickyConfiguration.Settings, new ClaudeAPI(() => $"{OpenClickyConfiguration.BackendBaseUrl}/chat")),
+        var pieceWorkshop = new PieceWorkshop(() => PieceMakers.For(HiKlickeyConfiguration.Settings,
+            DrawStageLesson.WriterFor(HiKlickeyConfiguration.Settings, new ClaudeAPI(() => $"{HiKlickeyConfiguration.BackendBaseUrl}/chat")),
             () => Core.Providers.ProviderRouter.CurrentCredentials().OpenAIKey));
         var piecesAsked = new List<Task<DrawStagePiece?>>();
         stage.MakePiece = request => { var made = pieceWorkshop.MakeAsync(request); lock (piecesAsked) piecesAsked.Add(made); return made; };

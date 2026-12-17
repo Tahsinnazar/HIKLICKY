@@ -5,7 +5,7 @@
 using System.Globalization;
 using System.Text.Json;
 
-namespace OpenClicky.Core.Agents;
+namespace HiKlickey.Core.Agents;
 
 /// <summary>What one health check found. <see cref="IsOpenMausBot"/> is the only "the runtime is ours" answer.</summary>
 public readonly record struct AgentRuntimeHealth(bool IsOpenMausBot, string? App, string? Version, int? ProcessId, string? Failure)
@@ -42,7 +42,7 @@ public static class AgentRuntimeEndpoints
     public const string AppName = "openmausbot";
     public const int DefaultPort = 8799;
     public const string EntryScript = "server/openmausbot.ts";
-    public const string RootEnvironmentVariable = "OPENCLICKY_AGENT_RUNTIME";
+    public const string RootEnvironmentVariable = "HiKlickey_AGENT_RUNTIME";
 
     public static Uri DefaultBase => new($"http://127.0.0.1:{DefaultPort}/");
 
@@ -52,17 +52,33 @@ public static class AgentRuntimeEndpoints
         return new Uri(rooted, "api/health");
     }
 
-    /// <summary>A directory that contains <see cref="EntryScript"/>, or null. An external checkout is accepted only when named.</summary>
-    /// <summary>The configured root, then a one-line path file under the app's data folder. A path that has no
-    /// <see cref="EntryScript"/> is ignored.</summary>
+    /// <summary>In-repo copy of the team runtime, relative to the repository root.</summary>
+    public const string BundledRelativePath = "apps/agent-runtime/openmausbot";
+
+    /// <summary>An explicit root, then the copy in this repository, then a one-line path file.
+    /// A path that has no <see cref="EntryScript"/> is ignored.</summary>
     public static string? ResolveRoot()
     {
-        var configured = FindRoot(Environment.GetEnvironmentVariable(RootEnvironmentVariable));
-        if (configured is not null) return configured;
-        var pointer = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpenClicky", "agent-runtime-root.txt");
-        if (!File.Exists(pointer)) return null;
-        var line = File.ReadLines(pointer).FirstOrDefault()?.Trim();
-        return FindRoot(line);
+        var pointer = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HiKlickey", "agent-runtime-root.txt");
+        var line = File.Exists(pointer) ? File.ReadLines(pointer).FirstOrDefault()?.Trim() : null;
+        return SelectRoot(Environment.GetEnvironmentVariable(RootEnvironmentVariable), FindBundledRoot(AppContext.BaseDirectory), line);
+    }
+
+    /// <summary>Environment override, then the bundled tree, then the path file.</summary>
+    public static string? SelectRoot(string? environmentRoot, string? bundledRoot, string? pointerLine) =>
+        FindRoot(environmentRoot) ?? FindRoot(bundledRoot) ?? FindRoot(pointerLine);
+
+    /// <summary>Walks up from <paramref name="startDirectory"/> to a checkout that contains <see cref="BundledRelativePath"/>.</summary>
+    public static string? FindBundledRoot(string startDirectory)
+    {
+        var dir = new DirectoryInfo(startDirectory);
+        while (dir is not null)
+        {
+            var candidate = Path.Combine(dir.FullName, "apps", "agent-runtime", "openmausbot");
+            if (FindRoot(candidate) is { } found) return found;
+            dir = dir.Parent;
+        }
+        return null;
     }
 
     public static string? FindRoot(string? configuredPath)
@@ -75,7 +91,7 @@ public static class AgentRuntimeEndpoints
 
     /// <summary>The runtime's own data, separate from a standalone OpenMausBot profile.</summary>
     public static string DefaultDataDirectory() =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpenClicky", "agent-runtime");
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HiKlickey", "agent-runtime");
 
     /// <summary><c>node --experimental-strip-types server/openmausbot.ts serve --port N --data-dir DIR</c>.</summary>
     public static IReadOnlyList<string> ServeArguments(int port, string dataDirectory) =>

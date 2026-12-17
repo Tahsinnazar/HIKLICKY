@@ -1,6 +1,6 @@
 //
 //  AccountVoiceGuard.cs
-//  OpenClicky (Windows port of AccountVoiceGuard.swift, #23)
+//  HiKlickey (Windows port of AccountVoiceGuard.swift, #23)
 //
 //  Keeps a slow or failing account voice (the backend's /tts, ElevenLabs) from making anyone wait.
 //  Each answer gets an AnswerVoiceSession: a piece whose account audio is late or fails is spoken by
@@ -14,9 +14,9 @@
 //  actor), so the session's state is behind a lock.
 //
 
-using OpenClicky.Core.Configuration;
+using HiKlickey.Core.Configuration;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 /// <summary>How long an account piece may take before the local voice speaks instead.</summary>
 public static class AccountVoiceDeadline

@@ -1,13 +1,13 @@
 //
 //  WindowControlLocatorTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  Which requests are about a window's close / minimize / zoom button. The Accessibility read of
 //  the button's frame is not tested here.
 //
 
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct WindowControlLocatorTests {
     @Test func theModelsLabelNamesTheButton() {

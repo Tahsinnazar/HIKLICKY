@@ -1,6 +1,6 @@
 //
-//  OpenClickyMark.swift
-//  OpenClicky
+//  HiKlickeyMark.swift
+//  HiKlickey
 //
 //  The mark: a ring whose top-right corner is drawn square, like a pin turned on its side, with
 //  the pointer inside it aiming up and to the left. One path, filled even-odd so the ring stays
@@ -11,7 +11,7 @@
 import AppKit
 import SwiftUI
 
-enum OpenClickyMark {
+enum HiKlickeyMark {
     // Proportions in a unit square, y down, measured off the icon artwork.
     static let innerRadius: CGFloat = 0.4125
     static let arrowTip = CGPoint(x: 0.3125, y: 0.3125)
@@ -23,12 +23,12 @@ enum OpenClickyMark {
     static func bezierPath(in rect: CGRect) -> NSBezierPath {
         let path = NSBezierPath()
         path.windingRule = .evenOdd
-        path.append(NSBezierPath(cgPath: OpenClickyMarkShape().path(in: rect).cgPath))
+        path.append(NSBezierPath(cgPath: HiKlickeyMarkShape().path(in: rect).cgPath))
         return path
     }
 }
 
-struct OpenClickyMarkShape: Shape {
+struct HiKlickeyMarkShape: Shape {
     func path(in rect: CGRect) -> Path {
         let side = min(rect.width, rect.height)
         let x0 = rect.midX - side / 2, y0 = rect.midY - side / 2
@@ -41,13 +41,13 @@ struct OpenClickyMarkShape: Shape {
         path.addLine(to: CGPoint(x: x0 + side, y: y0))
         path.closeSubpath()
         // The hole.
-        let inner = OpenClickyMark.innerRadius * side
+        let inner = HiKlickeyMark.innerRadius * side
         path.addEllipse(in: CGRect(x: center.x - inner, y: center.y - inner, width: inner * 2, height: inner * 2))
         // The pointer.
-        path.move(to: p(OpenClickyMark.arrowTip))
-        path.addLine(to: p(OpenClickyMark.arrowRight))
-        path.addLine(to: p(OpenClickyMark.arrowNotch))
-        path.addLine(to: p(OpenClickyMark.arrowBottom))
+        path.move(to: p(HiKlickeyMark.arrowTip))
+        path.addLine(to: p(HiKlickeyMark.arrowRight))
+        path.addLine(to: p(HiKlickeyMark.arrowNotch))
+        path.addLine(to: p(HiKlickeyMark.arrowBottom))
         path.closeSubpath()
         return path
     }

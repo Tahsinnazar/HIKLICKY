@@ -6,9 +6,9 @@
 // cancellation, as on the Mac. Every operation is serialised (the Mac's audio queue); the capture
 // thread only hands frames to the callback.
 
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 public sealed class RealtimeAudio : IDisposable
 {

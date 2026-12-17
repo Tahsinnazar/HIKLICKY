@@ -1,15 +1,15 @@
 //
 //  TakeAudioStoreTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct TakeAudioStoreTests {
     private func makeStore() -> TakeAudioStore {
-        TakeAudioStore(directoryURL: FileManager.default.temporaryDirectory.appendingPathComponent("openclicky-audio-\(UUID().uuidString)"))
+        TakeAudioStore(directoryURL: FileManager.default.temporaryDirectory.appendingPathComponent("HiKlickey-audio-\(UUID().uuidString)"))
     }
 
     @Test func retainedAudioIsAWavThatCanBeFoundAndDiscarded() throws {

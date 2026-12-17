@@ -1,13 +1,13 @@
 //
 //  SkillLibraryStoreTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The on-disk skill library (library/, active/ symlinks, activations.json) shared with the CLI.
 //
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 struct SkillLibraryStoreTests {
@@ -155,7 +155,7 @@ struct SkillLibraryStoreTests {
     }
 
     /// The skills inside the app reach every install; a local folder (a checkout or
-    /// ~/.openclicky/app-skills) adds to them, and its skill wins over the bundled one with the same id.
+    /// ~/.HiKlickey/app-skills) adds to them, and its skill wins over the bundled one with the same id.
     @Test func bundledAppSkillsLoadAndALocalFolderOverridesThemById() throws {
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("oc-skills-\(UUID().uuidString)", isDirectory: true)
@@ -179,7 +179,7 @@ struct SkillLibraryStoreTests {
     /// The release build copies the repository's app-skills/ into Contents/Resources (the
     /// "Embed app skills" build phase); the tests run inside that app.
     @Test func theAppCarriesItsAppSkillsIncludingDaVinciResolve() throws {
-        let bundled = try #require(OpenClickyConfiguration.bundledAppSkillsDirectory)
+        let bundled = try #require(HiKlickeyConfiguration.bundledAppSkillsDirectory)
         let skills = SkillFile.load(directory: bundled)
         #expect(skills.contains { $0.id == "figma" })
         let resolve = try #require(skills.first { $0.id == "davinci-resolve" })

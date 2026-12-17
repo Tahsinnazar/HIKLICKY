@@ -1,19 +1,19 @@
 //
 //  FocusTimer.cs
-//  OpenClicky (Windows port of Plugins/Timer/FocusTimerMachine.swift, TimerStore.swift and TimerSettings.swift)
+//  HiKlickey (Windows port of Plugins/Timer/FocusTimerMachine.swift, TimerStore.swift and TimerSettings.swift)
 //
 //  The Timer plugin: a focus cycle (focus, short break, focus, … with a long break in place of
 //  every fourth short one) and a stopwatch. The arithmetic has no clock of its own: every call
 //  takes "now", so the store can tick it from a real timer and the tests from fixed times. The
 //  store lives outside the island's views, so a run keeps going (and chimes between phases) after
-//  the island closes. The view is OpenClicky.Windows/Plugins/Timer.
+//  the island closes. The view is HiKlickey.Windows/Plugins/Timer.
 //
 
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Core.Plugins.FocusTimer;
+namespace HiKlickey.Core.Plugins.FocusTimer;
 
 /// <summary>The plugin's component: a focus timer with breaks, and a stopwatch.</summary>
 public static class TimerPlugin
@@ -184,9 +184,9 @@ public static class TimerModes
 /// <summary>How long each phase lasts, in minutes, in the Mac's keys (Settings → Island › Tools › Timer).</summary>
 public sealed class TimerSettings(Preferences preferences)
 {
-    public const string FocusMinutesKey = "openclicky.timer.focusMinutes";
-    public const string BreakMinutesKey = "openclicky.timer.breakMinutes";
-    public const string LongBreakMinutesKey = "openclicky.timer.longBreakMinutes";
+    public const string FocusMinutesKey = "HiKlickey.timer.focusMinutes";
+    public const string BreakMinutesKey = "HiKlickey.timer.breakMinutes";
+    public const string LongBreakMinutesKey = "HiKlickey.timer.longBreakMinutes";
 
     public const int DefaultFocusMinutes = 25;
     public const int DefaultBreakMinutes = 5;
@@ -251,7 +251,7 @@ public sealed class TimerStore
     private TimerMode mode = TimerMode.Focus;
 
     /// <param name="durations">Read on every tick; the app passes its <see cref="TimerSettings"/>.</param>
-    /// <param name="chime">A short sound between phases (OpenClicky.Windows plays one).</param>
+    /// <param name="chime">A short sound between phases (HiKlickey.Windows plays one).</param>
     public TimerStore(Func<DateTimeOffset>? clock = null, Func<FocusDurations>? durations = null, Action<FocusPhase>? chime = null,
                       Func<TimeSpan, CancellationToken, Task>? delay = null)
     {

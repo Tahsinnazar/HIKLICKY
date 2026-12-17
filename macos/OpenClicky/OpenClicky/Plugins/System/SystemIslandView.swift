@@ -1,6 +1,6 @@
 //
 //  SystemIslandView.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The System component: a ring per figure (CPU, memory, disk, battery) with a caption under it,
 //  fed by the HUD manager's one `SystemStatsStore`, which samples only while this row is on screen.

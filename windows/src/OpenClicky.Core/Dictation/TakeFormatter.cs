@@ -7,9 +7,9 @@
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
-using OpenClicky.Core.Configuration;
+using HiKlickey.Core.Configuration;
 
-namespace OpenClicky.Core.Dictation;
+namespace HiKlickey.Core.Dictation;
 
 /// <summary>Everything the formatter knows about one take besides its words.</summary>
 public sealed record TakeFormattingContext
@@ -28,7 +28,7 @@ public sealed record FormattedTake(string Text, SpokenShortcut? ExpandedShortcut
 
 /// <summary>
 /// A model that can rewrite a take. `DictationEngineResolver.MakePolisher` picks one: Sarvam,
-/// OpenAI, Anthropic or another answer key of the person's own, else the OpenClicky backend on an
+/// OpenAI, Anthropic or another answer key of the person's own, else the HiKlickey backend on an
 /// account (TakePolishers.cs). Windows has no on-device model rung.
 /// </summary>
 public interface ITakePolisher

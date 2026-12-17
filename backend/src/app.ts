@@ -29,11 +29,11 @@ export interface AppOptions {
 type Variables = { principal: Principal; billing: BillingContext };
 
 /**
- * OpenClicky backend: the key-holding proxy.
+ * HiKlickey backend: the key-holding proxy.
  * Runs unchanged under Node (`src/node.ts`) and Cloudflare Workers (`wrangler dev`, default export).
  *
  * Two ways to pay for model calls, both through here: a request that carries the user's own
- * provider keys (`x-openclicky-openai-key`, see keys.ts) runs on those and is never metered; any
+ * provider keys (`x-HiKlickey-openai-key`, see keys.ts) runs on those and is never metered; any
  * other request runs on the backend's keys under the user's plan (billing.ts, Stripe in stripe.ts).
  */
 export function createApp(options: AppOptions = {}) {
@@ -96,7 +96,7 @@ export function createApp(options: AppOptions = {}) {
   };
 
   app.get("/health", (c) => c.json({ ok: true }));
-  app.get("/music/search", musicSearchHandler); // public: the play_music song lookup on OpenClicky's Spotify app (words in, catalogue out)
+  app.get("/music/search", musicSearchHandler); // public: the play_music song lookup on HiKlickey's Spotify app (words in, catalogue out)
 
   // What a client needs to sign in with an email and a code (Supabase Auth): public by design, so an
   // installed app only has to know the backend URL. 404 when the backend has no Supabase configured.
@@ -125,12 +125,12 @@ export function createApp(options: AppOptions = {}) {
   app.get("/auth/confirmed", (c) =>
     c.html(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>You're confirmed</title><body style="font:16px -apple-system,sans-serif;background:#F4F1EA;color:#22201C;display:grid;place-items:center;height:100vh;margin:0">
-<div style="text-align:center"><h1 id="head" style="font-family:Georgia,serif;font-weight:400">you're confirmed.</h1><p id="note">your openclicky account is confirmed — you can close this tab.</p></div>
+<div style="text-align:center"><h1 id="head" style="font-family:Georgia,serif;font-weight:400">you're confirmed.</h1><p id="note">your HiKlickey account is confirmed — you can close this tab.</p></div>
 <script>
 if (location.hash.indexOf("error") !== -1) {
   document.title = "Link expired";
   document.getElementById("head").textContent = "that link has expired.";
-  document.getElementById("note").textContent = "this link has expired. open openclicky and press resend link in settings.";
+  document.getElementById("note").textContent = "this link has expired. open HiKlickey and press resend link in settings.";
 }
 history.replaceState(null, "", location.pathname);
 </script></body>`),
@@ -173,7 +173,7 @@ history.replaceState(null, "", location.pathname);
   // Mints a real AssemblyAI streaming credential on the backend's key: as metered as any model call.
   app.use("/transcribe-token", gate);
 
-  // Native shell (macos/OpenClicky, forked from the original open-source Clicky app) speaks its original Worker contract.
+  // Native shell (macos/HiKlickey, forked from the original open-source Clicky app) speaks its original Worker contract.
   app.post("/chat", (c) => grantOr(c, "ask", () => proxyAnthropic(c, storeFor(c)))); // Claude vision + [POINT] pointing, streamed
   app.post("/tts", (c) => { // ElevenLabs or OpenAI speech → audio/mpeg; the grant gets the metered ElevenLabs path
     const ledger = ledgerFor(c);

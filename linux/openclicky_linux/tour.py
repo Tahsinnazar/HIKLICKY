@@ -48,7 +48,7 @@ def cards(key_name: str, can_ask: bool, on_free_account: bool) -> dict[str, Card
         "meet": Card("meet", "hi, i'm clicky", "your pointer's new sidekick. i'll show you three things. it takes about a minute.",
                      primary="let's go", secondary="skip tour"),
         "dictate": Card("dictate", f"hold {key_name.lower()} and say something",
-                        "try “hello openclicky, this is my first take”, then let go. your words are typed where the cursor is.",
+                        "try “hello HiKlickey, this is my first take”, then let go. your words are typed where the cursor is.",
                         keys=(key_name,), secondary="skip"),
         "talk": Card("talk", "your turn: ask me something" if can_ask else "you can ask me things too",
                      ("hold " + " and ".join(key.lower() for key in ask_keys) + " and ask “what's this?” about anything on your "
@@ -106,9 +106,9 @@ class WelcomeTour:
         if screen.is_composited() and screen.get_rgba_visual() is not None:
             self.window.set_visual(screen.get_rgba_visual())
             self.window.set_app_paintable(True)
-            self.window.get_style_context().add_class("openclicky-tour-window")
+            self.window.get_style_context().add_class("HiKlickey-tour-window")
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        box.get_style_context().add_class("openclicky-tour")
+        box.get_style_context().add_class("HiKlickey-tour")
         self.title = Gtk.Label(xalign=0)
         self.detail = Gtk.Label(xalign=0)
         self.detail.set_line_wrap(True)
@@ -132,12 +132,12 @@ class WelcomeTour:
             box.pack_start(widget, False, False, 0)
         self.window.add(box)
         css = Gtk.CssProvider()
-        css.load_from_data(b".openclicky-tour-window { background-color: transparent; }"
-                           b".openclicky-tour { background-color: rgba(18,18,20,0.97); border-radius: 16px; padding: 16px 18px; }"
-                           b".openclicky-tour > label { color: #f4f1ec; }"
-                           b".openclicky-tour button label { color: #1c1a18; }"
-                           b".openclicky-tour button.suggested-action label { color: #ffffff; }"
-                           b".openclicky-tour .openclicky-keycap { color: #f4f1ec; }")
+        css.load_from_data(b".HiKlickey-tour-window { background-color: transparent; }"
+                           b".HiKlickey-tour { background-color: rgba(18,18,20,0.97); border-radius: 16px; padding: 16px 18px; }"
+                           b".HiKlickey-tour > label { color: #f4f1ec; }"
+                           b".HiKlickey-tour button label { color: #1c1a18; }"
+                           b".HiKlickey-tour button.suggested-action label { color: #ffffff; }"
+                           b".HiKlickey-tour .HiKlickey-keycap { color: #f4f1ec; }")
         Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
     @property
@@ -166,7 +166,7 @@ class WelcomeTour:
             self.keys.remove(child)
         for key in card.keys:
             keycap = Gtk.Label(label=key)
-            keycap.get_style_context().add_class("openclicky-keycap")
+            keycap.get_style_context().add_class("HiKlickey-keycap")
             self.keys.pack_start(keycap, False, False, 0)
         self.primary.set_label(card.primary or "")
         self.primary.set_visible(bool(card.primary))

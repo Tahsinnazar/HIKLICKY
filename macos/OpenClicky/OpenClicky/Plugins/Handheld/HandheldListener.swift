@@ -1,6 +1,6 @@
 //
 //  HandheldListener.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Hears a supported handheld: which one is plugged in, and its input reports decoded into
 //  events. The IOKit side sits behind `HandheldReportSource` so everything above it is tested

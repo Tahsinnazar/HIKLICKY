@@ -1,6 +1,6 @@
 //
 //  AppleSpeechTranscriptionProvider.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Local fallback transcription provider backed by Apple's Speech framework.
 //
@@ -63,18 +63,18 @@ final class AppleSpeechTranscriptionProvider: BuddyTranscriptionProvider {
         )
     }
 
-    /// Debug: `OPENCLICKY_FORCE_SFSPEECH=1` uses SFSpeechRecognizer on macOS 26 too, which is what
+    /// Debug: `HiKlickey_FORCE_SFSPEECH=1` uses SFSpeechRecognizer on macOS 26 too, which is what
     /// every Mac before macOS 26 runs.
     private static var forcesOlderRecognizer: Bool {
         #if DEBUG
-        return ProcessInfo.processInfo.environment["OPENCLICKY_FORCE_SFSPEECH"] == "1"
+        return ProcessInfo.processInfo.environment["HiKlickey_FORCE_SFSPEECH"] == "1"
         #else
         return false
         #endif
     }
 
     private static func makeBestAvailableSpeechRecognizer(preferredLocale: Locale?) -> SFSpeechRecognizer? {
-        // The language OpenClicky is set to speak, not this Mac's: the two lanes must hear the
+        // The language HiKlickey is set to speak, not this Mac's: the two lanes must hear the
         // same language they answer in.
         let preferredLocales = [
             preferredLocale,

@@ -5,13 +5,13 @@ four decisions at the end before any code is written.
 
 ## What this is for
 
-Three things make an assistant feel instant, and OpenClicky does each only in part today:
+Three things make an assistant feel instant, and HiKlickey does each only in part today:
 
 1. The answer starts happening while it is still being written.
 2. The voice says exactly what was written, and knows what it had said when it is interrupted.
 3. Long work runs beside the conversation, shows a plan, can stop to ask, and hands back a report.
 
-## Where OpenClicky stands
+## Where HiKlickey stands
 
 | Piece | Today | Gap |
 |---|---|---|
@@ -19,7 +19,7 @@ Three things make an assistant feel instant, and OpenClicky does each only in pa
 | Voice says what was written | Ask lane: yes (`SpeechQueue` speaks the streamed text in pieces through the chosen voice). Fast voice: no, the Realtime model words its own reply, so a drawing narrated beside it needs a second voice. | In the fast lane what is drawn and what is said can disagree. |
 | Knows what was heard on interrupt | Ask lane stops the queue; the remembered exchange keeps the whole text. Realtime: the server cancels its reply, but no `conversation.item.truncate` is sent, so the model believes it said everything. | After an interruption the model can refer to words nobody heard. |
 | Warm at key-down | Realtime: the socket is kept warm for 15 minutes after a turn. Ask lane: TLS warm-up only; the transcription session opens at the press. Local rung: the model is prewarmed at the press. | The first press after a pause pays for a connection. |
-| Jobs | `openclicky run --events` starts a Codex thread per job; milestones arrive as lines; one job at a time (a new one cancels the last); the result is spoken and shown as a card. | No plan, no way for a job to ask a question, no report beyond the reply text, nothing runs beside a conversation. |
+| Jobs | `HiKlickey run --events` starts a Codex thread per job; milestones arrive as lines; one job at a time (a new one cancels the last); the result is spoken and shown as a card. | No plan, no way for a job to ask a question, no report beyond the reply text, nothing runs beside a conversation. |
 
 ## Proposal
 
@@ -72,9 +72,9 @@ decides whether each warm-up stays.
 
 ### D. Jobs that run beside the conversation
 
-Keep the `openclicky` CLI and Codex as the runner; change what the app does around it.
+Keep the `HiKlickey` CLI and Codex as the runner; change what the app does around it.
 
-- **More than one job, none blocking the voice.** `OpenClickyAgentClient` becomes a pool: each
+- **More than one job, none blocking the voice.** `HiKlickeyAgentClient` becomes a pool: each
   job is its own process and thread id; a question in the ask lane no longer cancels a job
   (`interruptCurrentAnswer(includingAgentWork:)` stops only what is being said). A cap of three.
 - **A plan.** The job's instructions ask for a plan of three to five steps kept up to date; the
@@ -82,7 +82,7 @@ Keep the `openclicky` CLI and Codex as the runner; change what the app does arou
   reply card's step list (already built, fed by milestones today) shows the real plan.
 - **A question that pauses the job.** A new event `{"type":"question","text":…,"choices":[…]}`:
   the island shows it as a card with the choices and a text field, the job waits, and the answer
-  is sent to the same thread (`openclicky run --thread <id> --answer`). Unanswered after ten
+  is sent to the same thread (`HiKlickey run --thread <id> --answer`). Unanswered after ten
   minutes, the job is told to go on with its best guess and say so.
 - **A report.** A job ends with `output/` (what it made) and a `report.md` whose first line is
   the result in one sentence. The job-done notice (built) shows that line; the result card shows
@@ -95,7 +95,7 @@ computer use, a browser bridge. Each is its own decision.
 ## Order and size
 
 1. D (jobs) first: it is the most self-contained, and the island's reply card and notice were
-   built for it. About a week, most of it in `agent/` and `OpenClickyAgentClient`.
+   built for it. About a week, most of it in `agent/` and `HiKlickeyAgentClient`.
 2. B's truncation: small, both lanes. Two days with tests.
 3. C: one day per engine, each kept only if the measurement shows it.
 4. A last, behind a switch, after Wei agrees the stage language change. Two weeks including

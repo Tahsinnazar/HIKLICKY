@@ -1,9 +1,9 @@
 using System.IO;
 using System.Collections.Concurrent;
 using System.Diagnostics;
-using static OpenClicky.Windows.Platform.NativeMethods;
+using static HiKlickey.Windows.Platform.NativeMethods;
 
-namespace OpenClicky.Windows.Platform;
+namespace HiKlickey.Windows.Platform;
 
 /// <summary>pid → image name, path and display name, with the slow FileVersionInfo read cached per path.</summary>
 internal static class ProcessDescriber

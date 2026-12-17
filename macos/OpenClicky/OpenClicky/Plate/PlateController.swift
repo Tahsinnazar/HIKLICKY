@@ -1,6 +1,6 @@
 //
 //  PlateController.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Runs the day's offers end to end: once a day (Settings → Clicky, off until
 //  switched on) it gathers the digest, has the cards written, and announces them on the island;
@@ -30,7 +30,7 @@ final class PlateController {
     private var queue: [(brief: String, access: AgentAccess)] = []
     /// The agent is on one of ours, until the companion is idle again.
     private var isRunningTask = false
-    /// The sample cards are up (`--openclicky-plate-smoke`): nothing is saved or run.
+    /// The sample cards are up (`--HiKlickey-plate-smoke`): nothing is saved or run.
     private var isSample = false
 
     /// A failed morning is tried again no sooner than this.
@@ -261,7 +261,7 @@ final class PlateController {
     // MARK: - Samples (debug and screenshots)
 
     #if DEBUG
-    /// `--openclicky-plate-smoke [announce|deck]`: six sample cards, nothing written to disk and
+    /// `--HiKlickey-plate-smoke [announce|deck]`: six sample cards, nothing written to disk and
     /// nothing handed to the agent.
     func showSample(openingDeck: Bool) {
         isSample = true
@@ -269,7 +269,7 @@ final class PlateController {
         if openingDeck { openDeck() } else { announce() }
     }
 
-    /// `--openclicky-plate-smoke demo`: the sample deck plays itself (a card read, one accepted,
+    /// `--HiKlickey-plate-smoke demo`: the sample deck plays itself (a card read, one accepted,
     /// one binned, the rest gathered) without the pointer or the keyboard, for a recording.
     func playDemo() {
         isSample = true

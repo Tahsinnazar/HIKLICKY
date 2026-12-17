@@ -1,6 +1,6 @@
 //
 //  IslandModel.cs
-//  OpenClicky (Windows port of NotchHUD.swift's NotchHUDModel and the shared half of NotchHUDManager)
+//  HiKlickey (Windows port of NotchHUD.swift's NotchHUDModel and the shared half of NotchHUDManager)
 //
 //  IslandModel is one monitor's island (NotchHUDModel): its expansion, its geometry and placement,
 //  the cards it shows, hover and pinning, the 0.4 s grace before it settles. IslandCompanionModel
@@ -13,10 +13,10 @@
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Core.Shortcuts;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Core.Shortcuts;
 
-namespace OpenClicky.Core.Companion;
+namespace HiKlickey.Core.Companion;
 
 /// <summary>One monitor's island.</summary>
 public sealed partial class IslandModel : ObservableObject
@@ -617,10 +617,17 @@ public sealed partial class IslandCompanionModel : ObservableObject
 
     /// <summary>The composer's text, trimmed and non-empty (↵); the composer has already closed.</summary>
     public event Action<string>? ComposerSubmitted;
+    /// <summary>The same composer while the Team component is the open island. The integrated runtime takes it.</summary>
+    public event Action<string>? TeamComposerSubmitted;
     /// <summary>The composer's text for an agent thread (text, thread id), opened from the agent component.</summary>
     public event Action<string, string>? ComposerFollowUpSubmitted;
 
-    /// <summary>The (i): type out what OpenClicky does (the panel has closed).</summary>
+    private string? composerComponentId;
+
+    /// <summary>Which island component is open as this composer sends. Cleared when the send is dispatched.</summary>
+    public void NoteComposerComponent(string componentId) => composerComponentId = componentId;
+
+    /// <summary>The (i): type out what HiKlickey does (the panel has closed).</summary>
     public event Action? ExplainRequested;
     public event Action<IslandSettingsDestination>? SettingsRequested;
     public event Action? QuitRequested;
@@ -644,11 +651,14 @@ public sealed partial class IslandCompanionModel : ObservableObject
     private void SubmitComposer(string? text)
     {
         var threadId = ComposerThreadId;
+        var toTeam = composerComponentId == IslandComponentRegistry.WorkspaceId;
         ComposerThreadId = null;
+        composerComponentId = null;
         CloseTextComposer();
         var trimmed = (text ?? "").Trim();
         if (trimmed.Length == 0) return;
         if (threadId is not null) ComposerFollowUpSubmitted?.Invoke(trimmed, threadId);
+        else if (toTeam) TeamComposerSubmitted?.Invoke(trimmed);
         else ComposerSubmitted?.Invoke(trimmed);
     }
 

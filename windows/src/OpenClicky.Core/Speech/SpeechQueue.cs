@@ -9,9 +9,9 @@
 // sits behind a lock, and the run loop waits on a TaskCompletionSource that enqueue/finish/cancel
 // complete.
 
-using OpenClicky.Core.Answers;
+using HiKlickey.Core.Answers;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 /// <summary>A piece's audio could not be fetched or played. <see cref="UnspokenText"/> is that piece and every one
 /// after it (including pieces enqueued later), so the caller can say them another way.</summary>

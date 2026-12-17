@@ -1,6 +1,6 @@
 //
 //  TeacherBoard.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The Teacher plugin: "teach me how Pythagoras works" draws the lesson on the screen, in the
 //  largest empty space, while Clicky explains it; what a drawing cannot show comes up as a real
@@ -29,7 +29,7 @@ enum TeacherPlugin {
 
     static func isEnabled(defaults: UserDefaults) -> Bool { lessonsAreOn(defaults: defaults) }
 
-    static let lessonsKey = "openclicky.teacher.lessonsOn"
+    static let lessonsKey = "HiKlickey.teacher.lessonsOn"
 
     static func lessonsAreOn(defaults: UserDefaults = .standard) -> Bool {
         defaults.object(forKey: lessonsKey) as? Bool ?? false

@@ -1,13 +1,13 @@
-// Port of AnswerModelOverrides in macos/OpenClicky/OpenClicky/AnswerProviderFactory.swift
+// Port of AnswerModelOverrides in macos/HiKlickey/HiKlickey/AnswerProviderFactory.swift
 //
 // shell.json's `answerModels`: one model id per source, keyed by AnswerSource's raw value ("openRouter").
 // Settings → Keys writes the OpenRouter one; a hand-written file may spell the key in another case
 // ("openrouter"), which is read the same.
 
-using OpenClicky.Core.Localization;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Localization;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Answers;
+namespace HiKlickey.Core.Answers;
 
 public static class AnswerModelOverrides
 {

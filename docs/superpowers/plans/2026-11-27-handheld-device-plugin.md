@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** An off-by-default Mac plugin that lets the owner of a supported handheld (first: the WhisPrompt handheld) drive OpenClicky from its buttons with configurable bindings, plus island notices for coding agents in a terminal.
+**Goal:** An off-by-default Mac plugin that lets the owner of a supported handheld (first: the WhisPrompt handheld) drive HiKlickey from its buttons with configurable bindings, plus island notices for coding agents in a terminal.
 
 **Architecture:** `Plugins/Handheld/` holds a device catalog (data + pure decoder per device), a listener over `IOHIDManager` that exists only while the plugin's switch is on, a bindings store, and a runner that turns bound actions into the `CompanionShortcutEvent`s and talk transitions the keyboard already produces. The main program gains one entry point (`CompanionManager.performExternalShortcut`). Terminal notices are a separate switch inside the Coding agents plugin, fed by the existing `AgentSessionWatcher` and shown through `IslandNoticeCenter`.
 
@@ -12,22 +12,22 @@
 
 ## Global Constraints
 
-- Mac only. All new code under `macos/OpenClicky/OpenClicky/Plugins/Handheld/` except the touches each task names. The Xcode project uses synchronized folders: a new file in the tree is in the target.
-- With `openclicky.handheld.enabled` false (the default): no `IOHIDManager` is created, nothing polls, no prompt, no row beyond the one switch in Settings → Island › More.
+- Mac only. All new code under `macos/HiKlickey/HiKlickey/Plugins/Handheld/` except the touches each task names. The Xcode project uses synchronized folders: a new file in the tree is in the target.
+- With `HiKlickey.handheld.enabled` false (the default): no `IOHIDManager` is created, nothing polls, no prompt, no row beyond the one switch in Settings → Island › More.
 - Read only: never write an output or feature report to the device, never open it with `kIOHIDOptionsTypeSeizeDevice`.
 - Device match: vendor `0x303a`, product `0x8001`. Maker's app bundle id: `ai.whisprompt.desktop`.
 - No artwork, strings or prompts from the maker's app. The device's name appears only as the supported device's display name.
-- Naming rules of `macos/OpenClicky/CLAUDE.md`: long clear names, no single-letter variables, comments say why. Every button `.pointerCursor()`.
-- Tests: Swift Testing suite structs (free functions are not matched by `-only-testing`); never read `~/Documents`; default DerivedData, normal signing. Quit the installed OpenClicky before `xcodebuild test`.
-- Test command (from `macos/OpenClicky`): `xcodebuild test -project OpenClicky.xcodeproj -scheme OpenClicky -destination 'platform=macOS' -only-testing:OpenClickyTests/<SuiteName>`; a run counts only if the xcresult shows the suite's cases ran.
-- Work on branch `feature/handheld-plugin` in a worktree (`../openclicky-handheld`); commits end with the session's Co-Authored-By line. Do not push, release, or touch the site.
+- Naming rules of `macos/HiKlickey/CLAUDE.md`: long clear names, no single-letter variables, comments say why. Every button `.pointerCursor()`.
+- Tests: Swift Testing suite structs (free functions are not matched by `-only-testing`); never read `~/Documents`; default DerivedData, normal signing. Quit the installed HiKlickey before `xcodebuild test`.
+- Test command (from `macos/HiKlickey`): `xcodebuild test -project HiKlickey.xcodeproj -scheme HiKlickey -destination 'platform=macOS' -only-testing:HiKlickeyTests/<SuiteName>`; a run counts only if the xcresult shows the suite's cases ran.
+- Work on branch `feature/handheld-plugin` in a worktree (`../HiKlickey-handheld`); commits end with the session's Co-Authored-By line. Do not push, release, or touch the site.
 - A paste or keystroke check cannot be done from a Debug build launched from the shell: those are Prasanth's, on a build from `scripts/release.sh --no-notarize` (in a worktree, symlink `scripts/release.env` from the main checkout first).
 
 ## Review Focus
 
 1. **Unplugged or switched off mid-hold:** `longStart` arrives and `longEnd` never does (cable pulled, plugin switched off, Mac sleeps). The take or question must end as a release, never leave the microphone open. → Task 4.
 2. **Notices on switch-on and in bursts:** sessions that were already finished when the switch goes on, or five sessions finishing in one poll, must not flood the island. First poll is a baseline; at most one notice per session per state. → Task 8.
-3. **Recorded shortcut that is one of OpenClicky's own** (a binding of ⌃⌥, fn, or esc): the posted keys must not start a talk or a take through the event tap. → Task 4.
+3. **Recorded shortcut that is one of HiKlickey's own** (a binding of ⌃⌥, fn, or esc): the posted keys must not start a talk or a take through the event tap. → Task 4.
 4. **Both apps running:** every press acts twice. The person is told on the page; nothing else changes. → Task 6.
 5. **Stale or repeated events:** the same sequence number delivered twice, or a `single` arriving after the device reconnects with its counter restarted at a low number, runs the action once and is never ignored for good. → Task 3.
 
@@ -36,9 +36,9 @@
 ### Task 1: Device contract and the WhisPrompt decoder
 
 **Files:**
-- Create: `OpenClicky/Plugins/Handheld/HandheldDevice.swift`
-- Create: `OpenClicky/Plugins/Handheld/Devices/WhisPromptHandheld.swift`
-- Test: `OpenClickyTests/HandheldDeviceTests.swift`
+- Create: `HiKlickey/Plugins/Handheld/HandheldDevice.swift`
+- Create: `HiKlickey/Plugins/Handheld/Devices/WhisPromptHandheld.swift`
+- Test: `HiKlickeyTests/HandheldDeviceTests.swift`
 
 **Interfaces:**
 - Produces:
@@ -85,7 +85,7 @@ func bytes(_ hex: String) -> [UInt8] { hex.split(separator: " ").map { UInt8($0,
 }
 ```
 
-- [ ] **Step 2: Run** `-only-testing:OpenClickyTests/HandheldDeviceTests`. Expected: build fails, types not found.
+- [ ] **Step 2: Run** `-only-testing:HiKlickeyTests/HandheldDeviceTests`. Expected: build fails, types not found.
 - [ ] **Step 3: Implement** the types and the decoder. Sequence is the four bytes at offsets 4–7, little endian. A gesture a control does not list decodes to nil.
 - [ ] **Step 4: Run** the suite. Expected: 3 cases pass.
 - [ ] **Step 5: Commit** `Handheld: device contract and the WhisPrompt handheld's key events`.
@@ -93,9 +93,9 @@ func bytes(_ hex: String) -> [UInt8] { hex.split(separator: " ").map { UInt8($0,
 ### Task 2: Actions and bindings
 
 **Files:**
-- Create: `OpenClicky/Plugins/Handheld/HandheldBindings.swift`
-- Modify: `OpenClicky/Plugins/Handheld/Devices/WhisPromptHandheld.swift` (defaults)
-- Test: `OpenClickyTests/HandheldBindingsTests.swift`
+- Create: `HiKlickey/Plugins/Handheld/HandheldBindings.swift`
+- Modify: `HiKlickey/Plugins/Handheld/Devices/WhisPromptHandheld.swift` (defaults)
+- Test: `HiKlickeyTests/HandheldBindingsTests.swift`
 
 **Interfaces:**
 - Produces:
@@ -117,7 +117,7 @@ func bytes(_ hex: String) -> [UInt8] { hex.split(separator: " ").map { UInt8($0,
   final class HandheldBindingsStore {
       init(defaults: UserDefaults)
       func bindings(for device: HandheldDevice) -> HandheldBindings                  // stored, else device.defaultBindings
-      func save(_ bindings: HandheldBindings, for device: HandheldDevice)            // key "openclicky.handheld.bindings.<device id>"
+      func save(_ bindings: HandheldBindings, for device: HandheldDevice)            // key "HiKlickey.handheld.bindings.<device id>"
       func reset(_ device: HandheldDevice)
   }
   ```
@@ -137,8 +137,8 @@ func bytes(_ hex: String) -> [UInt8] { hex.split(separator: " ").map { UInt8($0,
 ### Task 3: The listener
 
 **Files:**
-- Create: `OpenClicky/Plugins/Handheld/HandheldListener.swift`
-- Test: `OpenClickyTests/HandheldListenerTests.swift`
+- Create: `HiKlickey/Plugins/Handheld/HandheldListener.swift`
+- Test: `HiKlickeyTests/HandheldListenerTests.swift`
 
 **Interfaces:**
 - Consumes: Task 1.
@@ -178,9 +178,9 @@ func bytes(_ hex: String) -> [UInt8] { hex.split(separator: " ").map { UInt8($0,
 ### Task 4: The entry point and the action runner
 
 **Files:**
-- Modify: `OpenClicky/CompanionManager.swift` (beside `handleCompanionShortcut`, about line 1460)
-- Create: `OpenClicky/Plugins/Handheld/HandheldActionRunner.swift`
-- Test: `OpenClickyTests/HandheldActionRunnerTests.swift`
+- Modify: `HiKlickey/CompanionManager.swift` (beside `handleCompanionShortcut`, about line 1460)
+- Create: `HiKlickey/Plugins/Handheld/HandheldActionRunner.swift`
+- Test: `HiKlickeyTests/HandheldActionRunnerTests.swift`
 
 **Interfaces:**
 - Consumes: Tasks 1–3.
@@ -225,21 +225,21 @@ func bytes(_ hex: String) -> [UInt8] { hex.split(separator: " ").map { UInt8($0,
 ### Task 5: The plugin, its switch, and the checks with the device
 
 **Files:**
-- Create: `OpenClicky/Plugins/Handheld/HandheldPlugin.swift`
-- Modify: `OpenClicky/CompanionManager.swift` (`start()`: one line, `HandheldPlugin.shared.attach(to: self)`)
-- Test: `OpenClickyTests/HandheldPluginTests.swift`
+- Create: `HiKlickey/Plugins/Handheld/HandheldPlugin.swift`
+- Modify: `HiKlickey/CompanionManager.swift` (`start()`: one line, `HandheldPlugin.shared.attach(to: self)`)
+- Test: `HiKlickeyTests/HandheldPluginTests.swift`
 
 **Interfaces:**
 - Consumes: Tasks 2–4.
 - Produces:
   ```swift
   @MainActor final class HandheldPlugin: ObservableObject {
-      static let enabledKey = "openclicky.handheld.enabled"
+      static let enabledKey = "HiKlickey.handheld.enabled"
       static let shared: HandheldPlugin
       init(defaults: UserDefaults, makeSource: @escaping () -> HandheldReportSource, makerAppIsRunning: @escaping () -> Bool)
       @Published private(set) var isEnabled: Bool
       @Published private(set) var connectedDevice: HandheldDevice?
-      @Published private(set) var lastSeenDevice: HandheldDevice?      // id kept under "openclicky.handheld.lastDevice"
+      @Published private(set) var lastSeenDevice: HandheldDevice?      // id kept under "HiKlickey.handheld.lastDevice"
       @Published var bindings: HandheldBindings                        // of connectedDevice ?? lastSeenDevice; saved on set
       var makerAppIsAlsoRunning: Bool { get }                          // NSRunningApplication, bundle id ai.whisprompt.desktop
       func attach(to host: HandheldActionHost)                         // starts only if isEnabled
@@ -255,7 +255,7 @@ func bytes(_ hex: String) -> [UInt8] { hex.split(separator: " ").map { UInt8($0,
   - `aPressRunsItsBinding`: on, connect, keyA single → host got the tap pair.
   - `bindingsEditedArePersistedForTheDevice`.
 - [ ] **Step 2: Run**; expected: build fails. **Step 3: Implement. Step 4: Run**; expected: 4 cases pass.
-- [ ] **Step 5: Checkpoint with Prasanth and the device** (Debug build, `defaults write org.openclicky.app.debug openclicky.handheld.enabled -bool true`, maker's app quit, read `~/Library/Logs/OpenClicky/app.log`):
+- [ ] **Step 5: Checkpoint with Prasanth and the device** (Debug build, `defaults write org.HiKlickey.app.debug HiKlickey.handheld.enabled -bool true`, maker's app quit, read `~/Library/Logs/HiKlickey/app.log`):
   1. Which physical key is `keyA`, `keyB`, `keyC`? Fix the names in `WhisPromptHandheld.swift` and its tests if the guess was wrong.
   2. Does the Debug app raise an Input Monitoring prompt when the listener starts? Record the answer in the spec.
   3. Status report 3, kind `08`, twelfth byte: does it fall as the battery drains or change when the cable is pulled? If confirmed, add `batteryPercent` decoding and a test; if not, leave battery out.
@@ -265,14 +265,14 @@ func bytes(_ hex: String) -> [UInt8] { hex.split(separator: " ").map { UInt8($0,
 ### Task 6: Settings
 
 **Files:**
-- Modify: `OpenClicky/Dictation/UI/SettingsPages.swift` (new case `.handheld`: sidebar page `.island`, title "Handheld", subtitle "What each button on your handheld does.", symbol `"dot.radiowaves.left.and.right"`, the island's tint)
-- Modify: `OpenClicky/Dictation/UI/SettingsCatalog.swift`, `OpenClicky/Dictation/UI/SettingsLayout.swift`
-- Create: `OpenClicky/Plugins/Handheld/HandheldSettingsRows.swift`
-- Test: `OpenClickyTests/HandheldSettingsTests.swift`
+- Modify: `HiKlickey/Dictation/UI/SettingsPages.swift` (new case `.handheld`: sidebar page `.island`, title "Handheld", subtitle "What each button on your handheld does.", symbol `"dot.radiowaves.left.and.right"`, the island's tint)
+- Modify: `HiKlickey/Dictation/UI/SettingsCatalog.swift`, `HiKlickey/Dictation/UI/SettingsLayout.swift`
+- Create: `HiKlickey/Plugins/Handheld/HandheldSettingsRows.swift`
+- Test: `HiKlickeyTests/HandheldSettingsTests.swift`
 
 **Interfaces:**
 - Consumes: `HandheldPlugin`, `HandheldAction.choices`.
-- Rows (ids): `handheld.enabled` — switch "Handheld devices", detail "Use a supported push-to-talk handheld with OpenClicky.", keywords handheld, device, button, whisprompt, push to talk; placed in the Island page's advanced ("More") group. `island.openHandheld` — navigation row "Handheld" to `.settings(.handheld)`, `isRelevant` only while the plugin is on, placed directly after the switch. On the page, in order: `handheld.status` (device name and "connected" / "No supported handheld is connected", with a "Reset all" button), one `handheld.binding.<controlID>.<gesture>` picker row per control and bindable gesture (labels "press", "twice", "hold"), `handheld.mouseNote` footer "The wheel and touch pad work as a mouse.", `handheld.microphone` (Task 7), `handheld.makerAppNote` footer "The WhisPrompt app is also running, so each press will do two things." relevant only while true (Review Focus 4).
+- Rows (ids): `handheld.enabled` — switch "Handheld devices", detail "Use a supported push-to-talk handheld with HiKlickey.", keywords handheld, device, button, whisprompt, push to talk; placed in the Island page's advanced ("More") group. `island.openHandheld` — navigation row "Handheld" to `.settings(.handheld)`, `isRelevant` only while the plugin is on, placed directly after the switch. On the page, in order: `handheld.status` (device name and "connected" / "No supported handheld is connected", with a "Reset all" button), one `handheld.binding.<controlID>.<gesture>` picker row per control and bindable gesture (labels "press", "twice", "hold"), `handheld.mouseNote` footer "The wheel and touch pad work as a mouse.", `handheld.microphone` (Task 7), `handheld.makerAppNote` footer "The WhisPrompt app is also running, so each press will do two things." relevant only while true (Review Focus 4).
 - "A key or shortcut…" in a picker opens a small recorder sheet: the next key down with its modifiers becomes the combination; esc cancels.
 
 - [ ] **Step 1: Write the failing tests** in `struct HandheldSettingsTests`:
@@ -281,22 +281,22 @@ func bytes(_ hex: String) -> [UInt8] { hex.split(separator: " ").map { UInt8($0,
   - `aControlGetsOnePickerPerBindableGesture`: keyA → press, twice, hold; keyB → press, twice.
   - `theMakerAppNoteFollowsTheApp`.
 - [ ] **Step 2: Run**; expected: fails. **Step 3: Implement**, following how `island.openCalendars` and the `.calendars` page are built. **Step 4: Run** this suite plus the existing settings layout and search suites; expected: all pass.
-- [ ] **Step 5: Look at it.** `--openclicky-open-settings handheld` on the Debug build; screenshot the page connected and not connected, and Island › More with the plugin off. Fix what looks wrong.
+- [ ] **Step 5: Look at it.** `--HiKlickey-open-settings handheld` on the Debug build; screenshot the page connected and not connected, and Island › More with the plugin off. Fix what looks wrong.
 - [ ] **Step 6: Commit** `Handheld: its switch under Island › More and a page of bindings`.
 
 ### Task 7: The device's microphone
 
 **Files:**
-- Create: `OpenClicky/Plugins/Handheld/HandheldMicrophone.swift`
-- Modify: `OpenClicky/CompanionManager.swift` (`startDictation`, the three `preferredMicrophoneUID` assignments, about lines 1448–1455)
-- Modify: `OpenClicky/Plugins/Handheld/HandheldSettingsRows.swift` (the `handheld.microphone` switch: "Use its microphone while it is connected", detail "For dictation and ⌃⌥ questions. Hands-free keeps your own microphone.")
-- Test: `OpenClickyTests/HandheldMicrophoneTests.swift`
+- Create: `HiKlickey/Plugins/Handheld/HandheldMicrophone.swift`
+- Modify: `HiKlickey/CompanionManager.swift` (`startDictation`, the three `preferredMicrophoneUID` assignments, about lines 1448–1455)
+- Modify: `HiKlickey/Plugins/Handheld/HandheldSettingsRows.swift` (the `handheld.microphone` switch: "Use its microphone while it is connected", detail "For dictation and ⌃⌥ questions. Hands-free keeps your own microphone.")
+- Test: `HiKlickeyTests/HandheldMicrophoneTests.swift`
 
 **Interfaces:**
 - Produces:
   ```swift
   enum HandheldMicrophone {
-      static let useDeviceMicrophoneKey = "openclicky.handheld.useDeviceMicrophone"   // false by default
+      static let useDeviceMicrophoneKey = "HiKlickey.handheld.useDeviceMicrophone"   // false by default
       /// The microphone a lane records from: the handheld's while the plugin is on, the option is on, the device is
       /// connected and its microphone is present; otherwise the person's own choice, untouched.
       static func effectiveUID(personsChoiceUID: String?, pluginIsOn: Bool, optionIsOn: Bool,
@@ -313,11 +313,11 @@ func bytes(_ hex: String) -> [UInt8] { hex.split(separator: " ").map { UInt8($0,
 ### Task 8: Terminal notices (Coding agents plugin)
 
 **Files:**
-- Modify: `OpenClicky/Plugins/CodingAgents/AgentSessions.swift` (new activity, Claude scratch filter, background interval)
-- Create: `OpenClicky/Plugins/CodingAgents/AgentSessionNotifier.swift`
-- Create: `OpenClicky/Plugins/CodingAgents/TerminalWindowFinder.swift`
-- Modify: `OpenClicky/NotchHUD.swift` (`syncOptionalComponents`, about line 866: start or stop the notifier), `OpenClicky/Dictation/UI/SettingsCatalog.swift` + `SettingsLayout.swift` (the switch), `OpenClicky/Plugins/Handheld/HandheldPlugin.swift` (`goToWaitingTerminal`)
-- Test: `OpenClickyTests/AgentSessionNotifierTests.swift`, additions to the existing agent session parser tests
+- Modify: `HiKlickey/Plugins/CodingAgents/AgentSessions.swift` (new activity, Claude scratch filter, background interval)
+- Create: `HiKlickey/Plugins/CodingAgents/AgentSessionNotifier.swift`
+- Create: `HiKlickey/Plugins/CodingAgents/TerminalWindowFinder.swift`
+- Modify: `HiKlickey/NotchHUD.swift` (`syncOptionalComponents`, about line 866: start or stop the notifier), `HiKlickey/Dictation/UI/SettingsCatalog.swift` + `SettingsLayout.swift` (the switch), `HiKlickey/Plugins/Handheld/HandheldPlugin.swift` (`goToWaitingTerminal`)
+- Test: `HiKlickeyTests/AgentSessionNotifierTests.swift`, additions to the existing agent session parser tests
 
 **Interfaces:**
 - `AgentActivity` gains `case awaitingToolResult(since: Date?)`: the tail's last record is an assistant tool request with no result after it (Claude: a `tool_use` block with no later `tool_result`; Codex: a function call item with no output). Its `line` stays what `.tool` shows. The parser takes the record's own timestamp for `since`.
@@ -326,7 +326,7 @@ func bytes(_ hex: String) -> [UInt8] { hex.split(separator: " ").map { UInt8($0,
 - Produces:
   ```swift
   @MainActor final class AgentSessionNotifier {
-      static let enabledKey = "openclicky.agents.notices"            // false by default
+      static let enabledKey = "HiKlickey.agents.notices"            // false by default
       static let waitingAfterSeconds: TimeInterval = 10
       init(post: @escaping (IslandNotice, (() -> Void)?) -> Void, focusTerminal: @escaping (AgentSession) -> Void, now: @escaping () -> Date)
       func observe(_ sessions: [AgentSession], liveIDs: Set<String>)  // called with every publish of the watcher
@@ -343,7 +343,7 @@ func bytes(_ hex: String) -> [UInt8] { hex.split(separator: " ").map { UInt8($0,
 - Rules (Review Focus 2): the first `observe` after start or `reset` only records states; one notice per notice id ever; when more than two notices would be posted from one `observe`, post one: title "3 sessions finished" (the count), detail the project names joined by ", ", no action.
 - Settings: `plugins.agents.notices` switch "Tell me when a session finishes or needs me", detail "Needs Coding agents on. A waiting session is a guess from its log.", relevant only while the Coding agents plugin is on, placed under that plugin's row. Sound: `DictationEarcons`' existing done tone when the dictation sounds switch is on.
 
-- [ ] **Step 1: Write the failing tests.** Parser fixtures: a Claude tail ending in `tool_use` → `.awaitingToolResult`; the same followed by `tool_result` → not; a Codex equivalent; a Claude session whose cwd is the scratch root is skipped. `struct AgentSessionNotifierTests`: `theFirstLookIsABaseline`; `finishingPostsOnceWithTheProject`; `waitingPostsOnlyAfterTenSeconds` (9 s → none, 10 s → one, a later observe → no second); `aNewWaitInTheSameSessionPostsAgain` (different `since`); `aBurstBecomesOneNotice` (three finishing at once → one notice titled "3 sessions finished"); `resetMakesTheNextLookABaselineAgain`. `TerminalWindowFinder.bestWindow`: a Terminal window titled "… — openclicky — …" wins over an unrelated one; no match → nil; a non-terminal app's window with the project in its title is ignored.
+- [ ] **Step 1: Write the failing tests.** Parser fixtures: a Claude tail ending in `tool_use` → `.awaitingToolResult`; the same followed by `tool_result` → not; a Codex equivalent; a Claude session whose cwd is the scratch root is skipped. `struct AgentSessionNotifierTests`: `theFirstLookIsABaseline`; `finishingPostsOnceWithTheProject`; `waitingPostsOnlyAfterTenSeconds` (9 s → none, 10 s → one, a later observe → no second); `aNewWaitInTheSameSessionPostsAgain` (different `since`); `aBurstBecomesOneNotice` (three finishing at once → one notice titled "3 sessions finished"); `resetMakesTheNextLookABaselineAgain`. `TerminalWindowFinder.bestWindow`: a Terminal window titled "… — HiKlickey — …" wins over an unrelated one; no match → nil; a non-terminal app's window with the project in its title is ignored.
 - [ ] **Step 2: Run**; fails. **Step 3: Implement.** The notifier is created in `NotchHUDManager` only while both switches are on and subscribes to the watcher's `$sessions`. Terminal and editor apps for the finder: Terminal, iTerm2, Warp, Ghostty, WezTerm, kitty, Alacritty, Visual Studio Code, Cursor, Zed (by bundle id).
 - [ ] **Step 4: Run** the new suite and the existing agent session suites; pass.
 - [ ] **Step 5: By hand:** with the switch on, run a Claude Code session in a terminal: let it finish (notice, "Go to it" raises that terminal), make it ask permission for a command (the "may be waiting" notice within about 15 s); count false "waiting" notices over a normal half hour of use. More than one false notice: remove the waiting notice, keep "finished", and say so in the spec and the switch's detail.
@@ -352,7 +352,7 @@ func bytes(_ hex: String) -> [UInt8] { hex.split(separator: " ").map { UInt8($0,
 ### Task 9: Whole-feature check and the written record
 
 **Files:**
-- Modify: `macos/OpenClicky/CLAUDE.md` (Key Files rows for `Plugins/Handheld/` and the two new Coding agents files; the plugin registry row's note that Handheld is not an island component), `CHANGELOG.md` (Unreleased, under the Mac heading), the spec (answers from Task 5's checkpoint and Task 8's by-hand count)
+- Modify: `macos/HiKlickey/CLAUDE.md` (Key Files rows for `Plugins/Handheld/` and the two new Coding agents files; the plugin registry row's note that Handheld is not an island component), `CHANGELOG.md` (Unreleased, under the Mac heading), the spec (answers from Task 5's checkpoint and Task 8's by-hand count)
 - Create: `docs/handheld-hand-test.md`
 
 - [ ] **Step 1: Run the whole Mac test suite**; expected: every suite passes, with the new suites' case counts in the xcresult. A timing flake in a known flaky test is rerun once and named.

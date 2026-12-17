@@ -1,6 +1,6 @@
 //
 //  HandheldMicrophone.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  A handheld's own microphone, offered while the device is connected. It stands in for the
 //  person's chosen microphone without ever replacing that choice: unplug the device, switch the
@@ -16,9 +16,9 @@ import Foundation
 
 @MainActor
 enum HandheldMicrophone {
-    static let useDeviceMicrophoneKey = "openclicky.handheld.useDeviceMicrophone"
+    static let useDeviceMicrophoneKey = "HiKlickey.handheld.useDeviceMicrophone"
     static let rowTitle = "Use its microphone while it is connected"
-    static let rowDetail = "For everything OpenClicky listens to: dictation, questions, fast voice and hands-free."
+    static let rowDetail = "For everything HiKlickey listens to: dictation, questions, fast voice and hands-free."
 
     /// The microphone takes and questions record from: the handheld's while the plugin is on, the
     /// option is on, the device is connected and its microphone is present; otherwise the

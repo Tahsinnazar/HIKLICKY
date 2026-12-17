@@ -4,9 +4,9 @@
 
 using System.Windows;
 using System.Windows.Media;
-using OpenClicky.Core.Dictation;
+using HiKlickey.Core.Dictation;
 
-namespace OpenClicky.Windows.AppWindow;
+namespace HiKlickey.Windows.AppWindow;
 
 internal sealed class OrbPreview : FrameworkElement
 {
@@ -53,7 +53,7 @@ internal sealed class OrbPreview : FrameworkElement
         drawingContext.DrawEllipse(shadow, null, new Point(center.X, center.Y + 2), diameter / 2, diameter / 2);
         drawingContext.DrawEllipse(fill, null, center, diameter / 2, diameter / 2);
         var markSide = pill.Height * 0.6;
-        var mark = OpenClickyMarkDrawing.Geometry(center.X - markSide / 2, center.Y - markSide / 2, markSide);
+        var mark = HiKlickeyMarkDrawing.Geometry(center.X - markSide / 2, center.Y - markSide / 2, markSide);
         if (look == OrbLook.Classic)
         {
             drawingContext.DrawGeometry(ink, null, mark);

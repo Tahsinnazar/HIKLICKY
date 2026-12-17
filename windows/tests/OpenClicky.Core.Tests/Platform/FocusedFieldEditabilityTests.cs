@@ -1,13 +1,13 @@
-// Port of macos/OpenClicky/OpenClickyTests/FocusedFieldEditabilityTests.swift
+// Port of macos/HiKlickey/HiKlickeyTests/FocusedFieldEditabilityTests.swift
 //
 // Which focused element counts as a text box for a take and for "rephrase this". A browser page with
 // nothing clicked reports the page itself (UIA Document, the Mac's AXWebArea) as focused; counted as
 // a box, a take pasted into the page and put the old clipboard back, so the words were lost (the Mac,
 // 2026-10-23).
 
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Platform;
 
-namespace OpenClicky.Core.Tests.Platform;
+namespace HiKlickey.Core.Tests.Platform;
 
 public class FocusedFieldEditabilityTests
 {

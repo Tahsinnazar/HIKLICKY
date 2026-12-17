@@ -1,6 +1,6 @@
 //
 //  TeacherSketch.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The Teacher plugin's drawing language: what a model writes when it draws a lesson on the
 //  screen ("shape 80 240 320 240 80 60", "text 200 268 \"b\" blue big"), and the parser that turns

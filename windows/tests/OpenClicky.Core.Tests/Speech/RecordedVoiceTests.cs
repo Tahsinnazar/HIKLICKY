@@ -1,14 +1,14 @@
 // RecordedVoice: the fixed sentences find their recordings, every line ships an mp3 in the Windows
 // assets, and a line reports its end exactly once whether it played out, was cut off or stopped.
 
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Shortcuts;
-using OpenClicky.Core.Speech;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Shortcuts;
+using HiKlickey.Core.Speech;
 
-namespace OpenClicky.Core.Tests.Speech;
+namespace HiKlickey.Core.Tests.Speech;
 
 public class RecordedVoiceTests
 {
@@ -32,14 +32,14 @@ public class RecordedVoiceTests
     private static string AssetsFolder()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "OpenClicky.Windows.sln"))) directory = directory.Parent;
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "HiKlickey.Windows.sln"))) directory = directory.Parent;
         Assert.NotNull(directory);
-        return Path.Combine(directory!.FullName, "src", "OpenClicky.Windows", "Assets", "RecordedVoice");
+        return Path.Combine(directory!.FullName, "src", "HiKlickey.Windows", "Assets", "RecordedVoice");
     }
 
     /// <summary>The recorded notices are found by their exact sentence, so a sentence changed in the code
     /// would quietly go back to this PC's voice. This fails instead: record the line again with
-    /// macos/OpenClicky/scripts/record-voice-lines.py and update RecordedVoice.Notices.</summary>
+    /// macos/HiKlickey/scripts/record-voice-lines.py and update RecordedVoice.Notices.</summary>
     [Fact]
     public void TheAccountAndKeyNoticesHaveTheirRecordings()
     {
@@ -47,10 +47,10 @@ public class RecordedVoiceTests
         {
             (ProviderRouter.NeedsAnthropicKeySentence, RecordedVoice.Line.NoticeNeedsKeyAnswer),
             (ProviderRouter.NeedsOpenAIKeySentence, RecordedVoice.Line.NoticeNeedsKeyOpenAI),
-            (OpenClickyAuthSession.SpokenSignInExpiredSentence, RecordedVoice.Line.NoticeSignInExpired),
-            (OpenClickyAuthSession.OwnKeyRefusedSentence, RecordedVoice.Line.NoticeOwnKeyRefused),
-            (OpenClickyAuthSession.AskAgainSentence, RecordedVoice.Line.NoticeAskAgain),
-            (OpenClickyAuthSession.UnreachableMessage, RecordedVoice.Line.NoticeUnreachableRetry),
+            (HiKlickeyAuthSession.SpokenSignInExpiredSentence, RecordedVoice.Line.NoticeSignInExpired),
+            (HiKlickeyAuthSession.OwnKeyRefusedSentence, RecordedVoice.Line.NoticeOwnKeyRefused),
+            (HiKlickeyAuthSession.AskAgainSentence, RecordedVoice.Line.NoticeAskAgain),
+            (HiKlickeyAuthSession.UnreachableMessage, RecordedVoice.Line.NoticeUnreachableRetry),
             (AccountLimitError.PersonalLimit.Message(), RecordedVoice.Line.NoticeMonthAllowanceUsed),
             (AccountLimitError.DailyLimit.Message(), RecordedVoice.Line.NoticeDayAllowanceUsed),
             (AccountLimitError.MonthlyBudget.Message(), RecordedVoice.Line.NoticeFreeBudgetUsed),
@@ -87,7 +87,7 @@ public class RecordedVoiceTests
     public void AMissingRecordingIsNotPlayed()
     {
         var player = new ControlledPlayer();
-        var voice = new RecordedVoice(player, Path.Combine(Path.GetTempPath(), "openclicky-no-such-folder"));
+        var voice = new RecordedVoice(player, Path.Combine(Path.GetTempPath(), "HiKlickey-no-such-folder"));
         Assert.False(voice.Play(RecordedVoice.Line.TourHello));
         Assert.Equal(0, player.PlayCount);
     }
@@ -116,7 +116,7 @@ public class RecordedVoiceTests
     /// <summary>A folder with the Mac recordings only: no Windows ones, so the sentences are what plays.</summary>
     private static string MacRecordingsOnlyFolder()
     {
-        var folder = Path.Combine(Path.GetTempPath(), $"openclicky-mac-recordings-{Guid.NewGuid():N}");
+        var folder = Path.Combine(Path.GetTempPath(), $"HiKlickey-mac-recordings-{Guid.NewGuid():N}");
         Directory.CreateDirectory(folder);
         foreach (var file in Directory.GetFiles(AssetsFolder(), "*.mp3").Where(file => !Path.GetFileName(file).Contains("-windows", StringComparison.Ordinal)))
             File.Copy(file, Path.Combine(folder, Path.GetFileName(file)));
@@ -199,7 +199,7 @@ public class RecordedVoiceTests
     [Fact]
     public async Task AWindowsRecordingWinsOverTheSpokenSentence()
     {
-        var folder = Path.Combine(Path.GetTempPath(), $"openclicky-recorded-voice-{Guid.NewGuid():N}");
+        var folder = Path.Combine(Path.GetTempPath(), $"HiKlickey-recorded-voice-{Guid.NewGuid():N}");
         Directory.CreateDirectory(folder);
         File.Copy(Path.Combine(AssetsFolder(), "tour-hello.mp3"), Path.Combine(folder, RecordedVoice.WindowsFileName(RecordedVoice.Line.TourDictate)));
         var player = new ControlledPlayer();

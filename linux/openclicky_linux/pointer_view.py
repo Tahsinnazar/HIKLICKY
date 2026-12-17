@@ -58,9 +58,9 @@ STEP_ASIDE_AFTER_SECONDS = 1.0
 
 CAPTION_COLOUR = "#f0452b"
 _CAPTION_CSS = b"""
-.openclicky-pointer { background-color: #f0452b; }
-.openclicky-caption { background-color: #f0452b; border-radius: 6px; padding: 5px 8px; }
-.openclicky-caption label { color: #ffffff; font-size: 11pt; font-weight: 500; }
+.HiKlickey-pointer { background-color: #f0452b; }
+.HiKlickey-caption { background-color: #f0452b; border-radius: 6px; padding: 5px 8px; }
+.HiKlickey-caption label { color: #ffffff; font-size: 11pt; font-weight: 500; }
 """
 
 
@@ -108,7 +108,7 @@ class PointerView:
         self.triangle.set_size_request(POINTER_WIDTH, POINTER_HEIGHT)
         self.triangle.set_accept_focus(False)
         self.triangle.set_keep_above(True)
-        self.triangle.get_style_context().add_class("openclicky-pointer")
+        self.triangle.get_style_context().add_class("HiKlickey-pointer")
         # Shaped again every time it is shown: some window managers reset a shape on map.
         self.triangle.connect("map-event", lambda window, _event: _make_click_through(
             window, outline_rows=polygon_rows(POINTER_OUTLINE, POINTER_WIDTH, POINTER_HEIGHT)))
@@ -119,13 +119,13 @@ class PointerView:
         if not Gdk.Screen.get_default().is_composited():
             # Round corners need a compositor; without one they show the window's square corners.
             square = Gtk.CssProvider()
-            square.load_from_data(b".openclicky-caption { border-radius: 0; }")
+            square.load_from_data(b".HiKlickey-caption { border-radius: 0; }")
             Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), square, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1)
         self.caption = Gtk.Window(type=Gtk.WindowType.POPUP)
         self.caption.set_accept_focus(False)
         self.caption.set_keep_above(True)
         box = Gtk.Box()
-        box.get_style_context().add_class("openclicky-caption")
+        box.get_style_context().add_class("HiKlickey-caption")
         self.caption_label = Gtk.Label()
         self.caption_label.set_line_wrap(True)
         self.caption_label.set_max_width_chars(42)

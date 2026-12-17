@@ -1,6 +1,6 @@
 //
 //  NotesSettings.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The Notes plugin's rows in Settings.
 //

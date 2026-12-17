@@ -1,6 +1,6 @@
 //
 //  TeacherQuestion.cs
-//  OpenClicky (Windows port of Plugins/Teacher/TeacherQuestion.swift)
+//  HiKlickey (Windows port of Plugins/Teacher/TeacherQuestion.swift)
 //
 //  Whether a question asks to be taught an idea, so the Teacher can start drawing without waiting
 //  for the voice model to decide to. Asked by text "how does a rotary engine work compared to a
@@ -9,7 +9,7 @@
 //  something ("how do I export"), is not a lesson: pointing answers those. Pure: unit-tested.
 //
 
-namespace OpenClicky.Core.Plugins.Teacher;
+namespace HiKlickey.Core.Plugins.Teacher;
 
 public static class TeacherQuestion
 {

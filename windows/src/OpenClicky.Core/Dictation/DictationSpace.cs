@@ -1,6 +1,6 @@
 // Ports Dictation/DictationSpace.swift: "your space": the styles each app is written in, the
 // dictionary of names spelled your way, and the spoken shortcuts that expand into saved text.
-// Three JSON files under %USERPROFILE%\.openclicky\dictation (styles.json, dictionary.json,
+// Three JSON files under %USERPROFILE%\.HiKlickey\dictation (styles.json, dictionary.json,
 // shortcuts.json), readable and editable by hand, watched for changes made outside the app.
 //
 // The files have the Mac's JSON shape (keys sorted, dates in seconds since 1970, upper-case
@@ -12,9 +12,9 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using CommunityToolkit.Mvvm.ComponentModel;
-using OpenClicky.Core.Configuration;
+using HiKlickey.Core.Configuration;
 
-namespace OpenClicky.Core.Dictation;
+namespace HiKlickey.Core.Dictation;
 
 /// <summary>How a take is written for a group of apps.</summary>
 public sealed class DictationStyle
@@ -86,7 +86,7 @@ public sealed class DictationStyle
     ];
 }
 
-/// <summary>"you say X → OpenClicky writes Y": a name or term spelled the way you want it.</summary>
+/// <summary>"you say X → HiKlickey writes Y": a name or term spelled the way you want it.</summary>
 public sealed class DictionaryTerm
 {
     [JsonPropertyName("createdAt"), JsonConverter(typeof(SecondsSince1970Converter))]
@@ -117,7 +117,7 @@ public sealed class DictionaryTerm
 }
 
 /// <summary>
-/// "you say my sign-off → OpenClicky writes the saved text": expands only when the whole take is
+/// "you say my sign-off → HiKlickey writes the saved text": expands only when the whole take is
 /// the trigger.
 /// </summary>
 public sealed class SpokenShortcut
@@ -224,7 +224,7 @@ public sealed class DictationSpaceStore : ObservableObject, IDisposable
 
     public string DirectoryPath { get; }
 
-    public static string DefaultDirectoryPath => OpenClickyPaths.DictationDirectory;
+    public static string DefaultDirectoryPath => HiKlickeyPaths.DictationDirectory;
 
     public DictationSpaceStore(string? directoryPath = null)
     {

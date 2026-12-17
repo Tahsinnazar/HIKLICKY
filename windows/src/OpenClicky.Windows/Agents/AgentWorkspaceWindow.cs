@@ -8,15 +8,15 @@ using System.Windows;
 using System.Windows.Controls;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
-using OpenClicky.Core.Agents;
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Localization;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Windows.Overlay;
+using HiKlickey.Core.Agents;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Localization;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Windows.Overlay;
 
-namespace OpenClicky.Windows.Agents;
+namespace HiKlickey.Windows.Agents;
 
 internal sealed class AgentWorkspaceWindow : Window
 {
@@ -117,7 +117,7 @@ internal sealed class AgentWorkspaceWindow : Window
 
     private async Task NavigateAsync()
     {
-        var userData = Path.Combine(OpenClickyPaths.AppDataDirectory, "AgentWorkspace");
+        var userData = Path.Combine(HiKlickeyPaths.AppDataDirectory, "AgentWorkspace");
         Directory.CreateDirectory(userData);
         var environment = await CoreWebView2Environment.CreateAsync(null, userData);
         await view.EnsureCoreWebView2Async(environment);

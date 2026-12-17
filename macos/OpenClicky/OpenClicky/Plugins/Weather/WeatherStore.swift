@@ -1,6 +1,6 @@
 //
 //  WeatherStore.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The Weather plugin's live state: where the person is (CoreLocation, or a place they typed),
 //  today's weather there from Open-Meteo, and the unit to show it in. It fetches only while the

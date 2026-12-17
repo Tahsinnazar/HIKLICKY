@@ -8,9 +8,9 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Dictation;
+namespace HiKlickey.Core.Dictation;
 
 public enum SarvamSpeechErrorKind { NoKey, KeyRefused, OutOfCredits, Busy, Refused, Unreadable, Unreachable }
 
@@ -134,7 +134,7 @@ public sealed class SarvamSpeechClient
     public static HttpRequestMessage TranscriptionRequest(byte[] wav, DictationLanguage language, IReadOnlyList<string> keyterms, string key, Uri host,
                                                           string? boundary = null)
     {
-        boundary ??= $"openclicky-{Guid.NewGuid().ToString().ToUpperInvariant()}";
+        boundary ??= $"HiKlickey-{Guid.NewGuid().ToString().ToUpperInvariant()}";
         var request = new HttpRequestMessage(HttpMethod.Post, Append(host, "speech-to-text"));
         request.SetHeader("api-subscription-key", key.Trim());
         var body = new MemoryStream();

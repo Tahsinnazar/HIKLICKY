@@ -1,6 +1,6 @@
 //
 //  CompanionShortcutRecognizer.cs
-//  OpenClicky (Windows port of CompanionShortcutRecognizer.swift)
+//  HiKlickey (Windows port of CompanionShortcutRecognizer.swift)
 //
 //  Recognises the keyboard shortcuts from the raw key events of the low-level keyboard hook:
 //    Dictate     hold the dictation key (right Ctrl)  hold → speak → release; a tap starts a take
@@ -27,7 +27,7 @@
 //  ups go through the same hold / tap bookkeeping as a modifier's, and auto-repeat downs change nothing.
 //
 
-namespace OpenClicky.Core.Shortcuts;
+namespace HiKlickey.Core.Shortcuts;
 
 public enum CompanionShortcutEventKind
 {

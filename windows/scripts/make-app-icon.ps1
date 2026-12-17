@@ -1,4 +1,4 @@
-# Makes windows/src/OpenClicky.Windows/Assets/OpenClicky.ico (16-256 px, PNG-compressed entries)
+# Makes windows/src/HiKlickey.Windows/Assets/HiKlickey.ico (16-256 px, PNG-compressed entries)
 # from the Mac app icon. The Mac artwork sits inside Apple's icon grid with a transparent margin
 # around the rounded square; Windows icons fill their square, so the margin is cropped first
 # (to the bounds of the non-transparent pixels) and the crop is scaled to each size.
@@ -8,8 +8,8 @@
 # Uses System.Drawing only (no packages).
 
 param(
-    [string]$SourcePng = (Join-Path $PSScriptRoot "..\..\macos\OpenClicky\OpenClicky\Assets.xcassets\AppIcon.appiconset\1024-mac.png"),
-    [string]$OutputIco = (Join-Path $PSScriptRoot "..\src\OpenClicky.Windows\Assets\OpenClicky.ico")
+    [string]$SourcePng = (Join-Path $PSScriptRoot "..\..\macos\HiKlickey\HiKlickey\Assets.xcassets\AppIcon.appiconset\1024-mac.png"),
+    [string]$OutputIco = (Join-Path $PSScriptRoot "..\src\HiKlickey.Windows\Assets\HiKlickey.ico")
 )
 
 $ErrorActionPreference = "Stop"

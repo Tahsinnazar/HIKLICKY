@@ -1,6 +1,6 @@
 //
 //  SpeechVoicesTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  Who speaks the answers (SpeechVoices.swift): what the picker offers, which voice Automatic and
 //  a missing key end up with, each vendor's request, Amazon's request signing against AWS's own
@@ -9,11 +9,11 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct SpeechVoicesTests {
-    private func settings(_ edit: (inout OpenClickyShellSettings) -> Void = { _ in }) -> OpenClickyShellSettings {
-        var settings = OpenClickyShellSettings()
+    private func settings(_ edit: (inout HiKlickeyShellSettings) -> Void = { _ in }) -> HiKlickeyShellSettings {
+        var settings = HiKlickeyShellSettings()
         edit(&settings)
         return settings
     }
@@ -28,7 +28,7 @@ struct SpeechVoicesTests {
     }
 
     @Test func automaticPrefersOwnKeysThenTheFreeVoiceThenOfflineVoices() {
-        func resolve(_ shell: OpenClickyShellSettings, account: Bool = false, kokoro: Bool = false) -> SpeechVoiceChoice {
+        func resolve(_ shell: HiKlickeyShellSettings, account: Bool = false, kokoro: Bool = false) -> SpeechVoiceChoice {
             SpeechVoiceChoice.resolve(settings: shell, hasAccount: account, kokoroInstalled: kokoro, languageCode: "en")
         }
         #expect(resolve(settings()) == .mac)

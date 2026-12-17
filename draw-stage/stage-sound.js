@@ -1,4 +1,4 @@
-// OpenClicky drawing stage: the pen's sound, made here (Web Audio), with no audio file anywhere.
+// HiKlickey drawing stage: the pen's sound, made here (Web Audio), with no audio file anywhere.
 //
 // Off unless the app asks for it (beginStream {sound}, or ?sound=1 in a preview). Two sounds:
 //   a bed    a quiet hiss while a stroke is drawn, whose level and brightness follow the pen's speed through the

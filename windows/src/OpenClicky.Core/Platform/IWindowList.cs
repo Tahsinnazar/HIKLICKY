@@ -1,4 +1,4 @@
-namespace OpenClicky.Core.Platform;
+namespace HiKlickey.Core.Platform;
 
 /// <summary>A top-level window as EnumWindows + DWM report it (CGWindowList's entry).</summary>
 /// <param name="Bounds">DWMWA_EXTENDED_FRAME_BOUNDS (the visible frame, without the invisible resize border), physical pixels.</param>
@@ -22,7 +22,7 @@ public interface IWindowList
     /// <summary>Visible top-level windows front to back (minimised and zero-sized ones left out; cloaked ones only when asked).</summary>
     IReadOnlyList<OnScreenWindowInfo> VisibleWindows(bool includeCloaked = false);
 
-    /// <summary>The pid of OpenClicky's own process (to skip its windows when deciding what covers what).</summary>
+    /// <summary>The pid of HiKlickey's own process (to skip its windows when deciding what covers what).</summary>
     int OwnProcessId { get; }
 
     /// <summary>Where a window's caption buttons are (WindowControlLocator); null when the window is gone or minimised.</summary>

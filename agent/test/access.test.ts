@@ -7,7 +7,7 @@ import { threadPermissions } from "../src/codex.js";
 import { ensureCodexHome, renderCodexConfig } from "../src/codexHome.js";
 import { resolveConfig } from "../src/config.js";
 
-const vars = { home: "/Users/x", workspace: "/Users/x/OpenClicky", root: "/Applications/OpenClicky.app/Contents/Resources", userSkillsDir: "/Users/x/.openclicky/skills", writableRoots: ["/Users/x"] };
+const vars = { home: "/Users/x", workspace: "/Users/x/HiKlickey", root: "/Applications/HiKlickey.app/Contents/Resources", userSkillsDir: "/Users/x/.HiKlickey/skills", writableRoots: ["/Users/x"] };
 
 /** The lines of one profile's section, from its header to the next blank line or section of another profile. */
 function section(out: string, header: string): string[] {
@@ -26,7 +26,7 @@ describe("access", () => {
     expect(parseAccess("everything")).toBe("files");
     expect(parseAccess(" Web ")).toBe("web");
     expect(resolveConfig({}, { HOME: "/Users/x" }).access).toBe("files");
-    expect(resolveConfig({}, { HOME: "/Users/x", OPENCLICKY_ACCESS: "web" }).access).toBe("web");
+    expect(resolveConfig({}, { HOME: "/Users/x", HiKlickey_ACCESS: "web" }).access).toBe("web");
   });
 
   it("gives a web job the network and the work folder, and not the home folder", () => {
@@ -34,10 +34,10 @@ describe("access", () => {
     const filesystem = section(out, `[permissions.${PROFILE_ID.web}.filesystem]`);
     expect(filesystem).toContain('"/Users/x" = "deny"');
     expect(filesystem).toContain('"/Volumes" = "deny"');
-    expect(filesystem).toContain('"/Users/x/OpenClicky" = "write"');
-    expect(filesystem).toContain('"/Users/x/.openclicky/skills" = "read"');
+    expect(filesystem).toContain('"/Users/x/HiKlickey" = "write"');
+    expect(filesystem).toContain('"/Users/x/.HiKlickey/skills" = "read"');
     // Nothing else under the home folder is writable, and no data folder is readable.
-    expect(filesystem.filter((line) => line.endsWith('= "write"'))).toEqual(['"/Users/x/OpenClicky" = "write"', '":tmpdir" = "write"', '"/tmp" = "write"']);
+    expect(filesystem.filter((line) => line.endsWith('= "write"'))).toEqual(['"/Users/x/HiKlickey" = "write"', '":tmpdir" = "write"', '"/tmp" = "write"']);
     expect(filesystem.join("\n")).not.toMatch(/Documents|Desktop|Downloads|Library/);
     expect(section(out, `[permissions.${PROFILE_ID.web}.network]`)).toEqual(["enabled = true"]);
   });
@@ -46,8 +46,8 @@ describe("access", () => {
     const out = renderPermissionProfiles(vars);
     const filesystem = section(out, `[permissions.${PROFILE_ID.files}.filesystem]`);
     expect(filesystem).toContain('"/Users/x" = "write"');
-    expect(filesystem).toContain('"/Users/x/OpenClicky" = "write"');
-    for (const secret of ["/Users/x/.ssh", "/Users/x/.openclicky/shell.json*", "/Users/x/**/.env*", "/Users/x/Library/Keychains"]) {
+    expect(filesystem).toContain('"/Users/x/HiKlickey" = "write"');
+    for (const secret of ["/Users/x/.ssh", "/Users/x/.HiKlickey/shell.json*", "/Users/x/**/.env*", "/Users/x/Library/Keychains"]) {
       expect(filesystem).toContain(`${JSON.stringify(secret)} = "deny"`);
     }
     expect(secretPaths("/Users/x").every((p) => p.startsWith("/Users/x/"))).toBe(true);
@@ -57,13 +57,13 @@ describe("access", () => {
 
   it("writes only the workspace when no other root is configured", () => {
     const filesystem = section(renderPermissionProfiles({ ...vars, writableRoots: [] }), `[permissions.${PROFILE_ID.files}.filesystem]`);
-    expect(filesystem.filter((line) => line.endsWith('= "write"'))).toEqual(['"/Users/x/OpenClicky" = "write"', '":tmpdir" = "write"', '"/tmp" = "write"']);
+    expect(filesystem.filter((line) => line.endsWith('= "write"'))).toEqual(['"/Users/x/HiKlickey" = "write"', '":tmpdir" = "write"', '"/tmp" = "write"']);
   });
 
   it("runs a thread under its profile on macOS and under the old sandbox elsewhere", () => {
     expect(usesPermissionProfiles("darwin")).toBe(true);
-    expect(threadPermissions("web", "darwin")).toEqual({ permissions: "openclicky-web" });
-    expect(threadPermissions("files", "darwin")).toEqual({ permissions: "openclicky-files" });
+    expect(threadPermissions("web", "darwin")).toEqual({ permissions: "HiKlickey-web" });
+    expect(threadPermissions("files", "darwin")).toEqual({ permissions: "HiKlickey-files" });
     // Codex refuses `permissions` together with `sandbox`.
     expect(threadPermissions("web", "win32")).toEqual({ sandbox: "workspace-write" });
     expect(threadPermissions("files", "linux")).toEqual({ sandbox: "workspace-write" });

@@ -66,7 +66,7 @@ JSON shape: `{ "default": "EXAVITQu4vr4xnSDxMaL", "voices": [ { "id", "name", "t
 
 **Interfaces:**
 - Produces: `ACCOUNT_VOICE_IDS: readonly string[]`, `DEFAULT_ACCOUNT_VOICE_ID = "EXAVITQu4vr4xnSDxMaL"`, `accountVoiceId(requested: unknown): string` (on the list → itself, else default).
-- Produces: `npm run check:voices` — exits non-zero unless `config/account-voices.json`, `macos/OpenClicky/OpenClicky/AccountVoices/account-voices.json` and `windows/src/OpenClicky.Windows/Assets/AccountVoices/account-voices.json` are byte-identical, `ACCOUNT_VOICE_IDS` (read from the TS source with a regex) equals the JSON ids in order, and each id has `<id>.mp3` in both AccountVoices folders. Until Task 3 the copies and mp3s don't exist; the check lists what is missing.
+- Produces: `npm run check:voices` — exits non-zero unless `config/account-voices.json`, `macos/HiKlickey/HiKlickey/AccountVoices/account-voices.json` and `windows/src/HiKlickey.Windows/Assets/AccountVoices/account-voices.json` are byte-identical, `ACCOUNT_VOICE_IDS` (read from the TS source with a regex) equals the JSON ids in order, and each id has `<id>.mp3` in both AccountVoices folders. Until Task 3 the copies and mp3s don't exist; the check lists what is missing.
 
 - [ ] **Step 1: Write the failing test** `backend/test/accountVoices.test.ts`:
   - `accountVoiceId("SAz9YHcvj6GT2YYXdXww") === "SAz9YHcvj6GT2YYXdXww"`
@@ -105,9 +105,9 @@ JSON shape: `{ "default": "EXAVITQu4vr4xnSDxMaL", "voices": [ { "id", "name", "t
 
 **Files:**
 - Create: `scripts/make-account-voice-samples.mjs`
-- Create: `macos/OpenClicky/OpenClicky/AccountVoices/account-voices.json` + 16 `<id>.mp3`
-- Create: `windows/src/OpenClicky.Windows/Assets/AccountVoices/account-voices.json` + 16 `<id>.mp3`
-- Modify: `windows/src/OpenClicky.Windows/OpenClicky.Windows.csproj` — `<Content Include="Assets\AccountVoices\*" CopyToOutputDirectory="PreserveNewest" />`
+- Create: `macos/HiKlickey/HiKlickey/AccountVoices/account-voices.json` + 16 `<id>.mp3`
+- Create: `windows/src/HiKlickey.Windows/Assets/AccountVoices/account-voices.json` + 16 `<id>.mp3`
+- Modify: `windows/src/HiKlickey.Windows/HiKlickey.Windows.csproj` — `<Content Include="Assets\AccountVoices\*" CopyToOutputDirectory="PreserveNewest" />`
 
 **Interfaces:**
 - Produces: bundled `account-voices.json` and `<id>.mp3` per voice on both platforms (Mac folder is a synchronized group, so it lands in the bundle under `AccountVoices/`; confirm the build copies it with that subfolder or flattened, and note which in Task 4).
@@ -120,9 +120,9 @@ JSON shape: `{ "default": "EXAVITQu4vr4xnSDxMaL", "voices": [ { "id", "name", "t
 ### Task 4: Mac — the voice reaches `/tts`
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/AccountVoices.swift`
-- Modify: `OpenClickyConfiguration.swift` (setting), `SpeechVoices.swift` (`CloudVoiceRequests`), `AnswerVoicePlayer.swift:108`
-- Test: `macos/OpenClicky/OpenClickyTests/AccountVoicesTests.swift`
+- Create: `macos/HiKlickey/HiKlickey/AccountVoices.swift`
+- Modify: `HiKlickeyConfiguration.swift` (setting), `SpeechVoices.swift` (`CloudVoiceRequests`), `AnswerVoicePlayer.swift:108`
+- Test: `macos/HiKlickey/HiKlickeyTests/AccountVoicesTests.swift`
 
 **Interfaces:**
 - Produces: `struct AccountVoice: Decodable, Identifiable, Equatable { id, name, trait, icon, accent: String }`; `enum AccountVoices { static let all: [AccountVoice]; static let defaultID: String; static func resolved(_ stored: String?) -> AccountVoice; static func sampleURL(for: AccountVoice) -> URL? }` (loads the bundled JSON once).
@@ -135,16 +135,16 @@ JSON shape: `{ "default": "EXAVITQu4vr4xnSDxMaL", "voices": [ { "id", "name", "t
   - `sampleURL(for:)` non-nil for every voice
   - `accountSpeechBody(text:"hi", voiceID:"SAz9YHcvj6GT2YYXdXww", languageCode:"ml")` decodes to exactly those three keys and values
   - settings round-trip: encode then decode keeps `accountVoiceID`
-- [ ] **Step 2:** `xcodebuild test -project macos/OpenClicky/OpenClicky.xcodeproj -scheme OpenClicky -only-testing:OpenClickyTests/AccountVoicesTests` → FAIL.
+- [ ] **Step 2:** `xcodebuild test -project macos/HiKlickey/HiKlickey.xcodeproj -scheme HiKlickey -only-testing:HiKlickeyTests/AccountVoicesTests` → FAIL.
 - [ ] **Step 3:** Implement; `fetchAccountAudio` sends `accountSpeechBody(text:, voiceID: AccountVoices.resolved(settings.accountVoiceID).id, languageCode: ReplyLanguage.currentCode)`.
-- [ ] **Step 4:** Same command → PASS; then the full `OpenClickyTests` suite → PASS.
+- [ ] **Step 4:** Same command → PASS; then the full `HiKlickeyTests` suite → PASS.
 - [ ] **Step 5:** Commit `Mac: free voice sends the chosen voice and language`.
 
 ### Task 5: Mac — the gallery
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/Dictation/UI/AccountVoiceGallery.swift`
-- Modify: `SettingsClickyPage.swift` `SpeechVoiceRows` (after the Voice row, when `OpenClickyConfiguration.hasAccountToken`)
+- Create: `macos/HiKlickey/HiKlickey/Dictation/UI/AccountVoiceGallery.swift`
+- Modify: `SettingsClickyPage.swift` `SpeechVoiceRows` (after the Voice row, when `HiKlickeyConfiguration.hasAccountToken`)
 - Test: `AccountVoicesTests.swift` (choice logic)
 
 **Interfaces:**
@@ -154,37 +154,37 @@ JSON shape: `{ "default": "EXAVITQu4vr4xnSDxMaL", "voices": [ { "id", "name", "t
 - [ ] **Step 1: Failing tests:** after `choose(River)` the settings hold `accountVoiceID == River.id` and `SpeechVoiceChoice(stored: speechVoice) == .account`; `play` on a voice whose sample URL is nil does not throw.
 - [ ] **Step 2:** Run → FAIL.
 - [ ] **Step 3:** Grid of tiles, 4 columns in the settings form width: icon key → SF Symbol (`leaf`→`leaf.fill`, `water`→`water.waves`, `book`→`book.fill`, `briefcase`→`briefcase.fill`, `sun`→`sun.max.fill`, `sparkles`→`sparkles`, `moon`→`moon.fill`, `flame`→`flame.fill`, `radio`→`radio.fill`, `heart`→`heart.fill`, `shield`→`shield.fill`, `mountain`→`mountain.2.fill`, `cloud`→`cloud.fill`, `cup`→`cup.and.saucer.fill`, `tree`→`tree.fill`, `bolt`→`bolt.fill`), name, trait, a check on `resolved(accountVoiceID)` only while the picked voice is `.account` (or Automatic resolving to it). Click → `choose` + `play`. Each tile is a button with accessibility label "<name>, <trait>" and selected trait. Title row: "Free voice", detail "Tap a voice to hear it. Answers use it from the next question."
-- [ ] **Step 4:** Tests PASS; build with `macos/OpenClicky/release.sh --no-notarize`, install, open Settings → Clicky, click three tiles fast (only the last plays), ask a question and hear the chosen voice. Screenshot by window id.
+- [ ] **Step 4:** Tests PASS; build with `macos/HiKlickey/release.sh --no-notarize`, install, open Settings → Clicky, click three tiles fast (only the last plays), ask a question and hear the chosen voice. Screenshot by window id.
 - [ ] **Step 5:** Commit `Mac: free-voice gallery in Settings`.
 
 ### Task 6: Windows — the voice reaches `/tts`
 
 **Files:**
-- Create: `windows/src/OpenClicky.Core/Speech/AccountVoices.cs`
-- Modify: `windows/src/OpenClicky.Core/Configuration/OpenClickyShellSettings.cs` (`[JsonPropertyName("accountVoiceID")] public string? AccountVoiceId`), `Speech/SpeechVoices.cs` (`CloudVoiceRequests`), `Speech/AnswerVoicePlayer.cs:96`, `Settings/SettingsServices.cs` + `LiveSettingsServices.cs` (`PickAccountVoice`)
-- Test: `windows/tests/OpenClicky.Core.Tests/Speech/AccountVoicesTests.cs`
+- Create: `windows/src/HiKlickey.Core/Speech/AccountVoices.cs`
+- Modify: `windows/src/HiKlickey.Core/Configuration/HiKlickeyShellSettings.cs` (`[JsonPropertyName("accountVoiceID")] public string? AccountVoiceId`), `Speech/SpeechVoices.cs` (`CloudVoiceRequests`), `Speech/AnswerVoicePlayer.cs:96`, `Settings/SettingsServices.cs` + `LiveSettingsServices.cs` (`PickAccountVoice`)
+- Test: `windows/tests/HiKlickey.Core.Tests/Speech/AccountVoicesTests.cs`
 
 **Interfaces:**
 - Produces: `record AccountVoice(string Id, string Name, string Trait, string Icon, string Accent)`; `static class AccountVoices { IReadOnlyList<AccountVoice> All; string DefaultId; AccountVoice Resolved(string? stored); string? SamplePath(AccountVoice v); static AccountVoices LoadFrom(string json) }` — the app loads `Assets/AccountVoices/account-voices.json` beside the exe; tests use `LoadFrom` with `config/account-voices.json`.
 - Produces: `CloudVoiceRequests.AccountSpeechBody(string text, string voiceId, string languageCode) : byte[]`; `ISettingsServices.PickAccountVoice(string voiceId)` sets `AccountVoiceId` and `SpeechVoice = SpeechVoiceChoice.Account` raw value.
 
 - [ ] **Step 1: Failing tests:** the same five cases as Task 4 Step 1, plus `PickAccountVoice` sets both fields.
-- [ ] **Step 2:** `~/.dotnet/dotnet test windows/tests/OpenClicky.Core.Tests --filter AccountVoices` → FAIL.
+- [ ] **Step 2:** `~/.dotnet/dotnet test windows/tests/HiKlickey.Core.Tests --filter AccountVoices` → FAIL.
 - [ ] **Step 3:** Implement.
-- [ ] **Step 4:** Filtered → PASS; full `OpenClicky.Core.Tests` → PASS.
+- [ ] **Step 4:** Filtered → PASS; full `HiKlickey.Core.Tests` → PASS.
 - [ ] **Step 5:** Commit `Windows: free voice sends the chosen voice and language`.
 
 ### Task 7: Windows — the gallery
 
 **Files:**
-- Modify: `windows/src/OpenClicky.Windows/MainWindow/SettingsClickyPage.cs` (`SpeechVoiceRows`, a new `AccountVoiceGallery()` card after the Voice card when signed in)
-- Modify: `windows/src/OpenClicky.Core/Localization/ur.json` if the localization coverage test requires the new strings
+- Modify: `windows/src/HiKlickey.Windows/MainWindow/SettingsClickyPage.cs` (`SpeechVoiceRows`, a new `AccountVoiceGallery()` card after the Voice card when signed in)
+- Modify: `windows/src/HiKlickey.Core/Localization/ur.json` if the localization coverage test requires the new strings
 
 **Interfaces:**
 - Consumes: `AccountVoices`, `PickAccountVoice`.
 
 - [ ] **Step 1:** Tiles in a `WrapPanel`, Segoe Fluent Icons glyph per icon key (builder picks the closest glyph for each of the 16 keys), name, trait, check on the resolved voice; same title/detail strings as Mac via `L.T`. Click → `PickAccountVoice` + play the sample with the existing playback used by `SystemVoiceRows`' preview, stopping the previous one; missing file → `AppLog.Write("voice: no sample for <id>")`.
-- [ ] **Step 2:** `~/.dotnet/dotnet build windows/src/OpenClicky.Windows -p:EnableWindowsTargeting=true` → 0 errors; full Windows test suite PASS.
+- [ ] **Step 2:** `~/.dotnet/dotnet build windows/src/HiKlickey.Windows -p:EnableWindowsTargeting=true` → 0 errors; full Windows test suite PASS.
 - [ ] **Step 3:** If `ssh winpc` answers: build there, open Settings, click a tile, hear sample, ask a question, screenshot. Else note "Windows live check owed" in the PR.
 - [ ] **Step 4:** Commit `Windows: free-voice gallery in Settings`.
 
@@ -194,6 +194,6 @@ JSON shape: `{ "default": "EXAVITQu4vr4xnSDxMaL", "voices": [ { "id", "name", "t
 - Modify: `CHANGELOG.md` (Unreleased: "Pick the free voice: 16 voices in Settings → Clicky, each with a sample, on a more natural ElevenLabs model. Free voice limits raised to 500,000 characters a month (accounts) and 60,000 (guests).")
 
 - [ ] **Step 1:** `npm test` at the root and `npm run check:voices` → PASS.
-- [ ] **Step 2:** On the VPS: copy `/opt/openclicky/backend.env` to `backend.env.pre-voice-gallery-20261203`, set `ACCOUNT_MONTHLY_TTS_CHARS=500000`, `GUEST_TTS_CHARS=60000`, remove any `ELEVENLABS_VOICE_ID` line. Then `npm run deploy:backend` (builder prune first, check disk).
+- [ ] **Step 2:** On the VPS: copy `/opt/HiKlickey/backend.env` to `backend.env.pre-voice-gallery-20261203`, set `ACCOUNT_MONTHLY_TTS_CHARS=500000`, `GUEST_TTS_CHARS=60000`, remove any `ELEVENLABS_VOICE_ID` line. Then `npm run deploy:backend` (builder prune first, check disk).
 - [ ] **Step 3:** Live check: a guest token POST `/tts` with `{"text":"Hello there","voice_id":"JBFqnCBsd6RMkjVDRZzb","language":"en"}` → 200 audio/mpeg; ElevenLabs `GET /v1/history?page_size=1` shows `model_id: eleven_multilingual_v2` and voice George (`oc_usage_events.model` stays `eleven_flash_v2_5`: it is hard-coded in `schema.sql:206`'s reservation function; leave it, it is a label only). Then the installed Mac app answers in the chosen voice.
 - [ ] **Step 4:** Commit, push `feature/voice-gallery`, open PR. Do not merge or release without Prasanth.

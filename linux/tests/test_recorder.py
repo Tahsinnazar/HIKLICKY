@@ -7,7 +7,7 @@ import wave
 
 import pytest
 
-from openclicky_linux.recorder import MicrophoneRecording, RecorderUnavailable, pcm_seconds, wav_from_pcm
+from HiKlickey_linux.recorder import MicrophoneRecording, RecorderUnavailable, pcm_seconds, wav_from_pcm
 
 # 3 bytes: the odd one must be dropped (a signal can land mid-sample).
 STREAMS_THEN_WAITS = ("sh", "-c", "printf 'abc'; exec sleep 30")
@@ -44,7 +44,7 @@ def test_the_wav_is_16_khz_mono_16_bit():
 
 # MARK: picking and testing the microphone
 
-from openclicky_linux.recorder import (  # noqa: E402
+from HiKlickey_linux.recorder import (  # noqa: E402
     Microphone, find_recorder_command, level_of, microphones_from_pactl_json,
 )
 
@@ -87,7 +87,7 @@ def test_loudness():
 def test_the_test_says_what_it_heard():
     import gi
     gi.require_version("Gtk", "3.0")
-    from openclicky_linux.windows import microphone_test_verdict
+    from HiKlickey_linux.windows import microphone_test_verdict
     assert microphone_test_verdict(0.0001).startswith("✕ Heard nothing at all")
     assert "virtual machine" in microphone_test_verdict(0.0)
     assert microphone_test_verdict(0.005).startswith("✓ It hears something, but quietly")
@@ -96,6 +96,6 @@ def test_the_test_says_what_it_heard():
 
 def test_parecord_hands_over_audio_in_small_fragments_so_a_short_take_is_not_empty():
     # At its default (about two seconds a fragment) a take under two seconds came back empty.
-    from openclicky_linux.recorder import RECORDER_COMMANDS
+    from HiKlickey_linux.recorder import RECORDER_COMMANDS
 
     assert "--latency-msec=30" in RECORDER_COMMANDS[0]

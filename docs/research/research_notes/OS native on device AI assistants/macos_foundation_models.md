@@ -60,7 +60,7 @@ Apple's September 2025 showcase names ~21 shipping apps (several Mac-native: Omn
 
 ### Inferences
 - Shipped first-generation apps chose tasks that fit 4K tokens and guided generation (classification, sub-task generation, short summaries); none of the showcased apps advertises a cloud fallback, consistent with Apple's framing of the framework as free/offline/private.
-- The realistic 2026 architecture for an app like OpenClicky is: probe availability → on-device for short rewrite/classify/extract → on failure (`unavailable`, context overflow, guardrail, rate limit) route to the user's own key or a hosted model, using either Apple's `LanguageModel` protocol (OS 27) or AnyLanguageModel for OS 26 parity.
+- The realistic 2026 architecture for an app like HiKlickey is: probe availability → on-device for short rewrite/classify/extract → on failure (`unavailable`, context overflow, guardrail, rate limit) route to the user's own key or a hosted model, using either Apple's `LanguageModel` protocol (OS 27) or AnyLanguageModel for OS 26 parity.
 
 ### Gaps
 - No shipping macOS app was found that publicly documents its on-device-vs-cloud decision rule (e.g., "try on-device, fall back to OpenAI after error X"). Developer blogs describe the pattern; apps do not.

@@ -1,6 +1,6 @@
 //
 //  AnswerSourceCheck.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  "Does this really answer?": one tiny question (what colour is this red square) asked of a
 //  single source, for the Test buttons in Settings → Account and the Debug answer smoke.
@@ -40,7 +40,7 @@ nonisolated enum AnswerSourceCheck {
                 let status = (response as? HTTPURLResponse)?.statusCode ?? 0
                 return status == 200 ? .works(seconds: Date().timeIntervalSince(started))
                     : .failed(status == 401 ? "Anthropic didn’t accept this key." : "Anthropic answered \(status).")
-            case .openClickyAccount:
+            case .HiKlickeyAccount:
                 return .failed("The free credits are checked by asking Clicky.")
             default:
                 let provider = try await AnswerProviderFactory.make(for: source, credentials: credentials, modelOverrides: modelOverrides)

@@ -5,9 +5,9 @@
 
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using OpenClicky.Core.Configuration;
+using HiKlickey.Core.Configuration;
 
-namespace OpenClicky.Core.Speech;
+namespace HiKlickey.Core.Speech;
 
 /// <summary>One voice in the gallery. <see cref="Icon"/> is a neutral key the Settings tile maps to a glyph.</summary>
 public sealed record AccountVoice(
@@ -87,7 +87,7 @@ public static class AccountVoiceChoice
     /// Kokoro's own rows: under another voice the tiles would choose something nobody hears.</summary>
     public static bool GalleryIsShown(bool hasAccount, SpeechVoiceChoice speaking) => hasAccount && speaking == SpeechVoiceChoice.Account;
 
-    public static void Apply(AccountVoice voice, OpenClickyShellSettings settings)
+    public static void Apply(AccountVoice voice, HiKlickeyShellSettings settings)
     {
         settings.AccountVoiceId = voice.Id;
         settings.SpeechVoice = SpeechVoiceChoice.Account.StoredValue();

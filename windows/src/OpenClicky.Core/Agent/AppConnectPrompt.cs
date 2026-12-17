@@ -1,7 +1,7 @@
-// Port of the logic in macos/OpenClicky/OpenClicky/AppConnectPrompt.swift (the card itself is drawn
-// by the island in OpenClicky.Windows, bound to AppConnectPromptController).
+// Port of the logic in macos/HiKlickey/HiKlickey/AppConnectPrompt.swift (the card itself is drawn
+// by the island in HiKlickey.Windows, bound to AppConnectPromptController).
 //
-// The "connect <app> to openclicky?" card. When an app or site that has an app-teaching skill
+// The "connect <app> to HiKlickey?" card. When an app or site that has an app-teaching skill
 // comes to the front for the first time, the island opens with the app's icon, example prompts
 // taken from the skill, and never for <app> / not now / connect.
 //   connect         remembers the app as connected and, when Composio is configured, asks the agent
@@ -18,11 +18,11 @@
 
 using System.Text.Json.Nodes;
 using CommunityToolkit.Mvvm.ComponentModel;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Skills;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Skills;
 
-namespace OpenClicky.Core.Agent;
+namespace HiKlickey.Core.Agent;
 
 public enum AppConnectPromptStage
 {
@@ -58,7 +58,7 @@ public sealed record AppConnectPrompt
     /// <summary>The card's first line.</summary>
     public string Headline => Stage switch
     {
-        AppConnectPromptStage.Ask => $"connect {AppName.ToLowerInvariant()} to openclicky?",
+        AppConnectPromptStage.Ask => $"connect {AppName.ToLowerInvariant()} to HiKlickey?",
         _ => $"{AppName.ToLowerInvariant()} skill is on",
     };
 
@@ -228,7 +228,7 @@ public sealed partial class AppConnectPromptController : ObservableObject, IDisp
     }
 
     /// <summary>Whether Composio (the account integrations) is configured; `Yes` connects through it.</summary>
-    public Func<bool> IsComposioConfigured { get; set; } = () => OpenClickyConfiguration.ActiveComposioMcpUrl is not null;
+    public Func<bool> IsComposioConfigured { get; set; } = () => HiKlickeyConfiguration.ActiveComposioMcpUrl is not null;
 
     /// <summary>
     /// Hands a task to the agent lane (Codex with the Composio MCP server) and opens its result card.
@@ -448,7 +448,7 @@ public static class AppConnectFlow
     /// on this PC), then hands the agent the account-connection task. A failed status check or
     /// login is logged and the task still goes to the agent, which reports what is missing.
     /// </summary>
-    public static async Task ConnectIntegrationThenRunAsync(OpenClickyAgentClient agentClient, string task,
+    public static async Task ConnectIntegrationThenRunAsync(HiKlickeyAgentClient agentClient, string task,
                                                             Action<string> submitTextToAgent, Action<string?>? setActivityText = null,
                                                             CancellationToken cancellationToken = default)
     {
@@ -462,7 +462,7 @@ public static class AppConnectFlow
                 setActivityText?.Invoke(null);
             }
         }
-        catch (Exception exception) when (exception is OpenClickyAgentException or ProcessRunnerException or IOException)
+        catch (Exception exception) when (exception is HiKlickeyAgentException or ProcessRunnerException or IOException)
         {
             setActivityText?.Invoke(null);
             AppLog.Write($"app connect: Composio login failed: {exception.Message}");

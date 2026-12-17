@@ -1,6 +1,6 @@
 //
 //  TakeAudioStore.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  "retry failed dictations": the audio of a take that a network engine could not finish is kept
 //  on this Mac as a WAV, so the take can be heard again once the key, the credits or the network
@@ -14,7 +14,7 @@ import os
 
 final class TakeAudioStore: @unchecked Sendable {
     static let defaultDirectoryURL = FileManager.default.homeDirectoryForCurrentUser
-        .appendingPathComponent("Library/Application Support/OpenClicky/TakeAudio")
+        .appendingPathComponent("Library/Application Support/HiKlickey/TakeAudio")
     static let maxRetainedTakes = 100
     static let maxRetainedBytes: UInt64 = 1_000_000_000
     /// A take longer than this is cut off in memory (ten minutes of 16 kHz PCM16 is 19 MB).

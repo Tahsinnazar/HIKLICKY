@@ -1,6 +1,6 @@
 //
 //  WeatherTile.cs
-//  OpenClicky (Windows port of Plugins/Weather/WeatherTile.swift)
+//  HiKlickey (Windows port of Plugins/Weather/WeatherTile.swift)
 //
 //  The weather tile on home: the city, the temperature, the sky as a symbol and a word, today's high
 //  and low, all on a gradient of the sky it describes. A click does what the tile is asking for:
@@ -14,13 +14,13 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Plugins.Weather;
-using OpenClicky.Windows.Island;
-using OpenClicky.Windows.Theme;
-using static OpenClicky.Windows.Island.IslandUi;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Plugins.Weather;
+using HiKlickey.Windows.Island;
+using HiKlickey.Windows.Theme;
+using static HiKlickey.Windows.Island.IslandUi;
 
-namespace OpenClicky.Windows.Plugins.Weather;
+namespace HiKlickey.Windows.Plugins.Weather;
 
 internal sealed class WeatherTile : Border, IIslandContent
 {

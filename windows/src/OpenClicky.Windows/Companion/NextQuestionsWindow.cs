@@ -1,6 +1,6 @@
 //
 //  NextQuestionsWindow.cs
-//  OpenClicky (Windows)
+//  HiKlickey (Windows)
 //
 //  Next questions (Core/Answers/NextQuestions) as buttons: a small dark card under the island, "You could ask" and up to
 //  three questions, each a rounded button that asks it when tapped. It never takes the keyboard, goes when tapped, closed,
@@ -14,12 +14,12 @@ using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
-using OpenClicky.Core.Answers;
-using OpenClicky.Windows.Overlay;
-using OpenClicky.Windows.Theme;
-using static OpenClicky.Windows.Island.IslandUi;
+using HiKlickey.Core.Answers;
+using HiKlickey.Windows.Overlay;
+using HiKlickey.Windows.Theme;
+using static HiKlickey.Windows.Island.IslandUi;
 
-namespace OpenClicky.Windows.Companion;
+namespace HiKlickey.Windows.Companion;
 
 public sealed class NextQuestionsWindow(Dispatcher dispatcher)
 {
@@ -35,7 +35,7 @@ public sealed class NextQuestionsWindow(Dispatcher dispatcher)
         Close();
         var shown = new Window
         {
-            Title = $"{OpenClicky.Core.Configuration.ProductIdentity.Name} next questions",
+            Title = $"{HiKlickey.Core.Configuration.ProductIdentity.Name} next questions",
             SizeToContent = SizeToContent.Height,
             Width = CardWidth + ShadowMargin * 2,
         };

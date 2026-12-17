@@ -1,8 +1,8 @@
 //
 //  AccessibilityAdaptations.swift
-//  OpenClicky
+//  HiKlickey
 //
-//  What OpenClicky changes for people who use VoiceOver or Reduce Motion (asked for on Reddit,
+//  What HiKlickey changes for people who use VoiceOver or Reduce Motion (asked for on Reddit,
 //  2026-11-05):
 //    - Talk keys. ⌃⌥ is VoiceOver's own modifier, held for nearly every VoiceOver command, and a
 //      tap of ⌃ is how VoiceOver is silenced. The talk keys are a setting; on "automatic" they are
@@ -11,13 +11,13 @@
 //      person's own VoiceOver voice and rate) instead of being spoken over it, and the pointer
 //      says what it landed on (`VoiceOverAnnouncer`).
 //    - Motion. The pointer jumps instead of flying when the system's Reduce Motion is on, as
-//      well as with OpenClicky's own "reduce motion" switch (`MotionPreference`).
+//      well as with HiKlickey's own "reduce motion" switch (`MotionPreference`).
 //
 
 import AppKit
 import Foundation
 
-/// Which keys, held together, ask OpenClicky a question (Settings → Shortcuts).
+/// Which keys, held together, ask HiKlickey a question (Settings → Shortcuts).
 enum TalkShortcut: String, CaseIterable, Identifiable {
     /// ⌃⌥, or ⌥⇧ while VoiceOver runs.
     case automatic
@@ -110,7 +110,7 @@ enum VoiceOverAnnouncer {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         // VoiceOver only speaks an app's announcements once it has seen one of that app's windows
-        // appear while VoiceOver was running; OpenClicky's own windows (the pointer overlay, the
+        // appear while VoiceOver was running; HiKlickey's own windows (the pointer overlay, the
         // island) were all up before VoiceOver started, so every answer was dropped. The anchor
         // (below) is that window. Found by recording VoiceOver through the Mac's mic, 2026-12-02.
         let anchor = VoiceOverAnnouncementAnchor.shared
@@ -146,14 +146,14 @@ enum VoiceOverAnnouncer {
     }
 }
 
-/// Whether to keep movement to a minimum: the system's Reduce Motion, or OpenClicky's own switch.
+/// Whether to keep movement to a minimum: the system's Reduce Motion, or HiKlickey's own switch.
 enum MotionPreference {
     static func isReduced(appSetting: Bool) -> Bool {
         appSetting || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
     }
 }
 
-/// Plays an answer's pieces through VoiceOver instead of a voice of OpenClicky's own: the
+/// Plays an answer's pieces through VoiceOver instead of a voice of HiKlickey's own: the
 /// `SpeechQueue` "audio" of a piece is its text, and "playing" it is announcing it, then waiting
 /// about as long as VoiceOver takes to say it, so the next piece follows instead of cutting in.
 @MainActor
@@ -173,11 +173,11 @@ final class VoiceOverAnswerVoice {
     }
 }
 
-/// The tiny window VoiceOver needs before it speaks OpenClicky's announcements: VoiceOver ignores
+/// The tiny window VoiceOver needs before it speaks HiKlickey's announcements: VoiceOver ignores
 /// an app's announcements until it has seen one of its windows appear while VoiceOver runs (a
 /// window that was already up when VoiceOver started doesn't count; one marked "not an
 /// accessibility element" doesn't either). 2×2 px, black at 2 % opacity, at the top centre of the
-/// screen with the notch, never taking clicks or focus, named "OpenClicky" so VoiceOver says that
+/// screen with the notch, never taking clicks or focus, named "HiKlickey" so VoiceOver says that
 /// once when it appears. Shown a few seconds after VoiceOver starts, hidden when it stops.
 @MainActor
 final class VoiceOverAnnouncementAnchor {
@@ -219,10 +219,10 @@ final class VoiceOverAnnouncementAnchor {
         panel.alphaValue = 0.02
         panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]
         panel.isReleasedWhenClosed = false
-        // Named, with a plain window role: VoiceOver says "OpenClicky, window" when it appears
+        // Named, with a plain window role: VoiceOver says "HiKlickey, window" when it appears
         // instead of "system has new system dialog".
-        panel.setAccessibilityTitle("OpenClicky")
-        panel.setAccessibilityLabel("OpenClicky")
+        panel.setAccessibilityTitle("HiKlickey")
+        panel.setAccessibilityLabel("HiKlickey")
         panel.setAccessibilityRole(.window)
         panel.setAccessibilitySubrole(.floatingWindow)
         panel.orderFrontRegardless()

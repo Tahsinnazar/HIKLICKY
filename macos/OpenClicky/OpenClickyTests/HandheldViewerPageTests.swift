@@ -1,6 +1,6 @@
 //
 //  HandheldViewerPageTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The handheld's 3D page really loaded in a web view, through the app's own scheme handler, with
 //  a model made for the test: the page must read the model and say it is ready. (The first build
@@ -11,7 +11,7 @@
 import Foundation
 import Testing
 import WebKit
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 struct HandheldViewerPageTests {

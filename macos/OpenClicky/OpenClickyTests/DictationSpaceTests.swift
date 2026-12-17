@@ -1,13 +1,13 @@
 //
 //  DictationSpaceTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  Styles, dictionary and shortcuts: seeded defaults, app assignment, and the JSON files.
 //
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct DictationSpaceTests {
     @Test func theSeededStylesClaimKnownAppsAndFallBackToOther() {
@@ -28,7 +28,7 @@ struct DictationSpaceTests {
     }
 
     @Test @MainActor func theStoreRoundTripsThroughItsFiles() throws {
-        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("openclicky-space-\(UUID().uuidString)")
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("HiKlickey-space-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: directory) }
         let store = DictationSpaceStore(directoryURL: directory)
         #expect(store.space.styles.count == 5)

@@ -8,7 +8,7 @@ desktop" complete in about two seconds instead of twelve.
 ## 1. Where the twelve seconds go
 
 Measured 2026-09-10 on this Mac, `create a folder named SpeedProbe on the desktop`, wall clock
-12.05 s (Codex rollout `~/.openclicky/codex-home/sessions/2026/09/10/…01a08bf9…jsonl`):
+12.05 s (Codex rollout `~/.HiKlickey/codex-home/sessions/2026/09/10/…01a08bf9…jsonl`):
 
 | Segment | Time | What it is |
 |---|---|---|
@@ -37,7 +37,7 @@ route instead of `send_to_agent`, so nothing spawns and no Codex turn happens.
 
 ### 2.1 The tools
 
-New file `macos/OpenClicky/OpenClicky/MacActions.swift`: the catalogue, the argument types, and the
+New file `macos/HiKlickey/HiKlickey/MacActions.swift`: the catalogue, the argument types, and the
 executor. `RealtimeVoiceClient` gains the tool definitions in its `session.update` payload (next to
 `send_to_agent` and `point_at`) and a `case` per tool in `handleToolCall`.
 
@@ -94,8 +94,8 @@ that is real work. No other instruction changes in the voice lane.
 
 `create_folder` and `reveal_in_finder` in `desktop`, `documents` or `downloads` hit macOS's
 per-folder TCC prompt the first time. This is an improvement on today: the prompt is attributed to
-OpenClicky, which the user recognises and has already granted other permissions to, instead of to a
-`node` subprocess. `workspace` (`~/OpenClicky`) and `home` need no prompt. The refusal path is a
+HiKlickey, which the user recognises and has already granted other permissions to, instead of to a
+`node` subprocess. `workspace` (`~/HiKlickey`) and `home` need no prompt. The refusal path is a
 spoken sentence, not silence — see the table above.
 
 ## 3. Reclaiming the closing turn in the agent lane
@@ -116,7 +116,7 @@ complexity is not worth it.
 
 `skills/ModelInstructions.md` tells the agent to prefer Cua/Computer Use for native macOS app
 control, and explicitly forbids shell `open`, AppleScript, `osascript` and `cliclick` "when Computer
-Use can perform the GUI action". But `cuaDriverBin` is unset in `~/.openclicky/shell.json`, so
+Use can perform the GUI action". But `cuaDriverBin` is unset in `~/.HiKlickey/shell.json`, so
 `renderMcpServers` never emits `[mcp_servers.computer-use]` and the server is not attached. The
 model is told a capability exists, spends turns looking for it, and only then falls back to the
 shell. That is the 5–9 s of hunting.
@@ -127,7 +127,7 @@ The driver is installed: `~/.local/bin/cua-driver` → `/Applications/CuaDriver.
    exists (checking `~/.local/bin/cua-driver`, then the app bundle path), so the config renders the
    `computer-use` server. An explicit `cuaDriverBin` in `shell.json` or `CUA_DRIVER_BIN` still wins,
    and an explicit empty string disables it.
-2. **Say what is native now.** `ModelInstructions.md` gains a line: OpenClicky performs simple local
+2. **Say what is native now.** `ModelInstructions.md` gains a line: HiKlickey performs simple local
    actions itself before the agent is involved, so opening an app or making a folder does not reach
    the agent lane and should not be planned around.
 3. **Forbid the hunting.** A second line: do not enumerate MCP resources to discover whether
@@ -151,7 +151,7 @@ these measurements had to come from Codex's rollout files.
 
 ## 6. Testing
 
-Unit (`OpenClickyTests`):
+Unit (`HiKlickeyTests`):
 
 - name sanitising: separators, traversal, leading dot, over-length, empty after trimming
 - `Location` → `URL` mapping, and that an unknown location is an error rather than a fallback

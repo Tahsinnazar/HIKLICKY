@@ -1,11 +1,11 @@
 using System.Diagnostics;
 using System.Windows.Automation;
 using System.Windows.Automation.Text;
-using OpenClicky.Core.Dictation;
-using OpenClicky.Core.Platform;
-using static OpenClicky.Windows.Platform.NativeMethods;
+using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Platform;
+using static HiKlickey.Windows.Platform.NativeMethods;
 
-namespace OpenClicky.Windows.Platform;
+namespace HiKlickey.Windows.Platform;
 
 /// <summary>
 /// FocusedFieldReader, SelectedTextReader, WriteInPlace's target capture and AccessibleElementLocator's

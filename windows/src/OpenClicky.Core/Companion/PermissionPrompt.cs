@@ -1,6 +1,6 @@
 //
 //  PermissionPrompt.cs
-//  OpenClicky (Windows port of PermissionPrompt.swift's model and controller)
+//  HiKlickey (Windows port of PermissionPrompt.swift's model and controller)
 //
 //  The permission card on the island: one permission at a time, a row of dashes for progress, a
 //  headline, one line of copy, grant and later. On Windows the microphone is a permission
@@ -10,10 +10,10 @@
 //  the drag helper and the relaunch flows are gone.
 //
 
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace OpenClicky.Core.Companion;
+namespace HiKlickey.Core.Companion;
 
 public enum PermissionStep
 {

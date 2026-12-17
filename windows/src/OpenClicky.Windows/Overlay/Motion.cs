@@ -1,6 +1,6 @@
 //
 //  Motion.cs
-//  OpenClicky (Windows)
+//  HiKlickey (Windows)
 //
 //  SwiftUI's implicit animations, by hand, for views updated every frame from
 //  CompositionTarget.Rendering: a spring with SwiftUI's (response, dampingFraction) parameters,
@@ -10,7 +10,7 @@
 
 using System.Diagnostics;
 
-namespace OpenClicky.Windows.Overlay;
+namespace HiKlickey.Windows.Overlay;
 
 /// <summary>Seconds since the app started, for frame-driven animation.</summary>
 internal static class MotionClock

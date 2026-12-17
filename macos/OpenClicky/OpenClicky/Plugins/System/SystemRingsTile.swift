@@ -1,6 +1,6 @@
 //
 //  SystemRingsTile.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The System widget tile on the open island's dashboard: CPU and memory as two rings side by
 //  side, each with its figure and name under it. It shares the HUD manager's `SystemStatsStore`

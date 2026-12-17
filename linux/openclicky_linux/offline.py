@@ -4,7 +4,7 @@ pinned checksum and the same settings. No key, and the audio never leaves the co
 languages, English included, with its own punctuation; no Indian languages.
 
 - The model (487 MB) is downloaded once, on request (Settings → Dictation → Download), checked
-  against its SHA-256 while it arrives, and unpacked into `$XDG_DATA_HOME/openclicky/models`.
+  against its SHA-256 while it arrives, and unpacked into `$XDG_DATA_HOME/HiKlickey/models`.
 - It runs in a helper process (`offline_helper.py`), as on the Mac: sherpa-onnx gives a model's
   memory back only when its process ends. The helper starts when a take starts (the model loads
   while the person speaks), answers each take on one JSON line, and ends after 180 s without one.
@@ -54,11 +54,11 @@ class OfflineEngineError(Exception):
 
 
 def models_directory() -> Path:
-    # OPENCLICKY_MODELS_DIR: the tests give the downloaded models to a run with its own data folder.
-    if os.environ.get("OPENCLICKY_MODELS_DIR"):
-        return Path(os.environ["OPENCLICKY_MODELS_DIR"])
+    # HiKlickey_MODELS_DIR: the tests give the downloaded models to a run with its own data folder.
+    if os.environ.get("HiKlickey_MODELS_DIR"):
+        return Path(os.environ["HiKlickey_MODELS_DIR"])
     data_home = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
-    return data_home / "openclicky" / "models"
+    return data_home / "HiKlickey" / "models"
 
 
 def model_folder(asset: ModelAsset = PARAKEET) -> Path:
@@ -77,7 +77,7 @@ def is_ready(asset: ModelAsset = PARAKEET) -> bool:
 
 
 def is_engine_available() -> bool:
-    """sherpa-onnx is installed (it is an optional dependency: `pip install openclicky-linux[offline]`)."""
+    """sherpa-onnx is installed (it is an optional dependency: `pip install HiKlickey-linux[offline]`)."""
     try:
         import sherpa_onnx  # noqa: F401
     except ImportError:
@@ -153,7 +153,7 @@ class OfflineEngine:
         self._idle_timer: threading.Timer | None = None
 
     def _command(self) -> list[str]:
-        return self._helper_command or [sys.executable, "-m", "openclicky_linux.offline_helper", str(model_folder(self._asset))]
+        return self._helper_command or [sys.executable, "-m", "HiKlickey_linux.offline_helper", str(model_folder(self._asset))]
 
     def prepare(self) -> None:
         """Starts the helper now (a take began), so the model has loaded by the time it is needed."""

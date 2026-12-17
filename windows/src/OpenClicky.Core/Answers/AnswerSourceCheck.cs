@@ -1,4 +1,4 @@
-// Port of macos/OpenClicky/OpenClicky/AnswerSourceCheck.swift
+// Port of macos/HiKlickey/HiKlickey/AnswerSourceCheck.swift
 //
 // "Does this really answer?": one tiny question (what colour is this red square) asked of a
 // single source, for the Test buttons in Settings → Account and the debug answer smoke.
@@ -9,9 +9,9 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO.Compression;
 using System.Text;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Core.Answers;
+namespace HiKlickey.Core.Answers;
 
 public static class AnswerSourceCheck
 {
@@ -62,7 +62,7 @@ public static class AnswerSourceCheck
                         ? new Outcome.Works(stopwatch.Elapsed.TotalSeconds)
                         : new Outcome.Failed(status == 401 ? "Anthropic didn’t accept this key." : $"Anthropic answered {status}.");
                 }
-                case AnswerSource.OpenClickyAccount:
+                case AnswerSource.HiKlickeyAccount:
                     return new Outcome.Failed("The free credits are checked by asking Clicky.");
                 default:
                 {

@@ -1,6 +1,6 @@
 //
 //  PlateWriter.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Writes the day's cards: the digest goes to whoever answers the person's questions (their own
 //  key, or a Claude Code or Codex plan) and the reply is read by `PlatePrompt.parse`.
@@ -24,9 +24,9 @@ enum PlateWriter {
 
     @MainActor static func write(context: PlateContext, previous: PlateBatch?, earlier: [PlateLedgerEntry] = [], now: Date = Date()) async -> Result<[PlateSuggestion], Failure> {
         guard !context.isEmpty else { return .failure(.nothingToGoOn) }
-        guard OpenClickyConfiguration.isConfigured, AccountCapabilities.current().usesAgent else { return .failure(.noAgent) }
+        guard HiKlickeyConfiguration.isConfigured, AccountCapabilities.current().usesAgent else { return .failure(.noAgent) }
         let startedAt = Date()
-        let answers = ClaudeAPI(currentProxyURL: { "\(OpenClickyConfiguration.backendBaseURL)/chat" })
+        let answers = ClaudeAPI(currentProxyURL: { "\(HiKlickeyConfiguration.backendBaseURL)/chat" })
         do {
             let reply = try await answers.analyzeImageStreaming(
                 images: [], systemPrompt: PlatePrompt.system,

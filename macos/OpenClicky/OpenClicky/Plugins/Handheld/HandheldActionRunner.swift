@@ -1,6 +1,6 @@
 //
 //  HandheldActionRunner.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Runs what a handheld's gesture is bound to. Dictating, asking, hands-free, the composer and
 //  stop all become the shortcut events the keyboard already produces, so a button takes exactly
@@ -267,7 +267,7 @@ extension CompanionManager: HandheldActionHost {
     var dictationTakeIsInProgress: Bool { dictationTakeController.isTakeInProgress }
 
     /// Posts one key with its modifiers to the app in front. Stamped like live typing's
-    /// keystrokes, so OpenClicky's own shortcut tap ignores it: a button bound to esc or ⌃⌥ must
+    /// keystrokes, so HiKlickey's own shortcut tap ignores it: a button bound to esc or ⌃⌥ must
     /// not start or stop anything here through the keyboard's path.
     func postKeyCombination(_ combination: HandheldKeyCombination) {
         guard AXIsProcessTrusted(), let eventSource = CGEventSource(stateID: .privateState) else {

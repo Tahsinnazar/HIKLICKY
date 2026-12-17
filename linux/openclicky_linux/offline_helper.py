@@ -1,4 +1,4 @@
-"""The offline engine's helper process: `python -m openclicky_linux.offline_helper <model folder>`.
+"""The offline engine's helper process: `python -m HiKlickey_linux.offline_helper <model folder>`.
 
 Loads Parakeet once with the Mac app's settings (`ParakeetEngine.swift`: 80 mel features at 16 kHz,
 a NeMo transducer, at most four threads), then answers one JSON line per take on stdin

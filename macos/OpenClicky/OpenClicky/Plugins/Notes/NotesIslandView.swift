@@ -1,6 +1,6 @@
 //
 //  NotesIslandView.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The Notes component: a plain multi-line notepad on the island, saved on this Mac as you type.
 //

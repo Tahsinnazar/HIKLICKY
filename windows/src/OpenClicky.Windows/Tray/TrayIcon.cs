@@ -1,18 +1,18 @@
 // Ports MenuBarPanelManager.swift: the tray icon (the Mac's NSStatusItem) and its plain menu, for
-// either click: what OpenClicky is doing and the keys to remember, agent mode, the window, the island,
+// either click: what HiKlickey is doing and the keys to remember, agent mode, the window, the island,
 // settings, the welcome tour, and quit. Each item is raised as an event the
 // composition root wires (Wired in AppComposition.WireTray: CompanionManager.setAgentModeEnabled,
 // showDictationWindow(section: .words), notchHUDManager.openPanel, showSettings, firstRunTour.replay,
-// quitWithFarewell). The icon is Assets\OpenClicky.ico when the app ships one, else the mark drawn here.
+// quitWithFarewell). The icon is Assets\HiKlickey.ico when the app ships one, else the mark drawn here.
 
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Localization;
 using System.IO;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
-using OpenClicky.Core.Configuration;
+using HiKlickey.Core.Configuration;
 
-namespace OpenClicky.Windows.Tray;
+namespace HiKlickey.Windows.Tray;
 
 /// <summary>What the menu shows, read each time it opens.</summary>
 public sealed record TrayMenuState(
@@ -20,7 +20,7 @@ public sealed record TrayMenuState(
     bool IsAgentModeEnabled,
     string DictationKeyLabel)
 {
-    /// <summary>"Ready", or what OpenClicky is busy with (MenuBarPanelManager.statusText).</summary>
+    /// <summary>"Ready", or what HiKlickey is busy with (MenuBarPanelManager.statusText).</summary>
     public static string StatusTextFor(string voiceState, bool agentIsWorking) => voiceState switch
     {
         "listening" => "Listening",
@@ -78,7 +78,7 @@ public sealed class TrayIcon : IDisposable
     {
         var state = readState();
         menu.Items.Clear();
-        menu.Items.Add(new ToolStripLabel($"● OpenClicky — {L.T(state.StatusText)}")
+        menu.Items.Add(new ToolStripLabel($"● HiKlickey — {L.T(state.StatusText)}")
         {
             Font = new Font(SystemFonts.MenuFont ?? Control.DefaultFont, FontStyle.Bold),
             ForeColor = state.StatusText == "Ready" ? Color.FromArgb(0x2E, 0x9E, 0x4F) : Color.FromArgb(0xD9, 0x7A, 0x00),
@@ -87,12 +87,12 @@ public sealed class TrayIcon : IDisposable
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(Item(L.T("Agent Mode"), () => AgentModeToggled?.Invoke(), state.IsAgentModeEnabled));
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add(Item(L.T("Open OpenClicky"), () => OpenWindowRequested?.Invoke()));
+        menu.Items.Add(Item(L.T("Open HiKlickey"), () => OpenWindowRequested?.Invoke()));
         menu.Items.Add(Item(L.T("Open the Island"), () => OpenIslandRequested?.Invoke()));
         menu.Items.Add(Item(L.T("Settings…"), () => SettingsRequested?.Invoke(), shortcut: "Ctrl+,"));
         menu.Items.Add(Item(L.T("Replay Welcome…"), () => ReplayWelcomeRequested?.Invoke()));
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add(Item(L.T("Quit OpenClicky"), () => QuitRequested?.Invoke()));
+        menu.Items.Add(Item(L.T("Quit HiKlickey"), () => QuitRequested?.Invoke()));
     }
 
     private static ToolStripMenuItem Item(string title, Action onClick, bool? isOn = null, string? shortcut = null)
@@ -107,20 +107,20 @@ public sealed class TrayIcon : IDisposable
     /// The icon in the picked colour (Settings › General › App icon): Signal is the shipped .ico, the
     /// others the app icon drawn at the tray's size.
     /// </summary>
-    public void SetColor(OpenClicky.Core.Dictation.AppIconColor color)
+    public void SetColor(HiKlickey.Core.Dictation.AppIconColor color)
     {
-        var newIcon = color == OpenClicky.Core.Dictation.AppIconColor.Signal ? LoadIcon() : DrawnAppIcon(color);
+        var newIcon = color == HiKlickey.Core.Dictation.AppIconColor.Signal ? LoadIcon() : DrawnAppIcon(color);
         var oldIcon = notifyIcon.Icon;
         notifyIcon.Icon = newIcon;
         icon = newIcon;
         oldIcon?.Dispose();
     }
 
-    /// <summary>The window's app icon (OpenClickyMarkDrawing) in <paramref name="color"/>, as a GDI icon at the tray's size.</summary>
-    private static Icon DrawnAppIcon(OpenClicky.Core.Dictation.AppIconColor color)
+    /// <summary>The window's app icon (HiKlickeyMarkDrawing) in <paramref name="color"/>, as a GDI icon at the tray's size.</summary>
+    private static Icon DrawnAppIcon(HiKlickey.Core.Dictation.AppIconColor color)
     {
         var side = Math.Max(16, SystemInformation.SmallIconSize.Width);
-        var source = OpenClicky.Windows.AppWindow.OpenClickyMarkDrawing.AppIconBitmap(side, color);
+        var source = HiKlickey.Windows.AppWindow.HiKlickeyMarkDrawing.AppIconBitmap(side, color);
         var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
         encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(source));
         using var stream = new MemoryStream();
@@ -136,7 +136,7 @@ public sealed class TrayIcon : IDisposable
 
     private static Icon LoadIcon()
     {
-        var shipped = Path.Combine(AppContext.BaseDirectory, "Assets", "OpenClicky.ico");
+        var shipped = Path.Combine(AppContext.BaseDirectory, "Assets", "HiKlickey.ico");
         try
         {
             if (File.Exists(shipped)) return new Icon(shipped, SystemInformation.SmallIconSize);
@@ -185,7 +185,7 @@ public sealed class TrayIcon : IDisposable
         return path;
     }
 
-    /// <summary>OpenClickyMark's proportions (OpenClickyMark.swift), filled even-odd.</summary>
+    /// <summary>HiKlickeyMark's proportions (HiKlickeyMark.swift), filled even-odd.</summary>
     private static GraphicsPath MarkPath(float left, float top, float side)
     {
         PointF Scaled(float x, float y) => new(left + x * side, top + y * side);

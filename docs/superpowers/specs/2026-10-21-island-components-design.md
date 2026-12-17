@@ -55,9 +55,9 @@ rows that already exist.
   beyond two prompts the user's own act brings on: the one-time Keychain prompt under Coding agents,
   and macOS's Desktop / Documents / Downloads folder prompt the first time a file from one of them
   is dropped on the shelf (the shelf reads the file only at drop and at drag-out, never at launch).
-- Copy is lower-case, short, in OpenClicky's voice ("drop to keep", "copied", "nothing running").
+- Copy is lower-case, short, in HiKlickey's voice ("drop to keep", "copied", "nothing running").
   Symbols are SF Symbols; no third-party marks or logos are drawn.
-- The island's files, specs and commit messages describe these as OpenClicky's own features.
+- The island's files, specs and commit messages describe these as HiKlickey's own features.
 
 ---
 
@@ -67,7 +67,7 @@ rows that already exist.
 The three existing components are not optional. The new ones are.
 
 `IslandComponentSettings` gains `enabledIDs: [String]` under the key
-`openclicky.island.enabledComponents`; when the key is unset the value is `[]` (every optional
+`HiKlickey.island.enabledComponents`; when the key is unset the value is `[]` (every optional
 component off). `isEnabled(_ id: String, in registry:)` is true for a non-optional component, or an
 optional one whose id is in `enabledIDs`.
 
@@ -131,7 +131,7 @@ line trimmed to 40 characters; an image "image <HH:mm>".
 
 `ShelfStore` (`@MainActor ObservableObject`): `@Published private(set) var items: [ShelfItem]`,
 newest first, at most 40 (the oldest fall off). `add(_ items:)`, `remove(id:)`, `removeAll()`.
-Persists to `~/Library/Application Support/OpenClicky/Shelf/index.json`; images dropped as data
+Persists to `~/Library/Application Support/HiKlickey/Shelf/index.json`; images dropped as data
 are written to `Shelf/<uuid>.png` and referenced by path; files are referenced by their own path
 (never copied or moved: dragging out moves or copies as Finder decides, the shelf only hands the
 URL over). At drop time the file's Finder icon is rendered once to `Shelf/<uuid>-icon.png` (64 pt)
@@ -200,8 +200,8 @@ last `assistant` record's `message.stop_reason` is `end_turn` (the answer is fin
 `user` record follows it; a `user` record after it means `.waiting`. Idle for Codex: the last
 record is `event_msg/task_complete`.
 
-OpenClicky's own plan answers are not sessions: Codex rollouts whose `cwd` is under the
-`openclicky-plan-answers` folder of the temporary directory (`PlanCLIs.makeScratchWorkingDirectory`)
+HiKlickey's own plan answers are not sessions: Codex rollouts whose `cwd` is under the
+`HiKlickey-plan-answers` folder of the temporary directory (`PlanCLIs.makeScratchWorkingDirectory`)
 are skipped (its Claude answers keep no log).
 
 `AgentSessionParser`: pure, per agent. `parseClaudeTail(_ text: String) -> (activity, title?, cwd?)`
@@ -237,9 +237,9 @@ to claude to see limits"; the Keychain read refused (`errSecAuthFailed`,
 `errSecInteractionNotAllowed`, `errSecUserCanceled`) → "allow keychain access to see limits" and
 no further reads until the toggle is turned off and on or the app relaunches; a network failure
 keeps the last figures and dims them. macOS asks
-once whether OpenClicky may read that Keychain item; the Settings detail for the toggle says so:
+once whether HiKlickey may read that Keychain item; the Settings detail for the toggle says so:
 "Follows Claude Code and Codex sessions on this Mac from their own logs. macOS asks once to let
-OpenClicky read Claude Code's sign-in for the plan limits."
+HiKlickey read Claude Code's sign-in for the plan limits."
 
 ### The view
 

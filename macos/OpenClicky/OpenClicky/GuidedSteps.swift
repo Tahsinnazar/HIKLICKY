@@ -1,10 +1,10 @@
 //
 //  GuidedSteps.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Step by step guidance in the ask lane. Asked how to do something that takes several steps on
 //  screen ("how do i send an email with an attachment"), Clicky says and points at only the first
-//  step and ends its reply with the [NEXT] marker. OpenClicky then waits for the person to do it:
+//  step and ends its reply with the [NEXT] marker. HiKlickey then waits for the person to do it:
 //  a click, or Return or Tab after typing. A moment later (so a menu or a dialog has time to open) it asks
 //  again on its own with a fresh screenshot, and the reply is the next step, until a reply comes
 //  without the marker. A wall of instructions is no use to someone who has to look away from it
@@ -16,7 +16,7 @@
 //  is approximate. Return and Tab have no position, so they count as unknown.
 //
 //  Clicks and keys are watched only while a guide waits for a step, through a listen-only global
-//  monitor (Accessibility is already granted for dictation). Clicks in OpenClicky's own windows
+//  monitor (Accessibility is already granted for dictation). Clicks in HiKlickey's own windows
 //  are never seen by a global monitor, which is what we want. Esc, a new question, the island's
 //  stop button, two minutes of nothing, or the step limit end the guide.
 //
@@ -89,12 +89,12 @@ struct GuidedStepRules {
         }
     }
 
-    /// How OpenClicky's own question starts, as the ask prompt describes it.
+    /// How HiKlickey's own question starts, as the ask prompt describes it.
     static let nextStepRequestOpening = "(i did that step. this is my screen now. what's next?"
     /// How it starts instead when the click landed far from where the pointer pointed.
     static let offTargetRequestOpening = "(i clicked about"
 
-    /// The question OpenClicky asks for the person once they did a step. Kept in the conversation
+    /// The question HiKlickey asks for the person once they did a step. Kept in the conversation
     /// like anything they said. It repeats what they first asked, because the conversation keeps
     /// only the last ten exchanges and a long guide would otherwise lose its goal. A click that was
     /// off target says how far off, so the model checks the new screen before going on.

@@ -1,12 +1,12 @@
 //
 //  TeacherBoardWindows.cs
-//  OpenClicky (Windows port of TeacherBoard.swift's panels)
+//  HiKlickey (Windows port of TeacherBoard.swift's panels)
 //
 //  The Teacher's board on screen (ITeacherBoardSurface): a click-through, topmost, non-activating
 //  window that holds the lesson, and a small ✕ window at its top-right corner that clears it. The
 //  pointer's overlay re-asserts topmost every time it moves, so it stays over the board (the Mac
 //  put the board at .statusBar, under the overlay's level). Both are left out of screenshots like
-//  every floating OpenClicky window, so the next question's screenshot sees the page, not the
+//  every floating HiKlickey window, so the next question's screenshot sees the page, not the
 //  lesson. Also what only WPF and the audio endpoint can tell Core: a screenshot in greys, a
 //  picture's size, the mouse, and the output volume.
 //
@@ -16,13 +16,13 @@ using System.Windows.Automation;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using NAudio.CoreAudioApi;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Plugins.Teacher;
-using OpenClicky.Windows.Island;
-using OpenClicky.Windows.Overlay;
-using OpenClicky.Windows.Theme;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Plugins.Teacher;
+using HiKlickey.Windows.Island;
+using HiKlickey.Windows.Overlay;
+using HiKlickey.Windows.Theme;
 
-namespace OpenClicky.Windows.Plugins.Teacher;
+namespace HiKlickey.Windows.Plugins.Teacher;
 
 internal sealed class TeacherBoardWindows(IScreens screens) : ITeacherBoardSurface
 {
@@ -58,7 +58,7 @@ internal sealed class TeacherBoardWindows(IScreens screens) : ITeacherBoardSurfa
 
     private static Window MakeBoardWindow()
     {
-        var window = new Window { Title = $"{OpenClicky.Core.Configuration.ProductIdentity.Name} lesson", Width = 1, Height = 1 };
+        var window = new Window { Title = $"{HiKlickey.Core.Configuration.ProductIdentity.Name} lesson", Width = 1, Height = 1 };
         FloatingWindowSupport.Configure(window, clickThrough: true);
         // The lesson's text is drawn by hand in a layered window: grayscale, as the other floating windows.
         AutomationProperties.SetName(window, "Lesson on the board");
@@ -67,7 +67,7 @@ internal sealed class TeacherBoardWindows(IScreens screens) : ITeacherBoardSurfa
 
     private static Window MakeCloseButtonWindow()
     {
-        var window = new Window { Title = $"{OpenClicky.Core.Configuration.ProductIdentity.Name} clear the board", Width = CloseButtonSize, Height = CloseButtonSize };
+        var window = new Window { Title = $"{HiKlickey.Core.Configuration.ProductIdentity.Name} clear the board", Width = CloseButtonSize, Height = CloseButtonSize };
         FloatingWindowSupport.Configure(window, clickThrough: false);
         var glyph = IslandUi.Glyph(Icons.Close, 9, Brushes.White);
         glyph.HorizontalAlignment = HorizontalAlignment.Center;

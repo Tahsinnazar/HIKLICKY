@@ -1,6 +1,6 @@
 //
 //  AppIconView.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  An app's icon and name by bundle id, as the window's pages show them next to a take or a
 //  writing style, cached because a list redraws them on every scroll.

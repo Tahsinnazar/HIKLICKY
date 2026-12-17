@@ -1,6 +1,6 @@
 //
 //  AskLaneControlTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  Esc stops the ask lane at any time, except that a dictation take in progress keeps esc to itself.
 //  A question pauses before its screen is sent, unless the pause is off or a guide asks for itself.
@@ -9,7 +9,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct AskLaneControlTests {
     @Test func aDictationTakeKeepsEscToItself() {
@@ -90,7 +90,7 @@ struct AskLaneControlTests {
 
     /// On by default, and kept once turned off, like its neighbours on the privacy page.
     @Test @MainActor func pauseBeforeSendingIsOnByDefaultAndRemembered() throws {
-        let defaults = try #require(UserDefaults(suiteName: "openclicky-tests-\(UUID().uuidString)"))
+        let defaults = try #require(UserDefaults(suiteName: "HiKlickey-tests-\(UUID().uuidString)"))
         #expect(DictationSettings(defaults: defaults).pauseBeforeSendingScreen)
         DictationSettings(defaults: defaults).pauseBeforeSendingScreen = false
         #expect(!DictationSettings(defaults: defaults).pauseBeforeSendingScreen)

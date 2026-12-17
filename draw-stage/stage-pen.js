@@ -1,4 +1,4 @@
-// OpenClicky drawing stage: the pen's arithmetic.
+// HiKlickey drawing stage: the pen's arithmetic.
 //
 // Everything here is a pure function of its arguments (no page, no clock, no sound), so it is unit-tested with node
 // (draw-stage/tests/stage-pen.test.mjs) and used by the page (stage.js) as window.StagePen:

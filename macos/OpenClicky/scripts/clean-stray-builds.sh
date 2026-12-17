@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Removes every OpenClicky.app bundle that is NOT the installed copy, so Spotlight only ever
-# offers one OpenClicky. Build products in DerivedData (Xcode's default folder, the release
+# Removes every HiKlickey.app bundle that is NOT the installed copy, so Spotlight only ever
+# offers one HiKlickey. Build products in DerivedData (Xcode's default folder, the release
 # script's build/ folder, headless builds) are indexed like real apps and show up as
-# "OpenClicky — Debug" / "OpenClicky — Release". They are rebuilt on demand, so deleting is safe.
+# "HiKlickey — Debug" / "HiKlickey — Release". They are rebuilt on demand, so deleting is safe.
 #
-# Debug builds are the exception: they carry their own bundle id (org.openclicky.app.debug) and so
+# Debug builds are the exception: they carry their own bundle id (org.HiKlickey.app.debug) and so
 # their own TCC rows, which is what lets an Xcode build run next to the installed app without the
 # two invalidating each other's permissions. Deleting one costs a re-grant, so they are left alone.
 #
@@ -12,10 +12,10 @@
 #   scripts/clean-stray-builds.sh --dry-run  # just list
 set -euo pipefail
 
-APP_NAME="OpenClicky"
-BUNDLE_ID="org.openclicky.app"
-DEBUG_BUNDLE_ID="org.openclicky.app.debug"
-INSTALL_DIR="${OPENCLICKY_INSTALL_DIR:-/Applications}"
+APP_NAME="HiKlickey"
+BUNDLE_ID="org.HiKlickey.app"
+DEBUG_BUNDLE_ID="org.HiKlickey.app.debug"
+INSTALL_DIR="${HiKlickey_INSTALL_DIR:-/Applications}"
 DRY_RUN=0
 [[ "${1:-}" == "--dry-run" ]] && DRY_RUN=1
 

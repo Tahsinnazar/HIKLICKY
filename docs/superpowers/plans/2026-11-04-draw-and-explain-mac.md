@@ -16,13 +16,13 @@
 - The shared folder is `draw-stage/` at the repo root; only the five changes the spec lists are made to the page (host bridge, worker sandbox, `sleep`/`wake`, `prompt/question.md`, Mac fonts). The message protocol gains only `sleep` and `wake`.
 - The Mac never sends `remembered`, `recording`, `saving`, `piece`.
 - A drawing is attempted only when `DrawStageLesson.wantsADrawing` passes; the model's `NONE` or prose falls through to the ordinary lane **before anything is spoken or shown**; the hold line ("One moment, let me draw that for you.") is spoken only after the reply has shown it is a program and 2 s have passed without a first line.
-- Drawing requests: 8,192 output tokens, no tools, no pointer close-up, cursor screen only, thinking off (`between_tools` on Sonnet direct, as `TeacherSketchWriter` does), header `X-OpenClicky-Purpose: drawing`; the backend honours `max_tokens` up to 8,192 only with that header. A 402 is treated like `NONE`.
+- Drawing requests: 8,192 output tokens, no tools, no pointer close-up, cursor screen only, thinking off (`between_tools` on Sonnet direct, as `TeacherSketchWriter` does), header `X-HiKlickey-Purpose: drawing`; the backend honours `max_tokens` up to 8,192 only with that header. A 402 is treated like `NONE`.
 - Stage readiness timeout: 5 s after the first `feed`. Drawing limit: 3 minutes. Hold line after 2 s.
 - Stage panel: borderless non-activating `NSPanel`, level `.statusBar`, `[.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]`, `ignoresMouseEvents = true` except over reported figure rects. Hidden means `sleep` sent and `orderOut`.
 - Bubble: 96 pt wide, beside the island (outside its near edge for left/right placement, below-right under the notch, top-right of the screen when hidden), level `.popUpMenu`, hover shows ✕, click restores, only the last drawing kept.
-- Setting: `DictationSettings.drawToExplain`, key `openclicky.ask.drawToExplain`, default true, row `clicky.drawToExplain` titled "Draw to explain" in the Clicky page's first group.
-- Code style per `macos/OpenClicky/CLAUDE.md`: long clear names, comments say why, `@MainActor` UI, `.pointerCursor()` on buttons. Commit messages in imperative mood ending with `Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>`.
-- Tests: Swift Testing (`@Test`, `#expect`), never read `~/Documents`, run with the default DerivedData: `scripts` in this plan use `xcodebuild -project OpenClicky.xcodeproj -scheme OpenClicky -destination 'platform=macOS' build-for-testing` then `test-without-building -only-testing:OpenClickyTests/<Suite>` from `macos/OpenClicky`. Kill a running installed OpenClicky before a test run.
+- Setting: `DictationSettings.drawToExplain`, key `HiKlickey.ask.drawToExplain`, default true, row `clicky.drawToExplain` titled "Draw to explain" in the Clicky page's first group.
+- Code style per `macos/HiKlickey/CLAUDE.md`: long clear names, comments say why, `@MainActor` UI, `.pointerCursor()` on buttons. Commit messages in imperative mood ending with `Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>`.
+- Tests: Swift Testing (`@Test`, `#expect`), never read `~/Documents`, run with the default DerivedData: `scripts` in this plan use `xcodebuild -project HiKlickey.xcodeproj -scheme HiKlickey -destination 'platform=macOS' build-for-testing` then `test-without-building -only-testing:HiKlickeyTests/<Suite>` from `macos/HiKlickey`. Kill a running installed HiKlickey before a test run.
 - Credit darkworks (PR #39) in `draw-stage/README.md` and in the commit that adds the folder.
 
 ## Review Focus
@@ -38,10 +38,10 @@
 ### Task 1: The shared `draw-stage/` folder, bundled into the Mac app
 
 **Files:**
-- Create: `draw-stage/` (copied from `git show pr-39:windows/src/OpenClicky.Windows/Assets/DrawStage/…`, see the list in the spec), `draw-stage/README.md`, `draw-stage/prompt/drawing-language.md`, `draw-stage/prompt/follow-up.md`, `draw-stage/prompt/question.md`
-- Create: `macos/OpenClicky/scripts/embed-draw-stage.sh`
-- Modify: `macos/OpenClicky/OpenClicky.xcodeproj/project.pbxproj` (a third `PBXShellScriptBuildPhase` "Embed draw stage", id `AA00BB0C2F6500100039DA55`, listed after "Embed app skills" in the target's `buildPhases`)
-- Test: `macos/OpenClicky/OpenClickyTests/DrawStage/DrawStageBundleTests.swift`
+- Create: `draw-stage/` (copied from `git show pr-39:windows/src/HiKlickey.Windows/Assets/DrawStage/…`, see the list in the spec), `draw-stage/README.md`, `draw-stage/prompt/drawing-language.md`, `draw-stage/prompt/follow-up.md`, `draw-stage/prompt/question.md`
+- Create: `macos/HiKlickey/scripts/embed-draw-stage.sh`
+- Modify: `macos/HiKlickey/HiKlickey.xcodeproj/project.pbxproj` (a third `PBXShellScriptBuildPhase` "Embed draw stage", id `AA00BB0C2F6500100039DA55`, listed after "Embed app skills" in the target's `buildPhases`)
+- Test: `macos/HiKlickey/HiKlickeyTests/DrawStage/DrawStageBundleTests.swift`
 
 **Interfaces:**
 - Produces: bundle folder `Contents/Resources/draw-stage/` with `index.html`, `stage.js`, `stage-worker.js`, `stage.css`, `figure3d.js`, `vendor/three/*`, `samples/*`, `prompt/*.md`. `window.drawStage.handle(message)` in the page; page → host via `window.webkit.messageHandlers.stage.postMessage(object)`. New page messages `sleep` and `wake`.
@@ -49,7 +49,7 @@
 
 - [ ] **Step 1: Extract the page from the PR branch**
 
-Run from the repo root: `git archive pr-39 windows/src/OpenClicky.Windows/Assets/DrawStage docs/draw-stage.md | tar -x -C /tmp/draw-stage-src` then copy `/tmp/draw-stage-src/windows/src/OpenClicky.Windows/Assets/DrawStage/*` to `draw-stage/`. Verify `shasum -a 256 draw-stage/vendor/three/three.module.min.js` equals the npm three@0.172.0 file (it did on 2026-11-04).
+Run from the repo root: `git archive pr-39 windows/src/HiKlickey.Windows/Assets/DrawStage docs/draw-stage.md | tar -x -C /tmp/draw-stage-src` then copy `/tmp/draw-stage-src/windows/src/HiKlickey.Windows/Assets/DrawStage/*` to `draw-stage/`. Verify `shasum -a 256 draw-stage/vendor/three/three.module.min.js` equals the npm three@0.172.0 file (it did on 2026-11-04).
 
 - [ ] **Step 2: The host bridge (`draw-stage/stage.js`, the `send` function and the `host.addEventListener` line at the end)**
 
@@ -79,9 +79,9 @@ If not, reply with only the word NONE, nothing else: not for a definition, a fac
 
 - [ ] **Step 7: `draw-stage/README.md`**
 
-From `/tmp/draw-stage-src/docs/draw-stage.md`: keep "How it works", "Messages" (add `sleep` / `wake` to the app → page table), "The drawing language", "3D figures", "Follow-up questions", "Safety" (mention the `Worker`/`Blob` fence), the browser-preview paragraph; drop the Windows window, saving, pieces, marker and `Trying it` (PowerShell) sections. Open with one paragraph: what the folder is, that both apps load it unchanged, and credit: "Written by darkworks for OpenClicky's Windows app (PR #39), MIT; three.js r172 under its own LICENSE."
+From `/tmp/draw-stage-src/docs/draw-stage.md`: keep "How it works", "Messages" (add `sleep` / `wake` to the app → page table), "The drawing language", "3D figures", "Follow-up questions", "Safety" (mention the `Worker`/`Blob` fence), the browser-preview paragraph; drop the Windows window, saving, pieces, marker and `Trying it` (PowerShell) sections. Open with one paragraph: what the folder is, that both apps load it unchanged, and credit: "Written by darkworks for HiKlickey's Windows app (PR #39), MIT; three.js r172 under its own LICENSE."
 
-- [ ] **Step 8: `macos/OpenClicky/scripts/embed-draw-stage.sh`**
+- [ ] **Step 8: `macos/HiKlickey/scripts/embed-draw-stage.sh`**
 
 The twin of `embed-app-skills.sh`: source `$project_dir/../../draw-stage`, destination `$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/draw-stage`, `rm -rf` then `cp -R` everything except `README.md`; print `embed-draw-stage: N files`. `chmod +x`.
 
@@ -112,7 +112,7 @@ Copy the "Embed app skills" `PBXShellScriptBuildPhase` block with id `AA00BB0C2F
 
 - [ ] **Step 11: Run the test to verify it fails** (before the build phase lands the folder) — expected: `theStagePageAndPromptsAreBundled` fails with nil URLs.
 
-- [ ] **Step 12: Build and run the test to verify it passes** — `build-for-testing` then `-only-testing:OpenClickyTests/DrawStageBundleTests`. Expected: 2 passed. Also check `ls "$(xcodebuild -showBuildSettings … | grep -m1 ' BUILT_PRODUCTS_DIR')"/OpenClicky.app/Contents/Resources/draw-stage` lists the files.
+- [ ] **Step 12: Build and run the test to verify it passes** — `build-for-testing` then `-only-testing:HiKlickeyTests/DrawStageBundleTests`. Expected: 2 passed. Also check `ls "$(xcodebuild -showBuildSettings … | grep -m1 ' BUILT_PRODUCTS_DIR')"/HiKlickey.app/Contents/Resources/draw-stage` lists the files.
 
 - [ ] **Step 13: Commit** — "Share the drawing stage: draw-stage/ from Windows PR #39, bundled into the Mac app" with the credit line "The stage page, drawing language and samples are by darkworks (PR #39)."
 
@@ -121,8 +121,8 @@ Copy the "Embed app skills" `PBXShellScriptBuildPhase` block with id `AA00BB0C2F
 ### Task 2: `DrawStageMessages.swift`, the protocol in Swift
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/Plugins/DrawStage/DrawStageMessages.swift`
-- Test: `macos/OpenClicky/OpenClickyTests/DrawStage/DrawStageMessagesTests.swift`
+- Create: `macos/HiKlickey/HiKlickey/Plugins/DrawStage/DrawStageMessages.swift`
+- Test: `macos/HiKlickey/HiKlickeyTests/DrawStage/DrawStageMessagesTests.swift`
 
 **Interfaces:**
 - Produces:
@@ -171,7 +171,7 @@ Copy the "Embed app skills" `PBXShellScriptBuildPhase` block with id `AA00BB0C2F
 
 - [ ] **Step 2: Run to verify they fail** — expected: compile errors (types missing).
 - [ ] **Step 3: Implement `DrawStageMessages.swift`** per the Interfaces block.
-- [ ] **Step 4: Run `-only-testing:OpenClickyTests/DrawStageMessagesTests`** — expected: 5 passed.
+- [ ] **Step 4: Run `-only-testing:HiKlickeyTests/DrawStageMessagesTests`** — expected: 5 passed.
 - [ ] **Step 5: Commit** — "Draw stage: the page protocol in Swift".
 
 ---
@@ -179,8 +179,8 @@ Copy the "Embed app skills" `PBXShellScriptBuildPhase` block with id `AA00BB0C2F
 ### Task 3: `DrawStageLesson.swift`, the gate, the prompts and the reply reader
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/Plugins/DrawStage/DrawStageLesson.swift`
-- Test: `macos/OpenClicky/OpenClickyTests/DrawStage/DrawStageLessonTests.swift`
+- Create: `macos/HiKlickey/HiKlickey/Plugins/DrawStage/DrawStageLesson.swift`
+- Test: `macos/HiKlickey/HiKlickeyTests/DrawStage/DrawStageLessonTests.swift`
 
 **Interfaces:**
 - Consumes: the bundled `draw-stage/prompt/*.md` (Task 1).
@@ -257,7 +257,7 @@ Copy the "Embed app skills" `PBXShellScriptBuildPhase` block with id `AA00BB0C2F
 
 - [ ] **Step 2: Run to verify they fail.**
 - [ ] **Step 3: Implement `DrawStageLesson.swift`**: port `Words`/`ContainsAny`/`StartsAny` word matching from the C#; the gate per the spec's three bullet lists (out-words, trouble/work words, first-person; in-phrases including the teaching phrases); prompts read once from `Bundle.main` (`draw-stage/prompt/<name>.md`) and cached; `decide` reads the first non-blank line: `NONE` → `.notADrawing`; a ``` fence or a line starting `step(`, `const `, `keep(`, `say(`, `//` → `.program`; another complete line (ends with `\n`, or `done`) → `.notADrawing`; else `.undecided`.
-- [ ] **Step 4: Run `-only-testing:OpenClickyTests/DrawStageLessonTests`** — expected: all passed.
+- [ ] **Step 4: Run `-only-testing:HiKlickeyTests/DrawStageLessonTests`** — expected: all passed.
 - [ ] **Step 5: Commit** — "Draw stage: which questions get a drawing, the prompts, and reading the reply".
 
 ---
@@ -265,8 +265,8 @@ Copy the "Embed app skills" `PBXShellScriptBuildPhase` block with id `AA00BB0C2F
 ### Task 4: `SpeechQueue` per-piece hooks
 
 **Files:**
-- Modify: `macos/OpenClicky/OpenClicky/SpeechQueue.swift:47-98`
-- Test: `macos/OpenClicky/OpenClickyTests/SpeechQueueTests.swift` (add to the existing suite)
+- Modify: `macos/HiKlickey/HiKlickey/SpeechQueue.swift:47-98`
+- Test: `macos/HiKlickey/HiKlickeyTests/SpeechQueueTests.swift` (add to the existing suite)
 
 **Interfaces:**
 - Produces: `func enqueue(_ pieceText: String, tag: Int? = nil)` and `func run(onFirstAudio: () -> Void, onPieceStarted: ((Int) -> Void)? = nil, onPieceEnded: ((Int) -> Void)? = nil) async throws`. The hooks receive the piece's **tag** (its index when none was given). `onPieceStarted` fires just before `playAudio` for that piece (after `onFirstAudio` for the first), `onPieceEnded` right after `playAudio` returns normally. Existing callers are unchanged.
@@ -284,7 +284,7 @@ Copy the "Embed app skills" `PBXShellScriptBuildPhase` block with id `AA00BB0C2F
 @Test func untaggedPiecesReportTheirIndex() async throws { /* enqueue "a","b" without tags → start 0, end 0, start 1, end 1 */ }
 ```
 
-- [ ] **Step 2: Run `-only-testing:OpenClickyTests/SpeechQueueTests`** — expected: the new tests fail to compile.
+- [ ] **Step 2: Run `-only-testing:HiKlickeyTests/SpeechQueueTests`** — expected: the new tests fail to compile.
 - [ ] **Step 3: Implement**: store `pieceTags: [Int]` beside `pieceTexts`; call the hooks around `playAudio` in `run`.
 - [ ] **Step 4: Run the suite** — expected: all passed, including the old tests.
 - [ ] **Step 5: Commit** — "SpeechQueue: tell the caller when each piece starts and ends".
@@ -294,8 +294,8 @@ Copy the "Embed app skills" `PBXShellScriptBuildPhase` block with id `AA00BB0C2F
 ### Task 5: `DrawStageController.swift`, the stage behind a surface
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/Plugins/DrawStage/DrawStageController.swift`
-- Test: `macos/OpenClicky/OpenClickyTests/DrawStage/DrawStageControllerTests.swift`
+- Create: `macos/HiKlickey/HiKlickey/Plugins/DrawStage/DrawStageController.swift`
+- Test: `macos/HiKlickey/HiKlickeyTests/DrawStage/DrawStageControllerTests.swift`
 
 **Interfaces:**
 - Consumes: Task 2.
@@ -348,7 +348,7 @@ Copy the "Embed app skills" `PBXShellScriptBuildPhase` block with id `AA00BB0C2F
 
 - [ ] **Step 2: Run to verify they fail.**
 - [ ] **Step 3: Implement `DrawStageController.swift`** per the Interfaces block.
-- [ ] **Step 4: Run `-only-testing:OpenClickyTests/DrawStageControllerTests`** — expected: all passed.
+- [ ] **Step 4: Run `-only-testing:HiKlickeyTests/DrawStageControllerTests`** — expected: all passed.
 - [ ] **Step 5: Commit** — "Draw stage: the controller that queues for the page and routes its events".
 
 ---
@@ -356,8 +356,8 @@ Copy the "Embed app skills" `PBXShellScriptBuildPhase` block with id `AA00BB0C2F
 ### Task 6: `DrawingAnswer.swift`, one answer drawn while it is spoken
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/Plugins/DrawStage/DrawingAnswer.swift`
-- Test: `macos/OpenClicky/OpenClickyTests/DrawStage/DrawingAnswerTests.swift`
+- Create: `macos/HiKlickey/HiKlickey/Plugins/DrawStage/DrawingAnswer.swift`
+- Test: `macos/HiKlickey/HiKlickeyTests/DrawStage/DrawingAnswerTests.swift`
 
 **Interfaces:**
 - Consumes: Tasks 3, 4, 5.
@@ -396,7 +396,7 @@ Copy the "Embed app skills" `PBXShellScriptBuildPhase` block with id `AA00BB0C2F
 
 - [ ] **Step 2: Run to verify they fail.**
 - [ ] **Step 3: Implement `DrawingAnswer.swift`** per the behaviour above (one `@MainActor` function; events hooked on the controller for the run's duration and cleared in a `defer`).
-- [ ] **Step 4: Run `-only-testing:OpenClickyTests/DrawingAnswerTests`** — expected: 10 passed.
+- [ ] **Step 4: Run `-only-testing:HiKlickeyTests/DrawingAnswerTests`** — expected: 10 passed.
 - [ ] **Step 5: Commit** — "Draw stage: an answer drawn on the stage while its lines are spoken".
 
 ---
@@ -404,11 +404,11 @@ Copy the "Embed app skills" `PBXShellScriptBuildPhase` block with id `AA00BB0C2F
 ### Task 7: Bigger answers for drawings: `ClaudeAPI`, the providers, the backend
 
 **Files:**
-- Modify: `macos/OpenClicky/OpenClicky/ClaudeAPI.swift:179-240, 312-336`
-- Modify: `macos/OpenClicky/OpenClicky/ClaudeCodeAnswerProvider.swift:38-50` (timeout from the request)
-- Modify: `macos/OpenClicky/OpenClicky/AnswerProvider.swift:107` (add `var purpose: AnswerPurpose = .answer`, `var timeoutSeconds: TimeInterval?`)
+- Modify: `macos/HiKlickey/HiKlickey/ClaudeAPI.swift:179-240, 312-336`
+- Modify: `macos/HiKlickey/HiKlickey/ClaudeCodeAnswerProvider.swift:38-50` (timeout from the request)
+- Modify: `macos/HiKlickey/HiKlickey/AnswerProvider.swift:107` (add `var purpose: AnswerPurpose = .answer`, `var timeoutSeconds: TimeInterval?`)
 - Modify: `backend/src/anthropicGrant.ts:9,71-72` and its caller for `/chat` (pass the request header through)
-- Test: `macos/OpenClicky/OpenClickyTests/ClaudeAPIRequestTests.swift` (new), `backend/src/anthropicGrant.test.ts` (add)
+- Test: `macos/HiKlickey/HiKlickeyTests/ClaudeAPIRequestTests.swift` (new), `backend/src/anthropicGrant.test.ts` (add)
 
 **Interfaces:**
 - Produces:
@@ -418,9 +418,9 @@ Copy the "Embed app skills" `PBXShellScriptBuildPhase` block with id `AA00BB0C2F
   // ClaudeAPI.analyzeImageStreaming gains `options: AnswerRequestOptions = .init()` after `tools`.
   // Pure, for the test:
   static func anthropicRequestBody(model: String, systemPrompt: String, messages: [[String: Any]], tools: [[String: Any]], options: AnswerRequestOptions) -> [String: Any]
-  static func extraHeaders(for options: AnswerRequestOptions) -> [String: String]   // ["X-OpenClicky-Purpose": "drawing"] for a drawing
+  static func extraHeaders(for options: AnswerRequestOptions) -> [String: String]   // ["X-HiKlickey-Purpose": "drawing"] for a drawing
   ```
-  `thinkingOff` adds `"thinking": ["type": "between_tools"]` only when the model name starts with `claude-sonnet-5` or `claude-opus-5` (the models that think by default; Haiku rejects it). A drawing request on the Claude Code plan uses `timeoutSeconds: 180`. Backend: `MAX_TOKENS_CAP` stays 1024; a new `DRAWING_TOKENS_CAP = 8192` applies when `req.headers["x-openclicky-purpose"] === "drawing"`.
+  `thinkingOff` adds `"thinking": ["type": "between_tools"]` only when the model name starts with `claude-sonnet-5` or `claude-opus-5` (the models that think by default; Haiku rejects it). A drawing request on the Claude Code plan uses `timeoutSeconds: 180`. Backend: `MAX_TOKENS_CAP` stays 1024; a new `DRAWING_TOKENS_CAP = 8192` applies when `req.headers["x-HiKlickey-purpose"] === "drawing"`.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -429,17 +429,17 @@ Copy the "Embed app skills" `PBXShellScriptBuildPhase` block with id `AA00BB0C2F
     @Test func aDrawingRequestAsksForMoreTokensAndNoThinking() {
         let body = ClaudeAPI.anthropicRequestBody(model: "claude-sonnet-5-5", systemPrompt: "s", messages: [], tools: [], options: .init(maxTokens: 8192, purpose: .drawing, thinkingOff: true))
         #expect(body["max_tokens"] as? Int == 8192); #expect((body["thinking"] as? [String: String])?["type"] == "between_tools"); #expect(body["tools"] == nil)
-        #expect(ClaudeAPI.extraHeaders(for: .init(purpose: .drawing)) == ["X-OpenClicky-Purpose": "drawing"])
+        #expect(ClaudeAPI.extraHeaders(for: .init(purpose: .drawing)) == ["X-HiKlickey-Purpose": "drawing"])
     }
     @Test func anOrdinaryRequestIsUnchanged() { /* default options → max_tokens 1024, no thinking key, no extra headers */ }
     @Test func haikuNeverGetsTheThinkingKey() { /* model "claude-haiku-4-5", thinkingOff true → no "thinking" */ }
 }
 ```
-Backend (`anthropicGrant.test.ts`, matching its existing style): `prepareGrantRequest` with `max_tokens: 8192` and no header → 1024; with header `x-openclicky-purpose: drawing` → 8192; with the header and `max_tokens: 20000` → 8192.
+Backend (`anthropicGrant.test.ts`, matching its existing style): `prepareGrantRequest` with `max_tokens: 8192` and no header → 1024; with header `x-HiKlickey-purpose: drawing` → 8192; with the header and `max_tokens: 20000` → 8192.
 
 - [ ] **Step 2: Run both to verify they fail.**
 - [ ] **Step 3: Implement**: extract the body building in `ClaudeAPI` into `anthropicRequestBody`; thread `options` through `answerThroughProvider` into `AnswerRequest.maxTokens`/`purpose`/`timeoutSeconds`; `OpenAIChatAnswerProvider` and `GeminiAnswerProvider` already read `maxTokens`; `ClaudeCodeAnswerProvider` uses `answerRequest.timeoutSeconds ?? timeoutSeconds`; the backend reads the header in the `/chat` route and passes a `purpose` into `prepareGrantRequest` (or whatever the function at `anthropicGrant.ts:71` is named).
-- [ ] **Step 4: Run** `-only-testing:OpenClickyTests/ClaudeAPIRequestTests`, `-only-testing:OpenClickyTests/AnswerProviderHTTPTests`, `-only-testing:OpenClickyTests/AnswerProviderPlanTests` and `npm test -w backend` — expected: all passed.
+- [ ] **Step 4: Run** `-only-testing:HiKlickeyTests/ClaudeAPIRequestTests`, `-only-testing:HiKlickeyTests/AnswerProviderHTTPTests`, `-only-testing:HiKlickeyTests/AnswerProviderPlanTests` and `npm test -w backend` — expected: all passed.
 - [ ] **Step 5: Commit** — "Answers: a drawing may use 8,192 tokens, no thinking, and says so to the backend".
 
 ---
@@ -447,18 +447,18 @@ Backend (`anthropicGrant.test.ts`, matching its existing style): `prepareGrantRe
 ### Task 8: `DrawStageWindow.swift`, the WKWebView stage, and the smoke command
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/Plugins/DrawStage/DrawStageWindow.swift`
-- Create: `macos/OpenClicky/OpenClicky/Plugins/DrawStage/DrawStageSmoke.swift`
-- Modify: `macos/OpenClicky/OpenClicky/OpenClickyApp.swift:366` (register `--openclicky-drawstage-smoke` before the teacher smoke)
-- Test: `macos/OpenClicky/OpenClickyTests/DrawStage/DrawStageWindowTests.swift`
+- Create: `macos/HiKlickey/HiKlickey/Plugins/DrawStage/DrawStageWindow.swift`
+- Create: `macos/HiKlickey/HiKlickey/Plugins/DrawStage/DrawStageSmoke.swift`
+- Modify: `macos/HiKlickey/HiKlickey/HiKlickeyApp.swift:366` (register `--HiKlickey-drawstage-smoke` before the teacher smoke)
+- Test: `macos/HiKlickey/HiKlickeyTests/DrawStage/DrawStageWindowTests.swift`
 
 **Interfaces:**
 - Consumes: Task 5's `DrawStageSurface`.
 - Produces:
   ```swift
   enum DrawStageScheme {
-      static let scheme = "openclicky-stage"; static let host = "page"
-      static let pageURL = URL(string: "openclicky-stage://page/index.html")!
+      static let scheme = "HiKlickey-stage"; static let host = "page"
+      static let pageURL = URL(string: "HiKlickey-stage://page/index.html")!
       /// The bundled file for a request path, or nil when the path escapes the folder or the file is missing.
       static func fileURL(forRequestPath path: String, in folder: URL) -> URL?
       static func mediaType(forExtension ext: String) -> String   // html, js (text/javascript), css, json, png, jpg, svg, md (text/plain)
@@ -471,7 +471,7 @@ Backend (`anthropicGrant.test.ts`, matching its existing style): `prepareGrantRe
       func takesMouse(over rects: [CGRect], pageSize: CGSize)
   }
   ```
-  Panel per the Global Constraints; `webView.setValue(false, forKey: "drawsBackground")`, `underPageBackgroundColor = .clear`; `configuration.setURLSchemeHandler(self, forURLScheme: scheme)`; `userContentController.add(self, name: "stage")`; `decidePolicyFor navigationAction` cancels anything not on the scheme; `webView.isInspectable = ProcessInfo.processInfo.environment["OPENCLICKY_DRAWSTAGE_DEVTOOLS"] == "1"`. A global `NSEvent.addGlobalMonitorForEvents(matching: .mouseMoved)` installed only while rects are non-empty toggles `ignoresMouseEvents`. `hide()` posts `sleep` then `orderOut(nil)`; `show(on:)` sets the frame, `orderFrontRegardless()`, posts `wake`. `snapshot(of:)` uses `webView.takeSnapshot(with: WKSnapshotConfiguration(rect:))`. Display changes: observe `NSApplication.didChangeScreenParametersNotification` → `controller.displaysChanged()`.
+  Panel per the Global Constraints; `webView.setValue(false, forKey: "drawsBackground")`, `underPageBackgroundColor = .clear`; `configuration.setURLSchemeHandler(self, forURLScheme: scheme)`; `userContentController.add(self, name: "stage")`; `decidePolicyFor navigationAction` cancels anything not on the scheme; `webView.isInspectable = ProcessInfo.processInfo.environment["HiKlickey_DRAWSTAGE_DEVTOOLS"] == "1"`. A global `NSEvent.addGlobalMonitorForEvents(matching: .mouseMoved)` installed only while rects are non-empty toggles `ignoresMouseEvents`. `hide()` posts `sleep` then `orderOut(nil)`; `show(on:)` sets the frame, `orderFrontRegardless()`, posts `wake`. `snapshot(of:)` uses `webView.takeSnapshot(with: WKSnapshotConfiguration(rect:))`. Display changes: observe `NSApplication.didChangeScreenParametersNotification` → `controller.displaysChanged()`.
 
 - [ ] **Step 1: Spike (30 minutes, throwaway): does WebKit run `new Worker('stage-worker.js')` and `<script type="module" src="figure3d.js">` from the custom scheme?** Load the page in a plain window and read `window.drawStage` + a worker round trip from the console. If either fails, switch `pageURL` to `loadFileURL(index, allowingReadAccessTo: folder)` and note it in the file header; the navigation delegate stays the fence. Record the outcome in the commit message.
 
@@ -492,9 +492,9 @@ Backend (`anthropicGrant.test.ts`, matching its existing style): `prepareGrantRe
 (`fileURL` resolves `..` and percent-escapes by standardising the joined URL and requiring the folder as a prefix; existence is not required in the test, so take a `requireExists: Bool = true` parameter the test passes as false.)
 
 - [ ] **Step 3: Run to verify they fail.**
-- [ ] **Step 4: Implement `DrawStageWindow.swift`** per the Interfaces block, and `DrawStageSmoke.swift` with `static func run(arguments: [String]) async` for `--openclicky-drawstage-smoke [program.js | reply:<file> | "lesson:<question>"] [--voice]`: no argument → plays `samples/rocket.js` then `samples/printer-3d.js` with pace `estimate` (post `beginStream` with pace estimate and `feed … done: true`, wait for `finished` + 4 s); `program.js` → that file the same way; `reply:` → `DrawingAnswer.run` with the file as the reply, a `SpeechQueue` on `MacVoice` when `--voice` else a silent queue that sleeps 0.4 s per piece; `lesson:` → the person's answer model through `ClaudeAPI.analyzeImageStreaming` with the drawing prompt on a cursor-screen capture. Print `smoke: …` lines and `exit(0)` on finish, `exit(1)` on a fall-through.
-- [ ] **Step 5: Run `-only-testing:OpenClickyTests/DrawStageWindowTests`** — expected: 3 passed.
-- [ ] **Step 6: Run the smoke** — build the app (`xcodebuild … build`), then `"<built app>/Contents/MacOS/OpenClicky" --openclicky-drawstage-smoke`. Expected: the rocket draws on the cursor screen over the desktop with a transparent background, then the 3D printer turns; `smoke: finished` printed; the process exits 0. Take a screenshot with `screencapture -x /tmp/drawstage-smoke.png` from a second shell 8 s in and view it. Then run `--openclicky-drawstage-smoke reply:draw-stage/samples/heart-reply.md --voice` and confirm the Mac voice speaks each line while its beat draws.
+- [ ] **Step 4: Implement `DrawStageWindow.swift`** per the Interfaces block, and `DrawStageSmoke.swift` with `static func run(arguments: [String]) async` for `--HiKlickey-drawstage-smoke [program.js | reply:<file> | "lesson:<question>"] [--voice]`: no argument → plays `samples/rocket.js` then `samples/printer-3d.js` with pace `estimate` (post `beginStream` with pace estimate and `feed … done: true`, wait for `finished` + 4 s); `program.js` → that file the same way; `reply:` → `DrawingAnswer.run` with the file as the reply, a `SpeechQueue` on `MacVoice` when `--voice` else a silent queue that sleeps 0.4 s per piece; `lesson:` → the person's answer model through `ClaudeAPI.analyzeImageStreaming` with the drawing prompt on a cursor-screen capture. Print `smoke: …` lines and `exit(0)` on finish, `exit(1)` on a fall-through.
+- [ ] **Step 5: Run `-only-testing:HiKlickeyTests/DrawStageWindowTests`** — expected: 3 passed.
+- [ ] **Step 6: Run the smoke** — build the app (`xcodebuild … build`), then `"<built app>/Contents/MacOS/HiKlickey" --HiKlickey-drawstage-smoke`. Expected: the rocket draws on the cursor screen over the desktop with a transparent background, then the 3D printer turns; `smoke: finished` printed; the process exits 0. Take a screenshot with `screencapture -x /tmp/drawstage-smoke.png` from a second shell 8 s in and view it. Then run `--HiKlickey-drawstage-smoke reply:draw-stage/samples/heart-reply.md --voice` and confirm the Mac voice speaks each line while its beat draws.
 - [ ] **Step 7: Check sleep** — while the smoke's drawing is up, run `top -l 2 -pid <pid>` after `hide` (add a `--hide-after-finish` smoke flag that hides 2 s after finished and stays alive 10 s): CPU must be under 2 %.
 - [ ] **Step 8: Commit** — "Draw stage: the transparent WKWebView stage window and its smoke command".
 
@@ -503,9 +503,9 @@ Backend (`anthropicGrant.test.ts`, matching its existing style): `prepareGrantRe
 ### Task 9: The bubble
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/Plugins/DrawStage/DrawStageBubble.swift`
-- Modify: `macos/OpenClicky/OpenClicky/NotchHUD.swift:729-800` (add `func islandScreenFrame() -> (frame: CGRect, placement: HUDPlacement, screen: NSScreen)?` on `NotchHUDManager`, from the primary instance's model)
-- Test: `macos/OpenClicky/OpenClickyTests/DrawStage/DrawStageBubbleTests.swift`
+- Create: `macos/HiKlickey/HiKlickey/Plugins/DrawStage/DrawStageBubble.swift`
+- Modify: `macos/HiKlickey/HiKlickey/NotchHUD.swift:729-800` (add `func islandScreenFrame() -> (frame: CGRect, placement: HUDPlacement, screen: NSScreen)?` on `NotchHUDManager`, from the primary instance's model)
+- Test: `macos/HiKlickey/HiKlickeyTests/DrawStage/DrawStageBubbleTests.swift`
 
 **Interfaces:**
 - Produces:
@@ -543,7 +543,7 @@ Backend (`anthropicGrant.test.ts`, matching its existing style): `prepareGrantRe
 
 - [ ] **Step 2: Run to verify they fail.**
 - [ ] **Step 3: Implement** `DrawStageBubble.swift` and the `NotchHUDManager.islandScreenFrame()` accessor.
-- [ ] **Step 4: Run `-only-testing:OpenClickyTests/DrawStageBubbleTests`** — expected: 4 passed.
+- [ ] **Step 4: Run `-only-testing:HiKlickeyTests/DrawStageBubbleTests`** — expected: 4 passed.
 - [ ] **Step 5: Commit** — "Draw stage: a finished drawing shrinks into a bubble beside the island".
 
 ---
@@ -551,12 +551,12 @@ Backend (`anthropicGrant.test.ts`, matching its existing style): `prepareGrantRe
 ### Task 10: The ask lane draws: `CompanionManager+DrawStage.swift`
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/Plugins/DrawStage/CompanionManager+DrawStage.swift`
-- Create: `macos/OpenClicky/OpenClicky/Plugins/DrawStage/DrawStageTurn.swift` (pure decisions)
-- Modify: `macos/OpenClicky/OpenClicky/CompanionManager.swift:1826` (before `TeacherPlugin.startLesson`), `:663-675` (`interruptCurrentAnswer`), `:1421-1443` (esc), `:1026/1454` (prepare at press), `:375` (hold the bubble/stage wiring in `start`)
-- Modify: `macos/OpenClicky/OpenClicky/AskLaneControl.swift:17-50` (`EscapeTarget.drawing`, `target(... drawingIsPlaying: Bool = false, drawingIsOpen: Bool = false)`)
-- Modify: `macos/OpenClicky/OpenClicky/Dictation/DictationSettings.swift` (`drawToExplain`, key `openclicky.ask.drawToExplain`, default true)
-- Test: `macos/OpenClicky/OpenClickyTests/DrawStage/DrawStageTurnTests.swift`, `AskLaneControlTests.swift` (add)
+- Create: `macos/HiKlickey/HiKlickey/Plugins/DrawStage/CompanionManager+DrawStage.swift`
+- Create: `macos/HiKlickey/HiKlickey/Plugins/DrawStage/DrawStageTurn.swift` (pure decisions)
+- Modify: `macos/HiKlickey/HiKlickey/CompanionManager.swift:1826` (before `TeacherPlugin.startLesson`), `:663-675` (`interruptCurrentAnswer`), `:1421-1443` (esc), `:1026/1454` (prepare at press), `:375` (hold the bubble/stage wiring in `start`)
+- Modify: `macos/HiKlickey/HiKlickey/AskLaneControl.swift:17-50` (`EscapeTarget.drawing`, `target(... drawingIsPlaying: Bool = false, drawingIsOpen: Bool = false)`)
+- Modify: `macos/HiKlickey/HiKlickey/Dictation/DictationSettings.swift` (`drawToExplain`, key `HiKlickey.ask.drawToExplain`, default true)
+- Test: `macos/HiKlickey/HiKlickeyTests/DrawStage/DrawStageTurnTests.swift`, `AskLaneControlTests.swift` (add)
 
 **Interfaces:**
 - Consumes: Tasks 3, 5, 6, 7, 9.
@@ -596,8 +596,8 @@ Backend (`anthropicGrant.test.ts`, matching its existing style): `prepareGrantRe
 
 - [ ] **Step 2: Run to verify they fail.**
 - [ ] **Step 3: Implement** the three files and the CompanionManager edits per the Interfaces block. Wire in `start()`: `DrawStageController.shared.surface = DrawStageWindow.shared`, `findPhoto = { query, caption in await TeacherPictureFinder.find(query:, caption:).map { DrawStagePhoto(imageData: $0.imageData, mediaType: DrawStageMessages.mediaType(of: $0.imageData), credit: $0.credit) } }` (add `mediaType(of:)` to `DrawStageMessages` by the Windows first-bytes rule), `figurePartClicked = { part in submitTypedRequest("what does the \(part) do?") }`, bubble callbacks. `prepare()` at the talk press beside the local rung prewarm.
-- [ ] **Step 4: Run** `-only-testing:OpenClickyTests/DrawStageTurnTests` and `-only-testing:OpenClickyTests/AskLaneControlTests` — expected: all passed.
-- [ ] **Step 5: Live check with the Debug build** (needs a key in shell.json): `"<built app>/Contents/MacOS/OpenClicky" --openclicky-ask "how does a jet engine work?"` → app.log shows `draw: pre-filter passed`, `draw: program (N chars)`, the stage draws and the voice narrates, then the bubble appears; `--openclicky-ask "what time is it"` → `draw: pre-filter out`, an ordinary answer; `--openclicky-ask "why is the sky blue"` with a prose-minded model → `draw: model said NONE`, an ordinary answer, nothing drawn.
+- [ ] **Step 4: Run** `-only-testing:HiKlickeyTests/DrawStageTurnTests` and `-only-testing:HiKlickeyTests/AskLaneControlTests` — expected: all passed.
+- [ ] **Step 5: Live check with the Debug build** (needs a key in shell.json): `"<built app>/Contents/MacOS/HiKlickey" --HiKlickey-ask "how does a jet engine work?"` → app.log shows `draw: pre-filter passed`, `draw: program (N chars)`, the stage draws and the voice narrates, then the bubble appears; `--HiKlickey-ask "what time is it"` → `draw: pre-filter out`, an ordinary answer; `--HiKlickey-ask "why is the sky blue"` with a prose-minded model → `draw: model said NONE`, an ordinary answer, nothing drawn.
 - [ ] **Step 6: Commit** — "Ask lane: questions a picture explains are drawn and narrated, then kept in a bubble".
 
 ---
@@ -605,12 +605,12 @@ Backend (`anthropicGrant.test.ts`, matching its existing style): `prepareGrantRe
 ### Task 11: The Settings row, docs, changelog, full test run
 
 **Files:**
-- Modify: `macos/OpenClicky/OpenClicky/Dictation/UI/SettingsClickyPage.swift:16-40` (a `DrawToExplainRow` and its `SettingsItem` id `clicky.drawToExplain`), `macos/OpenClicky/OpenClicky/Dictation/UI/SettingsLayout.swift:51` (append to the first Clicky group)
-- Modify: `macos/OpenClicky/CLAUDE.md` (Key Files rows for the five new `Plugins/DrawStage/` files; a line in the Teacher row), `docs/architecture.md` (one paragraph: the shared `draw-stage/`), `CHANGELOG.md` (an Unreleased entry under the Mac heading), `AGENTS.md` at the repo root (one line pointing at `draw-stage/README.md`)
-- Test: `macos/OpenClicky/OpenClickyTests/SettingsLayoutTests.swift` or equivalent (the existing "every row has a place" check must pass)
+- Modify: `macos/HiKlickey/HiKlickey/Dictation/UI/SettingsClickyPage.swift:16-40` (a `DrawToExplainRow` and its `SettingsItem` id `clicky.drawToExplain`), `macos/HiKlickey/HiKlickey/Dictation/UI/SettingsLayout.swift:51` (append to the first Clicky group)
+- Modify: `macos/HiKlickey/CLAUDE.md` (Key Files rows for the five new `Plugins/DrawStage/` files; a line in the Teacher row), `docs/architecture.md` (one paragraph: the shared `draw-stage/`), `CHANGELOG.md` (an Unreleased entry under the Mac heading), `AGENTS.md` at the repo root (one line pointing at `draw-stage/README.md`)
+- Test: `macos/HiKlickey/HiKlickeyTests/SettingsLayoutTests.swift` or equivalent (the existing "every row has a place" check must pass)
 
 - [ ] **Step 1: Add the row**: `DrawToExplainRow` (`SettingsRow` + `SettingsToggle(settings:keyPath: \.drawToExplain)`), title "Draw to explain", detail "When a picture or a 3D model explains it better, Clicky draws on your screen while it talks.", keywords `["draw", "drawing", "3d", "diagram", "explain", "teach", "stage", "picture"]`; place its id in `SettingsLayout` first Clicky group after `clicky.answerSource`.
 - [ ] **Step 2: Write the docs and the changelog entry** (CHANGELOG Mac section: "Draw to explain: ask how something works and Clicky draws a narrated diagram or turning 3D model on your screen, then keeps it in a bubble by the island; on by default, Settings › Clicky › Draw to explain").
-- [ ] **Step 3: Run the whole Mac suite** — `build-for-testing` then `test-without-building -only-testing:OpenClickyTests -skip-testing:OpenClickyTests/RealtimeAudioEngineConcurrencyTests`. Expected: 0 failures (a single `PermissionPromptTests` timing flake re-runs green). Run `swiftlint lint --quiet` from `macos/OpenClicky` — expected: no errors. Run `npm test -w backend` — expected: pass.
+- [ ] **Step 3: Run the whole Mac suite** — `build-for-testing` then `test-without-building -only-testing:HiKlickeyTests -skip-testing:HiKlickeyTests/RealtimeAudioEngineConcurrencyTests`. Expected: 0 failures (a single `PermissionPromptTests` timing flake re-runs green). Run `swiftlint lint --quiet` from `macos/HiKlickey` — expected: no errors. Run `npm test -w backend` — expected: pass.
 - [ ] **Step 4: Hand checks** (recorded in the final report, each as done / not done): a live jet engine and heart over real web pages; "what time is it" and "why is my build failing" produce no drawing and no extra wait; esc mid-drawing; the bubble on each island placement; Activity Monitor after minimising; a second display.
 - [ ] **Step 5: Commit** — "Settings: Draw to explain; docs and changelog for the drawing stage".

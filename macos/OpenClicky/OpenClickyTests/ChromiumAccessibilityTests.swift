@@ -1,13 +1,13 @@
 //
 //  ChromiumAccessibilityTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  Which apps get the "an assistive client is here" write: the Chromium family, told by the
 //  renderer helper in the bundle, never a native AppKit app.
 //
 
 import Foundation
-@testable import OpenClicky
+@testable import HiKlickey
 import Testing
 
 struct ChromiumAccessibilityTests {

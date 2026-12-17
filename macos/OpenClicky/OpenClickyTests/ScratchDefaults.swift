@@ -5,10 +5,10 @@ import Foundation
 /// a suite's name carries the test process's id, and the first suite a run makes removes the plists
 /// of processes that have ended.
 enum ScratchDefaults {
-    private static let prefix = "openclicky-tests-"
+    private static let prefix = "HiKlickey-tests-"
     /// Names from before the process id was in them; removed once they are an hour old, as a test
     /// run from an older checkout may still be using them.
-    private static let unmarkedPrefixes = [prefix, "openclicky-cleanup-readers-", "openclicky-profile-tests-"]
+    private static let unmarkedPrefixes = [prefix, "HiKlickey-cleanup-readers-", "HiKlickey-profile-tests-"]
 
     private static let removeEndedRuns: Void = {
         let fileManager = FileManager.default

@@ -1,19 +1,19 @@
 //
 //  IslandCards.cs
-//  OpenClicky (Windows port of the card models in AppConnectPrompt.swift, FirstRunTour.swift and
+//  HiKlickey (Windows port of the card models in AppConnectPrompt.swift, FirstRunTour.swift and
 //  NotchHUDPanels.swift's agent result card)
 //
-//  The cards the island draws: "connect <app> to openclicky?", the first-run tour's steps (with
+//  The cards the island draws: "connect <app> to HiKlickey?", the first-run tour's steps (with
 //  their words, Windows keys in place of the Mac's), and the agent result card's state. The
 //  controllers that decide when a card shows (AppConnectPromptController, FirstRunTourController)
 //  belong to the orchestrator; the cards only raise what was clicked.
 //
 
 using CommunityToolkit.Mvvm.ComponentModel;
-using OpenClicky.Core.Localization;
-using OpenClicky.Core.Shortcuts;
+using HiKlickey.Core.Localization;
+using HiKlickey.Core.Shortcuts;
 
-namespace OpenClicky.Core.Companion;
+namespace HiKlickey.Core.Companion;
 
 // MARK: - Connect card
 
@@ -25,7 +25,7 @@ public enum AppConnectPromptStage
     ComposioMissing,
 }
 
-/// <summary>The "connect &lt;app&gt; to openclicky?" card.</summary>
+/// <summary>The "connect &lt;app&gt; to HiKlickey?" card.</summary>
 /// <param name="AppName">What the card calls the app: the skill's name ("Gmail").</param>
 /// <param name="Integration">The Composio toolkit from the skill's <c>integration</c>.</param>
 /// <param name="FrontProcessPath">The front app when the card opened (its icon); the browser for a site skill.</param>
@@ -38,7 +38,7 @@ public sealed record AppConnectPrompt(
     AppConnectPromptStage Stage = AppConnectPromptStage.Ask)
 {
     public string Headline => Stage == AppConnectPromptStage.Ask
-        ? $"connect {AppName.ToLowerInvariant()} to openclicky?"
+        ? $"connect {AppName.ToLowerInvariant()} to HiKlickey?"
         : $"{AppName.ToLowerInvariant()} skill is on";
 
     public string Detail => Stage == AppConnectPromptStage.Ask
@@ -168,8 +168,8 @@ public static class FirstRunTourCards
                 return new FirstRunTourCard(step,
                     inputs.DictationKey == DictationHotkeys.Default ? L.T("hold right ctrl or right alt and say something") : L.F("hold {0} and say something", dictationKeyLabel),
                     inputs.DictationKey == DictationHotkeys.Default
-                        ? L.T("no right ctrl? right alt is just right of the space bar. try “hello openclicky, this is my first take”, then let go.")
-                        : L.T("try “hello openclicky, this is my first take”, then let go."),
+                        ? L.T("no right ctrl? right alt is just right of the space bar. try “hello HiKlickey, this is my first take”, then let go.")
+                        : L.T("try “hello HiKlickey, this is my first take”, then let go."),
                     new[] { IslandTexts.ShortKeycapLabel(inputs.DictationKey) }, null, inputs.Status, inputs.StatusIsGood,
                     inputs.MicrophoneName, inputs.OffersMicrophoneChange, null,
                     inputs.SuggestsBuiltInMicrophone ? L.T("use built-in mic") : null, L.T("skip"));

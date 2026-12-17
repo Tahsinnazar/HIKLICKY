@@ -1,35 +1,35 @@
 //
 //  UiDemo.cs
-//  OpenClicky (Windows)
+//  HiKlickey (Windows)
 //
-//  `--openclicky-ui-demo`: walks the companion UI through its states with no orchestrator behind
+//  `--HiKlickey-ui-demo`: walks the companion UI through its states with no orchestrator behind
 //  it (the pointer flying to a point, the caption, the waveform and spinner, the orb's phases, the
 //  island's states and cards) and saves a screenshot of each. Capture exclusion is off in demo mode
 //  so the windows show up in the screenshots. The Mac counterpart is the DEBUG UI tour.
 //
-//    UiDemo.Run()                      run, screenshots under %TEMP%\OpenClickyUiDemo
+//    UiDemo.Run()                      run, screenshots under %TEMP%\HiKlickeyUiDemo
 //    UiDemo.Run(@"windows\docs\screenshots")
 //
 
 using System.IO;
 using System.Windows;
 using System.Windows.Threading;
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Pointing;
-using OpenClicky.Windows.Island;
-using OpenClicky.Windows.Orb;
-using OpenClicky.Windows.Platform;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Pointing;
+using HiKlickey.Windows.Island;
+using HiKlickey.Windows.Orb;
+using HiKlickey.Windows.Platform;
 
-namespace OpenClicky.Windows.Overlay;
+namespace HiKlickey.Windows.Overlay;
 
 public static class UiDemo
 {
     /// <summary>Idle, microphone-starting, and listening, then exit. The full tour is <see cref="Run"/>.</summary>
     public static void RunMotion(string? screenshotDirectory = null)
     {
-        var directory = screenshotDirectory ?? Path.Combine(Path.GetTempPath(), "OpenClickyMotion");
+        var directory = screenshotDirectory ?? Path.Combine(Path.GetTempPath(), "HiKlickeyMotion");
         Directory.CreateDirectory(directory);
         FloatingWindowSupport.AllowsScreenCapture = true;
         IslandMotion.ApplySystemPreference();
@@ -63,7 +63,7 @@ public static class UiDemo
 
     public static void Run(string? screenshotDirectory = null)
     {
-        var directory = screenshotDirectory ?? Path.Combine(Path.GetTempPath(), "OpenClickyUiDemo");
+        var directory = screenshotDirectory ?? Path.Combine(Path.GetTempPath(), "HiKlickeyUiDemo");
         Directory.CreateDirectory(directory);
         FloatingWindowSupport.AllowsScreenCapture = true;
         if (Application.Current is { } runningApplication)
@@ -380,7 +380,7 @@ public static class UiDemo
                 await Wait(0.05);
             }
             Shot("orb-listening-empty", orbRegion);
-            orbModel.LiveTranscript = "hello openclicky, this is my first take";
+            orbModel.LiveTranscript = "hello HiKlickey, this is my first take";
             await Wait(0.5);
             Shot("orb-listening", orbRegion);
             orbModel.Phase = OrbPhase.Working(OrbPhaseTexts.MovingYourWords);
@@ -393,7 +393,7 @@ public static class UiDemo
             await Wait(0.6);
             Shot("orb-failed", orbRegion);
             orbModel.Phase = OrbPhase.Done("click into the app you want it in, then paste");
-            orbModel.BoxText = "Hello OpenClicky, this is my first take. It came out of the microphone and into the box because nothing was focused.";
+            orbModel.BoxText = "Hello HiKlickey, this is my first take. It came out of the microphone and into the box because nothing was focused.";
             orbModel.BoxReason = "click into the app you want it in, then paste";
             orbModel.QuickRewrites = new[] { "formal", "casual", "shorter" };
             orbModel.OnPasteFromBox = () => { };

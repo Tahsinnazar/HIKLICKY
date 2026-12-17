@@ -1,6 +1,6 @@
 //
 //  CursorFlightPlanner.cs
-//  OpenClicky (Windows port of CursorFlightPlanner.swift)
+//  HiKlickey (Windows port of CursorFlightPlanner.swift)
 //
 //  Plans the cursor buddy's flights between displays. Each display has its own overlay window,
 //  so a flight whose destination is on another display (docking into the island from another
@@ -12,7 +12,7 @@
 //  direction (nearest point and containment are symmetric), so the Swift logic is unchanged.
 //
 
-namespace OpenClicky.Core.Pointing;
+namespace HiKlickey.Core.Pointing;
 
 public enum CursorFlightPurpose
 {

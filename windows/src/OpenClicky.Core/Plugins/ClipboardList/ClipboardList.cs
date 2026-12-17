@@ -1,27 +1,27 @@
 //
 //  ClipboardList.cs
-//  OpenClicky (Windows port of Plugins/Clipboard/ClipboardHistory.swift and ClipboardStore.swift)
+//  HiKlickey (Windows port of Plugins/Clipboard/ClipboardHistory.swift and ClipboardStore.swift)
 //
 //  The Clipboard plugin: what was copied, newest first, at most 30, each copy once, kept in memory
 //  only. The clipboard has a sequence number but no cheap change event a store can share, so it
 //  is polled twice a second, and only while the plugin is switched on; switching it off stops the
 //  polling and forgets the list. Reading and writing the clipboard itself is the platform's
-//  (OpenClicky.Windows/Plugins/ClipboardList). The folder is not called "Clipboard" so the name
+//  (HiKlickey.Windows/Plugins/ClipboardList). The folder is not called "Clipboard" so the name
 //  never hides WPF's Clipboard class elsewhere under Plugins.
 //
 
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Core.Plugins.ClipboardList;
+namespace HiKlickey.Core.Plugins.ClipboardList;
 
 /// <summary>The plugin's component: what you copied lately, a click away from being copied again.</summary>
 public static class ClipboardPlugin
 {
     public static IslandComponent Component { get; } = new(
         IslandPluginRegistry.ClipboardId, L.T("Clipboard"), "", 130, IsPlugin: true,
-        SettingsDetail: L.T("Keeps the last 30 things you copied while OpenClicky runs, in memory only. Copies password managers mark as private are skipped."));
+        SettingsDetail: L.T("Keeps the last 30 things you copied while HiKlickey runs, in memory only. Copies password managers mark as private are skipped."));
 }
 
 /// <summary>What one copy held, reduced to what can be shown in a row and put back on the clipboard.</summary>

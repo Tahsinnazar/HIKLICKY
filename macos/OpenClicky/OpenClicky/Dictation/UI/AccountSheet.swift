@@ -1,6 +1,6 @@
 //
 //  AccountSheet.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The account sheet: a heading, the one email form (EmailAccountForm), and "not now".
 //  Also the work slot the form runs its requests in.
@@ -15,7 +15,7 @@ struct AccountSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("your free openclicky account")
+            Text("your free HiKlickey account")
                 .font(SettingsLook.body(20, weight: .semibold))
             Text("polished dictation and spoken answers, on us: up to $10 of use a month once your email is confirmed.")
                 .font(SettingsLook.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)

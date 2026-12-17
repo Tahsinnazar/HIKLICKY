@@ -16,7 +16,7 @@ In the main window (`embedded`) the same pieces are two sidebar pages, as on the
 - **Dictionary**: names spelled your way ("you say aditya shatriya → it writes Aaditya Kshatriya").
 - **Shortcuts**: say exactly the trigger, get the saved text.
 
-Every list is the Mac's own file under `~/.openclicky/dictation` (`space.save_words`, `save_styles`).
+Every list is the Mac's own file under `~/.HiKlickey/dictation` (`space.save_words`, `save_styles`).
 """
 
 from __future__ import annotations
@@ -115,7 +115,7 @@ class WordsWindow:
             for page, title in ((dictionary, "Dictionary"), (shortcuts, "Shortcuts"), (styles, "Styles")):
                 self.writing_page.append_page(page, Gtk.Label(label=title))
             return
-        self.window = Gtk.Window(title="OpenClicky — your words")
+        self.window = Gtk.Window(title="HiKlickey — your words")
         self.window.set_default_size(680, 560)
         self.window.set_border_width(12)
         self.window.connect("delete-event", lambda *_: self.window.hide() or on_closed() or True)

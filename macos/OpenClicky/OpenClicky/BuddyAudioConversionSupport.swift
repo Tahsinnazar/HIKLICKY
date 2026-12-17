@@ -1,6 +1,6 @@
 //
 //  BuddyAudioConversionSupport.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Shared audio conversion helpers for voice transcription providers.
 //

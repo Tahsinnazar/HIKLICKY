@@ -1,6 +1,6 @@
-# Writing skills for OpenClicky
+# Writing skills for HiKlickey
 
-A skill is one Markdown file that steers OpenClicky: a writing style, a workflow, or teaching notes
+A skill is one Markdown file that steers HiKlickey: a writing style, a workflow, or teaching notes
 for an app. This guide covers the file format, where each kind of skill lives, how the app picks
 them, and how to check that one was actually used. `app-skills/README.md` has the extra rules for
 app-teaching skills.
@@ -45,13 +45,13 @@ parser rules: `agent/src/skillMarkdown.ts`, `backend/src/skillMarkdown.ts`, `Ski
 |---|---|---|
 | Built-in agent skills | `skills/<id>/SKILL.md` (repo) | Codex on every run, `[[skills.config]]` in `config/codex-config.toml`. Always on |
 | App-teaching skills | `app-skills/<id>/SKILL.md` (repo), `surfaces: [talk]` | The Mac app, per voice turn, the one matching the frontmost app or site |
-| User library | `~/.openclicky/skills/library/<id>/SKILL.md` | Activated ones only: Codex through `~/.openclicky/skills/active/`, and the voice prompts when `surfaces` includes `talk` |
+| User library | `~/.HiKlickey/skills/library/<id>/SKILL.md` | Activated ones only: Codex through `~/.HiKlickey/skills/active/`, and the voice prompts when `surfaces` includes `talk` |
 
-The user library root can be moved with `OPENCLICKY_USER_SKILLS_DIR` (the CLI reads it from its
+The user library root can be moved with `HiKlickey_USER_SKILLS_DIR` (the CLI reads it from its
 environment; the app only sees it when launched from a shell that exports it, not from Finder or
 Spotlight). The app
-finds `app-skills/` through the `appSkillsPath` key in `~/.openclicky/shell.json`, else next to the
-CLI it runs (`…/agent/dist/cli.js` → repo root), else `~/.openclicky/app-skills`.
+finds `app-skills/` through the `appSkillsPath` key in `~/.HiKlickey/shell.json`, else next to the
+CLI it runs (`…/agent/dist/cli.js` → repo root), else `~/.HiKlickey/app-skills`.
 
 ## How matching works (app-teaching skills)
 
@@ -113,21 +113,21 @@ shared skill reviewed.
 - **A skill for an app, for everyone**: add `app-skills/<id>/SKILL.md` and open a pull request (see
   [CONTRIBUTING.md](../CONTRIBUTING.md#add-a-skill-for-an-app)). Once merged it ships inside the next
   release. Not a writer? Open a "Request a skill" issue instead.
-- **A skill just for you**: drop a folder with a `SKILL.md` into `~/.openclicky/skills/library/` and
-  activate it with `openclicky skills activate <id>` (`list`, `deactivate`, `path` too). The app
+- **A skill just for you**: drop a folder with a `SKILL.md` into `~/.HiKlickey/skills/library/` and
+  activate it with `HiKlickey skills activate <id>` (`list`, `deactivate`, `path` too). The app
   watches the folder and reloads.
 
 ## How activation reaches Codex
 
-`~/.openclicky/skills/activations.json` holds `{ "active": [ids], "updatedAt": "…" }`. Both the CLI
-and the app rewrite it atomically and then make `~/.openclicky/skills/active/` contain exactly one
+`~/.HiKlickey/skills/activations.json` holds `{ "active": [ids], "updatedAt": "…" }`. Both the CLI
+and the app rewrite it atomically and then make `~/.HiKlickey/skills/active/` contain exactly one
 symlink per activated skill that still exists (`active/<id>` → `library/<id>`); stale links are
 removed. The agent's `ensureCodexHome` re-syncs that directory on every run and renders it into the
 Codex config as a second skills path:
 
 ```toml
 [[skills.config]]
-path = "/Users/you/.openclicky/skills/active"
+path = "/Users/you/.HiKlickey/skills/active"
 enabled = true
 ```
 
@@ -140,8 +140,8 @@ So an activated skill is visible to the agent on the next run without touching t
   size of the injected block. `🧩 Skills: skipping …` means a talk skill did not fit the budget.
 - Teacher lane (Claude): the same block is appended to the system prompt; there is no separate log
   line, but the reply references the app-specific notes.
-- Agent lane: `ls -l ~/.openclicky/skills/active` shows what Codex will load;
-  `openclicky skills list` shows `[on]` / `[off]`.
-- Headless: `OpenClicky.app/Contents/MacOS/OpenClicky --openclicky-smoke-talk-file utterance.wav`
+- Agent lane: `ls -l ~/.HiKlickey/skills/active` shows what Codex will load;
+  `HiKlickey skills list` shows `[on]` / `[off]`.
+- Headless: `HiKlickey.app/Contents/MacOS/HiKlickey --HiKlickey-smoke-talk-file utterance.wav`
   runs one push-to-talk turn with the app in front and prints the instructions update, any
   `point_at` calls (`🎯 Element pointing …`) and the spoken reply.

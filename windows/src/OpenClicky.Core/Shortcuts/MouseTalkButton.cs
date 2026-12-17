@@ -3,9 +3,9 @@
 // buttons are the usual choice; most mice with more buttons can map any of them to those in their own software.
 // The button is swallowed while chosen, so holding "back" to talk doesn't also go back a page.
 
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Core.Shortcuts;
+namespace HiKlickey.Core.Shortcuts;
 
 public enum MouseTalkButton
 {

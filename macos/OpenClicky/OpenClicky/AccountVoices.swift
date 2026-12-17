@@ -1,6 +1,6 @@
 //
 //  AccountVoices.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The free voice's gallery: the ElevenLabs voices an account can pick from, read from the bundled
 //  account-voices.json (a copy of config/account-voices.json; `npm run check:voices` keeps the

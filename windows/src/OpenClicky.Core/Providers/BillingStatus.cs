@@ -6,9 +6,9 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using CommunityToolkit.Mvvm.ComponentModel;
-using OpenClicky.Core.Configuration;
+using HiKlickey.Core.Configuration;
 
-namespace OpenClicky.Core.Providers;
+namespace HiKlickey.Core.Providers;
 
 public sealed partial record BillingSummary
 {
@@ -25,7 +25,7 @@ public sealed partial record BillingSummary
     [JsonPropertyName("blocked"), JsonRequired] public bool Blocked { get; init; }
     /// <summary>"grant", "byok" or "unmetered"; older backends send none of these.</summary>
     [JsonPropertyName("plan")] public string? Plan { get; init; }
-    /// <summary>For a grant login: whether it has an OpenClicky account (and is not paused).</summary>
+    /// <summary>For a grant login: whether it has an HiKlickey account (and is not paused).</summary>
     [JsonPropertyName("onPlan")] public bool? OnPlan { get; init; }
     /// <summary>Email-first accounts: false until the confirmation link is clicked; older backends omit it.</summary>
     [JsonPropertyName("confirmed")] public bool? Confirmed { get; init; }
@@ -127,7 +127,7 @@ public sealed partial class BillingStatusModel : ObservableObject
 
     public void Refresh()
     {
-        if (!OpenClickyConfiguration.HasAccountToken)
+        if (!HiKlickeyConfiguration.HasAccountToken)
         {
             Summary = null;
             return;
@@ -155,10 +155,10 @@ public sealed partial class BillingStatusModel : ObservableObject
     public static async Task<BillingSummary> FetchSummaryAsync(CancellationToken cancellationToken = default)
     {
         // The backend URL is user-configurable, so a malformed value must throw instead of crashing.
-        if (!Uri.TryCreate($"{OpenClickyConfiguration.BackendBaseUrl}/billing/me", UriKind.Absolute, out var billingUrl))
+        if (!Uri.TryCreate($"{HiKlickeyConfiguration.BackendBaseUrl}/billing/me", UriKind.Absolute, out var billingUrl))
             throw new BillingException(-1, "backend URL is invalid");
         var request = new HttpRequestMessage(HttpMethod.Get, billingUrl);
-        OpenClickyConfiguration.Authorize(request);
+        HiKlickeyConfiguration.Authorize(request);
         using var response = await BackendSignIn.SendAsync(request, sent => HttpClients.Shared.SendAsync(sent, cancellationToken));
         var statusCode = (int)response.StatusCode;
         if (statusCode != 200)

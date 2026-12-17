@@ -1,6 +1,6 @@
 //
 //  DrawStageMessages.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The messages between the app and the drawing stage's page (draw-stage/stage.js, shared with the
 //  Windows app), as JSON objects with a "type". The app sends beginStream, continueStream, feed,

@@ -1,13 +1,13 @@
 //
 //  AppUpdaterWindowTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  Sparkle's windows are raised above the island's drop-down, and only Sparkle's.
 //
 
 import AppKit
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 struct AppUpdaterWindowTests {
     @Test func sparklesWindowsAreRecognised() {
@@ -21,7 +21,7 @@ struct AppUpdaterWindowTests {
     @Test func ourOwnWindowsAreLeftAlone() {
         #expect(!AppUpdater.isSparkleWindow(controllerClassName: nil, isModalWindow: false))
         #expect(!AppUpdater.isSparkleWindow(controllerClassName: "NSWindowController", isModalWindow: false))
-        #expect(!AppUpdater.isSparkleWindow(controllerClassName: "OpenClicky.SettingsWindowController", isModalWindow: false))
+        #expect(!AppUpdater.isSparkleWindow(controllerClassName: "HiKlickey.SettingsWindowController", isModalWindow: false))
     }
 
     @MainActor @Test func theLevelSitsAboveTheIslandAndBelowThePointerOverlay() {

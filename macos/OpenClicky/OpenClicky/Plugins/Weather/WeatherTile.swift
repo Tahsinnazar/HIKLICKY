@@ -1,6 +1,6 @@
 //
 //  WeatherTile.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The weather tile on the open island's dashboard: the city, the temperature, the sky as a symbol
 //  and a word, today's high and low, all on a gradient of the sky it describes. A click switches

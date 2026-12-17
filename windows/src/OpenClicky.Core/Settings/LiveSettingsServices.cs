@@ -4,14 +4,14 @@
 // narration of the Settings tour (RecordedVoice) is here too.
 
 using System.ComponentModel;
-using OpenClicky.Core.Answers;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
-using OpenClicky.Core.Providers;
-using OpenClicky.Core.Speech;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Answers;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
+using HiKlickey.Core.Providers;
+using HiKlickey.Core.Speech;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Core.Settings;
+namespace HiKlickey.Core.Settings;
 
 /// <summary>One downloadable model's row over KokoroVoice or ParakeetDictation.</summary>
 public sealed class ModelDownloadRow : IModelDownload
@@ -75,7 +75,7 @@ public sealed class LiveSettingsServices(IModelDownload kokoro, IModelDownload p
     public async Task<string> TestAnswerSourceAsync(AnswerSource source, CancellationToken cancellationToken = default)
     {
         var outcome = await AnswerSourceCheck.RunAsync(source, ProviderRouter.CurrentCredentials(),
-            OpenClickyConfiguration.Settings.AnswerModels ?? new Dictionary<string, string>(), cancellationToken: cancellationToken);
+            HiKlickeyConfiguration.Settings.AnswerModels ?? new Dictionary<string, string>(), cancellationToken: cancellationToken);
         return outcome.Sentence;
     }
 
@@ -105,8 +105,8 @@ public sealed class LiveSettingsServices(IModelDownload kokoro, IModelDownload p
 
     public VoicePickerState VoicePicker(AppRegion region)
     {
-        var shell = OpenClickyConfiguration.Settings;
-        var hasAccount = OpenClickyConfiguration.HasAccountToken;
+        var shell = HiKlickeyConfiguration.Settings;
+        var hasAccount = HiKlickeyConfiguration.HasAccountToken;
         var languageCode = ReplyLanguage.CurrentCode;
         var kokoroInstalled = Kokoro.State.Kind == ModelDownloadState.Stage.Installed;
         var picked = SpeechVoiceChoices.FromStored(shell.SpeechVoice);
@@ -134,8 +134,8 @@ public sealed class LiveSettingsServices(IModelDownload kokoro, IModelDownload p
                 SpeechVoiceChoice.Polly => L.T("Amazon Polly, on your own key."),
                 SpeechVoiceChoice.Sarvam => L.T("Sarvam, on your own key."),
                 SpeechVoiceChoice.Kokoro => L.T("Kokoro, on this PC. Free, offline, nothing counted."),
-                SpeechVoiceChoice.Account => L.T("ElevenLabs, through OpenClicky."),
-                SpeechVoiceChoice.Server => $"{OpenClickyConfiguration.Settings.SpeechServerVoiceModel?.Trim()}, on your speech server. Free, private, nothing counted.",
+                SpeechVoiceChoice.Account => L.T("ElevenLabs, through HiKlickey."),
+                SpeechVoiceChoice.Server => $"{HiKlickeyConfiguration.Settings.SpeechServerVoiceModel?.Trim()}, on your speech server. Free, private, nothing counted.",
                 _ => L.T("this PC’s voice. Free, offline, nothing counted."),
             };
         }
@@ -150,12 +150,12 @@ public sealed class LiveSettingsServices(IModelDownload kokoro, IModelDownload p
         };
     }
 
-    public void PickAccountVoice(AccountVoice voice) => OpenClickyConfiguration.Update(shell => AccountVoiceChoice.Apply(voice, shell));
+    public void PickAccountVoice(AccountVoice voice) => HiKlickeyConfiguration.Update(shell => AccountVoiceChoice.Apply(voice, shell));
 
     public void PickVoice(string voiceId)
     {
         var choice = SpeechVoiceChoices.FromStored(voiceId);
-        OpenClickyConfiguration.Update(shell => shell.SpeechVoice = choice.StoredValue());
+        HiKlickeyConfiguration.Update(shell => shell.SpeechVoice = choice.StoredValue());
         if (choice == SpeechVoiceChoice.Kokoro && Kokoro.State.Kind != ModelDownloadState.Stage.Installed) Kokoro.Download();
     }
 
@@ -166,7 +166,7 @@ public sealed class LiveSettingsServices(IModelDownload kokoro, IModelDownload p
             var choice = SpeechVoiceChoices.FromStored(voiceId);
             if (choice == SpeechVoiceChoice.Automatic) choice = SpeechVoiceChoices.Current();
             var audio = choice == SpeechVoiceChoice.Account
-                ? await new AnswerVoicePlayer(previewPlayer, () => $"{OpenClickyConfiguration.BackendBaseUrl}/tts").FetchAudioAsync(PreviewSentence)
+                ? await new AnswerVoicePlayer(previewPlayer, () => $"{HiKlickeyConfiguration.BackendBaseUrl}/tts").FetchAudioAsync(PreviewSentence)
                 // A cloud voice says its line in the language it will speak (Gemini in Urdu, say).
                 : await CloudVoiceSpeaker.AudioAsync(ReplyLanguage.PreviewSentence(ReplyLanguage.CurrentCode), choice);
             await previewPlayer.PlayToCompletionAsync(audio);
@@ -182,7 +182,7 @@ public sealed class LiveSettingsServices(IModelDownload kokoro, IModelDownload p
             .Select(speaker => new SettingsOption(speaker.Id.ToString(System.Globalization.CultureInfo.InvariantCulture), speaker.Label)).ToList();
 
     public string? CurrentKokoroSpeaker(string languageCode) =>
-        KokoroVoice.SpeakerFor(languageCode, OpenClickyConfiguration.Settings.KokoroSpeaker)?.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        KokoroVoice.SpeakerFor(languageCode, HiKlickeyConfiguration.Settings.KokoroSpeaker)?.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
 }
 
 /// <summary>The Settings tour's narration: the bundled recordings (RecordedVoice).</summary>

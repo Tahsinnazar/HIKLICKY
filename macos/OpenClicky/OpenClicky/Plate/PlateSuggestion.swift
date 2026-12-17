@@ -1,6 +1,6 @@
 //
 //  PlateSuggestion.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The day's offers: once a day Clicky offers up to six jobs it could take on by itself, each
 //  as a card with a plan. This file is the pure part: the suggestion, what the

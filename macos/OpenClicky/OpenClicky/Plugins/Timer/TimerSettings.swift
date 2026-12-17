@@ -1,6 +1,6 @@
 //
 //  TimerSettings.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The Timer plugin's rows in Settings: its switch, then how long focus and each break last.
 //

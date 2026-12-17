@@ -1,22 +1,22 @@
 //
 //  IslandUi.cs
-//  OpenClicky (Windows)
+//  HiKlickey (Windows)
 //
 //  Small builders for the island's hand-drawn controls (the Mac draws every control by hand too:
 //  the island never becomes key, and system controls grey out in a panel that isn't). Every
 //  clickable thing shows the hand cursor (the Mac's pointerCursor()) and dims a touch on hover.
 //
 
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Localization;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
-using OpenClicky.Windows.Theme;
+using HiKlickey.Windows.Theme;
 
-namespace OpenClicky.Windows.Island;
+namespace HiKlickey.Windows.Island;
 
 internal static class IslandUi
 {

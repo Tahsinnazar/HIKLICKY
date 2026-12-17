@@ -2,7 +2,7 @@
 
 - The ask box (left ctrl tapped twice, or the tray): one line, Enter sends, Esc closes. It takes the
   keyboard while open; when it closes the window manager gives the focus back.
-- Settings: the fields in `~/.openclicky/shell.json` that matter on Linux, in groups (dictation, the
+- Settings: the fields in `~/.HiKlickey/shell.json` that matter on Linux, in groups (dictation, the
   voice, the pointer, privacy, the account, answers, your own keys, the agent, startup), with a line
   that says where dictation and answers will go as you type. Test asks the source answers would
   come from now (unsaved keys too) about a red square. Save writes them with `config.save_settings` (every
@@ -77,9 +77,9 @@ def shortcut_rows(dictation_key: str, pointer_presence: str = "always") -> list[
         rows.append(("Shake", ("the mouse",), "Bring the pointer back beside the mouse."))
     return rows
 DICTATION_ENGINE_CHOICES = (("auto", "Automatic (offline when downloaded)"), ("offline", "Offline, on this computer"),
-                            ("openai", "OpenAI (your key)"), ("account", "OpenClicky account"),
+                            ("openai", "OpenAI (your key)"), ("account", "HiKlickey account"),
                             ("sarvam", "Sarvam (your key; the Indian languages)"),
-                            ("assemblyai", "AssemblyAI, words as you speak (OpenClicky account)"))
+                            ("assemblyai", "AssemblyAI, words as you speak (HiKlickey account)"))
 MICROPHONE_DEFAULT_ID = "default"
 MICROPHONE_TEST_SECONDS = 3.0
 # Below this the test heard nothing: room noise on a working microphone is above it, a microphone
@@ -114,7 +114,7 @@ class ComposerWindow:
         # itself), so an esc that closes this box is not also taken for "dismiss the answer" or
         # "end the guide". A plain bool, set only on the main thread.
         self.is_open_for_key_watcher = False
-        self.window = Gtk.Window(title="Ask OpenClicky")
+        self.window = Gtk.Window(title="Ask HiKlickey")
         self.window.set_decorated(False)
         self.window.set_keep_above(True)
         self.window.set_skip_taskbar_hint(True)
@@ -172,7 +172,7 @@ class SettingsWindow:
         # The tours (set by the app; nothing in the Settings-only window).
         self.on_welcome_tour: Callable[[], None] = lambda: None
         self.on_settings_tour: Callable[[], None] = lambda: None
-        self.window = Gtk.Window(title="OpenClicky")
+        self.window = Gtk.Window(title="HiKlickey")
         self.window.set_default_size(920, 680)
         self.window.connect("delete-event", lambda *_: self.window.hide() or True)
         # A test still recording when the window closes stops: the microphone is never left open.
@@ -207,7 +207,7 @@ class SettingsWindow:
 
         layout = self._page("general", "General")
         self._heading(layout, "Startup")
-        self.start_at_login = self._check(layout, "Start OpenClicky when I log in")
+        self.start_at_login = self._check(layout, "Start HiKlickey when I log in")
         self._heading(layout, "Updates")
         self.fields["auto_update"] = self._check(layout, "Check for updates on their own, once a day")
         updates = Gtk.Box(spacing=8)
@@ -219,7 +219,7 @@ class SettingsWindow:
         self.install_update_button.connect("clicked", lambda _button: self.install_update())
         updates.pack_start(self.check_updates_button, False, False, 0)
         updates.pack_start(self.install_update_button, False, False, 0)
-        self._row(layout, f"OpenClicky {__version__}", updates)
+        self._row(layout, f"HiKlickey {__version__}", updates)
         self.update_status = self._small_label("")
         layout.pack_start(self.update_status, False, False, 0)
         self.available_update = None
@@ -230,7 +230,7 @@ class SettingsWindow:
             button.connect("clicked", lambda _button, attribute=attribute: getattr(self, attribute)())
             tours.pack_start(button, False, False, 0)
         self._row(layout, "Play again", tours)
-        self._heading(layout, "Where OpenClicky lives")
+        self._heading(layout, "Where HiKlickey lives")
         self.fields["island_placement"] = self._choice(layout, "The island", island.PLACEMENTS)
         self.island_detail = self._small_label("")
         layout.pack_start(self.island_detail, False, False, 0)
@@ -301,7 +301,7 @@ class SettingsWindow:
         self.agent_mode = self._check(layout, "Hand bigger tasks to a Codex agent (“make a folder of my screenshots and zip it”)")
         self.agent_status = self._small_label("")
         layout.pack_start(self.agent_status, False, False, 0)
-        self.fields["workspace"] = self._text(layout, "Workspace folder", "~/OpenClicky (where the agent works and saves files)")
+        self.fields["workspace"] = self._text(layout, "Workspace folder", "~/HiKlickey (where the agent works and saves files)")
         self.clicky_box = layout
 
         layout = self._page("voice", "Voice")
@@ -351,7 +351,7 @@ class SettingsWindow:
 
         layout = self._page("keys", "Keys & Plans")
         self._heading(layout, "Your own keys")
-        layout.pack_start(self._small_label("Keys go straight to their company from this computer, never to OpenClicky."), False, False, 0)
+        layout.pack_start(self._small_label("Keys go straight to their company from this computer, never to HiKlickey."), False, False, 0)
         self.fields["openai_api_key"] = self._text(layout, "OpenAI key", "sk-… (dictation, and answers)", secret=True)
         self.fields["anthropic_api_key"] = self._text(layout, "Anthropic key", "sk-ant-… (answers)", secret=True)
         self.fields["openrouter_api_key"] = self._text(layout, "OpenRouter key", "sk-or-… (answers)", secret=True)
@@ -363,12 +363,12 @@ class SettingsWindow:
         self.fields["elevenlabs_api_key"] = self._text(layout, "ElevenLabs key", "(a voice)", secret=True)
         self.fields["google_cloud_api_key"] = self._text(layout, "Google Cloud key", "AIza… (a voice; Text-to-Speech enabled)", secret=True)
         self.fields["amazon_polly_credentials"] = self._text(layout, "Amazon Polly", "accessKeyId:secretKey[:region] (a voice)", secret=True)
-        self._heading(layout, "OpenClicky's server")
+        self._heading(layout, "HiKlickey's server")
         self.fields["backend_url"] = self._text(layout, "Backend", HOSTED_BACKEND_URL)
 
         layout = self._page("account", "Account")
-        self._heading(layout, "Your OpenClicky account")
-        layout.pack_start(self._small_label("A free OpenClicky account answers and transcribes when you have no key of your own. "
+        self._heading(layout, "Your HiKlickey account")
+        layout.pack_start(self._small_label("A free HiKlickey account answers and transcribes when you have no key of your own. "
                                             "No password: your email, and a code when it already has an account."), False, False, 0)
         self.account_status = Gtk.Label(xalign=0)
         self.account_status.set_line_wrap(True)
@@ -381,7 +381,7 @@ class SettingsWindow:
         self._heading(layout, "Your screen")
         self.fields["pause_before_sending"] = self._check(layout, "Pause before sending my screen (esc calls a question off)")
         self._heading(layout, "Text boxes")
-        # The desktop's own switch (a screen reader's), not a setting of OpenClicky's: read from the desktop.
+        # The desktop's own switch (a screen reader's), not a setting of HiKlickey's: read from the desktop.
         self.read_text_boxes = self._check(layout, "Read text boxes: write “rephrase this” in place, and know a text box from none")
         layout.pack_start(self._small_label("Turns on your desktop's accessibility, which screen readers use. Apps opened before "
                                             "may need reopening. Password boxes are never read."), False, False, 0)
@@ -399,9 +399,9 @@ class SettingsWindow:
         self.privacy_box = layout
 
         layout = self._page("about", "About")
-        self._heading(layout, f"OpenClicky {__version__} for Linux")
+        self._heading(layout, f"HiKlickey {__version__} for Linux")
         layout.pack_start(self._small_label("Dictation anywhere, and a pointer that answers about your screen. Open source, MIT."), False, False, 0)
-        for title, address in (("Website", "https://openclicky.org"), ("Source", "https://github.com/prasanthsasikumar/openclicky")):
+        for title, address in (("Website", "https://HiKlickey.org"), ("Source", "https://github.com/prasanthsasikumar/HiKlickey")):
             link = Gtk.LinkButton(uri=address, label=address)
             link.set_halign(Gtk.Align.START)
             self._row(layout, title, link)
@@ -440,7 +440,7 @@ class SettingsWindow:
         self.fields["dictation_key"].connect("changed", lambda _widget: self._show_shortcuts())
         self.fields["pointer_presence"].connect("changed", lambda _widget: self._show_shortcuts())
         keycaps = Gtk.CssProvider()
-        keycaps.load_from_data(b".openclicky-keycap { border: 1px solid alpha(currentColor, 0.35); border-radius: 4px;"
+        keycaps.load_from_data(b".HiKlickey-keycap { border: 1px solid alpha(currentColor, 0.35); border-radius: 4px;"
                                b" padding: 0 6px; font-weight: 600; }")
         Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), keycaps, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
@@ -604,7 +604,7 @@ class SettingsWindow:
                 if key_index:
                     combination.pack_start(Gtk.Label(label="+"), False, False, 0)
                 keycap = Gtk.Label(label=key)
-                keycap.get_style_context().add_class("openclicky-keycap")
+                keycap.get_style_context().add_class("HiKlickey-keycap")
                 combination.pack_start(keycap, False, False, 0)
             description = Gtk.Label(label=what, xalign=0)
             description.set_valign(Gtk.Align.START)
@@ -632,9 +632,9 @@ class SettingsWindow:
         from . import agent
 
         if agent.is_tool_installed():
-            self.agent_status.set_text("The openclicky command-line tool is installed: the gate sends tasks to it, questions to the pointer.")
+            self.agent_status.set_text("The HiKlickey command-line tool is installed: the gate sends tasks to it, questions to the pointer.")
         else:
-            self.agent_status.set_text("Needs the openclicky command-line tool and Codex (see docs/setup.md, “Run the agent”). "
+            self.agent_status.set_text("Needs the HiKlickey command-line tool and Codex (see docs/setup.md, “Run the agent”). "
                                        "Without them, quick actions still work: open an app or a site, make or show a folder, "
                                        "the volume, play and pause.")
 
@@ -896,7 +896,7 @@ class SettingsWindow:
     # MARK: values
 
     def load(self) -> None:
-        # The file's own values: a key or backend given in the environment (OPENCLICKY_*_KEY,
+        # The file's own values: a key or backend given in the environment (HiKlickey_*_KEY,
         # BACKEND_URL) is never shown here, so Save never writes it into shell.json, which the
         # Mac app reads too. The window says when the environment wins.
         settings = load_settings(environment={})
@@ -996,13 +996,13 @@ class SettingsWindow:
         elif engine == "sarvam":
             dictation = "Sarvam, with your key" if has("sarvam_api_key") else "nowhere yet: add a Sarvam key"
         elif engine == "assemblyai":
-            dictation = "AssemblyAI, through your OpenClicky account" if has("account_token") else "nowhere yet: sign in to your account"
+            dictation = "AssemblyAI, through your HiKlickey account" if has("account_token") else "nowhere yet: sign in to your account"
         elif engine == "account" or (engine == "auto" and has("account_token")):
-            dictation = "your OpenClicky account" if has("account_token") else "nowhere yet: sign in to your account"
+            dictation = "your HiKlickey account" if has("account_token") else "nowhere yet: sign in to your account"
         else:
             dictation = "nowhere yet: download the offline engine, add an OpenAI key, or sign in"
         source = answers.answering_source(self.form_settings())
-        answered_by = ("nothing yet: sign in, or add a key" if source is None else "your OpenClicky account" if source.id == "openClickyAccount"
+        answered_by = ("nothing yet: sign in, or add a key" if source is None else "your HiKlickey account" if source.id == "HiKlickeyAccount"
                        else f"your {source.short_name} plan" if source.id in ("claudeCodePlan", "codexPlan")
                        else f"your {KEY_VENDORS.get(source.id, source.short_name)} key")
         speaker = speech_voices.resolve(self.form_settings(), voice_module.is_ready(), values.get("language_code"))
@@ -1040,7 +1040,7 @@ class SettingsWindow:
             self.on_saved(load_settings())
             return
         overridden = environment_overrides()
-        self.status_label.set_text("Saved. A new dictation key takes effect when OpenClicky restarts."
+        self.status_label.set_text("Saved. A new dictation key takes effect when HiKlickey restarts."
                                    + (f"\nSet in the environment, which wins while it is set: {', '.join(overridden)}." if overridden else ""))
         self.on_saved(load_settings())
 
@@ -1064,12 +1064,12 @@ def _ellipsized(combo: Gtk.ComboBoxText) -> Gtk.ComboBoxText:
 
 
 def where_things_are() -> list[tuple[str, "Path"]]:
-    """The folders OpenClicky keeps things in, for the Privacy page."""
-    from .config import openclicky_directory
+    """The folders HiKlickey keeps things in, for the Privacy page."""
+    from .config import HiKlickey_directory
     from .history import TakeAudioStore, default_path
     from .offline import models_directory
 
-    return [("Keys and settings", openclicky_directory()), ("Dictionary, shortcuts, styles", openclicky_directory() / "dictation"),
+    return [("Keys and settings", HiKlickey_directory()), ("Dictionary, shortcuts, styles", HiKlickey_directory() / "dictation"),
             ("History", default_path().parent), ("Recordings kept to retry", TakeAudioStore().directory),
             ("Downloaded models", models_directory()), ("The log", applog.log_path().parent)]
 
@@ -1084,7 +1084,7 @@ def _open_folder(folder) -> None:
 
 
 class KeyboardSketch:
-    """The bottom rows of a keyboard with OpenClicky's keys lit (the Mac's `KeyboardSketch`): the
+    """The bottom rows of a keyboard with HiKlickey's keys lit (the Mac's `KeyboardSketch`): the
     dictation key, left alt (ask out loud with it), shift (Hey Clicky with it), left ctrl (tapped
     twice, the ask box)."""
 
@@ -1169,7 +1169,7 @@ class ModelRow:
         if self._cancelled is not None:
             return  # a download in progress shows its own progress
         if not offline.is_engine_available():
-            self.status.set_text(message or "Needs sherpa-onnx: pip install 'openclicky-linux[offline]'")
+            self.status.set_text(message or "Needs sherpa-onnx: pip install 'HiKlickey-linux[offline]'")
             self.button.set_label("Download")
             self.button.set_sensitive(False)
         elif offline.is_installed(self.asset):
@@ -1246,7 +1246,7 @@ def pointer_icon(size: int = 22) -> GdkPixbuf.Pixbuf:
 
 
 class TrayIcon:
-    """The Mac's menu bar menu: Agent mode, Open OpenClicky, Ask…, Paste last take, Your words…,
+    """The Mac's menu bar menu: Agent mode, Open HiKlickey, Ask…, Paste last take, Your words…,
     Settings…, Replay welcome…, Quit."""
 
     def __init__(self, on_ask: Callable[[], None], on_settings: Callable[[], None], on_quit: Callable[[], None],
@@ -1265,7 +1265,7 @@ class TrayIcon:
             self.dock.connect("toggled", lambda item: set_docked(item.get_active()) if item.get_active() != docked() else None)
             self.menu.append(self.dock)
         self.menu.append(Gtk.SeparatorMenuItem())
-        items = ([("Open OpenClicky", on_open)] if on_open else []) + ([("Open the island", on_open_island)] if on_open_island else [])
+        items = ([("Open HiKlickey", on_open)] if on_open else []) + ([("Open the island", on_open_island)] if on_open_island else [])
         items += [("Ask…", on_ask)]
         items += ([("Paste last take", on_paste_last)] if on_paste_last else []) + ([("Your words…", on_words)] if on_words else [])
         items += [("Settings…", on_settings)] + ([("Replay welcome…", on_replay_welcome)] if on_replay_welcome else [])
@@ -1282,6 +1282,6 @@ class TrayIcon:
         # Gtk.StatusIcon is the X11 system tray protocol: deprecated in GTK, still what Xfce, KDE,
         # MATE and Cinnamon trays show. Where there is no tray, the shortcuts still work.
         self.icon = Gtk.StatusIcon.new_from_pixbuf(pointer_icon())
-        self.icon.set_tooltip_text("OpenClicky")
+        self.icon.set_tooltip_text("HiKlickey")
         self.icon.connect("activate", lambda _icon: on_ask())
         self.icon.connect("popup-menu", lambda icon, button, time: self.menu.popup(None, None, Gtk.StatusIcon.position_menu, icon, button, time))

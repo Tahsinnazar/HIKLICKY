@@ -1,6 +1,6 @@
 //
 //  TakePolishers.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The models that tidy a take and make Hey Clicky edits, besides Apple's on-device one (in
 //  `AppleModelTakePolisher.swift`, which needs FoundationModels): Sarvam's chat on a Sarvam key,
@@ -13,7 +13,7 @@
 import Foundation
 
 /// Why a vendor reached directly on the person's own key did not tidy or edit the words. Neutral
-/// on purpose: Anthropic and the other answer keys used to throw the backend's error ("openclicky
+/// on purpose: Anthropic and the other answer keys used to throw the backend's error ("HiKlickey
 /// refused the clean-up") and Hey Clicky threw Sarvam's for any model.
 enum TakePolishError: LocalizedError, Equatable {
     /// The vendor answered with a refusal (`status` is its HTTP status, 0 when there was none).
@@ -46,7 +46,7 @@ struct SarvamTakePolisher: TakePolisher {
     }
 }
 
-/// Why the backend's chat route did not polish a take. Its own type: these are OpenClicky's
+/// Why the backend's chat route did not polish a take. Its own type: these are HiKlickey's
 /// answers, and logging them as Sarvam's ("sarvam refused (401)") sent people to the wrong key.
 enum BackendPolishError: LocalizedError, Equatable {
     case invalidBackendURL
@@ -55,17 +55,17 @@ enum BackendPolishError: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .invalidBackendURL: return "the openclicky backend address in settings isn't a valid url."
-        case .refused(let status, let message): return "openclicky refused the clean-up (\(status)): \(message)"
-        case .unreadable: return "openclicky's clean-up answer had no text in it."
+        case .invalidBackendURL: return "the HiKlickey backend address in settings isn't a valid url."
+        case .refused(let status, let message): return "HiKlickey refused the clean-up (\(status)): \(message)"
+        case .unreadable: return "HiKlickey's clean-up answer had no text in it."
         }
     }
 }
 
 /// Polishes through OpenAI's chat completions: straight to OpenAI on the person's own OpenAI key,
-/// else through the OpenClicky backend's OpenAI-shaped chat route.
+/// else through the HiKlickey backend's OpenAI-shaped chat route.
 struct BackendTakePolisher: TakePolisher {
-    var displayName: String { "OpenClicky" }
+    var displayName: String { "HiKlickey" }
     func polish(system: String, user: String) async throws -> String {
         let body: [String: Any] = [
             "model": "gpt-4o-mini",
@@ -75,7 +75,7 @@ struct BackendTakePolisher: TakePolisher {
         let data: Data
         let response: URLResponse
         // Which side answered decides whose error a refusal is: OpenAI's own (the person's key) or
-        // OpenClicky's (the backend).
+        // HiKlickey's (the backend).
         let wentStraightToOpenAI: Bool
         switch ProviderRouter.current(for: .openAIChat) {
         case .openAIDirect:
@@ -89,14 +89,14 @@ struct BackendTakePolisher: TakePolisher {
         case .unavailable(let sentence):
             throw TakePolishError.notSetUp(sentence)
         case .backend, .anthropicDirect, .answerProvider:
-            guard let url = URL(string: "\(OpenClickyConfiguration.backendBaseURL)/v1/chat/completions") else {
+            guard let url = URL(string: "\(HiKlickeyConfiguration.backendBaseURL)/v1/chat/completions") else {
                 throw BackendPolishError.invalidBackendURL
             }
             var request = URLRequest(url: url)
             request.httpMethod = "POST"
             request.timeoutInterval = 20
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            OpenClickyConfiguration.authorize(&request)
+            HiKlickeyConfiguration.authorize(&request)
             request.httpBody = try JSONSerialization.data(withJSONObject: body)
             // A refused sign-in is refreshed once and sent again (BackendSignIn); what is left here is the backend's answer.
             (data, response) = try await BackendSignIn.send(request) { try await URLSession.shared.data(for: $0) }
@@ -133,7 +133,7 @@ extension AccountPolishError: LocalizedError {
     var errorDescription: String? {
         if case .limit(let limit) = self, !limit.message.isEmpty { return limit.message }
         if case .unavailable(503) = self { return AccountLimitError.serviceTroubleMessage }
-        return "couldn't reach openclicky right now."
+        return "couldn't reach HiKlickey right now."
     }
 }
 
@@ -146,12 +146,12 @@ struct AccountTakePolisher: TakePolisher {
     var signIn: BackendSignIn.SignInRejectionHandling = .live
     /// Puts the stored sign-in on the request; injectable so tests carry a token of their own
     /// (a request sent without one gets its 401 back, never a refresh).
-    var authorize: (inout URLRequest) -> Void = { OpenClickyConfiguration.authorize(&$0) }
+    var authorize: (inout URLRequest) -> Void = { HiKlickeyConfiguration.authorize(&$0) }
 
-    var displayName: String { "OpenClicky" }
+    var displayName: String { "HiKlickey" }
 
     func polish(system: String, user: String) async throws -> String {
-        guard let url = URL(string: "\(OpenClickyConfiguration.backendBaseURL)/v1/polish") else { throw AccountPolishError.unavailable(0) }
+        guard let url = URL(string: "\(HiKlickeyConfiguration.backendBaseURL)/v1/polish") else { throw AccountPolishError.unavailable(0) }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.timeoutInterval = 20

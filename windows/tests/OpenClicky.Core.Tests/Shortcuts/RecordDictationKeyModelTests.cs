@@ -1,8 +1,8 @@
 // Port of RecordDictationKeyModelTests.swift, with Windows virtual keys.
 
-using OpenClicky.Core.Shortcuts;
+using HiKlickey.Core.Shortcuts;
 
-namespace OpenClicky.Core.Tests.Shortcuts;
+namespace HiKlickey.Core.Tests.Shortcuts;
 
 public class RecordDictationKeyModelTests
 {

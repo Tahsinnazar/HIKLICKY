@@ -1,18 +1,18 @@
 using System.Globalization;
 using System.IO;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Platform;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Platform;
 using Windows.Globalization;
 using Windows.Media.SpeechRecognition;
 using Windows.Media.SpeechSynthesis;
 
-namespace OpenClicky.Windows.Platform;
+namespace HiKlickey.Windows.Platform;
 
 /// <summary>
 /// The offline engine on Windows: Windows.Media.SpeechRecognition continuous dictation.
 /// <para>
 /// Two Windows limits the Mac's Apple Speech did not have: (1) the WinRT recogniser always listens
-/// to the system default capture device — it takes no audio stream, so OpenClicky's own capture
+/// to the system default capture device — it takes no audio stream, so HiKlickey's own capture
 /// cannot feed it and a microphone chosen in Settings is ignored by this engine; (2) the dictation
 /// grammar needs "Online speech recognition" switched on (Settings → Privacy &amp; security → Speech),
 /// and needs the language's speech pack installed.

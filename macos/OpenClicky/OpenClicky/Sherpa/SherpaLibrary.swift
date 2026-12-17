@@ -1,6 +1,6 @@
 //
 //  SherpaLibrary.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  sherpa-onnx's C library, opened with dlopen from the app's Frameworks folder (it ships there,
 //  see scripts/embed-kokoro-engine.sh) inside a helper process. libonnxruntime.dylib sits beside

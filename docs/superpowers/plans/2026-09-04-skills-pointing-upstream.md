@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Give OpenClicky HeyClicky's three skill layers (bundled, per-app teaching, user library with one-click activate and "Create a skill"), let the Realtime voice lane point at things on screen step by step, and watch HeyClicky releases automatically.
+**Goal:** Give HiKlickey HeyClicky's three skill layers (bundled, per-app teaching, user library with one-click activate and "Create a skill"), let the Realtime voice lane point at things on screen step by step, and watch HeyClicky releases automatically.
 
-**Architecture:** Skills are Hermes-format `SKILL.md` files read at run time from `skills/` (agent, always on), `app-skills/` (talk, matched to the frontmost app) and `~/.openclicky/skills/library` (user, activated via `activations.json` → symlinks in `active/` that Codex loads). The Swift app injects matching skills into the Realtime and Claude prompts per turn and exposes a `point_at` function tool to gpt-realtime that reuses the existing buddy flight. A Node script + GitHub Action polls the HeyClicky appcast and changelog and opens issues.
+**Architecture:** Skills are Hermes-format `SKILL.md` files read at run time from `skills/` (agent, always on), `app-skills/` (talk, matched to the frontmost app) and `~/.HiKlickey/skills/library` (user, activated via `activations.json` → symlinks in `active/` that Codex loads). The Swift app injects matching skills into the Realtime and Claude prompts per turn and exposes a `point_at` function tool to gpt-realtime that reuses the existing buddy flight. A Node script + GitHub Action polls the HeyClicky appcast and changelog and opens issues.
 
 **Tech Stack:** TypeScript (Node 22, vitest, Hono), Swift 5.9 / SwiftUI / AppKit / Accessibility API, OpenAI Realtime API function tools, GitHub Actions + `gh`.
 
@@ -13,12 +13,12 @@
 ## Global Constraints
 
 - Skill format: YAML frontmatter (`name`, `description`, optional `apps`, `sites`, `surfaces`) + Markdown body; lists written inline `[a, b]`.
-- User data root: `~/.openclicky/skills/{library,active,activations.json}`; never write skills into the repo from the app.
+- User data root: `~/.HiKlickey/skills/{library,active,activations.json}`; never write skills into the repo from the app.
 - Keys never leave the backend; the app calls `POST /skills/create` with the shell token.
 - Talk injection budgets: app skill ≤ 4,000 chars, active talk skills ≤ 6,000 chars total.
 - Never call AVAudioEngine from `@MainActor` code (see `RealtimeAudioEngine`).
 - Commit after every task; commit trailer per the session's attribution rule.
-- Verification: `npm test` (both workspaces), `xcodebuild -project macos/OpenClicky/OpenClicky.xcodeproj -scheme OpenClicky build CODE_SIGNING_ALLOWED=NO`, Swift tests via `xcodebuild test` when signing allows, headless CLI checks.
+- Verification: `npm test` (both workspaces), `xcodebuild -project macos/HiKlickey/HiKlickey.xcodeproj -scheme HiKlickey build CODE_SIGNING_ALLOWED=NO`, Swift tests via `xcodebuild test` when signing allows, headless CLI checks.
 
 ---
 
@@ -32,7 +32,7 @@
 **Interfaces:**
 - Produces `parseSkillMarkdown(md: string): { name, description, apps: string[], sites: string[], surfaces: string[], body: string } | null`
 - Produces `listLibrary(dir)`, `readActivations(dir)`, `setActive(dir, id, on)`, `syncActiveDir(dir)`, `createSkillFiles(dir, markdown)`, `slugify(name)`
-- `AgentConfig.userSkillsDir` (default `~/.openclicky/skills`), rendered into the template as `{{USER_SKILLS_ACTIVE}}`.
+- `AgentConfig.userSkillsDir` (default `~/.HiKlickey/skills`), rendered into the template as `{{USER_SKILLS_ACTIVE}}`.
 
 - [ ] **Step 1: Failing tests**
 
@@ -195,10 +195,10 @@ export function createSkillFiles(dir: string, markdown: string): LibrarySkill {
 }
 ```
 
-`config.ts`: add `userSkillsDir: string` (`flags.userSkillsDir ?? env.OPENCLICKY_USER_SKILLS_DIR ?? path.join(home, ".openclicky", "skills")`). `codexHome.ts`: `RenderVars.userSkillsActive: string`, `.replaceAll("{{USER_SKILLS_ACTIVE}}", v.userSkillsActive)`; in `ensureCodexHome` call `syncActiveDir(cfg.userSkillsDir)` before rendering with `userSkillsActive: activeDir(cfg.userSkillsDir)`. Template: after the existing `[[skills.config]]` block add
+`config.ts`: add `userSkillsDir: string` (`flags.userSkillsDir ?? env.HiKlickey_USER_SKILLS_DIR ?? path.join(home, ".HiKlickey", "skills")`). `codexHome.ts`: `RenderVars.userSkillsActive: string`, `.replaceAll("{{USER_SKILLS_ACTIVE}}", v.userSkillsActive)`; in `ensureCodexHome` call `syncActiveDir(cfg.userSkillsDir)` before rendering with `userSkillsActive: activeDir(cfg.userSkillsDir)`. Template: after the existing `[[skills.config]]` block add
 
 ```toml
-# User library (HUD "Add skills" / `openclicky skills`): symlinks to activated skills only.
+# User library (HUD "Add skills" / `HiKlickey skills`): symlinks to activated skills only.
 [[skills.config]]
 path = "{{USER_SKILLS_ACTIVE}}"
 enabled = true
@@ -207,7 +207,7 @@ enabled = true
 `cli.ts`: `skills` command group — `list [--json]`, `activate <id>`, `deactivate <id>`, `create <request> [--capability <name>...]` (POST `${backendUrl}/skills/create` with bearer token, body `{request, capabilities}`; on 2xx `createSkillFiles(cfg.userSkillsDir, json.markdown)`; print `id`). Also `path` prints the library dir.
 
 - [ ] **Step 4: Run** `npm test -w agent` → PASS. `npm run build -w agent`.
-- [ ] **Step 5: Commit** `feat(agent): user skill library with activation + Codex active dir; openclicky skills CLI`.
+- [ ] **Step 5: Commit** `feat(agent): user skill library with activation + Codex active dir; HiKlickey skills CLI`.
 
 ---
 
@@ -249,7 +249,7 @@ enabled = true
 - [ ] **Step 3: Implement** `skillsCreate.ts`:
 
 ```ts
-const SYSTEM = `You write skills for OpenClicky, a Mac voice assistant. A skill is ONE Markdown file in this exact format:
+const SYSTEM = `You write skills for HiKlickey, a Mac voice assistant. A skill is ONE Markdown file in this exact format:
 ---
 name: <Short Title Case name>
 description: <one sentence: what it does and when to use it>
@@ -367,8 +367,8 @@ jobs:
 ### Task 5: Swift `SkillFile`, `AppSkillMatcher`, `SkillPromptBuilder`
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/SkillFile.swift`, `AppSkillMatcher.swift`, `SkillPromptBuilder.swift`
-- Test: `macos/OpenClicky/OpenClickyTests/SkillTests.swift`
+- Create: `macos/HiKlickey/HiKlickey/SkillFile.swift`, `AppSkillMatcher.swift`, `SkillPromptBuilder.swift`
+- Test: `macos/HiKlickey/HiKlickeyTests/SkillTests.swift`
 
 **Interfaces:**
 
@@ -383,7 +383,7 @@ enum SkillPromptBuilder { static func build(activeSkills: [SkillFile], appSkill:
 ```
 
 - [ ] **Step 1: Failing tests** (Swift Testing): parse inline lists + default surfaces; `match` prefers a site skill over the browser's app skill when the URL host matches (`mail.google.com` → gmail, host suffix `google.com` must NOT match `notgoogle.com`); falls back to window title containing the site; bundle match; nil when nothing matches; `build` truncates the app skill to the budget with a `…` marker and drops whole active skills beyond 6,000 chars, omitting non-talk skills; empty when nothing to inject.
-- [ ] **Step 2:** `xcodebuild test -project macos/OpenClicky/OpenClicky.xcodeproj -scheme OpenClicky -only-testing:OpenClickyTests/SkillTests CODE_SIGNING_ALLOWED=NO` → FAIL to compile. (If test hosting needs signing, use the team from `release.sh`.)
+- [ ] **Step 2:** `xcodebuild test -project macos/HiKlickey/HiKlickey.xcodeproj -scheme HiKlickey -only-testing:HiKlickeyTests/SkillTests CODE_SIGNING_ALLOWED=NO` → FAIL to compile. (If test hosting needs signing, use the team from `release.sh`.)
 - [ ] **Step 3: Implement.** Frontmatter parser mirrors `skillMarkdown.ts` (regex `^---\n([\s\S]*?)\n---\n?([\s\S]*)$`, inline `[a, b]` lists, quotes stripped). Matcher order: sites by host (`host == site || host.hasSuffix("." + site)`), then sites by lowercase window title containment, then apps by bundle id. Builder output:
 
 ```
@@ -401,8 +401,8 @@ enum SkillPromptBuilder { static func build(activeSkills: [SkillFile], appSkill:
 ### Task 6: `SkillLibraryStore` + `FrontmostAppObserver`
 
 **Files:**
-- Create: `macos/OpenClicky/OpenClicky/SkillLibraryStore.swift`, `FrontmostAppObserver.swift`
-- Modify: `OpenClickyConfiguration.swift` (`appSkillsDirectory`, `userSkillsDirectory`, optional `appSkillsPath` in shell.json)
+- Create: `macos/HiKlickey/HiKlickey/SkillLibraryStore.swift`, `FrontmostAppObserver.swift`
+- Modify: `HiKlickeyConfiguration.swift` (`appSkillsDirectory`, `userSkillsDirectory`, optional `appSkillsPath` in shell.json)
 
 **Interfaces:**
 
@@ -415,12 +415,12 @@ enum SkillPromptBuilder { static func build(activeSkills: [SkillFile], appSkill:
 enum FrontmostAppObserver { static func current(excludingBundleIdentifier own: String?) -> FrontAppContext }
 ```
 
-- Directories: `userSkillsDirectory = ~/.openclicky/skills` (library/, active/, activations.json — same layout and symlink semantics as `skillsLibrary.ts`; `setActive` rewrites `activations.json` and re-syncs `active/`). `appSkillsDirectory`: `settings.appSkillsPath` if set, else derived from `cliCommand.last` (`…/agent/dist/cli.js` → `../../app-skills`), else `~/.openclicky/app-skills`.
+- Directories: `userSkillsDirectory = ~/.HiKlickey/skills` (library/, active/, activations.json — same layout and symlink semantics as `skillsLibrary.ts`; `setActive` rewrites `activations.json` and re-syncs `active/`). `appSkillsDirectory`: `settings.appSkillsPath` if set, else derived from `cliCommand.last` (`…/agent/dist/cli.js` → `../../app-skills`), else `~/.HiKlickey/app-skills`.
 - Watch `library/` with `DispatchSource.makeFileSystemObjectSource(.write)` → `reload()` (debounced 300 ms).
-- `createSkill`: POST `\(backendBaseURL)/skills/create` with `OpenClickyConfiguration.authorize`, body `{request, capabilities}` where capabilities = `["composio"]` if `composioMcpUrl != nil` + `["computer-use"]` if `cuaDriverBin != nil`; write `library/<id>/SKILL.md` (dedupe id with `-2`, `-3`), activate, reload, return.
+- `createSkill`: POST `\(backendBaseURL)/skills/create` with `HiKlickeyConfiguration.authorize`, body `{request, capabilities}` where capabilities = `["composio"]` if `composioMcpUrl != nil` + `["computer-use"]` if `cuaDriverBin != nil`; write `library/<id>/SKILL.md` (dedupe id with `-2`, `-3`), activate, reload, return.
 - `FrontmostAppObserver.current`: `NSWorkspace.shared.frontmostApplication`; if it is our own bundle, use `NSWorkspace.shared.runningApplications` ordering? No — just return what is frontmost; the HUD is a non-activating panel so the user's app stays frontmost. For browsers (`com.apple.Safari`, `com.google.Chrome`, `company.thebrowser.Browser`, `com.microsoft.edgemac`, `com.brave.Browser`, `org.mozilla.firefox`): `AXUIElementCreateApplication(pid)` → `kAXFocusedWindowAttribute` → title via `kAXTitleAttribute`; URL: `AXDocument` on the window (Safari) else breadth-first search (depth ≤ 8, ≤ 400 nodes) for role `AXWebArea` and read `AXURL`. Guard with `AXIsProcessTrusted()`; return nil URL when not trusted.
 
-- [ ] **Step 1:** implement; **Step 2:** build (`xcodebuild … build CODE_SIGNING_ALLOWED=NO`); **Step 3:** headless check — `openclicky skills create "…"` then relaunch app later shows it (verified in Task 9). **Step 4: Commit** `feat(mac): skill library store + frontmost app/site detection`.
+- [ ] **Step 1:** implement; **Step 2:** build (`xcodebuild … build CODE_SIGNING_ALLOWED=NO`); **Step 3:** headless check — `HiKlickey skills create "…"` then relaunch app later shows it (verified in Task 9). **Step 4: Commit** `feat(mac): skill library store + frontmost app/site detection`.
 
 ---
 
@@ -428,7 +428,7 @@ enum FrontmostAppObserver { static func current(excludingBundleIdentifier own: S
 
 **Files:**
 - Modify: `RealtimeVoiceClient.swift` (tools, tool handling, `RealtimeScreenContext`, `lastScreenCapture`, `onPointAt`, instructions text), `CompanionScreenCaptureUtility.swift` (`captureCursorScreenContext` returns the capture), `CompanionManager.swift` (extract `pointAt`, wire `onPointAt`), `OverlayWindow.swift` (retarget while pointing)
-- Test: `OpenClickyTests/PointingTests.swift` (`CompanionManager.screenLocation(forScreenshotPoint:in:)`)
+- Test: `HiKlickeyTests/PointingTests.swift` (`CompanionManager.screenLocation(forScreenshotPoint:in:)`)
 
 **Interfaces:**
 
@@ -458,7 +458,7 @@ let pointTool: [String: Any] = ["type": "function", "name": "point_at",
   - `attachScreenContext` stores `lastScreenCapture = context.capture`.
   - `CompanionManager`: `realtimeVoiceClient.onPointAt = { [weak self] p, label, capture in self?.pointAt(screenshotPoint: p, label: label, in: capture) }`. Check `OverlayWindow.buddyIsVisibleOnThisScreen` / voice-state gating so the buddy is visible in `.responding`; if the spinner hides the triangle, treat `.responding` like `.idle` for the pointing branch.
   - Overlay retarget: in `startNavigatingToElement`, if `buddyNavigationMode == .pointingAtTarget`, cancel the pending fly-back timers (`navigationBubbleOpacity = 0`, invalidate `navigationAnimationTimer`) and start a new flight from the current buddy position.
-- [ ] **Step 4:** build + tests PASS. Headless: with the backend up and `.env` sourced, `--openclicky-smoke-talk-file` using `say -o howto.wav --data-format=LEI16@24000 "how do i open a new tab here"` with Safari in front; the log must show `agent task`-style line `point_at … ` and `🎯 Element pointing`. **Step 5: Commit** `feat(mac): point_at tool lets Realtime voice point at the screen step by step`.
+- [ ] **Step 4:** build + tests PASS. Headless: with the backend up and `.env` sourced, `--HiKlickey-smoke-talk-file` using `say -o howto.wav --data-format=LEI16@24000 "how do i open a new tab here"` with Safari in front; the log must show `agent task`-style line `point_at … ` and `🎯 Element pointing`. **Step 5: Commit** `feat(mac): point_at tool lets Realtime voice point at the screen step by step`.
 
 ---
 
@@ -486,6 +486,6 @@ let pointTool: [String: Any] = ["type": "function", "name": "point_at",
 ### Task 10: Docs, release build, memory
 
 **Files:**
-- Modify: `README.md` (skills section: three layers, CLI, HUD, `/skills/create`, upstream watch), `macos/OpenClicky/OPENCLICKY.md` (new files table rows), `docs/skills.md` (new: authoring guide linking `app-skills/README.md`), `REVERSE-ENGINEERING.md` §9 (pointer to the changelog research), `macos/OpenClicky/VERSION` bump to 0.4.0.
+- Modify: `README.md` (skills section: three layers, CLI, HUD, `/skills/create`, upstream watch), `macos/HiKlickey/HiKlickey.md` (new files table rows), `docs/skills.md` (new: authoring guide linking `app-skills/README.md`), `REVERSE-ENGINEERING.md` §9 (pointer to the changelog research), `macos/HiKlickey/VERSION` bump to 0.4.0.
 
-- [ ] **Step 1:** write docs. **Step 2:** `npm test`, `npm run build`, `npm run release:mac` (installs to /Applications, no publish). **Step 3: Commit** `docs: skills layers, pointing, upstream watch; v0.4.0`. **Step 4:** update memory (`openclicky-realtime-in-app.md` or a new `openclicky-skills.md`): layout of `~/.openclicky/skills`, the `point_at` tool, the upstream watch state file.
+- [ ] **Step 1:** write docs. **Step 2:** `npm test`, `npm run build`, `npm run release:mac` (installs to /Applications, no publish). **Step 3: Commit** `docs: skills layers, pointing, upstream watch; v0.4.0`. **Step 4:** update memory (`HiKlickey-realtime-in-app.md` or a new `HiKlickey-skills.md`): layout of `~/.HiKlickey/skills`, the `point_at` tool, the upstream watch state file.

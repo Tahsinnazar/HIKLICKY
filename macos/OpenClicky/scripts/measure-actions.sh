@@ -8,7 +8,7 @@
 #   scripts/measure-actions.sh local:open_app   # the local ask rung's own rows: local:<verb>, local:rewrite,
 #                                               # local:cloud (every reason the rung handed over, collapsed)
 #
-# Reads $HOME/Library/Logs/OpenClicky/app.log by default; set LOG=/path/to/file to point it at a
+# Reads $HOME/Library/Logs/HiKlickey/app.log by default; set LOG=/path/to/file to point it at a
 # different file (a synthetic fixture, an older rotated log, ...).
 #
 # Populate the log first by using the app: hold the talk shortcut and say "open Spotify",
@@ -16,7 +16,7 @@
 # p95 under 2 s for open_app and create_folder.
 set -euo pipefail
 
-LOG="${LOG:-$HOME/Library/Logs/OpenClicky/app.log}"
+LOG="${LOG:-$HOME/Library/Logs/HiKlickey/app.log}"
 VERB="${1:-}"
 [[ -f "$LOG" ]] || { echo "no log at $LOG — run the app first"; exit 1; }
 

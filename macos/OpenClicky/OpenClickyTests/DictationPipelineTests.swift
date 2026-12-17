@@ -1,6 +1,6 @@
 //
 //  DictationPipelineTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  The dictation pipeline's shared rules: which engines keep the voice on this Mac, the stored
 //  language read off the main actor, what the island says about an engine that can't run, a
@@ -11,7 +11,7 @@
 import AVFoundation
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 /// A provider that never opens anything: the manager's session-identity tests need one to exist.
 private struct UnusedTranscriptionProvider: BuddyTranscriptionProvider {
@@ -69,14 +69,14 @@ struct DictationPipelineTests {
         let sarvam = try #require(NotchEngineWarning(engine: .sarvam, unavailableReason: "needs your sarvam key"))
         #expect(sarvam.buttonTitle == "add a key")
 
-        #expect(NotchEngineWarning(engine: .openclicky, unavailableReason: nil) == nil)
+        #expect(NotchEngineWarning(engine: .HiKlickey, unavailableReason: nil) == nil)
         #expect(!(NotchEngineWarning(engine: .assemblyai, unavailableReason: "needs your own key")?.buttonTitle.contains("shell.json") ?? true))
     }
 
     @Test func anEngineOnThisMacIsNeverSentToTheAccountPage() {
         #expect(NotchVoiceDestination.setupDestination(for: .parakeet, unavailableReason: "needs its 465 MB download") == .dictationSettings)
-        #expect(NotchVoiceDestination.setupDestination(for: .openclicky, unavailableReason: "needs your own key") == .keySettings)
-        #expect(NotchVoiceDestination.setupDestination(for: .assemblyai, unavailableReason: "needs an openclicky account: assemblyai runs on openclicky's key") == .accountSettings)
+        #expect(NotchVoiceDestination.setupDestination(for: .HiKlickey, unavailableReason: "needs your own key") == .keySettings)
+        #expect(NotchVoiceDestination.setupDestination(for: .assemblyai, unavailableReason: "needs an HiKlickey account: assemblyai runs on HiKlickey's key") == .accountSettings)
         #expect(NotchVoiceDestination.setupDestination(for: .sarvam, unavailableReason: nil) == .dictationSettings)
     }
 
@@ -98,7 +98,7 @@ struct DictationPipelineTests {
 
     // MARK: errors name the model that refused
 
-    @Test func anOwnAnthropicKeyRefusalIsAnthropicsNotOpenClickys() async {
+    @Test func anOwnAnthropicKeyRefusalIsAnthropicsNotHiKlickeys() async {
         let polisher = AnthropicTakePolisher(anthropicKey: "ak-user", send: { request in
             (Data(#"{"error":{"message":"invalid x-api-key"}}"#.utf8),
              HTTPURLResponse(url: request.url!, statusCode: 401, httpVersion: nil, headerFields: nil)!)

@@ -1,6 +1,6 @@
 //
 //  TeacherSketchWriter.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  The Realtime voice model talks well and draws badly: asked for refraction it ran the incoming
 //  ray straight down the normal. So on that lane it only says what to draw, and a text model
@@ -39,7 +39,7 @@ enum TeacherSketchWriter {
         if let openAIKey = credentials.openAIKey { return .openAI(key: openAIKey) }
         if let anthropicKey = credentials.anthropicKey { return .anthropic(key: anthropicKey) }
         if credentials.accountToken != nil { return .account }
-        let fastSources = credentials.answerSourcesInOrder.filter { ![.claudeCodePlan, .codexPlan, .openClickyAccount, .anthropic, .openAI].contains($0) }
+        let fastSources = credentials.answerSourcesInOrder.filter { ![.claudeCodePlan, .codexPlan, .HiKlickeyAccount, .anthropic, .openAI].contains($0) }
         return fastSources.first.map(Route.answerSource)
     }
     static let timeoutSeconds: TimeInterval = 20
@@ -106,11 +106,11 @@ enum TeacherSketchWriter {
             reply = await writeWithClaude(request: DirectProviderRequests.anthropicMessages(key: key), goesToBackend: false,
                                           userPrompt: userPrompt, screenshotJPEG: screenshotJPEG)
         case .account?:
-            if let chatURL = URL(string: "\(OpenClickyConfiguration.backendBaseURL)/chat") {
+            if let chatURL = URL(string: "\(HiKlickeyConfiguration.backendBaseURL)/chat") {
                 var request = URLRequest(url: chatURL)
                 request.httpMethod = "POST"
                 request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-                OpenClickyConfiguration.authorize(&request)
+                HiKlickeyConfiguration.authorize(&request)
                 reply = await writeWithClaude(request: request, goesToBackend: true, userPrompt: userPrompt, screenshotJPEG: screenshotJPEG)
             } else {
                 reply = nil
@@ -118,7 +118,7 @@ enum TeacherSketchWriter {
         case .answerSource?, nil:
             // ClaudeAPI hands these to the source's AnswerProvider (1,024 tokens); a plan is slow but
             // still draws what the Realtime lane described.
-            let answers = ClaudeAPI(currentProxyURL: { "\(OpenClickyConfiguration.backendBaseURL)/chat" })
+            let answers = ClaudeAPI(currentProxyURL: { "\(HiKlickeyConfiguration.backendBaseURL)/chat" })
             let images = screenshotJPEG.map { [(data: $0, label: "the student's screen")] } ?? []
             reply = try? await answers.analyzeImage(images: images, systemPrompt: systemPrompt, userPrompt: userPrompt).text
         }

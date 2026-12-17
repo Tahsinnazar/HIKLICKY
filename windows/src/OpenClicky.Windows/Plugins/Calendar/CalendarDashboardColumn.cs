@@ -1,6 +1,6 @@
 //
 //  CalendarDashboardColumn.cs
-//  OpenClicky (Windows port of Plugins/Calendar/CalendarDashboardColumn.swift)
+//  HiKlickey (Windows port of Plugins/Calendar/CalendarDashboardColumn.swift)
 //
 //  The calendar column on home: the month and a week strip (today and the six days after it, a dot
 //  per event under each number), and under it the chosen day's events. Clicking a day chooses it,
@@ -17,15 +17,15 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
-using OpenClicky.Core.Companion;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Plugins.Calendar;
-using OpenClicky.Windows.Island;
-using OpenClicky.Windows.Theme;
-using static OpenClicky.Windows.Island.IslandUi;
-using OpenClicky.Core.Localization;
+using HiKlickey.Core.Companion;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Plugins.Calendar;
+using HiKlickey.Windows.Island;
+using HiKlickey.Windows.Theme;
+using static HiKlickey.Windows.Island.IslandUi;
+using HiKlickey.Core.Localization;
 
-namespace OpenClicky.Windows.Plugins.Calendar;
+namespace HiKlickey.Windows.Plugins.Calendar;
 
 internal sealed class CalendarDashboardColumn : Grid, IIslandContent
 {
@@ -157,10 +157,10 @@ internal sealed class CalendarDashboardColumn : Grid, IIslandContent
             case CalendarAccess.Unknown:
                 return Message(L.T("Reading your calendar…"));
             case CalendarAccess.Denied:
-                return Message(L.T("Calendar access is off for OpenClicky. Turn it on in Windows Settings."),
+                return Message(L.T("Calendar access is off for HiKlickey. Turn it on in Windows Settings."),
                     IslandDashUi.PillButton(L.T("Open privacy settings"), () => _ = Store.RequestAccessAsync()));
             case CalendarAccess.Unavailable:
-                return Message(L.T("Windows didn't share its calendar with OpenClicky."),
+                return Message(L.T("Windows didn't share its calendar with HiKlickey."),
                     IslandDashUi.PillButton(L.T("Try again"), () => _ = Store.RefreshAsync()));
         }
         if (selected is null || selected.Events.Count == 0)

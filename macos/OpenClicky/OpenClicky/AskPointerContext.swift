@@ -1,6 +1,6 @@
 //
 //  AskPointerContext.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  "What is this?" with the mouse on something. The ask lane used to send the screenshots and the
 //  highlighted text but never where the mouse was, so the model answered about the window with

@@ -1,6 +1,6 @@
 //
 //  CompanionManager.IslandContext.cs
-//  OpenClicky (Windows port of NotchHUDManager.observeIslandContext in NotchHUD.swift)
+//  HiKlickey (Windows port of NotchHUDManager.observeIslandContext in NotchHUD.swift)
 //
 //  What the island's slot knows about the moment, built from what the companion already publishes:
 //  the take controller's state and last take, the orb's live words, the agent's activity line, and
@@ -8,7 +8,7 @@
 //  take's eight seconds ticking (IslandWindowManager).
 //
 
-namespace OpenClicky.Core.Companion;
+namespace HiKlickey.Core.Companion;
 
 public sealed partial class CompanionManager
 {

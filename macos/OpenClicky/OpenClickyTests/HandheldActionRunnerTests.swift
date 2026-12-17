@@ -1,6 +1,6 @@
 //
 //  HandheldActionRunnerTests.swift
-//  OpenClickyTests
+//  HiKlickeyTests
 //
 //  A handheld's bound actions become the shortcut events the keyboard already produces, and a
 //  hold always ends: on release, when the device goes, when the plugin stops.
@@ -8,7 +8,7 @@
 
 import Foundation
 import Testing
-@testable import OpenClicky
+@testable import HiKlickey
 
 @MainActor
 final class RecordingHandheldActionHost: HandheldActionHost {

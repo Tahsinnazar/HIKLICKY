@@ -1,6 +1,6 @@
 //
 //  TerminalWindowFinder.swift
-//  OpenClicky
+//  HiKlickey
 //
 //  Brings forward the terminal a coding agent's session runs in. A session's log names its
 //  project folder but not its window, so this is a best effort: the terminal or editor window
@@ -26,7 +26,7 @@ enum TerminalWindowFinder {
     ]
 
     /// The first window of a terminal or editor whose title names the project as a whole name
-    /// ("open" does not find "openclicky-site").
+    /// ("open" does not find "HiKlickey-site").
     static func bestWindow(forProject project: String, among windows: [WindowCandidate]) -> WindowCandidate? {
         guard !project.isEmpty else { return nil }
         return windows.first { window in
