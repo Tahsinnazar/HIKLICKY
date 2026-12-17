@@ -64,17 +64,29 @@ public sealed partial class CompanionManager
     {
         // The answer pipeline manages .responding itself until it finishes.
         if (VoiceState == CompanionVoiceState.Responding) return;
-        if (BuddyDictationManager.IsFinalizingTranscript) VoiceState = CompanionVoiceState.Processing;
-        else if (BuddyDictationManager.IsRecordingFromKeyboardShortcut)
+        var presented = AskCapturePresentation.From(
+            BuddyDictationManager.IsPreparingToRecord,
+            BuddyDictationManager.IsRecordingFromKeyboardShortcut,
+            BuddyDictationManager.IsFinalizingTranscript);
+        Island.IsMicrophoneStarting = presented.MicrophoneStarting;
+        if (presented.Voice == CompanionVoiceState.Processing)
         {
+            VoiceState = CompanionVoiceState.Processing;
+            return;
+        }
+        if (presented.ShowsLevelMeter)
+        {
+            var captureJustOpened = VoiceState != CompanionVoiceState.Listening;
             VoiceState = CompanionVoiceState.Listening;
             // The free voice's connection opens while the person talks, not after.
             answerVoicePlayer.WarmUpConnection();
+            if (captureJustOpened) ShowAskCaption("listening…", 60);
+            return;
         }
-        else if (BuddyDictationManager.IsPreparingToRecord) VoiceState = CompanionVoiceState.Processing;
-        else if (!UsesRealtimeVoice || VoiceState != CompanionVoiceState.Listening)
+        if (!UsesRealtimeVoice || VoiceState != CompanionVoiceState.Listening)
         {
             VoiceState = CompanionVoiceState.Idle;
+            Island.LiveAskTranscript = null;
             // Pressed and released without a word: no response task runs, so the transient hide
             // is scheduled here (only when no response is in flight).
             if (currentResponseCancellation is null) Overlay.ScheduleTransientHideIfNeeded();
@@ -247,12 +259,14 @@ public sealed partial class CompanionManager
             ShowAskCaption($"you’re still dictating. tap {DictationSettings.DictationKey.KeycapLabel()} to finish, then ask again.", 4);
             return;
         }
-        AppLog.Write("ask: ctrl+win pressed, listening");
+        AppLog.Write("ask: ctrl+win pressed, opening the microphone");
         LastQuestionFailed = false;
         // A new press owns the outcome from here: whatever the last release was waiting for is over.
         askOutcome = AskOutcome.Listening;
         askPressWasStopped = false;
         askLiveWordsShownSincePress = false;
+        Island.LiveAskTranscript = null;
+        SetAskIslandStatus(null);
         // The drawing stage's browser takes a few seconds to start: it starts while they speak.
         if (DrawStageLesson.IsEnabled(preferences, TeacherPlugin.IsEnabled)) DrawStageController.Shared.Prepare();
         Overlay.CancelTransientHide();
@@ -261,9 +275,6 @@ public sealed partial class CompanionManager
         InterruptCurrentAnswer(includingAgentWork: true);
         Overlay.ClearDetectedElementLocation();
         Overlay.DismissCursorCaption();
-        // Something by the pointer while the key is held: an engine that uploads on release shows no
-        // words until then, and the waveform alone did not read as "listening".
-        ShowAskCaption("listening…", 60);
 
         pendingKeyboardShortcutStart?.Cancel();
         var cancellation = new CancellationTokenSource();
@@ -275,6 +286,8 @@ public sealed partial class CompanionManager
                 // The words appear by the pointer as they are heard.
                 if (askOutcome == AskOutcome.Resolved) return;
                 if (partialTranscript.Trim().Length > 0) askLiveWordsShownSincePress = true;
+                // The island keeps the reading position of this one line; characters are not animated.
+                Island.LiveAskTranscript = partialTranscript;
                 Overlay.ShowLiveCaption(partialTranscript);
             },
             submitDraftText: finalTranscript =>
@@ -332,7 +345,28 @@ public sealed partial class CompanionManager
         if (askOutcome == AskOutcome.Resolved) return;
         askOutcome = AskOutcome.Resolved;
         AppLog.Write($"ask: dictation failed: {errorMessage}");
-        ShowAskCaption(errorMessage, 6);
+        Island.LiveAskTranscript = null;
+        Island.IsMicrophoneStarting = false;
+        var needsMicrophone = errorMessage.Contains("microphone", StringComparison.OrdinalIgnoreCase)
+            || errorMessage.Contains("permission", StringComparison.OrdinalIgnoreCase)
+            || errorMessage.Contains("denied", StringComparison.OrdinalIgnoreCase);
+        var shown = needsMicrophone ? errorMessage.TrimEnd('.', ' ') + ". open microphone settings." : errorMessage;
+        // Processing keeps the island up with the meter off. Idle returns when the notice expires.
+        VoiceState = CompanionVoiceState.Processing;
+        ShowAskIslandStatus(shown, 6);
+        ShowAskCaption(shown, 6);
+        _ = ReturnToIdleAfterCaptureFailureAsync(shown);
+    }
+
+    private async Task ReturnToIdleAfterCaptureFailureAsync(string shown)
+    {
+        try { await Task.Delay(TimeSpan.FromSeconds(6)); }
+        catch (OperationCanceledException) { return; }
+        services.MainThread.Post(() =>
+        {
+            if (Island.AskIslandStatus != shown || BuddyDictationManager.IsDictationInProgress) return;
+            if (VoiceState == CompanionVoiceState.Processing) VoiceState = CompanionVoiceState.Idle;
+        });
     }
 
     /// <summary>A caption by the pointer for the ask lane.</summary>

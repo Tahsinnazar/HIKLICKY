@@ -71,6 +71,7 @@ public sealed class AppComposition : ICompanionHost, IDisposable
         this.application = application;
         this.singleInstance = singleInstance;
         dispatcher = application.Dispatcher;
+        Overlay.IslandMotion.ApplySystemPreference();
         platform = new PlatformServices(dispatcher);
         preferences = Preferences.Shared;
         // The screens' language, before any window is built: their words and fonts are read as they are made.

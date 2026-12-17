@@ -26,9 +26,41 @@ namespace OpenClicky.Windows.Overlay;
 
 public static class UiDemo
 {
-    /// <summary>Runs the demo, saving screenshots to <paramref name="screenshotDirectory"/>. Starts a WPF application
-    /// when none runs yet (the `--openclicky-ui-demo` flag branches off before the app starts) and shuts it down at
-    /// the end; inside a running app it only opens and closes its own windows.</summary>
+    /// <summary>Idle, microphone-starting, and listening, then exit. The full tour is <see cref="Run"/>.</summary>
+    public static void RunMotion(string? screenshotDirectory = null)
+    {
+        var directory = screenshotDirectory ?? Path.Combine(Path.GetTempPath(), "OpenClickyMotion");
+        Directory.CreateDirectory(directory);
+        FloatingWindowSupport.AllowsScreenCapture = true;
+        IslandMotion.ApplySystemPreference();
+        var application = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        application.Startup += (_, _) => application.Dispatcher.BeginInvoke(async () =>
+        {
+            try { await RunMotionScriptAsync(directory); }
+            catch (Exception exception)
+            {
+                AppLog.Write($"motion preview: failed: {exception}");
+                File.WriteAllText(Path.Combine(directory, "motion-error.txt"), exception.ToString());
+            }
+            finally { application.Shutdown(); }
+        });
+        application.Run();
+    }
+
+    private static async Task RunMotionScriptAsync(string directory)
+    {
+        var screens = new Screens();
+        var primary = screens.Primary() ?? screens.All().First();
+        var preferences = Preferences.InMemory();
+        var script = new DemoScript(directory, screens, primary, preferences);
+        try { await script.RunMotionAsync(); }
+        finally
+        {
+            script.Dispose();
+            screens.Dispose();
+        }
+    }
+
     public static void Run(string? screenshotDirectory = null)
     {
         var directory = screenshotDirectory ?? Path.Combine(Path.GetTempPath(), "OpenClickyUiDemo");
@@ -154,6 +186,29 @@ public static class UiDemo
             AroundDips(primary.BoundsInDips.Width / 2 - 300, 0, 600, heightDips);
 
         private static void MoveMouse(PixelPoint point) => System.Windows.Forms.Cursor.Position = new System.Drawing.Point(point.X, point.Y);
+
+        public async Task RunMotionAsync()
+        {
+            islandManager.Show();
+            await Wait(0.45);
+            Shot("idle", IslandRegion(70));
+
+            islandModel.IsMicrophoneStarting = true;
+            islandModel.VoiceState = CompanionVoiceState.Processing;
+            await Wait(0.5);
+            Shot("starting", IslandRegion(110));
+
+            islandModel.IsMicrophoneStarting = false;
+            islandModel.VoiceState = CompanionVoiceState.Listening;
+            islandModel.CurrentAudioPowerLevel = 0.55;
+            islandModel.LiveAskTranscript = "where is the export button";
+            await Wait(0.4);
+            Shot("listening", IslandRegion(120));
+
+            IslandMotion.Reduced = true;
+            await Wait(0.35);
+            Shot("listening-reduced-motion", IslandRegion(120));
+        }
 
         public async Task RunAsync()
         {

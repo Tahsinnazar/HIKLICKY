@@ -42,8 +42,11 @@ public static class IslandTexts
 {
     /// <summary>The busy strip's status (NotchCompactStatusView.statusText).</summary>
     public static string CompactStatus(CompanionVoiceState voiceState, bool isDictatingToFrontApp, bool isAlwaysListening,
-        string? agentActivityText, string? answeringSourceName)
+        string? agentActivityText, string? answeringSourceName, bool microphoneStarting = false)
     {
+        // The talk key is down and the capture session has not opened yet. Not "listening":
+        // that word is reserved for the open microphone.
+        if (microphoneStarting && voiceState != CompanionVoiceState.Responding) return L.T("starting microphone");
         switch (voiceState)
         {
             case CompanionVoiceState.Idle:
@@ -61,10 +64,13 @@ public static class IslandTexts
     }
 
     /// <summary>The strip's caption line, or null for a strip with only its status (NotchCompactStatusView.detailLine).</summary>
-    public static string? DetailLine(CompanionVoiceState voiceState, string? agentActivityText, string? lastTranscript)
+    public static string? DetailLine(CompanionVoiceState voiceState, string? agentActivityText, string? lastTranscript, string? liveTranscript = null)
     {
         if (voiceState == CompanionVoiceState.Idle) return null;
         if (!string.IsNullOrEmpty(agentActivityText)) return agentActivityText;
+        // The first words of this press, inserted as text. Characters are not animated.
+        if (voiceState is CompanionVoiceState.Listening or CompanionVoiceState.Processing && !string.IsNullOrWhiteSpace(liveTranscript))
+            return liveTranscript.Trim();
         if (voiceState == CompanionVoiceState.Responding && !string.IsNullOrEmpty(lastTranscript)) return $"“{lastTranscript}”";
         return null;
     }

@@ -29,6 +29,12 @@ public static class Program
 
         if (SmokeCommands.TryRun(args) is { } smokeExitCode) return smokeExitCode;
 
+        if (args.Contains("--openclicky-motion-preview"))
+        {
+            var folderIndex = Array.IndexOf(args, "--shots");
+            UiDemo.RunMotion(folderIndex >= 0 && folderIndex + 1 < args.Length ? args[folderIndex + 1] : null);
+            return 0;
+        }
         if (args.Contains("--openclicky-ui-demo"))
         {
             // --language ur: the demo's screens in that language (the Urdu screens' check).

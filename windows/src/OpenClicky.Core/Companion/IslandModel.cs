@@ -311,9 +311,11 @@ public sealed partial class IslandModel : ObservableObject
 
     public void SetBusy(bool busy)
     {
+        var opened = busy && !isBusy;
         isBusy = busy;
         OnPropertyChanged(nameof(IsShowingCaption));
-        Reconcile();
+        // The talk key has to show the strip on the same turn. Closing still waits out the hover grace.
+        Reconcile(immediately: opened);
         // The compact strip changes size between the busy strip and the caption strip.
         if (CaptionText is not null) LayoutChanged?.Invoke();
     }
@@ -507,6 +509,10 @@ public sealed partial class IslandCompanionModel : ObservableObject
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(IsQuestionOnItsWay))] private bool isAskInFlight;
     /// <summary>A word from the ask lane that matters more than its state ("sending your screen · esc to cancel").</summary>
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(CompactStatusText))] private string? askIslandStatus;
+    /// <summary>The talk key is down and the capture session has not opened. The meter stays off.</summary>
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(CompactStatusText))] private bool isMicrophoneStarting;
+    /// <summary>Words heard on this press, before the final transcript replaces them.</summary>
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(DetailLine), nameof(HasCompactDetailLine))] private string? liveAskTranscript;
 
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(PointerStatusText))] private bool isClickyCursorEnabled = true;
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(PointerStatusText))] private PointerPresence pointerPresence = PointerPresence.Always;
@@ -556,8 +562,8 @@ public sealed partial class IslandCompanionModel : ObservableObject
     /// </summary>
     public bool IsQuestionOnItsWay => IsAskInFlight && AgentActivityText is null && !IsSpeaking;
     public bool IsIdle => VoiceState == CompanionVoiceState.Idle;
-    public string CompactStatusText => AskIslandStatus ?? IslandTexts.CompactStatus(VoiceState, IsDictatingToFrontApp, IsAlwaysListening, AgentActivityText, AnsweringSourceName);
-    public string? DetailLine => IslandTexts.DetailLine(VoiceState, AgentActivityText, LastTranscript);
+    public string CompactStatusText => AskIslandStatus ?? IslandTexts.CompactStatus(VoiceState, IsDictatingToFrontApp, IsAlwaysListening, AgentActivityText, AnsweringSourceName, IsMicrophoneStarting);
+    public string? DetailLine => IslandTexts.DetailLine(VoiceState, AgentActivityText, LastTranscript, LiveAskTranscript);
     public bool HasCompactDetailLine => DetailLine is not null;
     public string PointerStatusText => IslandTexts.PointerStatus(IsClickyCursorEnabled, PointerPresence, IsPointerAwake);
     public IReadOnlyList<IslandShortcut> ShortcutGrid => IslandTexts.ShortcutGrid(DictationKey, IsAlwaysListening);

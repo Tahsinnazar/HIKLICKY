@@ -164,6 +164,17 @@ internal sealed class BuddyBadgeView : Grid
     private readonly SpinnerView spinner = new();
     private readonly PointerTriangleView pointerMark = new(12, DS.HUD.Pointer, 4);
     private readonly Grid markHolder = new() { Width = 14, Height = 14 };
+    /// <summary>Segoe Fluent microphone, shown while capture is starting and when motion is reduced.</summary>
+    private readonly TextBlock microphoneMark = new()
+    {
+        Text = "\uE720",
+        FontFamily = DS.Fonts.Icons,
+        FontSize = 14,
+        Foreground = DS.HUD.TextBrush,
+        HorizontalAlignment = HorizontalAlignment.Center,
+        VerticalAlignment = VerticalAlignment.Center,
+        IsHitTestVisible = false,
+    };
 
     public BuddyBadgeView(IslandCompanionModel hub)
     {
@@ -177,20 +188,34 @@ internal sealed class BuddyBadgeView : Grid
         spinner.VerticalAlignment = VerticalAlignment.Center;
         Children.Add(waveform);
         Children.Add(spinner);
+        Children.Add(microphoneMark);
         Children.Add(markHolder);
         Refresh();
     }
 
     public void Refresh()
     {
-        waveform.Visibility = hub.VoiceState == CompanionVoiceState.Listening ? Visibility.Visible : Visibility.Collapsed;
-        spinner.Visibility = hub.VoiceState == CompanionVoiceState.Processing ? Visibility.Visible : Visibility.Collapsed;
-        var showsMark = hub.VoiceState is CompanionVoiceState.Idle or CompanionVoiceState.Responding;
+        var listening = hub.VoiceState == CompanionVoiceState.Listening && !hub.IsMicrophoneStarting;
+        // The meter is the capture session's level. Reduced motion keeps a still microphone instead of travelling bars.
+        var showsMeter = listening && !IslandMotion.Reduced;
+        var showsMicrophone = hub.IsMicrophoneStarting || (listening && IslandMotion.Reduced);
+        waveform.Visibility = showsMeter ? Visibility.Visible : Visibility.Collapsed;
+        spinner.Visibility = !showsMicrophone && hub.VoiceState == CompanionVoiceState.Processing ? Visibility.Visible : Visibility.Collapsed;
+        microphoneMark.Visibility = showsMicrophone ? Visibility.Visible : Visibility.Collapsed;
+        var showsMark = !showsMicrophone && hub.VoiceState is CompanionVoiceState.Idle or CompanionVoiceState.Responding;
         markHolder.Visibility = showsMark ? Visibility.Visible : Visibility.Collapsed;
+        var name = hub.IsMicrophoneStarting ? "Starting microphone"
+            : listening ? "Listening"
+            : hub.VoiceState == CompanionVoiceState.Processing ? "Working"
+            : "OpenClicky";
+        System.Windows.Automation.AutomationProperties.SetName(this, name);
     }
 
     public void Tick()
     {
+        var listening = hub.VoiceState == CompanionVoiceState.Listening && !hub.IsMicrophoneStarting;
+        var shouldMeter = listening && !IslandMotion.Reduced;
+        if (shouldMeter != (waveform.Visibility == Visibility.Visible)) Refresh();
         if (waveform.Visibility == Visibility.Visible)
         {
             waveform.AudioPowerLevel = hub.CurrentAudioPowerLevel;
@@ -259,6 +284,7 @@ internal sealed class CompactStatusView : Grid, IIslandContent
     {
         badge.Refresh();
         statusText.Text = hub.CompactStatusText;
+        System.Windows.Automation.AutomationProperties.SetName(statusText, statusText.Text);
         var canStop = hub.IsSpeaking || hub.IsQuestionOnItsWay;
         stopIcon.Visibility = canStop ? Visibility.Visible : Visibility.Collapsed;
         stopOverlay.Visibility = canStop ? Visibility.Visible : Visibility.Collapsed;

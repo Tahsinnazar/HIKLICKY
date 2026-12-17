@@ -79,6 +79,7 @@ public class IslandModelTests
     {
         var (model, clock) = Make();
         model.SetBusy(true);
+        Assert.Equal(IslandExpansion.Compact, model.Expansion);
         clock.Advance(0.5);
         Assert.Equal(IslandExpansion.Compact, model.Expansion);
         model.SetCaption("hi, i'm openclicky");

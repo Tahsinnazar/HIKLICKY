@@ -169,7 +169,8 @@ public sealed class WaveformView : Canvas
             var normalizedAudioPowerLevel = Math.Max(level - 0.008, 0);
             var easedAudioPowerLevel = Math.Pow(Math.Min(normalizedAudioPowerLevel * 2.85, 1), 0.76);
             var reactiveHeight = easedAudioPowerLevel * 10 * ListeningBarProfile[index];
-            var idlePulse = (Math.Sin(animationPhase) + 1) / 2 * 1.5;
+            // Reduced motion: the bars hold the latest level and do not pulse.
+            var idlePulse = IslandMotion.Reduced ? 0 : (Math.Sin(animationPhase) + 1) / 2 * 1.5;
             var height = 3 + reactiveHeight + idlePulse;
             bars[index].Height = height;
             SetTop(bars[index], (Height - height) / 2);

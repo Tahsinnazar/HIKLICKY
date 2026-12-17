@@ -199,9 +199,18 @@ public sealed class IslandWindow : Window
 
         // The new layer fades in, growing from 0.92 (0.96 for the panel) at the top.
         var isAppearing = model.Expansion != IslandExpansion.Collapsed;
-        contentOpacity.Snap(isAppearing ? 0 : 1);
-        contentOpacity.AnimateTo(1, isAppearing ? 0.25 : 0.2, Easing.EaseOut);
-        var startScale = model.Expansion == IslandExpansion.Full ? 0.96 : model.Expansion == IslandExpansion.Collapsed ? 1.0 : 0.92;
+        if (IslandMotion.Reduced)
+        {
+            contentOpacity.Snap(1);
+        }
+        else
+        {
+            contentOpacity.Snap(isAppearing ? 0 : 1);
+            // The pill grows into the strip in about 180 ms. Reduced motion snaps above.
+            contentOpacity.AnimateTo(1, isAppearing ? IslandMotion.ExpandSeconds : 0.2, Easing.EaseOut);
+        }
+        var startScale = IslandMotion.Reduced ? 1.0
+            : model.Expansion == IslandExpansion.Full ? 0.96 : model.Expansion == IslandExpansion.Collapsed ? 1.0 : 0.92;
         contentScaleSpring = model.IsSettlingGracefully ? new Spring(1.3, 0.92, startScale) : new Spring(0.42, 0.84, startScale);
         contentScaleSpring.Target = 1;
 
@@ -271,12 +280,21 @@ public sealed class IslandWindow : Window
         }
         widthSpring.Target = layout.Width;
         heightSpring.Target = layout.Height;
-        widthSpring.Step(deltaSeconds);
-        heightSpring.Step(deltaSeconds);
-        contentScaleSpring.Step(deltaSeconds);
+        if (IslandMotion.Reduced)
+        {
+            widthSpring.Snap(layout.Width);
+            heightSpring.Snap(layout.Height);
+            contentScaleSpring.Snap(1);
+        }
+        else
+        {
+            widthSpring.Step(deltaSeconds);
+            heightSpring.Step(deltaSeconds);
+            contentScaleSpring.Step(deltaSeconds);
+        }
 
         var isCollapsed = model.Expansion == IslandExpansion.Collapsed;
-        shapeOpacity.AnimateTo(isCollapsed ? 0 : 1, isCollapsed ? 0.25 : 0.12, Easing.EaseInOut);
+        shapeOpacity.AnimateTo(isCollapsed ? 0 : 1, IslandMotion.Seconds(isCollapsed ? 0.25 : 0.12), Easing.EaseInOut);
         var targetRadius = model.Expansion switch
         {
             IslandExpansion.Collapsed => 11,
@@ -284,11 +302,11 @@ public sealed class IslandWindow : Window
             IslandExpansion.Peek or IslandExpansion.Compact => 12,
             _ => DS.HUD.IslandRadius,
         };
-        bottomRadius.AnimateTo(targetRadius, 0.3, Easing.EaseInOut);
+        bottomRadius.AnimateTo(targetRadius, IslandMotion.Seconds(0.3), Easing.EaseInOut);
         // The open panel in a see-through style: the black fades away over the tint (IslandAppearance.cs).
         var showsGlass = model.Expansion == IslandExpansion.Full && model.Look.HasGlass();
         if (glassShape.Fill != GlassBrush(model.Look)) glassShape.Fill = GlassBrush(model.Look);
-        blackOpacity.AnimateTo(showsGlass ? 0 : 1, 0.25, Easing.EaseInOut);
+        blackOpacity.AnimateTo(showsGlass ? 0 : 1, IslandMotion.Seconds(0.25), Easing.EaseInOut);
 
         // Where the island hangs in the window: centred at the top, or against the drawer's screen edge.
         var island = layout.Island;

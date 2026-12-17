@@ -32,6 +32,15 @@ public class IslandTextsTests
         Assert.Equal("“hi”", IslandTexts.DetailLine(CompanionVoiceState.Responding, null, "hi"));
         Assert.Null(IslandTexts.DetailLine(CompanionVoiceState.Listening, null, "hi"));
         Assert.Null(IslandTexts.DetailLine(CompanionVoiceState.Responding, "", ""));
+        Assert.Equal("where is the export button", IslandTexts.DetailLine(CompanionVoiceState.Listening, null, null, "  where is the export button  "));
+        Assert.Equal("ran: ls", IslandTexts.DetailLine(CompanionVoiceState.Processing, "ran: ls", null, "partial"));
+    }
+
+    [Fact]
+    public void StartingTheMicrophoneIsNotListening()
+    {
+        Assert.Equal("starting microphone", IslandTexts.CompactStatus(CompanionVoiceState.Processing, false, false, null, null, microphoneStarting: true));
+        Assert.Equal("listening", IslandTexts.CompactStatus(CompanionVoiceState.Listening, false, false, null, null, microphoneStarting: false));
     }
 
     [Fact]

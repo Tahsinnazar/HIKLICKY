@@ -254,6 +254,7 @@ public sealed class IslandWindowManager : IDisposable
             case nameof(IslandCompanionModel.VoiceState):
             case nameof(IslandCompanionModel.AgentActivityText):
             case nameof(IslandCompanionModel.LastTranscript):
+            case nameof(IslandCompanionModel.LiveAskTranscript):
                 foreach (var instance in instances)
                 {
                     instance.Model.SetBusy(hub.IsBusy);
