@@ -5,5 +5,5 @@ namespace OpenClicky.Core.Configuration;
 
 public static class ProductIdentity
 {
-    public const string Name = "Hiklicky";
+    public const string Name = "Klicky Bot";
 }
