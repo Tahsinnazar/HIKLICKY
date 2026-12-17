@@ -3,11 +3,11 @@
 
 using System.Diagnostics;
 using System.IO;
-using OpenClicky.Core.Agents;
-using OpenClicky.Core.Configuration;
-using OpenClicky.Core.Providers;
+using HiKlickey.Core.Agents;
+using HiKlickey.Core.Configuration;
+using HiKlickey.Core.Providers;
 
-namespace OpenClicky.Windows.Agents;
+namespace HiKlickey.Windows.Agents;
 
 public sealed class AgentRuntimeSupervisor : IDisposable
 {
@@ -46,6 +46,9 @@ public sealed class AgentRuntimeSupervisor : IDisposable
             foreach (var argument in AgentRuntimeEndpoints.ServeArguments(AgentRuntimeEndpoints.DefaultPort, data))
                 start.ArgumentList.Add(argument);
             // Environment is a copy of this process's variables. The key is added there and is not logged.
+            // The page in this app is a browser. The source server admits it only with this switch
+            // (request-auth.ts). Pairing stays for phones and other computers. A packaged server ignores the switch.
+            AgentRuntimeCredentials.HandLocalBrowserTrust(start.Environment);
             var openAIKeyReady = AgentRuntimeCredentials.HandOpenAIKey(start.Environment, ProviderRouter.CurrentCredentials().OpenAIKey);
             AppLog.Write(openAIKeyReady
                 ? "agent runtime: an OpenAI key is available to the process"
@@ -60,7 +63,7 @@ public sealed class AgentRuntimeSupervisor : IDisposable
                 health = await ProbeAsync(cancellationToken).ConfigureAwait(false);
                 if (health.IsOpenMausBot)
                 {
-                    if (!openAIKeyReady) await NoteLocalModelAsync(cancellationToken).ConfigureAwait(false);
+                    if (!openAIKeyReady) await NoteLocalModelAsync(ProviderRouter.CurrentCredentials().GeminiKey, cancellationToken).ConfigureAwait(false);
                     return Publish(health);
                 }
                 await Task.Delay(TimeSpan.FromMilliseconds(500), cancellationToken).ConfigureAwait(false);
@@ -81,11 +84,11 @@ public sealed class AgentRuntimeSupervisor : IDisposable
         }
     }
 
-    private static async Task NoteLocalModelAsync(CancellationToken cancellationToken)
+    private static async Task NoteLocalModelAsync(string? geminiKey, CancellationToken cancellationToken)
     {
         try
         {
-            var note = await AgentRuntimeLocalModel.PrepareAsync(HttpClients.Shared, AgentRuntimeEndpoints.DefaultBase, cancellationToken).ConfigureAwait(false);
+            var note = await AgentRuntimeLocalModel.PrepareAsync(HttpClients.Shared, AgentRuntimeEndpoints.DefaultBase, geminiKey, cancellationToken).ConfigureAwait(false);
             AppLog.Write($"agent runtime: {note}");
         }
         catch (OperationCanceledException)

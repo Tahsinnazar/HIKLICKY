@@ -1,8 +1,8 @@
 using System.Net;
 using System.Net.Sockets;
-using OpenClicky.Core.Agents;
+using HiKlickey.Core.Agents;
 
-namespace OpenClicky.Core.Tests.Agents;
+namespace HiKlickey.Core.Tests.Agents;
 
 public class AgentRuntimeHealthTests
 {
@@ -33,6 +33,33 @@ public class AgentRuntimeHealthTests
     }
 
     [Fact]
+    public void AnOpenAIKeyIsHandedOnlyWhenTheProcessDoesNotAlreadyHaveOne()
+    {
+        var environment = new Dictionary<string, string?>();
+        Assert.False(AgentRuntimeCredentials.HandOpenAIKey(environment, null));
+        Assert.False(AgentRuntimeCredentials.HandOpenAIKey(environment, "   "));
+        Assert.False(environment.ContainsKey(AgentRuntimeCredentials.OpenAIEnvironmentVariable));
+
+        Assert.True(AgentRuntimeCredentials.HandOpenAIKey(environment, " desktop-key "));
+        Assert.Equal("desktop-key", environment[AgentRuntimeCredentials.OpenAIEnvironmentVariable]);
+
+        Assert.True(AgentRuntimeCredentials.HandOpenAIKey(environment, "another-key"));
+        Assert.Equal("desktop-key", environment[AgentRuntimeCredentials.OpenAIEnvironmentVariable]);
+    }
+
+    [Fact]
+    public void TheDevelopmentServerTrustsThisComputersBrowserUnlessTheOperatorAlreadySetIt()
+    {
+        var environment = new Dictionary<string, string?>();
+        AgentRuntimeCredentials.HandLocalBrowserTrust(environment);
+        Assert.Equal("1", environment[AgentRuntimeCredentials.LocalBrowserTrustVariable]);
+
+        environment[AgentRuntimeCredentials.LocalBrowserTrustVariable] = "0";
+        AgentRuntimeCredentials.HandLocalBrowserTrust(environment);
+        Assert.Equal("0", environment[AgentRuntimeCredentials.LocalBrowserTrustVariable]);
+    }
+
+    [Fact]
     public void ServeArgumentsStayOnLoopbackWithASeparateDataDirectory()
     {
         var arguments = AgentRuntimeEndpoints.ServeArguments(8799, @"C:\runtime-data");
@@ -42,9 +69,56 @@ public class AgentRuntimeHealthTests
     }
 
     [Fact]
+    public void TheCheckoutCopyBeatsThePathFileAndTheEnvironmentBeatsBoth()
+    {
+        var checkout = Directory.CreateTempSubdirectory("HiKlickey-checkout-");
+        var external = Directory.CreateTempSubdirectory("HiKlickey-external-");
+        try
+        {
+            var bundled = Path.Combine(checkout.FullName, "apps", "agent-runtime", "openmausbot");
+            WriteRuntime(bundled);
+            WriteRuntime(external.FullName);
+            Assert.Equal(bundled, AgentRuntimeEndpoints.SelectRoot(null, bundled, external.FullName));
+            Assert.Equal(external.FullName, AgentRuntimeEndpoints.SelectRoot(external.FullName, bundled, external.FullName));
+            Assert.Equal(external.FullName, AgentRuntimeEndpoints.SelectRoot("missing", "also-missing", external.FullName));
+            Assert.Null(AgentRuntimeEndpoints.SelectRoot(null, null, null));
+        }
+        finally
+        {
+            checkout.Delete(recursive: true);
+            external.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void BundledRootIsFoundByWalkingUpFromTheBuildOutput()
+    {
+        var checkout = Directory.CreateTempSubdirectory("HiKlickey-walk-");
+        try
+        {
+            var bundled = Path.Combine(checkout.FullName, "apps", "agent-runtime", "openmausbot");
+            WriteRuntime(bundled);
+            var nested = Path.Combine(checkout.FullName, "windows", "bin", "Debug");
+            Directory.CreateDirectory(nested);
+            Assert.Equal(bundled, AgentRuntimeEndpoints.FindBundledRoot(nested));
+        }
+        finally
+        {
+            checkout.Delete(recursive: true);
+        }
+    }
+
+    private static void WriteRuntime(string root)
+    {
+        var entry = Path.Combine(root, "server");
+        Directory.CreateDirectory(entry);
+        File.WriteAllText(Path.Combine(entry, "openmausbot.ts"), "// entry");
+    }
+
+    [Fact]
     public void RootMustContainTheServerEntry()
     {
-        var root = Directory.CreateTempSubdirectory("openclicky-runtime-");
+        var root = Directory.CreateTempSubdirectory("HiKlickey-runtime-");
         try
         {
             Assert.Null(AgentRuntimeEndpoints.FindRoot(root.FullName));
