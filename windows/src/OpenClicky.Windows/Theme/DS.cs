@@ -121,7 +121,7 @@ public static class DS
         public static readonly FontWeight Semibold = FontWeights.SemiBold;
     }
 
-    /// <summary>The shared resource dictionary (HiKlickeyTheme.xaml), for windows that use XAML resources.</summary>
+    /// <summary>The shared resource dictionary (OpenClickyTheme.xaml), for windows that use XAML resources.</summary>
     public static ResourceDictionary LoadResources() =>
-        new() { Source = new Uri("pack://application:,,,/HiKlickey;component/Theme/HiKlickeyTheme.xaml", UriKind.Absolute) };
+        new() { Source = new Uri("pack://application:,,,/HiKlickey;component/Theme/OpenClickyTheme.xaml", UriKind.Absolute) };
 }

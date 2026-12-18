@@ -3,16 +3,16 @@ Active stage: 1 — functional integration. UI redesign, research and commercial
 
 ## Checkpoint 2026-12-17 — loopback health contract
 
-Objective: install the operating instructions into this repository and prove the Windows host can recognize the OpenMausBot runtime on its existing loopback health route, before moving that runtime into the repo or into the Island.
+Objective: install the operating instructions into this repository and prove the Windows host can recognize the OpenKlickyBot runtime on its existing loopback health route, before moving that runtime into the repo or into the Island.
 
 Inspected:
 - `D:\FYP` — Windows host is `windows/` (.NET 8 WPF, `HiKlickey.Windows` + `HiKlickey.Core`). The persistent surface is `IslandWindow` / `IslandModel`. Microphone capture stays in `BuddyDictationManager` and `RealtimeVoiceClient`. A separate `MainWindow` still exists; it is kept until the Island can host those screens.
 - `D:\FYP\agent` — the HiKlickey TypeScript CLI (`@HiKlickey/agent`). Not the multi-agent workspace.
-- `D:\Source-References\OpenMausBot` — Apache-2.0, still outside this repository. Entry `server/openmausbot.ts`, command `serve --port 8799 --data-dir <dir>`. Health is `GET /api/health` → `{ app: "openmausbot", version?, pid }` in `server/routes/status.ts`, allowed for loopback without a session (`server/request-auth.ts`). React workspace is Vite; the desktop shell is Electron. Default port 8799.
+- `D:\Source-References\OpenKlickyBot` — Apache-2.0, still outside this repository. Entry `server/openKlickyBot.ts`, command `serve --port 8799 --data-dir <dir>`. Health is `GET /api/health` → `{ app: "openKlickyBot", version?, pid }` in `server/routes/status.ts`, allowed for loopback without a session (`server/request-auth.ts`). React workspace is Vite; the desktop shell is Electron. Default port 8799.
 - WebView2 cannot be a child of the layered Island window. `DrawStageWindow` already documents that and hosts the page with `CoreWebView2CompositionController`. That is the embedding path to reuse, not a second top-level app window.
 
 Decisions:
-- Do not copy the OpenMausBot tree in this increment. It is a large Electron/Node workspace with its own lockfile, and auto-starting it would share or disturb an existing profile. The host looks for `HiKlickey_AGENT_RUNTIME` only when that directory contains `server/openmausbot.ts`. A future supervised process uses `%LOCALAPPDATA%\HiKlickey\agent-runtime`, not `~/.openmausbot`.
+- Do not copy the OpenKlickyBot tree in this increment. It is a large Electron/Node workspace with its own lockfile, and auto-starting it would share or disturb an existing profile. The host looks for `HiKlickey_AGENT_RUNTIME` only when that directory contains `server/openKlickyBot.ts`. A future supervised process uses `%LOCALAPPDATA%\HiKlickey\agent-runtime`, not `~/.openKlickyBot`.
 - Do not remove `MainWindow` or any original screen. Overlapping UI stays until the Island embedding has parity.
 - The Island remains the only new surface touched by the previous motion work. This increment does not add a visible screen.
 
@@ -27,27 +27,27 @@ Commands and results (2026-12-17, working tree on `fyp-development`):
 - `dotnet build src\HiKlickey.Windows\HiKlickey.Windows.csproj` — succeeded, 0 errors, 1 pre-existing WFAC010 high-DPI warning, about 9 s.
 - `dotnet test tests\HiKlickey.Core.Tests` — Passed, 1990/1990, about 24 s. Pre-existing warnings only: CS8604 in `CompanionManager.DrawStage.cs` and xUnit1031 in older tests.
 
-Working: the host can tell an OpenMausBot health body from any other process on the port, and can build the serve command without launching it.
+Working: the host can tell an OpenKlickyBot health body from any other process on the port, and can build the serve command without launching it.
 
 Not done, and not claimed:
-- OpenMausBot source is not in this repository yet, so one launch still cannot start the team runtime.
+- OpenKlickyBot source is not in this repository yet, so one launch still cannot start the team runtime.
 - No screen is embedded in the Island yet. No live model call was made through the runtime.
 - Original HiKlickey screens are not yet opened from the Island. `MainWindow` is still a separate window.
 - Commercial gateway, accounts, metering and payments are not started.
 
 Blockers:
-- Vendoring OpenMausBot requires keeping its Apache-2.0 notice beside the existing MIT notice, excluding `node_modules` and any local credentials. The working tree's `LICENSE` file is modified and must be reviewed before any commit; do not publish with the license text removed.
+- Vendoring OpenKlickyBot requires keeping its Apache-2.0 notice beside the existing MIT notice, excluding `node_modules` and any local credentials. The working tree's `LICENSE` file is modified and must be reviewed before any commit; do not publish with the license text removed.
 - Embedding the React workspace has to go through the DrawStage composition host. A normal WPF WebView2 inside the transparent Island draws nothing.
 
 Next increment after the health contract: open the existing workspace from the Island. Done in the following checkpoint.
 
 ## Checkpoint 2026-12-17 — team workspace on the Island
 
-Objective: one control on the existing Island expands it into the OpenMausBot workspace, and opening that page starts the runtime on loopback. Original screens stay.
+Objective: one control on the existing Island expands it into the OpenKlickyBot workspace, and opening that page starts the runtime on loopback. Original screens stay.
 
 Decisions:
 - The Island window is layered, so a WebView2 child cannot draw in it (`DrawStageWindow` already records this). The team page is an owned opaque window with no taskbar button, placed over the open island's slot, hidden when the island collapses. It is not a second application and it only navigates to `127.0.0.1:8799`.
-- The runtime is not copied into the repo in this increment. The host reads `HiKlickey_AGENT_RUNTIME`, then `%LOCALAPPDATA%\HiKlickey\agent-runtime-root.txt`. On this machine that file points at `D:\Source-References\OpenMausBot`. The server's data directory is `%LOCALAPPDATA%\HiKlickey\agent-runtime`, not the standalone profile.
+- The runtime is not copied into the repo in this increment. The host reads `HiKlickey_AGENT_RUNTIME`, then `%LOCALAPPDATA%\HiKlickey\agent-runtime-root.txt`. On this machine that file points at `D:\Source-References\OpenKlickyBot`. The server's data directory is `%LOCALAPPDATA%\HiKlickey\agent-runtime`, not the standalone profile.
 - The server starts when Team is opened, not at every launch. Shutdown kills only the process this app started.
 
 Changed:
@@ -59,21 +59,21 @@ Changed:
 Commands and results:
 - `dotnet test ... IslandComponentsTests|AgentRuntimeHealthTests|LocalizationTests` — Passed, 41/41.
 - `dotnet build src\HiKlickey.Windows\HiKlickey.Windows.csproj` — succeeded, 0 errors, pre-existing WFAC010 warning.
-- On this PC, `node --experimental-strip-types server/openmausbot.ts serve --port 8799 --data-dir %LOCALAPPDATA%\HiKlickey\agent-runtime` answered `GET /api/health` with `{"app":"openmausbot","version":"0.1.204",...}` and `doctor.problems: []`. The process was then stopped. The Island page itself was not clicked in a live session.
+- On this PC, `node --experimental-strip-types server/openKlickyBot.ts serve --port 8799 --data-dir %LOCALAPPDATA%\HiKlickey\agent-runtime` answered `GET /api/health` with `{"app":"openKlickyBot","version":"0.1.204",...}` and `doctor.problems: []`. The process was then stopped. The Island page itself was not clicked in a live session.
 
 Working: the Island can grow to the workspace size and stay pinned; the host knows how to start and recognize the runtime.
 
 Not verified in a live click: WebView2 focus, typing, DPI, a second monitor, and collapse while a task runs.
 
 Blockers:
-- OpenMausBot source is still outside this repository. One install cannot yet carry the runtime without that checkout or the path file.
+- OpenKlickyBot source is still outside this repository. One install cannot yet carry the runtime without that checkout or the path file.
 - The server log says the open-source edition has no `license.key`. That is recorded, not bypassed.
 - No model call was made in that checkpoint. The following checkpoint adds the send path. A live model call is still not verified.
 - `LICENSE` in the working tree is still modified and must be reviewed before a commit.
 
 ## Checkpoint 2026-12-17 — typed Team request reaches the runtime
 
-Objective: a line typed in the island composer while Team is the open component is handed to the OpenMausBot runtime and, when a bot text reply follows that send, shown and spoken. The ask lane and the HiKlickey CLI stay in place for every other component.
+Objective: a line typed in the island composer while Team is the open component is handed to the OpenKlickyBot runtime and, when a bot text reply follows that send, shown and spoken. The ask lane and the HiKlickey CLI stay in place for every other component.
 
 Decisions:
 - The handoff is `POST /api/bots/:id/messages` with `{ text }`, then `GET /api/threads/:id/messages`. The host picks the bot marked `defaultBot`, otherwise the chief, otherwise the first. It does not create a bot and it does not attach a screenshot.
@@ -93,11 +93,11 @@ Commands and results:
 Working: the client accepts a 202, ignores an older bot reply, and the composer event fires `TeamComposerSubmitted` only for the send that was noted as Team.
 
 Not verified:
-- No live model call. `GET http://127.0.0.1:8799/api/health` on this PC returned `app=openmausbot`, version `0.1.204`. That process was left alone. The integrated data directory `%LOCALAPPDATA%\HiKlickey\agent-runtime` has no `config.json`. `~\.openmausbot\config.json` has one instance and no api key field. A message was not posted into the running server.
+- No live model call. `GET http://127.0.0.1:8799/api/health` on this PC returned `app=openKlickyBot`, version `0.1.204`. That process was left alone. The integrated data directory `%LOCALAPPDATA%\HiKlickey\agent-runtime` has no `config.json`. `~\.openKlickyBot\config.json` has one instance and no api key field. A message was not posted into the running server.
 - The composer was not exercised in a live island session. Voice requests still use the original ask lane.
 
 Blockers:
-- OpenMausBot source is still outside this repository.
+- OpenKlickyBot source is still outside this repository.
 - Real inference still needs a configured provider on the runtime this host starts, then one accepted send whose bot reply is read back.
 - `LICENSE` remains modified and must be reviewed before a commit.
 
@@ -122,7 +122,7 @@ On this PC, `%USERPROFILE%\.HiKlickey\shell.json` has no OpenAI key, and `HiKlic
 
 Blockers:
 - Add an OpenAI key in the desktop settings (`shell.json` `openaiApiKey`). The next launch of the team runtime can then use it. A live reply is still unverified.
-- OpenMausBot source is still outside this repository.
+- OpenKlickyBot source is still outside this repository.
 - `LICENSE` remains modified and must be reviewed before a commit.
 
 ## Checkpoint 2026-12-17 — team runtime copied into the repository
@@ -130,7 +130,7 @@ Blockers:
 Objective: one checkout contains the Apache-2.0 team runtime, and the host finds that copy before the external path file.
 
 Changed:
-- `apps/agent-runtime/openmausbot/` — 11,651 files from `D:\Source-References\OpenMausBot`, without `node_modules`, build output, `.git`, secret files, or `enterprise/` (that directory's license forbids redistribution).
+- `apps/agent-runtime/openKlickyBot/` — 11,651 files from `D:\Source-References\OpenKlickyBot`, without `node_modules`, build output, `.git`, secret files, or `enterprise/` (that directory's license forbids redistribution).
 - `windows/src/HiKlickey.Core/Agents/AgentRuntimeHealth.cs` — `SelectRoot` order is environment, then the in-repo tree, then the path file.
 - `SOURCE_MIGRATION_MANIFEST.md`.
 
@@ -138,7 +138,7 @@ Commands and results:
 - `dotnet test tests\HiKlickey.Core.Tests --filter FullyQualifiedName~AgentRuntimeHealthTests` — Passed, 10/10.
 - `dotnet build src\HiKlickey.Windows\HiKlickey.Windows.csproj` — succeeded, 0 errors, the pre-existing WFAC010 warning.
 - `pnpm install --ignore-scripts` in the imported tree — completed, about 43 s. `node_modules` stays untracked.
-- `node --experimental-strip-types server/openmausbot.ts serve` from `apps/agent-runtime/openmausbot` on port 49823 answered `app=openmausbot`, version `0.1.204`. That process was then stopped. Port 8799 was not used.
+- `node --experimental-strip-types server/openKlickyBot.ts serve` from `apps/agent-runtime/openKlickyBot` on port 49823 answered `app=openKlickyBot`, version `0.1.204`. That process was then stopped. Port 8799 was not used.
 
 The root `LICENSE` file is still empty. The imported Apache-2.0 notice and the MIT notice in `macos/HiKlickey/LICENSE` are the notices of record. No commit was made.
 
@@ -159,7 +159,7 @@ Changed:
 Commands and results:
 - `dotnet test tests\HiKlickey.Core.Tests --filter FullyQualifiedName~AgentRuntimeConversationTests` — Passed, 12/12, test duration 166 ms. The command including compile was about 19 s. Pre-existing CS8604 and xUnit1031 warnings only.
 - `dotnet build src\HiKlickey.Windows\HiKlickey.Windows.csproj` — succeeded, 0 errors, the pre-existing WFAC010 warning, about 9 s.
-- Isolated `node --experimental-strip-types server/openmausbot.ts serve` from `apps/agent-runtime/openmausbot`, free loopback port, temp data dir: `GET /api/health` returned `app=openmausbot`, version `0.1.204`. `POST /api/attachments` with `image/jpeg` returned `201`, name `6c950114-0933-42af-83dd-65ca4ef167a5.jpg`, 4 bytes. That process was stopped and the temp dir removed. Port 8799 was not used. No message was posted and no model was called.
+- Isolated `node --experimental-strip-types server/openKlickyBot.ts serve` from `apps/agent-runtime/openKlickyBot`, free loopback port, temp data dir: `GET /api/health` returned `app=openKlickyBot`, version `0.1.204`. `POST /api/attachments` with `image/jpeg` returned `201`, name `6c950114-0933-42af-83dd-65ca4ef167a5.jpg`, 4 bytes. That process was stopped and the temp dir removed. Port 8799 was not used. No message was posted and no model was called.
 
 Working: the host can build the screen note and the image tag, and the vendored runtime accepts an image upload on loopback.
 
@@ -196,7 +196,7 @@ Changed:
 Commands and results:
 - `dotnet test tests\HiKlickey.Core.Tests --filter FullyQualifiedName~AgentRuntimeLocalModelTests` — Passed, 8/8, test duration 148 ms.
 - `dotnet build src\HiKlickey.Windows\HiKlickey.Windows.csproj` — succeeded, 0 errors, the pre-existing WFAC010 warning.
-- Isolated runtime from `apps/agent-runtime/openmausbot`, free loopback port, temp data dir: the Gemini endpoint was added, the bot was pointed at `gemini-3.8-flash`, and `POST /api/bots/:id/messages` with "Reply with the single word pong." came back as bot text `pong`. That process and the temp dir were removed. Port 8799 was not used.
+- Isolated runtime from `apps/agent-runtime/openKlickyBot`, free loopback port, temp data dir: the Gemini endpoint was added, the bot was pointed at `gemini-3.8-flash`, and `POST /api/bots/:id/messages` with "Reply with the single word pong." came back as bot text `pong`. That process and the temp dir were removed. Port 8799 was not used.
 
 Working: the team runtime can complete a real Gemini turn with the desktop's saved key.
 
@@ -222,7 +222,7 @@ Changed:
 - The solution and project references pointed at `HiKlickey.Core` and `HiKlickey.Windows` folders that are not on disk, and the window project asked for `Assets/HiKlickey.ico`, which is not there. Those paths now point at the existing `OpenClicky.*` projects and `Assets/OpenClicky.ico`, so the host builds.
 
 Commands and results:
-- Isolated runtime from `apps/agent-runtime/openmausbot`, port 49831, temp data dir, `OMB_DEV_TRUST_LOCAL_BROWSER=1`: health answered, then a request with `Sec-Fetch-Site`, `Sec-Fetch-Dest`, `Sec-Fetch-Mode`, and a loopback `Origin` got `GET /api/auth/session` status 200, kind `loopback`. That process and the temp dir were removed. Port 8799 was not used.
+- Isolated runtime from `apps/agent-runtime/openKlickyBot`, port 49831, temp data dir, `OMB_DEV_TRUST_LOCAL_BROWSER=1`: health answered, then a request with `Sec-Fetch-Site`, `Sec-Fetch-Dest`, `Sec-Fetch-Mode`, and a loopback `Origin` got `GET /api/auth/session` status 200, kind `loopback`. That process and the temp dir were removed. Port 8799 was not used.
 - `dotnet build src\OpenClicky.Windows\OpenClicky.Windows.csproj` — succeeded, 0 errors, the pre-existing WFAC010 warning.
 - `dotnet test` for `AgentRuntimeHealthTests` did not run to completion. The test project fails to compile on unrelated missing members (`AssistantName.Pinned`, `AnswerStyle.Pinned`, `ModelDownload.UnpackAsync`, and others).
 
@@ -231,3 +231,16 @@ Working: a development server this app starts treats this computer's browser as 
 Not done, and not claimed:
 - The open Team window was not reloaded. Port 8799 is already taken by the HiKlickey process launched from `D:\FYP copy 1`. That process does not have the switch. Quit it and start this checkout, then open Team again.
 - Pairing for another browser, a phone, or a packaged server was not removed.
+
+## Checkpoint 2026-12-17 — the local server hosts the workspace page
+
+Objective: `GET /` on the team server was `{"error":"no route: GET /"}` because no built UI was beside the server.
+
+Changed: built the existing Vite app (`pnpm exec vite build` in `apps/agent-runtime/openKlickyBot`). The server already serves `dist/index.html` when that file exists. No new host.
+
+Commands and results:
+- Vite build finished in 1m 34s. `dist/index.html` is present.
+- Restarted this checkout. `GET http://127.0.0.1:8799/` returned 200 `text/html`, body starting `<!doctype html>`.
+- `HiKlickey.exe` pid 19900 is running. The runtime it started is pid 13140.
+
+Working: the workspace is hosted on the local server at `http://127.0.0.1:8799/`.
