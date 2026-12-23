@@ -151,8 +151,6 @@ public sealed partial class CompanionManager
     /// <summary>HiKlickey's one window at a section or a settings page (a settings page wins).</summary>
     public void ShowDictationWindow(DictationSection? section = null, DictationSettingsPage? settingsPage = null)
     {
-        // The island would otherwise stay open over the window, since the pointer is still on it.
-        Island.DismissPanels();
         host.ShowDictationWindow(section, settingsPage);
     }
 
@@ -163,7 +161,6 @@ public sealed partial class CompanionManager
     public void StartSettingsTour()
     {
         InterruptCurrentAnswer(includingAgentWork: false);
-        Island.DismissPanels();
         host.StartSettingsTour();
     }
 

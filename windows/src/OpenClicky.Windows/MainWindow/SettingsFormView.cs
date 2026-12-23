@@ -9,6 +9,7 @@ using System.Windows.Media;
 using HiKlickey.Core.Pointing;
 using HiKlickey.Core.Settings;
 using HiKlickey.Core.Localization;
+using HiKlickey.Windows.Theme;
 
 namespace HiKlickey.Windows.AppWindow;
 
@@ -102,6 +103,7 @@ internal sealed class SettingsFormView : ScrollViewer
             }
             else if (group.Title.Length > 0) column.Children.Add(SectionHeader(group.Title));
             else if (column.Children.Count > 1) column.Children.Add(new Border { Height = 20 });
+            var builtRows = new List<UIElement>(group.Items.Count);
             foreach (var item in group.Items)
             {
                 var row = buildRow(item);
@@ -110,7 +112,21 @@ internal sealed class SettingsFormView : ScrollViewer
                     TourTarget.Attach(rowElement, item.Id);
                     rowsById[item.Id] = rowElement;
                 }
-                rows.Children.Add(row);
+                builtRows.Add(row);
+            }
+            if (!group.IsAdvanced && builtRows.Count > 1)
+            {
+                var inners = new List<UIElement>(builtRows.Count);
+                foreach (var row in builtRows)
+                {
+                    if (row is Border host && SpotlightSurface.TryUnwrapRowHost(host, out var inner)) inners.Add(inner);
+                    else inners.Add(row);
+                }
+                rows.Children.Add(Ui.SectionCard(inners));
+            }
+            else
+            {
+                foreach (var row in builtRows) rows.Children.Add(row);
             }
             foreach (var footer in group.Footers) rows.Children.Add(buildRow(footer));
         }

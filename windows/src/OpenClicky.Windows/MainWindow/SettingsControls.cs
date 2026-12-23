@@ -14,6 +14,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using HiKlickey.Core.Configuration;
 using HiKlickey.Core.Settings;
+using HiKlickey.Windows.Theme;
 using WpfUi = Wpf.Ui.Controls;
 
 namespace HiKlickey.Windows.AppWindow;
@@ -86,21 +87,27 @@ internal static class Ui
         return grid;
     }
 
-    /// <summary>A card: one row of a page, as Windows Settings draws them.</summary>
-    public static Border Card(UIElement content, Thickness? padding = null)
+    /// <summary>A spotlight card row: matte surface with pointer illumination.</summary>
+    public static Border Card(UIElement content, Thickness? padding = null) =>
+        SpotlightSurface.Wrap(content, SpotlightSurfaceKind.Row, padding: padding);
+
+    /// <summary>Groups related settings rows on one illuminated surface with inset dividers.</summary>
+    public static Border SectionCard(IEnumerable<UIElement> rows)
     {
-        var card = new Border
+        var stack = new StackPanel();
+        var first = true;
+        foreach (var row in rows)
         {
-            Child = content,
-            Padding = padding ?? new Thickness(16, 12, 16, 12),
-            CornerRadius = new CornerRadius(6),
-            BorderThickness = new Thickness(1),
-            MinHeight = 56,
-            Margin = new Thickness(0, 0, 0, 3),
-        };
-        card.SetResourceReference(Border.BackgroundProperty, SettingsLook.CardBackground);
-        card.SetResourceReference(Border.BorderBrushProperty, SettingsLook.CardStroke);
-        return card;
+            if (!first)
+            {
+                var line = new Border { Height = 1, Margin = new Thickness(16, 0, 16, 0) };
+                line.SetResourceReference(Border.BackgroundProperty, SettingsLook.Divider);
+                stack.Children.Add(line);
+            }
+            stack.Children.Add(row);
+            first = false;
+        }
+        return SpotlightSurface.Wrap(stack, SpotlightSurfaceKind.Section);
     }
 
     public static WpfUi.ToggleSwitch Toggle(bool isOn, Action<bool> onChange, bool isEnabled = true)
@@ -138,7 +145,7 @@ internal static class Ui
     public static WpfUi.Button Button(string title, Action onClick, WpfUi.ControlAppearance appearance = WpfUi.ControlAppearance.Secondary,
         bool isEnabled = true, string? toolTip = null)
     {
-        var button = new WpfUi.Button { Content = title, Appearance = appearance, IsEnabled = isEnabled, Cursor = Cursors.Hand, Padding = new Thickness(12, 5, 12, 6) };
+        var button = new WpfUi.Button { Content = title, Appearance = appearance, IsEnabled = isEnabled, Cursor = Cursors.Hand, Padding = new Thickness(12, 5, 12, 6), CornerRadius = new CornerRadius(30), MinHeight = 32 };
         if (toolTip is not null) button.ToolTip = toolTip;
         button.Click += (_, _) => onClick();
         return button;

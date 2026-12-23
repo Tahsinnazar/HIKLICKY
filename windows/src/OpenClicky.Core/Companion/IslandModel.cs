@@ -76,6 +76,8 @@ public sealed partial class IslandModel : ObservableObject
     private IslandContext context = IslandContext.Idle;
     /// <summary>The user's flip in the capsule; cleared when the moment changes.</summary>
     private string? componentOverride;
+    private string? componentBeforeSettings;
+    private string? componentBeforeWorkspace;
 
     /// <summary>The components the slot can show: the built-ins, then the plugins.</summary>
     public IReadOnlyList<IslandComponent> Registry { get; }
@@ -91,7 +93,7 @@ public sealed partial class IslandModel : ObservableObject
     {
         get
         {
-            var shownElsewhere = Plugins.IslandPluginRegistry.ToolIds.Concat([Plugins.IslandPluginRegistry.MediaId, Plugins.IslandPluginRegistry.SystemId]).ToHashSet();
+            var shownElsewhere = Plugins.IslandPluginRegistry.ToolIds.Concat([Plugins.IslandPluginRegistry.MediaId, Plugins.IslandPluginRegistry.SystemId, IslandComponentRegistry.SettingsId]).ToHashSet();
             return Selection.Available.Where(id => !shownElsewhere.Contains(id)).ToList();
         }
     }
@@ -122,7 +124,10 @@ public sealed partial class IslandModel : ObservableObject
         // The drag is this monitor's own; the shared context never carries it.
         newContext = newContext with { IsDragHovering = context.IsDragHovering };
         if (context == newContext) return;
-        if (newContext.ContextualKey != context.ContextualKey) componentOverride = null;
+        // Ambient activity must not interrupt a retained editor or conversation.
+        if (newContext.ContextualKey != context.ContextualKey &&
+            componentOverride is not (IslandComponentRegistry.SettingsId or IslandComponentRegistry.WorkspaceId))
+            componentOverride = null;
         context = newContext;
         RecomputeSelection();
     }
@@ -131,10 +136,32 @@ public sealed partial class IslandModel : ObservableObject
     /// the moment or the default asks for.</summary>
     public void SelectComponent(string? id)
     {
+        if (id == IslandComponentRegistry.SettingsId && componentOverride != id)
+            componentBeforeSettings = componentOverride;
+        if (id == IslandComponentRegistry.WorkspaceId && componentOverride != id)
+        {
+            var previous = componentOverride == IslandComponentRegistry.SettingsId ? componentBeforeSettings : componentOverride;
+            if (previous != id) componentBeforeWorkspace = previous;
+        }
         componentOverride = id;
         RecomputeSelection();
-        // The team page sits in its own window over the slot. Leaving the pointer collapses the island, so keep it pinned.
-        if (id == IslandComponentRegistry.WorkspaceId) OpenPinned();
+        if (id is IslandComponentRegistry.WorkspaceId or IslandComponentRegistry.SettingsId) OpenPinned();
+    }
+
+    public void LeaveSettings()
+    {
+        if (componentOverride != IslandComponentRegistry.SettingsId) return;
+        componentOverride = componentBeforeSettings;
+        componentBeforeSettings = null;
+        RecomputeSelection();
+    }
+
+    public void LeaveWorkspace()
+    {
+        if (Selection.Active != IslandComponentRegistry.WorkspaceId) return;
+        var previous = componentBeforeWorkspace;
+        componentBeforeWorkspace = null;
+        SelectComponent(previous ?? IslandComponentRegistry.HomeId);
     }
 
     /// <summary>A plugin, the default, the order or one of home's switches changed in Settings: pick again. Home's
@@ -150,7 +177,9 @@ public sealed partial class IslandModel : ObservableObject
     }
 
     private IslandComponentSelection ComputeSelection() => IslandComponentSelector.Select(
-        Registry, componentSettings.Order, componentSettings.DefaultId, componentOverride, context, componentSettings.EnabledIds(Registry));
+        Registry, componentSettings.Order,
+        componentSettings.DefaultId == IslandComponentRegistry.SettingsId ? IslandComponentRegistry.HomeId : componentSettings.DefaultId,
+        componentOverride, context, componentSettings.EnabledIds(Registry));
 
     private void RecomputeSelection()
     {
@@ -194,6 +223,7 @@ public sealed partial class IslandModel : ObservableObject
             if (Selection.Active == IslandComponentRegistry.ShortcutsId) return null;
             if (Selection.Active == IslandComponentRegistry.HomeId) return ShowsHomeDashboard ? HomeLayout.Height : null;
             if (Selection.Active == IslandComponentRegistry.WorkspaceId) return IslandWorkspaceLayout.For(Geometry.VisibleFrame).Height;
+            if (Selection.Active == IslandComponentRegistry.SettingsId) return IslandSettingsLayout.For(Geometry.VisibleFrame).Height;
             return ActiveComponent.PreferredHeight;
         }
     }
@@ -201,8 +231,10 @@ public sealed partial class IslandModel : ObservableObject
     /// <summary>Home's dashboard sets the open island's width; the team workspace takes the work area, up to its design
     /// width; everything else keeps the standard one.</summary>
     private double? SlotWidth => ShowsHomeDashboard ? HomeLayout.Width
-        : Selection.Active == IslandComponentRegistry.WorkspaceId && !Placement.IsSideDrawer()
+        : Selection.Active == IslandComponentRegistry.WorkspaceId
             ? IslandWorkspaceLayout.For(Geometry.VisibleFrame).Width
+        : Selection.Active == IslandComponentRegistry.SettingsId
+            ? IslandSettingsLayout.For(Geometry.VisibleFrame).Width
             : null;
 
     /// <summary>Sizes and frames for the current state.</summary>
@@ -396,6 +428,7 @@ public sealed partial class IslandModel : ObservableObject
         isPinnedOpen = false;
         isHovering = false;
         Reconcile(immediately: true);
+        LeaveSettings();
     }
 
     /// <summary>Closes the panel for good this time: hovering reopens it only after the pointer has left.</summary>
@@ -490,6 +523,7 @@ public enum IslandSettingsDestination
     Dictation,
     Keys,
     Account,
+    Resume,
 }
 
 /// <summary>What every monitor's island shows and shares, and the island's buttons for the orchestrator to act on.</summary>

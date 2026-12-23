@@ -1,33 +1,128 @@
-node_modules/
-dist/
+# HiKlicky / FYP — regenerable dependencies, caches, secrets, and build artifacts.
+# Source, lockfiles, assets, agent configs, and .env.example files stay tracked.
+
+# --- Secrets and local credentials (never commit) ---
 .env
+.env.*
+!.env.example
+!**/.env.example
 .dev.vars
-.wrangler/
+.dev.vars.*
+!.dev.vars.example
+!**/.dev.vars.example
+.hosted.vars
+.supabase-cloud.secrets
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa
+id_rsa.pub
+id_ed25519
+id_ed25519.pub
+**/shell.json
+**/*credentials*.json
+!**/*credentials*.example.json
+macos/HiKlickey/scripts/release.env
+macos/HiKlickey/scripts/*.key
+macos/OpenClicky/scripts/release.env
+macos/OpenClicky/scripts/*.key
+
+# --- Node / pnpm / npm ---
+node_modules/
+.pnpm-store/
+.npm/
+.yarn/
+.turbo/
+*.tsbuildinfo
+coverage/
+.nyc_output/
+
+# --- Build outputs ---
+dist/
+dist-electron/
+dist-native/
+dist-companion/
+dist-server/
+build/
+out/
+release/
+.publish/
+publish/
+Releases/
+
+# --- .NET / Visual Studio ---
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+*.nupkg
+project.lock.json
+artifacts/
+
+# --- Python / Linux client ---
+linux/.venv
+linux/.venv/
+.venv/
+venv/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+# --- Rust ---
+**/target/
+
+# --- Swift / Xcode / macOS ---
 .build/
 .swiftpm/
-*.log
-.DS_Store
+*.profraw
 macos/HiKlickey/HiKlickey.xcodeproj/xcuserdata/
 macos/HiKlickey/HiKlickey.xcodeproj/project.xcworkspace/xcuserdata/
 macos/HiKlickey/build/
-*.profraw
+macos/OpenClicky/HiKlickey.xcodeproj/xcuserdata/
+macos/OpenClicky/*.xcodeproj/xcuserdata/
+macos/OpenClicky/build/
 
-# superpowers scratch (SDD ledgers, briefs)
+# --- Cloudflare / Wrangler ---
+.wrangler/
+
+# --- Logs, OS, editors ---
+*.log
+logs/
+.DS_Store
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+.idea/
+*.swp
+*~
+
+# --- Local runtime / verification scratch ---
 .superpowers/
-
-# Signing/notarization settings for the release script (see macos/HiKlickey/scripts/release.env.example)
-macos/HiKlickey/scripts/release.env
-
-# Harness-created git worktrees (see EnterWorktree / superpowers:using-git-worktrees).
 .claude/worktrees/
+.worktrees/
+.omb-scratch/
+.tmpexp/
+/shots/
+windows/src/OpenClicky.Windows/bin/
+windows/src/HiKlickey.Windows/Assets/Models/
+windows/src/OpenClicky.Windows/Assets/Models/
 
-# Shallow clones of Windows reference projects (see reference/windows/README.md for the list)
+# --- Reference checkouts that are not part of this tree ---
 reference/windows/*/
-# Sparkle's private EdDSA key, exported for the release script (generate_keys -x); never committed
-macos/HiKlickey/scripts/*.key
 
-# Linux client
-linux/.venv/
-__pycache__/
-.pytest_cache/
-*.egg-info/
+# --- Nested Git metadata accidentally copied into the tree ---
+**/.git/
+!**/.gitignore
+!**/.gitattributes

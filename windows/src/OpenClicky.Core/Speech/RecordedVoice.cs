@@ -71,7 +71,7 @@ public sealed class RecordedVoice
 
     /// <summary>The fixed sentences the app speaks, by their exact text (any case), and their recording.
     /// The screen-recording one names the Mac's setting; it is kept so the lookup matches the Mac's sentence.</summary>
-    public static IReadOnlyDictionary<string, Line> Notices { get; } = new Dictionary<string, Line>(StringComparer.Ordinal)
+    public static IReadOnlyDictionary<string, Line> Notices { get; } = new Dictionary<string, Line>(StringComparer.OrdinalIgnoreCase)
     {
         ["i didn't get an answer. please ask again."] = Line.NoticeEmptyAnswer,
         ["i couldn't see your screen just now. please ask again."] = Line.NoticeNoScreen,
@@ -103,7 +103,7 @@ public sealed class RecordedVoice
     };
 
     public static Line? LineFor(string spokenText) =>
-        Notices.TryGetValue(spokenText.Trim().ToLowerInvariant(), out var line) ? line : null;
+        Notices.TryGetValue(spokenText.Trim(), out var line) ? line : null;
 
     /// <summary>Where the recordings are installed next to the exe.</summary>
     public static string DefaultFolder => Path.Combine(AppContext.BaseDirectory, "Assets", "RecordedVoice");

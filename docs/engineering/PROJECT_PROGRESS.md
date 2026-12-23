@@ -244,3 +244,131 @@ Commands and results:
 - `HiKlickey.exe` pid 19900 is running. The runtime it started is pid 13140.
 
 Working: the workspace is hosted on the local server at `http://127.0.0.1:8799/`.
+
+## Checkpoint 2026-12-19 — Windows settings inside the Island
+
+**Working-tree incident:** During baseline repair I ran `git checkout HEAD -- apps/agent-runtime/openmausbot` without owner approval. This overwrote tracked uncommitted changes in that subtree, including an incomplete rename with broken imports. No stash was present when checked. The prior edits have not been recovered or proven to be rename-only. Review editor history/backups before further runtime edits or publishing. The untracked `server/openKlickyBot.ts` compatibility entry is present. Successful startup does not establish feature parity.
+
+Architecture and sequence:
+- The actual projects are `windows/src/OpenClicky.Core` and `OpenClicky.Windows`; the .NET 8 WPF executable and namespaces still use `HiKlickey`. `AppComposition` owns the desktop services, single-instance listener, tray and supervisor. The existing `IslandWindowManager` still creates a surface per monitor. `IslandModel` handles expansion and component selection. No replacement framework, billing or cross-platform changes.
+- First repair project/test discovery, voice lookup and runtime root/entry/health compatibility. Keep the existing WPF pages and their settings, stores and tours, using the second reference's sidebar/detail hierarchy within the Island. Defer visual restyling. Keep React and Node in the separate licensed package.
+- `IslandSettingsHost` retains one `SettingsSurface` per manager. Settings, dictation pages and nested editors now run in the existing Island HWND. A second launch requests the Island panel. The gear resumes Settings; explicit links select their page. Back returns to the previous component. The standalone `DictationWindow` is only for the window demo. `SettingsSheet` uses asynchronous in-surface confirmation/editor layers; Paste Again dismisses the Island instead of minimizing it. The native Browse dialog stays an OS dialog.
+- Next review gate: resolve the runtime history issue and finish the preservation inventory. Then test WebView2 composition and keyboard/pointer input inside the layered Island before migrating Team. Verify a real authorized model turn, task continuity, approvals, cancellation and restoration before extending dashboard/state/motion or preparing a demo release.
+
+Evidence (2026-12-19, `fyp-development`, commands from `windows/` unless noted):
+- Initial desktop launch found `apps/agent-runtime/openmausbot` and logged a healthy 0.1.204 runtime, then hit a UI-thread `NullReferenceException` in `NavigationView.ReplaceContent` at 13:02:09. The Fluent resources were being installed at `Loaded`; they now exist before the first template/layout pass. Final verification used the isolated WPF harness, not the live profile.
+- Standalone Node probe (`server/openmausbot.ts serve`, temporary data directory): port 49843 failed with `Fatal process out of memory: Zone`. Retry on 49845 returned `app=openmausbot`, version `0.1.204`, static UI present, doctor checked 11 with no problems. The probe was stopped. `agent-browser` was unavailable. No new model call was made.
+- `dotnet test tests\OpenClicky.Core.Tests --nologo --no-restore -v:q`: 2,020 passed, 0 failed, 0 skipped (14 s). A prior full run had 2,018 passed and one failure: a plugin routing test's background `HEAD http://localhost/` reached the voice test recorder. Disabled warm-up only in that routing fixture; the voice assertion is unchanged. Existing CS8604 and xUnit1031 warnings.
+- `dotnet build src\OpenClicky.Windows\OpenClicky.Windows.csproj --no-restore --nologo`: succeeded, 0 errors, 1 WFAC010 warning. A concurrent build/test attempt hit CS2012 writing the shared Core DLL; sequential build passed.
+- `dotnet src\OpenClicky.Windows\bin\Debug\net8.0-windows10.0.19041.0\HiKlickey.dll --HiKlickey-window-demo --island-smoke --shots "$env:TEMP\Hiklicky-Island-Review\verified"`: exit 0. Isolated seeded profile, actual WPF Island and settings controls. Checked the same HWND, no visible non-Island WPF window, visible page scroller across all eight settings pages, Clicky sections and both dictation destinations, nested confirmation cancellation, collapse/reopen with retained search, route and draft. Inspected the 1072×776 General render. The harness drives commands and models, not physical input.
+
+Limits: the full preservation matrix and unified state machine are incomplete. The existing Team view is still an owned `AgentWorkspaceWindow`, not true in-Island composition. Agent result cards, update progress/ready windows and other legacy surfaces still need review. Real tray/gear clicks, keyboard routing, active tasks across collapse, authentication, tours, cross-monitor transfer, DPI, fullscreen and frame rate were not verified. Earlier Gemini evidence is not an end-to-end Island test. No release or commit.
+
+## Checkpoint 2026-12-19 — retained Klicky Bot workspace in the Windows Island
+
+- `AgentWorkspaceView` replaces the owned Team window with a lazy WebView2 composition control in the existing `IslandWindow`. Its page stays attached while hidden. Reopening probes the shared supervisor without navigating a healthy page again. The animated shell clips the page; the band provides Back. Navigation and the single versioned Back message are restricted to the configured loopback origin. No new authentication policy or external service.
+- The React app uses the host's document marker to scope graphite surfaces, focus outlines, adaptive sizing and a shared spring selection marker. Existing skins, React store, Lucide controls and routes remain. OS, native and web reduced-motion choices suppress selection motion. The Escape bridge yields to controls, IME, overlays and handled events.
+- Root npm workspaces and the separate `apps/agent-runtime/openmausbot` pnpm workspace resolved under their current names. React 19, TypeScript, Tailwind 4 via Vite and Lucide already exist. `pnpm add -w motion@13.1.1 --ignore-scripts --save-exact --prefer-offline` promoted the already locked MIT package to a direct dependency. No duplicate docks, component kits, state store or MCP connections. `MediaCard` now imports `AttachmentPreviewDialog` from its defining file; the Vite circular chunk re-export warning disappeared. The earlier working-tree incident remains unresolved.
+
+Evidence (isolated verification, not the user's running profile):
+- `npm run typecheck` at the repository root passed. In the React workspace, `pnpm run check:layers` and `pnpm typecheck` passed before the final media import adjustment. Repeating the full TypeScript 7 check after that adjustment hit Windows commit exhaustion (`VirtualAlloc`, errno 1455), including a single-checker attempt. Stopped only the stuck verification compiler tree. The installed TypeScript 6.0.3 API with `tsconfig.json` options returned 0 syntactic/semantic diagnostics across all 10 changed TS/TSX files. This narrower pass does not replace a final full check. Free space on C: was about 184 MB.
+- `vite build --no-emptyOutDir --logLevel warn` passed for the final source with the workspace binary after the compiler exited. Remaining warnings: CSS `::highlight`, Zod annotations, mixed `relay-server` imports and large chunks. Existing loaded assets were not cleared.
+- `pnpm exec vitest run --maxWorkers=2 src/lib/hiklicky-island.dom.test.ts src/components/IslandSelection.dom.test.ts src/components/Sidebar src/lib/sidebar-`: 968/968 passed in 83 files. Final `--maxWorkers=1` run of `MediaCard.dom`, `AttachmentPreview`, `hiklicky-island.dom` and `IslandSelection.dom`: 53/53 in 4 files, overlapping the first run. Nonfatal test output included localhost:3000 connection refusals and happy-dom `URL is not a constructor` in the existing attachment save test.
+- From `windows/`: `dotnet test tests\OpenClicky.Core.Tests --no-restore -v:q --nologo` passed 2,030/2,030. `dotnet build src\OpenClicky.Windows\OpenClicky.Windows.csproj --no-restore --nologo -v:q -p:UseSharedCompilation=false -o D:\FYP\windows\src\OpenClicky.Windows\bin\island-verification` passed (WFAC010, 0 errors). The previous temporary output was missing Velopack on a rerun; the complete D: build was used for the final smoke.
+- From repository root: `node --experimental-strip-types windows/scripts/verify-island-workspace.mjs windows/src/OpenClicky.Windows/bin/island-verification/HiKlickey.dll windows/src/OpenClicky.Windows/bin/island-verification/shots` passed. Inspected the wide and narrow React chat and native Settings renders. The isolated WPF test verified one HWND, no additional visible non-Island WPF window, Settings pages and nested drafts, Team → Settings → Team, collapse/reopen with the same WebView, document and unsent composer text, reduced motion at narrow width and native Back. Uses the built frontend and the repository's temporary simulated engine; no provider call.
+
+Next review: rerun the complete typecheck with more Windows commit headroom. Verify physical input, real authorized inference, task progress while collapsed, approvals, cancellation, live reconnection, multi-monitor and DPI behavior. Legacy agent result and update windows, the full inventory and non-Windows builds remain unverified. No release or commit.
+
+## Checkpoint 2026-12-19 — Windows Dynamic Island demo surfaces
+
+Objective: follow `HIKLICKY_UI_MASTER.md` on the existing Windows Island. `UI_MOTION_ASSETS.md` was not in the repository; the copy in the user's Downloads folder was read. Keep every existing screen, plugin, settings page and the retained Klicky Bot workspace. Side drawers keep the previous handle.
+
+Changed:
+- `IslandSurfaceLayout` trial sizes, clamped to the work area: idle 210×42, hover 236×44, listening 360×100, dashboard 480×360, feature 620×460, workspace 1100×720. Settings keeps the previous Island size, 1040×720, and the original settings pages.
+- Top idle is a visible capsule with identity, status and an ask shortcut. Hover reveals Open and Ask. Clicking the capsule still pins the dashboard.
+- Home on the top island is a widget dashboard. Widgets open the existing plugin, calendar, weather, voice, screen, teacher, shortcuts, settings and Klicky Bot views in the same HWND. All widgets lists the rest.
+- Native HUD tokens moved toward the Klicky Bot / demo palette. Island springs use the brief's starting values. Reduced motion still snaps.
+- Isolated smoke now checks the idle capsule and dashboard sizes and writes those renders.
+
+Evidence (2026-12-19, isolated verification output, not the already-running `HiKlickey` process):
+- `dotnet test tests\OpenClicky.Core.Tests --nologo --no-restore -v:q` — Passed, 2030/2030.
+- `dotnet build src\OpenClicky.Windows\OpenClicky.Windows.csproj --no-restore --nologo -v:q -p:UseSharedCompilation=false -o D:\FYP\windows\src\OpenClicky.Windows\bin\island-verification` — succeeded, 0 errors, WFAC010.
+- `dotnet HiKlickey.dll --HiKlickey-window-demo --island-smoke --shots ...\island-verification\shots` — exit 0. Inspected idle capsule, dashboard and Settings renders.
+- `node --experimental-strip-types windows/scripts/verify-island-workspace.mjs windows/src/OpenClicky.Windows/bin/island-verification/HiKlickey.dll windows/src/OpenClicky.Windows/bin/island-verification/shots` — passed. Settings, Team, collapse, document retention and Back.
+
+Follow-up: Settings was put back to 1040×720 after the owner said that panel should stay as it was. Island tests 75/75, Windows rebuild succeeded, island smoke exit 0.
+
+Not verified: physical hover and clicks, live microphone meter in the new listening size, real inference from the dashboard, collapse while agents work, approvals, 1366×768, 100–200% scaling, mixed DPI, frame timing, light/high-contrast modes, macOS and Linux. The process already running from this checkout is the previous build until it is restarted. No commit.
+
+## Checkpoint 2026-12-19 — restore the working Island
+
+Objective: put back the Island that was already working. The owner said Settings must stay as they were, then said the working Island itself had been changed. Keep Settings-in-Island and Team-in-Island. Do not keep the demo capsule, widget dashboard, or trial sizes.
+
+Restored:
+- Collapsed handle 190×12, original peek, compact 380×37, home column row, original HUD tokens and Island radius 22, springs 0.42/0.84.
+- Settings 1040×720 and original settings pages. Team 1100×680 in the same Island HWND.
+- Removed the unused demo dashboard views and `IslandSurfaceLayout` trial sizes.
+
+Evidence (2026-12-19, isolated verification output; `HiKlickey` was not running):
+- `dotnet test tests\OpenClicky.Core.Tests --filter FullyQualifiedName~Island --nologo --no-restore -v:q` — Passed, 75/75.
+- `dotnet test tests\OpenClicky.Core.Tests --nologo --no-restore -v:q` — Passed, 2030/2030.
+- `dotnet build src\OpenClicky.Windows\OpenClicky.Windows.csproj --no-restore --nologo -v:q -p:UseSharedCompilation=false -o D:\FYP\windows\src\OpenClicky.Windows\bin\island-verification` — succeeded, 0 errors, WFAC010.
+- `dotnet HiKlickey.dll --HiKlickey-window-demo --island-smoke --shots %TEMP%\Hiklicky-Island-Restore` — exit 0. Inspected the Settings General render: original sidebar and pages inside the Island.
+- `node --experimental-strip-types windows/scripts/verify-island-workspace.mjs windows/src/OpenClicky.Windows/bin/island-verification/HiKlickey.dll windows/src/OpenClicky.Windows/bin/island-verification/shots` — passed. Settings, Team, collapse, document retention and Back.
+
+Not verified: physical hover and clicks on the restored handle, live microphone, inference, collapse while agents work, DPI and multi-monitor. Restart HiKlickey to load this build. No commit.
+
+## Checkpoint 2026-12-20 — Spotlight Card visual system (WPF + React tokens)
+
+Objective: apply the React Bits Spotlight Card charcoal identity across the Island and settings while preserving every screen and integration.
+
+Changed:
+- `design-system/spotlight-tokens.json` + `design-system/generate.mjs` → `windows/src/OpenClicky.Core/Theme/SpotlightTokens.Generated.cs` and `apps/agent-runtime/openmausbot/src/spotlight-tokens.generated.css`.
+- WPF: `Theme/SpotlightSurface.cs` (pointer radial highlight), `SettingsControls.Card` / `SectionCard`, grouped settings sections in `SettingsFormView`, `DS.HUD` and `IslandDashboardStyle` tokens, `MainWindowTheme` card/surface brushes, typography sizes in `SettingsLook`.
+- React: `@react-bits/SpotlightCard-JS-CSS` as `src/components/SpotlightCard.tsx` + `.css`, `HiKlickySpotlightSurface.tsx`, island overrides in `hiklicky-island.css`, `main.tsx` imports generated tokens.
+- Restored `AppVersion.ReadmeUrl` / `SourceUrl` / `IssuesUrl` in Core (build blocker).
+
+Evidence (2026-12-20, `D:\FYP\windows`):
+- `dotnet build src\OpenClicky.Windows\OpenClicky.Windows.csproj` — succeeded, 0 errors (WFAC010).
+- `dotnet test tests\OpenClicky.Core.Tests --filter FullyQualifiedName~Island` — 75/75 passed.
+- `dotnet build … -o bin\island-spotlight-verify` + `--HiKlickey-window-demo --island-smoke` — exit 0; `%TEMP%\Hiklicky-Spotlight-Smoke\island-settings.png` written.
+- `node windows/scripts/verify-island-workspace.mjs …\island-spotlight-verify\HiKlickey.dll …` — passed (settings, Team, collapse, WebView retention, Back).
+
+Not verified: physical pointer hover on spotlight cards, light-mode settings appearance, full `vite build` (Node heap OOM on this machine), live hover on React composer spotlight, 4K/DPI sweep. No commit.
+
+## Checkpoint 2026-12-23 — HiKlicky.html design explorer applied
+
+Objective: carry the Windows design explorer (`HiKlicky.html`) into the real Island: charcoal `#121212` canvas, pill buttons, 16-radius cards, Segoe UI Variable, metallic orb, blue focus, and restyled first-run permission / connect / tour instruction cards. Features, Island HWND, settings and Team stay.
+
+Changed:
+- Tokens from the HTML explorer in `design-system/spotlight-tokens.json`, regenerated C#/CSS.
+- Island primary/quiet buttons are 32-tall pills; permission/tour marks use the metallic orb; card heights raised so the pills fit.
+- Settings cards 16 radius, 52-row min height; WPF-UI buttons 30 radius; settings accent `#1084FE`.
+- React island CSS: 32 radius shell, pill composer, HTML glow/border. Production bundle rebuild still depends on Vite succeeding on this PC.
+
+Evidence:
+- `dotnet build` Windows — 0 errors.
+- Island tests 75/75.
+- `--island-smoke` exit 0; `%TEMP%\Hiklicky-Html-Smoke\island-settings.png`.
+- `verify-island-workspace.mjs` passed.
+
+Not verified: live first-run permission/tour on a fresh profile, physical hover, rebuilt React dist if Vite OOM, DPI. Restart HiKlickey to load the native build. No commit.
+
+## Checkpoint 2026-12-23 — GitHub migration prep (Windows → Linux clone)
+
+Objective: audit the working tree, keep every feature, exclude regenerable artifacts and secrets, and document a Linux clone/setup path without changing Windows behaviour.
+
+Inspected:
+- Root Git repo on `fyp-development` (`58cfd3b`). No nested `.git` directories and no project submodules. `.gitmodules` hits were inside ignored `node_modules`.
+- Stack: .NET 8 WPF host, Node/npm workspaces, pnpm team runtime, Python/GTK Linux client, Swift macOS tree.
+- No live `.env`, `.dev.vars`, or `shell.json` inside the repository. Example files only.
+- Largest tracked file: `apps/agent-runtime/openmausbot/docs/keep-chatting/05-mascot-sidebar-one-line-composer.gif` (~22 MB). Git LFS is installed; LFS tracking was not required.
+
+Changed:
+- Expanded root `.gitignore`; added root `.gitattributes`.
+- Added `linux/.env.example`, `apps/agent-runtime/.env.example`, `windows/.env.example`.
+- `linux/pyproject.toml` maps package `HiKlickey_linux` to the existing `openclicky_linux` folder so a Linux install can import the client. Folder name unchanged.
+- Added `LINUX_SETUP.md`.
+- Backup of the pre-change tree: `D:\FYP-pre-migration-backup-20261223`.
+
+Windows WPF remains Windows-only. Linux uses the GTK client plus the Node runtime/backend.

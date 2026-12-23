@@ -209,7 +209,8 @@ public sealed class PieceMakerTests
     [Fact]
     public void SettingsPickTheMakerAndItsAddress()
     {
-        var api = new HiKlickey.Core.Answers.ClaudeAPI(() => "http://localhost/chat");
+        // This is a routing test. A background HEAD can otherwise reach another test's HTTP recorder.
+        var api = new HiKlickey.Core.Answers.ClaudeAPI(() => "http://localhost/chat", warmUpConnection: false);
         Assert.IsType<DrawingModelPieceMaker>(PieceMakers.For(new HiKlickeyShellSettings(), api, () => null));
         var ollama = PieceMakers.For(new HiKlickeyShellSettings { PieceMaker = "llamaMeshOllama", OllamaUrl = "http://ai-pc:11434" }, api, () => null);
         Assert.Equal("LLaMA-Mesh at http://ai-pc:11434", ollama.Name);

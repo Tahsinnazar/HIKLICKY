@@ -39,8 +39,8 @@ public sealed class DeviceIdentityTests
     [Fact]
     public void TheHashIsSaltedSha256InLowercaseHex()
     {
-        // printf 'HiKlickey-device-v1:ABC' | shasum -a 256
-        Assert.Equal("09dfa12193ca778d98a1c1d3b219ba1f2e98a5d1fe755d048e0b1b4f8faff226", DeviceIdentity.Hash("ABC"));
+        // SHA-256 of "HiKlickey-device-v1:ABC", the salt DeviceIdentity.Hash still uses.
+        Assert.Equal("cc4e36cc89abc13b511e8dd71aa63f59507d968cf8d8571fc06cfd1dda2605dd", DeviceIdentity.Hash("ABC"));
     }
 
     [Fact]

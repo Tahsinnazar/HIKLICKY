@@ -45,7 +45,7 @@ public class AgentRuntimeLocalModelTests
         const string already = """{"error":"\"Ollama\" at http://127.0.0.1:11434/v1 is already an engine (openai-compat-550e8400-e29b-41d4-a716-446655440000). Use that one; do not add it again."}""";
         Assert.Equal("openai-compat-550e8400-e29b-41d4-a716-446655440000", AgentRuntimeLocalModel.InstanceIdFromAdd(409, already));
         Assert.Null(AgentRuntimeLocalModel.InstanceIdFromAdd(400, """{"error":"no"}"""));
-        Assert.Equal(0, AgentRuntimeLocalModel.EnginesFrom("""{"app":"openmausbot","engines":0}"""));
+        Assert.Equal(0, AgentRuntimeLocalModel.EnginesFrom("""{"app":"openKlickyBot","engines":0}"""));
         Assert.Null(AgentRuntimeLocalModel.EnginesFrom("""{"error":"no"}"""));
     }
 
@@ -134,7 +134,7 @@ public class AgentRuntimeLocalModelTests
     [Fact]
     public async Task AnAvailableEngineIsLeftAlone()
     {
-        var posts = await Serve("""{"app":"openmausbot","engines":1}""", "");
+        var posts = await Serve("""{"app":"openKlickyBot","engines":1}""", "");
         Assert.Equal("an engine is already available", posts.Note);
         Assert.Equal(0, posts.Posts);
     }
@@ -143,7 +143,7 @@ public class AgentRuntimeLocalModelTests
     public async Task NoEngineSelectsTheLocalModelOnTheUntouchedAgent()
     {
         var served = await Serve(
-            """{"app":"openmausbot","engines":0}""",
+            """{"app":"openKlickyBot","engines":0}""",
             """{"bots":[{"id":"chief-1","name":"Chief","threadId":"thread-1","chiefOfStaff":true,"modelSelection":{"instanceId":"","model":""}}]}""",
             """{"status":{"state":"ready","models":[{"name":"qwen3.5:4b","tools":true,"vision":true}]}}""",
             """{"instanceId":"openai-compat-550e8400-e29b-41d4-a716-446655440000"}""");

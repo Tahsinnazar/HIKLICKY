@@ -46,6 +46,7 @@ public sealed class AppComposition : ICompanionHost, IDisposable
     private readonly MouseTalkMonitor mouseTalk;
     private readonly Overlay.ScreenMarkerWindow screenMarker;
     private readonly IDisposable mouseTalkObservation;
+    private readonly IDisposable motionObservation;
     private readonly IDisposable[] markerKeyObservations;
     private readonly Action refreshMarkerKeys;
     private readonly IDisposable pointerColorObservation;
@@ -61,7 +62,6 @@ public sealed class AppComposition : ICompanionHost, IDisposable
     private readonly TrayIcon trayIcon;
     private readonly DispatcherTimer memoryWatch;
     private readonly nint lowMemoryNotification;
-    private DictationWindow? dictationWindow;
     private MainWindowServices? mainWindowServices;
     private bool isDisposed;
 
@@ -95,6 +95,9 @@ public sealed class AppComposition : ICompanionHost, IDisposable
         catch (Exception error) { AppLog.Write($"take store unavailable: {error.Message}"); }
 
         companionUi = new CompanionUi(platform.Screens, preferences);
+        ApplyIslandMotion();
+        motionObservation = preferences.Observe(DictationSettings.Keys.ReduceAnimation, () => platform.MainThread.Post(ApplyIslandMotion));
+        SystemParameters.StaticPropertyChanged += OnSystemMotionChanged;
         shortcuts = new GlobalShortcutMonitor(platform.KeyboardMonitor, platform.MainThread);
         // Holding a mouse button to talk (Settings → Clicky); the hook is only installed while a button is chosen.
         mouseTalk = new MouseTalkMonitor(shortcuts.PublishMouseTalk);
@@ -173,7 +176,11 @@ public sealed class AppComposition : ICompanionHost, IDisposable
         Companion.NextQuestionsWithdrawn += nextQuestionsWindow.Hide;
 
         updateWindows = new UpdateWindows(dispatcher);
-        updater = new VelopackAppUpdater(preferences, new UpdatePromptSheets(dispatcher, dictationSettings), updateWindows);
+        updater = new VelopackAppUpdater(preferences, new UpdatePromptSheets(dispatcher, dictationSettings, () =>
+        {
+            var pages = companionUi.IslandWindows.ShowSettings(EnsureServices(), null, null);
+            return pages is null ? null : System.Windows.Window.GetWindow(pages);
+        }), updateWindows);
         restartedAfterUpdate = args.Contains(Core.Updates.UpdateFlow.RestartedArgument);
         // An update downloaded in the background: the card says it is ready, unless Later was pressed for it today.
         updater.UpdateReady += version => dispatcher.BeginInvoke(() =>
@@ -191,10 +198,21 @@ public sealed class AppComposition : ICompanionHost, IDisposable
         trayIcon = new TrayIcon(ReadTrayState);
         WireTray();
 
-        singleInstance.ArgumentsReceived += _ => dispatcher.BeginInvoke(() => Companion.ShowDictationWindow());
+        singleInstance.ArgumentsReceived += _ => dispatcher.BeginInvoke(() => companionUi.IslandWindows.OpenPanel());
         SystemEvents.PowerModeChanged += OnPowerModeChanged;
         lowMemoryNotification = CreateMemoryResourceNotification(LowMemoryResourceNotification);
         memoryWatch = new DispatcherTimer(TimeSpan.FromSeconds(30), DispatcherPriority.Background, (_, _) => CheckMemory(), dispatcher);
+    }
+
+    private void OnSystemMotionChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName == nameof(SystemParameters.ClientAreaAnimation)) dispatcher.BeginInvoke(ApplyIslandMotion);
+    }
+
+    private void ApplyIslandMotion()
+    {
+        Overlay.IslandMotion.Reduced = !SystemParameters.ClientAreaAnimation || dictationSettings.ReduceAnimation;
+        foreach (var island in companionUi.IslandWindows.Windows) island.TeamWorkspace?.SyncMotion();
     }
 
     /// <summary>KokoroVoice.Shared, ParakeetDictation.Shared and MoonshineDictation.Shared, run by this exe's helper flags.</summary>
@@ -220,7 +238,7 @@ public sealed class AppComposition : ICompanionHost, IDisposable
         updater.Start();
         SayWhenUpdated();
         memoryWatch.Start();
-        if (Companion.DictationTakeController is { } controller) controller.HideOwnWindows = () => dictationWindow?.Hide();
+        if (Companion.DictationTakeController is { } controller) controller.HideOwnWindows = () => companionUi.IslandWindows.HideSettings();
         // Launching at sign-in is opt-in (`registerAsLoginItem` in shell.json), as on the Mac.
         if (HiKlickeyConfiguration.Settings.RegisterAsLoginItem == true && !platform.LoginItem.IsEnabled) platform.LoginItem.SetEnabled(true);
         AppLog.Write("launch: ready");
@@ -250,8 +268,8 @@ public sealed class AppComposition : ICompanionHost, IDisposable
             try
             {
                 var health = await Agents.AgentRuntimeSupervisor.Shared.EnsureAsync(CancellationToken.None);
-                AppLog.Write(health.IsOpenMausBot
-                    ? $"agent runtime: openmausbot {health.Version ?? "unversioned"} pid {health.ProcessId}"
+                AppLog.Write(health.IsOpenKlickyBot
+                    ? $"agent runtime: openKlickyBot {health.Version ?? "unversioned"} pid {health.ProcessId}"
                     : $"agent runtime: not reachable ({health.Failure})");
             }
             catch (Exception error)
@@ -320,9 +338,9 @@ public sealed class AppComposition : ICompanionHost, IDisposable
 
     // MARK: - ICompanionHost
 
-    private DictationWindow Window()
+    private MainWindowServices EnsureServices()
     {
-        if (dictationWindow is not null) return dictationWindow;
+        if (mainWindowServices is not null) return mainWindowServices;
         var controller = Companion.DictationTakeController;
         mainWindowServices = new MainWindowServices
         {
@@ -351,20 +369,20 @@ public sealed class AppComposition : ICompanionHost, IDisposable
             TextInserter = platform.TextInserter,
             Shortcuts = shortcuts,
         };
-        dictationWindow = new DictationWindow(mainWindowServices);
-        return dictationWindow;
+        return mainWindowServices;
     }
 
-    public void ShowDictationWindow(DictationSection? section, DictationSettingsPage? settingsPage) => Window().Open(section, settingsPage);
+    public void ShowDictationWindow(DictationSection? section, DictationSettingsPage? settingsPage)
+    {
+        companionUi.IslandWindows.ShowSettings(EnsureServices(), section, settingsPage);
+    }
 
     public void StartSettingsTour()
     {
-        var window = Window();
-        window.Open(settingsPage: DictationSettingsPage.General);
-        window.StartSettingsTour();
+        companionUi.IslandWindows.StartSettingsTour(EnsureServices());
     }
 
-    public void StopSettingsTour() => dictationWindow?.Tour.Stop();
+    public void StopSettingsTour() => companionUi.IslandWindows.StopSettingsTour();
 
     public (ScreenPoint Location, ScreenRect DisplayFrame)? TourPrimaryButtonLocation() => companionUi.IslandWindows.TourPrimaryButtonLocation();
 
@@ -432,6 +450,8 @@ public sealed class AppComposition : ICompanionHost, IDisposable
         memoryWatch.Stop();
         if (lowMemoryNotification != 0) CloseHandle(lowMemoryNotification);
         mouseTalkObservation.Dispose();
+        motionObservation.Dispose();
+        SystemParameters.StaticPropertyChanged -= OnSystemMotionChanged;
         foreach (var observation in markerKeyObservations) observation.Dispose();
         HiKlickeyConfiguration.SettingsChanged -= refreshMarkerKeys;
         pointerColorObservation.Dispose();
@@ -460,7 +480,6 @@ public sealed class AppComposition : ICompanionHost, IDisposable
         updater.Dispose();
         guidedStepInput.Dispose();
         companionUi.Dispose();
-        if (dictationWindow is not null) { dictationWindow.HidesOnClose = false; dictationWindow.Close(); }
         takeStore?.Dispose();
         HiKlickeyConfiguration.StopWatchingSettingsFile();
         platform.Dispose();

@@ -615,7 +615,7 @@ internal static class TakeDetailSheet
 {
     public static void Show(Window owner, MainWindowServices services, AppIconCache icons, TakeRecord take)
     {
-        var sheet = new SheetWindow(owner, services.Settings, take.AppName ?? L.T("Take"), 580);
+        var sheet = new SettingsSheet(owner, services.Settings, take.AppName ?? L.T("Take"), 580);
         var header = Ui.HStack(10, AppIconView.Make(icons, take.AppProcessName, 24),
             Ui.VStack(2, Ui.Text(take.AppName ?? L.T("Take"), 14, SettingsLook.TextPrimary, FontWeights.SemiBold, wrap: false),
                 Ui.Text(WordsPageSentences.TakeDetailLine(take), SettingsLook.CaptionSize, SettingsLook.TextSecondary, wrap: false)));
@@ -648,7 +648,8 @@ internal static class TakeDetailSheet
             var textToPaste = editor.Text;
             sheet.Close();
             // The window steps aside so the app behind it is in front for the paste.
-            owner.WindowState = WindowState.Minimized;
+            if (owner is Island.IslandWindow island) island.Model.Dismiss();
+            else owner.WindowState = WindowState.Minimized;
             var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(0.45) };
             timer.Tick += (_, _) =>
             {
@@ -673,6 +674,6 @@ internal static class TakeDetailSheet
         }, isDefault: true);
         save.Visibility = Visibility.Collapsed;
         editor.TextChanged += (_, _) => save.Visibility = editor.Text != take.DisplayText ? Visibility.Visible : Visibility.Collapsed;
-        sheet.ShowDialog();
+        _ = sheet.ShowAsync();
     }
 }

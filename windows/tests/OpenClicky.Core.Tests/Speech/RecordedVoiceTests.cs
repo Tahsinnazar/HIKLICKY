@@ -32,9 +32,14 @@ public class RecordedVoiceTests
     private static string AssetsFolder()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "HiKlickey.Windows.sln"))) directory = directory.Parent;
+        while (directory is not null
+               && !File.Exists(Path.Combine(directory.FullName, "HiKlickey.Windows.sln"))
+               && !File.Exists(Path.Combine(directory.FullName, "OpenClicky.Windows.sln"))) directory = directory.Parent;
         Assert.NotNull(directory);
-        return Path.Combine(directory!.FullName, "src", "HiKlickey.Windows", "Assets", "RecordedVoice");
+        var windows = Directory.Exists(Path.Combine(directory!.FullName, "src", "OpenClicky.Windows"))
+            ? "OpenClicky.Windows"
+            : "HiKlickey.Windows";
+        return Path.Combine(directory.FullName, "src", windows, "Assets", "RecordedVoice");
     }
 
     /// <summary>The recorded notices are found by their exact sentence, so a sentence changed in the code

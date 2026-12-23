@@ -25,6 +25,7 @@ using HiKlickey.Core.Plugins;
 using HiKlickey.Core.Plugins.Shelf;
 using HiKlickey.Core.Pointing;
 using HiKlickey.Windows.Agents;
+using HiKlickey.Windows.AppWindow;
 using HiKlickey.Windows.Overlay;
 using HiKlickey.Windows.Plugins.Shelf;
 using HiKlickey.Windows.Theme;
@@ -47,6 +48,7 @@ public sealed class IslandWindow : Window
     private readonly Path glassShape = new() { Opacity = 0 };
     private readonly Tween blackOpacity = new(1);
     private readonly Grid contentHost = new();
+    private readonly RectangleGeometry panelClip = new();
     private FrameworkElement? currentContentElement;
     private IIslandContent? currentContent;
     private readonly ScaleTransform contentScale = new(1, 1);
@@ -63,8 +65,9 @@ public sealed class IslandWindow : Window
     private ScreenRect appliedWindowFrame = ScreenRect.Empty;
     private int pendingShrinkGeneration;
     private string contentKey = "";
-    private AgentWorkspaceWindow? teamWorkspace;
-    private bool teamWorkspaceReady;
+    internal AgentWorkspaceView? TeamWorkspace { get; private set; }
+    private SettingsSurface? settingsSurface;
+    private bool settingsVisible;
     private nint windowBeforeKeyboard;
     private bool isClosed;
     private double lastFrameTime;
@@ -94,6 +97,7 @@ public sealed class IslandWindow : Window
         islandShape.MouseLeftButtonUp += OnIslandClicked;
         glassShape.MouseLeftButtonUp += OnIslandClicked;
         contentHost.MouseLeftButtonUp += OnIslandClicked;
+        KeyDown += OnSettingsKeyDown;
 
         var layout = model.Layout;
         widthSpring.Snap(layout.Width);
@@ -103,8 +107,8 @@ public sealed class IslandWindow : Window
 
         SourceInitialized += (_, _) =>
         {
-            teamWorkspaceReady = true;
             ApplyWindowFrame(model.Layout.WindowFrame);
+            SyncTeamWorkspace();
         };
         DpiChanged += (_, _) => ApplyWindowFrame(appliedWindowFrame.IsEmpty ? model.Layout.WindowFrame : appliedWindowFrame);
         model.LayoutChanged += OnLayoutChanged;
@@ -123,6 +127,7 @@ public sealed class IslandWindow : Window
         if (isClosed) return;
         RebuildContentIfNeeded();
         ResizeWindow();
+        SyncSettingsKeyboard();
         SyncTeamWorkspace();
     }
 
@@ -146,6 +151,8 @@ public sealed class IslandWindow : Window
                 // A plugin switched on or off changes the selection: the Shelf decides whether drags are caught.
                 UpdateDropCatcher();
                 RebuildContentIfNeeded();
+                SyncSettingsKeyboard();
+                SyncTeamWorkspace();
                 break;
             case nameof(IslandModel.IsSettlingGracefully):
                 break;
@@ -191,7 +198,7 @@ public sealed class IslandWindow : Window
             IslandExpansion.Connect when model.ConnectPrompt is { } connectPrompt => new ConnectCardView(hub, connectPrompt, topInset, IslandLayout.ConnectWidth),
             IslandExpansion.Permission when model.PermissionPrompt is { } permissionPrompt => new PermissionCardView(hub, permissionPrompt, topInset),
             IslandExpansion.Tour when model.TourCard is { } tourCard => new TourCardView(hub, tourCard, topInset),
-            IslandExpansion.Full => new FullPanelView(hub, model),
+            IslandExpansion.Full => new FullPanelView(hub, model, settingsSurface),
             IslandExpansion.Peek => new PeekLineView(hub, model.Geometry.NotchHeight, isSideways: model.Layout.State.PeekGrowsSideways),
             _ => new CollapsedHandleView(model.Placement),
         };
@@ -254,7 +261,6 @@ public sealed class IslandWindow : Window
     {
         appliedWindowFrame = frameInDips;
         FloatingWindowSupport.PlaceInPixels(this, screen.DipsToPixels(frameInDips));
-        SyncTeamWorkspace();
         var handle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
         // Hidden and idle, the island is nothing at all: no hover zone, no click target.
         FloatingWindowSupport.SetExtendedStyles(handle, clickThrough: model.IsInvisible, noActivate: windowBeforeKeyboard == 0);
@@ -371,6 +377,17 @@ public sealed class IslandWindow : Window
         contentScale.CenterY = 0;
         contentScale.ScaleX = contentScaleSpring.Value;
         contentScale.ScaleY = contentScaleSpring.Value;
+        if (model.Expansion == IslandExpansion.Full &&
+            model.Selection.Active is IslandComponentRegistry.WorkspaceId or IslandComponentRegistry.SettingsId)
+        {
+            // Clip the retained controls to the moving shell, including interrupted expansion.
+            var scale = Math.Max(0.01, contentScaleSpring.Value);
+            var x = (islandLeft - contentLeft - contentWidth * (1 - scale) / 2) / scale;
+            panelClip.Rect = new Rect(x, 0, animatedWidth / scale, animatedHeight / scale);
+            panelClip.RadiusX = panelClip.RadiusY = bottomRadius.Value;
+            contentHost.Clip = panelClip;
+        }
+        else contentHost.Clip = null;
         contentHost.Opacity = contentOpacity.Value;
         currentContent?.Tick();
     }
@@ -483,6 +500,7 @@ public sealed class IslandWindow : Window
             hub.StopAskCommand.Execute(null);
             return;
         }
+        if (expansion == IslandExpansion.Full && model.ActiveComponent.Id is IslandComponentRegistry.SettingsId or IslandComponentRegistry.WorkspaceId) return;
         if (expansion is not (IslandExpansion.Connect or IslandExpansion.Permission or IslandExpansion.Composer or IslandExpansion.Tour)) model.TogglePinned();
     }
 
@@ -536,25 +554,77 @@ public sealed class IslandWindow : Window
 
     public bool HasKeyboard => windowBeforeKeyboard != 0;
 
+    internal void OpenSettingsSurface(SettingsSurface surface)
+    {
+        settingsSurface = surface;
+        model.SelectComponent(IslandComponentRegistry.SettingsId);
+        if (settingsVisible && !IsActive) BeginComponentTyping();
+    }
+
+    internal SettingsSurface? ActiveSettings => settingsVisible ? settingsSurface : null;
+
+    internal Action PresentSettingsSheet(SettingsSheet sheet) =>
+        (ActiveSettings ?? throw new InvalidOperationException("Settings must be open to present a sheet.")).PresentSheet(sheet);
+
+    private void OnSettingsKeyDown(object sender, KeyEventArgs args)
+    {
+        if (!settingsVisible || settingsSurface is null || args.Key != Key.Escape) return;
+        args.Handled = true;
+        if (!IslandSettingsHost.GoBack(settingsSurface)) model.LeaveSettings();
+    }
+
+    private void SyncSettingsKeyboard()
+    {
+        var show = model.Expansion == IslandExpansion.Full && model.ActiveComponent.Id == IslandComponentRegistry.SettingsId;
+        if (settingsVisible == show) return;
+        settingsVisible = show;
+        if (show)
+        {
+            BeginComponentTyping();
+            if (settingsSurface is { HasSheet: false }) settingsSurface.Focus();
+        }
+        else
+        {
+            settingsSurface?.DetachFromParent();
+            if (model.Expansion != IslandExpansion.Composer && model.Selection.Active != IslandComponentRegistry.WorkspaceId)
+                EndComponentTyping();
+        }
+    }
+
+    internal void AttachWorkspace(AgentWorkspaceView workspace)
+    {
+        if (TeamWorkspace is not null) throw new InvalidOperationException("The Island already owns a workspace.");
+        TeamWorkspace = workspace;
+        workspace.BackRequested += model.LeaveWorkspace;
+        workspace.PreviewMouseDown += (_, _) => { if (!IsActive) BeginComponentTyping(); };
+        Panel.SetZIndex(workspace, 1);
+        contentHost.Children.Add(workspace);
+    }
+
     private void SyncTeamWorkspace()
     {
-        if (!teamWorkspaceReady || isClosed) return;
+        if (isClosed || new System.Windows.Interop.WindowInteropHelper(this).Handle == 0) return;
         var show = model.Expansion == IslandExpansion.Full && model.ActiveComponent.Id == IslandComponentRegistry.WorkspaceId;
         if (!show)
         {
-            if (teamWorkspace is { IsVisible: true }) teamWorkspace.Hide();
+            if (TeamWorkspace is not { Visibility: Visibility.Visible }) return;
+            TeamWorkspace.Visibility = Visibility.Collapsed;
+            if (!settingsVisible && model.Expansion != IslandExpansion.Composer) EndComponentTyping();
             return;
         }
-        teamWorkspace ??= new AgentWorkspaceWindow();
-        teamWorkspace.Place(model, screen);
-        teamWorkspace.EnsureRuntime();
+        if (TeamWorkspace is null) AttachWorkspace(new AgentWorkspaceView());
+        var workspace = TeamWorkspace!;
+        workspace.Margin = new Thickness(8, model.Layout.BandRowHeight, 8, 8);
+        if (workspace.Visibility == Visibility.Visible) return;
+        if (model.IsPinnedOpen && !IsActive) BeginComponentTyping();
+        workspace.Reveal();
     }
 
     private void TearDown()
     {
         isClosed = true;
-        teamWorkspace?.Close();
-        teamWorkspace = null;
+        TeamWorkspace?.Dispose();
+        TeamWorkspace = null;
         CompositionTarget.Rendering -= OnRendering;
         model.LayoutChanged -= OnLayoutChanged;
         model.PropertyChanged -= OnModelPropertyChanged;

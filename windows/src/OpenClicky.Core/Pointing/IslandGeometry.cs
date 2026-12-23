@@ -123,7 +123,7 @@ public sealed class IslandLayout
         State.IsShowingCaption ? 70 : StripHeight + (State.HasCompactDetailLine ? CompactDetailLineHeight : 0);
     /// <summary>A side drawer is a narrow column with its content stacked, not the top panel moved. At the top the
     /// panel is 512 wide, or wider when the active component asks for it (home's dashboard), never narrower.</summary>
-    public double FullWidth => Placement.IsSideDrawer() ? 360 : Math.Max(State.SlotWidth ?? 512, 512);
+    public double FullWidth => Placement.IsSideDrawer() ? State.SlotWidth ?? 360 : Math.Max(State.SlotWidth ?? 512, 512);
 
     /// <summary>The open panel's band row: the band plus a little air above the controls.</summary>
     public double BandRowHeight => TopBandHeight + 6;
@@ -138,7 +138,7 @@ public sealed class IslandLayout
         {
             // A side drawer is narrower, so the copy wraps onto more lines.
             var statusRoom = (State.TourHasStatus ? 38 : 0) + (State.TourHasMicrophoneName ? 20 : 0) + (State.TourHasField ? 38 : 0);
-            return CardTopInset + (Placement.IsSideDrawer() ? 168 : 116) + statusRoom;
+            return CardTopInset + (Placement.IsSideDrawer() ? 180 : 132) + statusRoom;
         }
     }
 
@@ -187,10 +187,10 @@ public sealed class IslandLayout
     public double CompactHeight => Geometry.NotchHeight + CompactContentHeight;
     /// <summary>Where a card's content starts: the island covers the band and the content uses that height too.</summary>
     public double CardTopInset => Geometry.HasHardwareNotch ? Geometry.NotchHeight : 8;
-    /// <summary>12 top + 40 icon row + 12 + 30 buttons + 16 bottom, and the example chips (26 + 12).</summary>
-    public double ConnectHeight => CardTopInset + 110 + (State.ConnectHasExamplePrompts ? 38 : 0);
+    /// <summary>12 top + 40 icon row + 12 + 32 buttons + 16 bottom, and the example chips (32 + 12).</summary>
+    public double ConnectHeight => CardTopInset + 118 + (State.ConnectHasExamplePrompts ? 44 : 0);
     /// <summary>The stale-row escape hatch adds a line under the card's row.</summary>
-    public double PermissionHeight => CardTopInset + (State.PermissionOffersTrustReset ? 118 : 96);
+    public double PermissionHeight => CardTopInset + (State.PermissionOffersTrustReset ? 130 : 112);
     public double ComposerHeight => Geometry.NotchHeight + ComposerContentHeight;
     /// <summary>The band, then the slot: the shortcuts row (at most 88 at the top, Claude Design's "max 88pt"; a side
     /// drawer stacks the dock button over the shortcut grid), or the active component's own height.</summary>
@@ -370,6 +370,20 @@ public static class IslandWorkspaceLayout
     {
         var width = Math.Min(DesignWidth, Math.Max(512, visible.Width - 48));
         var height = Math.Min(DesignHeight, Math.Max(240, visible.Height - 80));
+        return (width, height);
+    }
+}
+
+/// <summary>The original settings pages inside the open island: the window's starting size, kept on the work area.</summary>
+public static class IslandSettingsLayout
+{
+    public const double DesignWidth = 1040;
+    public const double DesignHeight = 720;
+
+    public static (double Width, double Height) For(ScreenRect visible)
+    {
+        var width = Math.Min(DesignWidth, Math.Max(512, visible.Width - 48));
+        var height = Math.Min(DesignHeight, Math.Max(360, visible.Height - 80));
         return (width, height);
     }
 }

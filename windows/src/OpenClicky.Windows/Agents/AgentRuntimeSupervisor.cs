@@ -28,7 +28,7 @@ public sealed class AgentRuntimeSupervisor : IDisposable
         {
             if (disposed) return Last;
             var health = await ProbeAsync(cancellationToken).ConfigureAwait(false);
-            if (health.IsOpenMausBot) return Publish(health);
+            if (health.IsOpenKlickyBot) return Publish(health);
             if (child is { HasExited: false }) return Publish(health);
 
             var root = AgentRuntimeEndpoints.ResolveRoot();
@@ -43,7 +43,8 @@ public sealed class AgentRuntimeSupervisor : IDisposable
                 UseShellExecute = false,
                 CreateNoWindow = true,
             };
-            foreach (var argument in AgentRuntimeEndpoints.ServeArguments(AgentRuntimeEndpoints.DefaultPort, data))
+            var entry = AgentRuntimeEndpoints.EntryScriptIn(root) ?? AgentRuntimeEndpoints.EntryScript;
+            foreach (var argument in AgentRuntimeEndpoints.ServeArguments(AgentRuntimeEndpoints.DefaultPort, data, entry))
                 start.ArgumentList.Add(argument);
             // Environment is a copy of this process's variables. The key is added there and is not logged.
             // The page in this app is a browser. The source server admits it only with this switch
@@ -61,7 +62,7 @@ public sealed class AgentRuntimeSupervisor : IDisposable
             {
                 if (child.HasExited) return Publish(AgentRuntimeHealth.Unreachable($"runtime exited ({child.ExitCode})"));
                 health = await ProbeAsync(cancellationToken).ConfigureAwait(false);
-                if (health.IsOpenMausBot)
+                if (health.IsOpenKlickyBot)
                 {
                     if (!openAIKeyReady) await NoteLocalModelAsync(ProviderRouter.CurrentCredentials().GeminiKey, cancellationToken).ConfigureAwait(false);
                     return Publish(health);

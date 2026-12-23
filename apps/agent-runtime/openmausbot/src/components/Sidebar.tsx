@@ -95,6 +95,7 @@ import { DROP_ZONE, SidebarTileGrid, useTileUnpinDrop } from "./SidebarTiles"; i
 import { BotContextMenu } from "./SidebarBotMenu";
 export { BotContextMenu };
 import { AvatarActivityDot, AvatarCornerDot, RowDot, RowStatusText, rowSelectedSurface, rowSurface } from "./SidebarRowMarkers";
+import { IslandSelection } from "./IslandSelection";
 import { SidebarRecentConversations } from "./SidebarRecentConversations";
 import { SidebarAttentionPanel } from "./SidebarAttentionPanel";
 import { useLiveMedia } from "@/lib/live-call-media";
@@ -209,6 +210,7 @@ export const GroupListItem = memo(function GroupListItem({ group, viewerEmail, d
       {density === "icons" && group.unread && (
         <span className={cn("absolute size-2 rounded-full border border-panel bg-accent", railTile ? "right-1 top-1" : "bottom-1.5 right-1.5")} />
       )}
+      {selected && <IslandSelection />}
     </button>
     {!group.dm && density !== "icons" && hasThreadList && <button type="button" aria-label={t(expanded ? "task.collapseNamed" : "task.expandNamed", { name: groupDisplayName(group) })} aria-expanded={expanded}
       onClick={() => setThreadsOpen((open) => !open)} className="absolute left-0.5 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center rounded text-ink-secondary outline-none hover:text-ink focus-visible:ring-1 focus-visible:ring-accent/60">
@@ -865,6 +867,7 @@ export const BotListItem = memo(function BotListItem(props: BotRowProps) {
         className={rowClass}
       >
         {body}
+        {selected && !renaming && <IslandSelection />}
       </div>
       {showThreads && !iconOnly && hasThreadList && <button
         type="button"

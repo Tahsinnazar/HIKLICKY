@@ -62,9 +62,9 @@ internal sealed partial class SettingsRowFactory
             var detail = keysState.RowStatus.TryGetValue(provider, out var status) ? status : $"{provider.Detail()} {ProviderKeys.Masked(provider.SavedKey(shell)!)}";
             var testButton = Ui.Button(isChecking ? L.T("Testing…") : L.T("Test"), () => TestKey(provider, redraw), isEnabled: !isChecking,
                 toolTip: provider == ProviderKey.Spotify ? L.T("Look one song up") : provider.SpeechVoiceId() is null ? L.T("Ask it what colour a red square is") : L.T("Have it say a word"));
-            var removeButton = Ui.Button(L.T("Remove"), () =>
+            var removeButton = Ui.Button(L.T("Remove"), async () =>
             {
-                if (!SheetWindow.Confirm(actions.OwnerWindow, Settings, L.F("Remove the {0} key?", provider.Title()),
+                if (!await SettingsSheet.ConfirmAsync(actions.OwnerWindow, Settings, L.F("Remove the {0} key?", provider.Title()),
                         L.T("It’s deleted from %USERPROFILE%\\.HiKlickey\\shell.json. Keep a copy if you’ll need it again."), L.T("Remove"))) return;
                 SaveKey(provider, null);
                 keysState.RowStatus.Remove(provider);

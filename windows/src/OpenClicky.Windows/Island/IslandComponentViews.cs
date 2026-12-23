@@ -37,7 +37,6 @@ internal static class IslandComponentViews
         IslandComponentRegistry.HomeId => model.HomeLayout.IsEmpty || model.Placement.IsSideDrawer() ? null : new IslandHomeView(model.HomeLayout),
         IslandComponentRegistry.TranscriptId => new TranscriptIslandView(hub),
         IslandComponentRegistry.AgentId => new AgentIslandView(hub, model),
-        IslandComponentRegistry.WorkspaceId => new TeamWorkspaceSlot(),
         IslandPluginRegistry.SystemId => new SystemIslandView(),
         IslandPluginRegistry.ShelfId => new ShelfIslandView(model),
         IslandPluginRegistry.AgentsId => new AgentsIslandView(),
@@ -215,19 +214,18 @@ internal sealed class AgentIslandView : Grid, IIslandContent
     }
 }
 
-/// <summary>The island slot under the team page. The page itself is the owned workspace window, because the layered
-/// island cannot show a WebView2 child. This row is what remains visible if that window cannot open.</summary>
-internal sealed class TeamWorkspaceSlot : Grid, IIslandContent
+/// <summary>The original settings pages, drawn in the island slot. The surface is kept when the island collapses.</summary>
+internal sealed class SettingsIslandView : Grid, IIslandContent
 {
-    public TeamWorkspaceSlot()
+    public SettingsIslandView(AppWindow.SettingsSurface surface)
     {
-        Children.Add(new TextBlock
+        surface.DetachFromParent();
+        Children.Add(surface);
+        MouseLeftButtonUp += (_, arguments) => arguments.Handled = true;
+        PreviewMouseDown += (_, _) =>
         {
-            Text = L.T("Starting the team workspace."),
-            Foreground = DS.HUD.Text2Brush,
-            FontSize = 13,
-            Margin = new Thickness(4, 8, 4, 0),
-        });
+            if (Window.GetWindow(this) is IslandWindow { IsActive: false } island) island.BeginComponentTyping();
+        };
     }
 
     public void Refresh() { }

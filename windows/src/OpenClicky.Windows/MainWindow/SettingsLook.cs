@@ -20,15 +20,15 @@ namespace HiKlickey.Windows.AppWindow;
 
 public static class SettingsLook
 {
-    public static readonly Color AccentLight = Color.FromRgb(0xD2, 0x4E, 0x2A);
-    public static readonly Color AccentDark = Color.FromRgb(0xE8, 0x65, 0x3F);
+    public static readonly Color AccentLight = Color.FromRgb(0x10, 0x84, 0xFE);
+    public static readonly Color AccentDark = Color.FromRgb(0x10, 0x84, 0xFE);
     public static readonly Color Highlighter = Color.FromArgb(0x5A, 0xFF, 0xD6, 0x0A);
 
     public const double RowTitleSize = 14;
     public const double CaptionSize = 12;
     public const double MicroSize = 11;
-    public const double PageTitleSize = 28;
-    public const double SectionTitleSize = 14;
+    public const double PageTitleSize = HiKlickey.Core.Theme.SpotlightTokens.Type.PageSize;
+    public const double SectionTitleSize = HiKlickey.Core.Theme.SpotlightTokens.Type.SectionSize;
 
     // WPF-UI's Windows 11 resource keys, looked up dynamically so a theme change repaints.
     public const string TextPrimary = "TextFillColorPrimaryBrush";
@@ -52,7 +52,7 @@ public static class SettingsLook
 /// <summary>Installs and follows the Fluent theme for one window (light, dark, or Windows' own).</summary>
 public sealed class MainWindowTheme : IDisposable
 {
-    private readonly Window window;
+    private readonly FrameworkElement owner;
     private readonly IDisposable appearanceSubscription;
     /// <summary>
     /// Where the theme is loaded: the window, and any part of it that does not inherit the window's
@@ -67,23 +67,30 @@ public sealed class MainWindowTheme : IDisposable
     /// <summary>Raised after the theme switched (the keyboard sketch and orb previews redraw).</summary>
     public event Action? Changed;
 
-    private MainWindowTheme(Window window, DictationSettings settings)
+    private MainWindowTheme(FrameworkElement owner, DictationSettings settings)
     {
-        this.window = window;
-        AddScope(window.Resources);
+        this.owner = owner;
+        AddScope(owner.Resources);
         appearanceSubscription = WindowAppearance.Follow(settings, newAppearance =>
         {
             appearance = newAppearance;
-            if (window.Dispatcher.CheckAccess()) Apply();
-            else window.Dispatcher.BeginInvoke(Apply);
+            if (owner.Dispatcher.CheckAccess()) Apply();
+            else owner.Dispatcher.BeginInvoke(Apply);
         });
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
-        window.SourceInitialized += (_, _) => Apply();
-        window.Closed += (_, _) => Dispose();
+        if (owner is Window window)
+        {
+            window.SourceInitialized += (_, _) => Apply();
+            window.Closed += (_, _) => Dispose();
+        }
+        else owner.Dispatcher.ShutdownStarted += (_, _) => Dispose();
     }
 
     /// <summary>Loads the theme into <paramref name="window"/> and keeps it following the Appearance setting.</summary>
     public static MainWindowTheme Install(Window window, DictationSettings settings) => new(window, settings);
+
+    /// <summary>The persistent surface can move between monitors. Keep its resources independent of either window.</summary>
+    public static MainWindowTheme InstallForSurface(FrameworkElement surface, DictationSettings settings) => new(surface, settings);
 
     /// <summary>Loads the theme into another element's resources too (content hosted in a Frame).</summary>
     public void AddScope(FrameworkElement element) => AddScope(element.Resources);
@@ -113,7 +120,7 @@ public sealed class MainWindowTheme : IDisposable
     private void OnUserPreferenceChanged(object sender, UserPreferenceChangedEventArgs arguments)
     {
         if (arguments.Category is UserPreferenceCategory.General or UserPreferenceCategory.Color or UserPreferenceCategory.VisualStyle)
-            window.Dispatcher.BeginInvoke(Apply);
+            owner.Dispatcher.BeginInvoke(Apply);
     }
 
     private void Apply()
@@ -135,9 +142,9 @@ public sealed class MainWindowTheme : IDisposable
         }
         installedTheme = theme;
         IsDark = isDark;
-        if (window is FluentWindow fluentWindow && new System.Windows.Interop.WindowInteropHelper(window).Handle != IntPtr.Zero)
+        if (owner is FluentWindow fluentWindow && new System.Windows.Interop.WindowInteropHelper(fluentWindow).Handle != IntPtr.Zero)
         {
-            WindowBackgroundManager.UpdateBackground(window, theme, fluentWindow.WindowBackdropType);
+            WindowBackgroundManager.UpdateBackground(fluentWindow, theme, fluentWindow.WindowBackdropType);
         }
         Changed?.Invoke();
     }
@@ -145,6 +152,12 @@ public sealed class MainWindowTheme : IDisposable
     /// <summary>The orange accent in place of the system's, in this window only.</summary>
     private static void ApplyAccent(ResourceDictionary resources, bool isDark)
     {
+        var card = isDark ? HiKlickey.Core.Theme.SpotlightTokens.Dark.Card : HiKlickey.Core.Theme.SpotlightTokens.Light.Card;
+        var hairline = isDark ? HiKlickey.Core.Theme.SpotlightTokens.Dark.Hairline : HiKlickey.Core.Theme.SpotlightTokens.Light.Hairline;
+        var canvas = isDark ? HiKlickey.Core.Theme.SpotlightTokens.Dark.Canvas : HiKlickey.Core.Theme.SpotlightTokens.Light.Canvas;
+        resources["CardBackgroundFillColorDefault"] = Frozen(HiKlickey.Windows.Theme.DS.Hex(card));
+        resources["CardStrokeColorDefault"] = Frozen(HiKlickey.Windows.Theme.DS.Hex(hairline));
+        resources["SolidBackgroundFillColorBase"] = Frozen(HiKlickey.Windows.Theme.DS.Hex(canvas));
         var accent = isDark ? SettingsLook.AccentDark : SettingsLook.AccentLight;
         var lighter = Blend(accent, Colors.White, 0.25);
         var darker = Blend(accent, Colors.Black, 0.2);

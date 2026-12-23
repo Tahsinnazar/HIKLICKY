@@ -158,7 +158,7 @@ internal sealed class WritingPageView : ScrollViewer
     /// <summary>Teach or edit a dictionary term: the written form and the ways it tends to be heard.</summary>
     private void EditTerm(DictionaryTerm? term)
     {
-        var sheet = new SheetWindow(actions.OwnerWindow, Settings, term is null ? L.T("Teach HiKlickey a term") : L.T("Edit term"), 480);
+        var sheet = new SettingsSheet(actions.OwnerWindow, Settings, term is null ? L.T("Teach HiKlickey a term") : L.T("Edit term"), 480);
         var written = new WpfUi.TextBox { PlaceholderText = "Aaditya Kshatriya", Text = term?.Written ?? "" };
         var heardAs = new WpfUi.TextBox { PlaceholderText = "aditya shatriya, aditya", Text = term is null ? "" : string.Join(", ", term.HeardAs) };
         sheet.SetBody(Ui.VStack(6,
@@ -181,7 +181,7 @@ internal sealed class WritingPageView : ScrollViewer
         save.IsEnabled = written.Text.Trim().Length > 0;
         written.TextChanged += (_, _) => save.IsEnabled = written.Text.Trim().Length > 0;
         sheet.Loaded += (_, _) => written.Focus();
-        sheet.ShowDialog();
+        _ = sheet.ShowAsync();
     }
 
     private static FrameworkElement Spaced(FrameworkElement element, double top)
@@ -225,7 +225,7 @@ internal sealed class WritingPageView : ScrollViewer
     /// <summary>Teach or edit a snippet. A trigger another snippet already uses (compared the way takes are matched) cannot be saved.</summary>
     private void EditSnippet(SpokenShortcut? snippet, IReadOnlyList<SpokenShortcut> existingSnippets)
     {
-        var sheet = new SheetWindow(actions.OwnerWindow, Settings, snippet is null ? L.T("Teach HiKlickey a snippet") : L.T("Edit snippet"), 500);
+        var sheet = new SettingsSheet(actions.OwnerWindow, Settings, snippet is null ? L.T("Teach HiKlickey a snippet") : L.T("Edit snippet"), 500);
         var trigger = new WpfUi.TextBox { PlaceholderText = L.T("my sign-off"), Text = snippet?.Trigger ?? "" };
         var inUse = Ui.Text(L.T("That spoken phrase is already in use."), SettingsLook.CaptionSize, SettingsLook.Danger);
         inUse.Visibility = Visibility.Collapsed;
@@ -257,7 +257,7 @@ internal sealed class WritingPageView : ScrollViewer
         replacement.TextChanged += (_, _) => Validate();
         Validate();
         sheet.Loaded += (_, _) => trigger.Focus();
-        sheet.ShowDialog();
+        _ = sheet.ShowAsync();
     }
 
     // MARK: - Styles
@@ -425,9 +425,9 @@ internal sealed class WritingPageView : ScrollViewer
             line.Children.Add(name);
             stack.Children.Add(line);
         }
-        var addApp = Ui.Button(L.T("Add an App…"), () =>
+        var addApp = Ui.Button(L.T("Add an App…"), async () =>
         {
-            if (AppPickerSheet.Pick(actions.OwnerWindow, Settings, icons) is { } processName) Move(processName, style.Id);
+            if (await AppPickerSheet.PickAsync(actions.OwnerWindow, Settings, icons) is { } processName) Move(processName, style.Id);
         });
         addApp.HorizontalAlignment = HorizontalAlignment.Left;
         addApp.Margin = new Thickness(0, 10, 0, 0);
@@ -455,7 +455,7 @@ internal sealed class WritingPageView : ScrollViewer
     private void EditStyle(DictationStyle style)
     {
         var draft = style.Clone();
-        var sheet = new SheetWindow(actions.OwnerWindow, Settings, CapitalizedFirstLetter(style.Name), 560);
+        var sheet = new SettingsSheet(actions.OwnerWindow, Settings, CapitalizedFirstLetter(style.Name), 560);
         var name = new WpfUi.TextBox { Text = draft.Name, PlaceholderText = L.T("Name") };
         var tagline = new WpfUi.TextBox { Text = draft.Tagline, PlaceholderText = L.T("Tagline") };
         var rules = new WpfUi.TextBox { Text = draft.Rules, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 90, VerticalContentAlignment = VerticalAlignment.Top };
@@ -491,9 +491,9 @@ internal sealed class WritingPageView : ScrollViewer
             }
         }
         RenderApps();
-        var addApp = AddRow(L.T("Add an App…"), () =>
+        var addApp = AddRow(L.T("Add an App…"), async () =>
         {
-            if (AppPickerSheet.Pick(sheet, Settings, icons) is { } processName && !draft.AppProcessNames.Contains(processName, StringComparer.OrdinalIgnoreCase))
+            if (await AppPickerSheet.PickAsync(actions.OwnerWindow, Settings, icons) is { } processName && !draft.AppProcessNames.Contains(processName, StringComparer.OrdinalIgnoreCase))
             {
                 draft.AppProcessNames.Add(processName);
                 RenderApps();
@@ -533,7 +533,7 @@ internal sealed class WritingPageView : ScrollViewer
             rulesDrafts.Remove(style.Id);
             sheet.Close();
         }, isDefault: true);
-        sheet.ShowDialog();
+        _ = sheet.ShowAsync();
     }
 }
 
@@ -571,10 +571,10 @@ internal static class AppPickerSheet
     }
 
     /// <summary>The process name ("chrome.exe") of the app picked, or null.</summary>
-    public static string? Pick(Window owner, DictationSettings settings, AppIconCache icons)
+    public static async Task<string?> PickAsync(Window owner, DictationSettings settings, AppIconCache icons)
     {
         string? picked = null;
-        var sheet = new SheetWindow(owner, settings, L.T("Choose an app for this style"), 440);
+        var sheet = new SettingsSheet(owner, settings, L.T("Choose an app for this style"), 440);
         var search = new WpfUi.TextBox
         {
             PlaceholderText = L.T("Search running apps"),
@@ -615,7 +615,7 @@ internal static class AppPickerSheet
                 Filter = "Programs (*.exe)|*.exe",
                 InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
             };
-            if (dialog.ShowDialog(sheet) == true)
+            if (dialog.ShowDialog(Window.GetWindow(sheet)) == true)
             {
                 picked = System.IO.Path.GetFileName(dialog.FileName);
                 icons.Remember(picked, dialog.FileName);
@@ -624,7 +624,7 @@ internal static class AppPickerSheet
         }, alignLeft: true);
         sheet.AddFooterButton(L.T("Close"), sheet.Close, isCancel: true);
         sheet.Loaded += (_, _) => search.Focus();
-        sheet.ShowDialog();
+        await sheet.ShowAsync();
         return picked;
     }
 }

@@ -16,6 +16,9 @@ namespace HiKlickey.Windows.AppWindow;
 internal sealed partial class SettingsRowFactory
 {
     private IslandComponentSettings IslandSettings => new(services.Preferences);
+    // Settings is an explicit route, not a dashboard tile that can open on hover.
+    private static readonly IslandComponent[] DashboardComponents =
+        IslandComponentRegistry.All.Where(component => component.Id != IslandComponentRegistry.SettingsId).ToArray();
 
     private UIElement? PluginsRow(SettingsItem item, string query)
     {
@@ -29,7 +32,7 @@ internal sealed partial class SettingsRowFactory
             "plugins.islandDefault" => IslandSettingsCard(() =>
             {
                 var settings = IslandSettings;
-                var registry = IslandComponentRegistry.All;
+                var registry = DashboardComponents;
                 // The built-ins and the extras that are on.
                 var choices = registry.Where(component => settings.IsEnabled(component.Id, registry)).Select(component => (component.Id, component.Title));
                 return Ui.Row(item.Title, item.Detail, query,
@@ -48,7 +51,7 @@ internal sealed partial class SettingsRowFactory
     private FrameworkElement ComponentOrderList()
     {
         var settings = IslandSettings;
-        var registry = IslandComponentRegistry.All;
+        var registry = DashboardComponents;
         var order = settings.ResolvedOrder(registry).ToList();
         var list = new StackPanel { HorizontalAlignment = HorizontalAlignment.Right };
         for (var index = 0; index < order.Count; index++)

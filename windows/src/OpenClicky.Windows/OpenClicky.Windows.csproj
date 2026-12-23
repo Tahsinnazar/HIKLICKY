@@ -9,7 +9,7 @@
     <AssemblyName>HiKlickey</AssemblyName>
     <Product>Klicky Bot</Product>
     <AssemblyTitle>Klicky Bot</AssemblyTitle>
-    <Description>Klicky Bot combines the HiKlickey desktop companion with the OpenMausBot team runtime.</Description>
+    <Description>Klicky Bot combines the HiKlickey desktop companion with the OpenKlickyBot team runtime.</Description>
     <RootNamespace>HiKlickey.Windows</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>

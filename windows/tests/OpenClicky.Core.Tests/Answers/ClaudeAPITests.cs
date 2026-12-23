@@ -99,8 +99,9 @@ public class BackendProxyUrlFallbackTests
     [Fact]
     public void ClaudeApiFallsBackToTheHostedBackendWhenTheProxyUrlDoesNotParse()
     {
-        Assert.Equal($"{HiKlickeyConfiguration.HostedBackendUrl}/chat", ClaudeAPI.ResolvedApiUrl("").AbsoluteUri);
-        Assert.Equal($"{HiKlickeyConfiguration.HostedBackendUrl}/chat", ClaudeAPI.ResolvedApiUrl("not a url").AbsoluteUri);
+        var hostedChat = new Uri($"{HiKlickeyConfiguration.HostedBackendUrl}/chat").AbsoluteUri;
+        Assert.Equal(hostedChat, ClaudeAPI.ResolvedApiUrl("").AbsoluteUri);
+        Assert.Equal(hostedChat, ClaudeAPI.ResolvedApiUrl("not a url").AbsoluteUri);
     }
 
     // F-31: the backend URL is read per request, so an edit to shell.json reaches the next question.

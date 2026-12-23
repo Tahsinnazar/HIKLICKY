@@ -1,0 +1,56 @@
+{
+  "dark": {
+    "canvas": "#121212",
+    "card": "#1C1C1C",
+    "inset": "#2A2A2A",
+    "pill": "#2A2A2A",
+    "hover": "#333333",
+    "pressed": "#3D3D3D",
+    "hairline": "#2E2E2E",
+    "textPrimary": "#F5F5F5",
+    "textSecondary": "#BABABA",
+    "textMuted": "#999999",
+    "focus": "#1084FE",
+    "spotlightLight": "#FFFFFF",
+    "spotlightIntensity": 0.13,
+    "spotlightSize": 280
+  },
+  "light": {
+    "canvas": "#FAFAFA",
+    "card": "#FFFFFF",
+    "inset": "#F0F0F0",
+    "pill": "#E8E8E8",
+    "hover": "#DEDEDE",
+    "pressed": "#D4D4D4",
+    "hairline": "#E0E0E0",
+    "textPrimary": "#181818",
+    "textSecondary": "#595959",
+    "textMuted": "#666666",
+    "focus": "#1084FE",
+    "spotlightLight": "#18181B",
+    "spotlightIntensity": 0.10,
+    "spotlightSize": 280
+  },
+  "radius": {
+    "featured": 32,
+    "section": 16,
+    "field": 10,
+    "island": 32,
+    "button": 30
+  },
+  "spacing": {
+    "featuredPadding": 30,
+    "sectionPadding": 16,
+    "rowPaddingH": 16,
+    "rowPaddingV": 10,
+    "grid": 4
+  },
+  "type": {
+    "hero": { "size": 26, "line": 32, "weight": 600, "tracking": -0.025 },
+    "page": { "size": 26, "line": 32, "weight": 600 },
+    "section": { "size": 14, "line": 20, "weight": 600 },
+    "row": { "size": 14, "line": 20, "weight": 400 },
+    "description": { "size": 13, "line": 19, "weight": 400 },
+    "chip": { "size": 12, "line": 16, "weight": 500 }
+  }
+}

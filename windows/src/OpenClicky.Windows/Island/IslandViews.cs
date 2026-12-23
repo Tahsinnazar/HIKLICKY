@@ -13,6 +13,7 @@
 
 using HiKlickey.Core.Localization;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -443,7 +444,7 @@ internal static class CardArt
     public static Grid Disc(double size, UIElement content)
     {
         var grid = new Grid { Width = size, Height = size, VerticalAlignment = VerticalAlignment.Center };
-        grid.Children.Add(new Ellipse { Fill = DS.HUD.PointerTintBrush });
+        grid.Children.Add(IslandUi.Orb(size));
         grid.Children.Add(content);
         return grid;
     }
@@ -461,7 +462,7 @@ internal sealed class PermissionCardView : Grid, IIslandContent
         ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         VerticalAlignment = VerticalAlignment.Top;
 
-        var bang = Text("!", 15, DS.HUD.PointerBrush, FontWeights.Bold);
+        var bang = Text("!", 15, Brushes.White, FontWeights.Bold);
         bang.HorizontalAlignment = HorizontalAlignment.Center;
         var disc = CardArt.Disc(DS.HUD.TileSize, bang);
         disc.Margin = new Thickness(0, 0, 14, 0);
@@ -477,7 +478,7 @@ internal sealed class PermissionCardView : Grid, IIslandContent
         var dashes = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
         foreach (var step in PermissionSteps.Relevant(prompt.Status))
         {
-            var fill = prompt.Status.IsGranted(step) ? DS.HUD.LiveBrush : step == prompt.Step ? DS.HUD.PointerBrush : DS.HUD.SurfaceRaisedBrush;
+            var fill = prompt.Status.IsGranted(step) ? DS.HUD.LiveBrush : step == prompt.Step ? DS.HUD.TextBrush : DS.HUD.SurfaceRaisedBrush;
             dashes.Children.Add(Dash(16, fill));
         }
         System.Windows.Automation.AutomationProperties.SetName(dashes, prompt.ProgressLabel);
@@ -533,7 +534,7 @@ internal sealed class ConnectCardView : StackPanel, IIslandContent
         if (prompt.ExamplePrompts.Count > 0)
         {
             // As many whole chips as fit on one line (WholeItemsRowLayout): a chip is never cut in half.
-            var chips = new StackPanel { Orientation = Orientation.Horizontal, Height = 26, Margin = new Thickness(0, 12, 0, 0), ClipToBounds = true };
+            var chips = new StackPanel { Orientation = Orientation.Horizontal, Height = 32, Margin = new Thickness(0, 12, 0, 0), ClipToBounds = true };
             var available = cardWidth - DS.HUD.BodySidePadding * 2;
             var used = 0.0;
             foreach (var example in prompt.ExamplePrompts.Take(4))
@@ -541,7 +542,7 @@ internal sealed class ConnectCardView : StackPanel, IIslandContent
                 var chip = new Border
                 {
                     Background = DS.HUD.BandControlBrush,
-                    CornerRadius = new CornerRadius(8),
+                    CornerRadius = new CornerRadius(DS.HUD.ButtonRadius),
                     Padding = new Thickness(9, 5, 9, 5),
                     Child = Text($"“{example}”", 12, DS.HUD.ChipTextBrush),
                     Margin = new Thickness(0, 0, 6, 0),
@@ -558,7 +559,7 @@ internal sealed class ConnectCardView : StackPanel, IIslandContent
         if (prompt.Stage == AppConnectPromptStage.Ask)
         {
             var never = Clickable(Text(prompt.NeverTitle, 13, DS.HUD.Text2Brush), () => hub.AnswerConnectCommand.Execute(AppConnectAnswer.No), prompt.NeverToolTip);
-            never.Height = 30;
+            never.Height = DS.HUD.ButtonHeight;
             never.Padding = new Thickness(10, 0, 10, 0);
             DockPanel.SetDock(never, Dock.Left);
             buttons.Children.Add(never);
@@ -587,8 +588,8 @@ internal sealed class ConnectCardView : StackPanel, IIslandContent
     {
         var label = Text(title, 13, isPrimary ? Brushes.Black : DS.HUD.TextBrush, isPrimary ? FontWeights.SemiBold : FontWeights.Normal);
         label.HorizontalAlignment = HorizontalAlignment.Center;
-        var button = Clickable(label, onClick, background: isPrimary ? DS.HUD.TextBrush : DS.HUD.SurfaceRaisedBrush, cornerRadius: new CornerRadius(9));
-        button.Height = 30;
+        var button = Clickable(label, onClick, background: isPrimary ? DS.HUD.TextBrush : DS.HUD.BandControlBrush, cornerRadius: new CornerRadius(DS.HUD.ButtonRadius));
+        button.Height = DS.HUD.ButtonHeight;
         button.Padding = new Thickness(14, 0, 14, 0);
         return button;
     }
@@ -672,8 +673,8 @@ internal sealed class TourKeycapsView : StackPanel
         foreach (var (face, edge, label, offset) in keycaps)
         {
             var isDown = press > 0.5;
-            face.Background = isDown ? DS.HUD.PointerBrush : DS.HUD.SurfaceRaisedBrush;
-            label.Foreground = isDown ? Brushes.Black : DS.HUD.TextBrush;
+            face.Background = isDown ? DS.HUD.TextBrush : DS.HUD.SurfaceRaisedBrush;
+            label.Foreground = isDown ? DS.HUD.IslandBrush : DS.HUD.TextBrush;
             edge.Margin = new Thickness(0, (1 - press) * 3, 0, 0);
             offset.Y = press * 3;
         }
@@ -707,7 +708,7 @@ internal sealed class TourCardView : Grid, IIslandContent
         }
         else
         {
-            illustration = CardArt.Disc(56, Glyph(Icons.ForTourSymbol(card.Symbol), 24, DS.HUD.PointerBrush));
+            illustration = CardArt.Disc(56, Glyph(Icons.ForTourSymbol(card.Symbol), 22, Brushes.White));
             illustration.HorizontalAlignment = HorizontalAlignment.Center;
         }
         var illustrationHost = new Grid { Width = 84, Height = 56, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 0) };
@@ -783,7 +784,7 @@ internal sealed class TourCardView : Grid, IIslandContent
         if (card.PracticeIndex is { } practiceIndex)
         {
             var dashes = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
-            for (var index = 0; index < 3; index++) dashes.Children.Add(Dash(18, index <= practiceIndex ? DS.HUD.PointerBrush : DS.HUD.SurfaceRaisedBrush));
+            for (var index = 0; index < 3; index++) dashes.Children.Add(Dash(18, index <= practiceIndex ? DS.HUD.TextBrush : DS.HUD.SurfaceRaisedBrush));
             copy.Children.Add(dashes);
         }
         SetColumn(copy, 1);
@@ -827,7 +828,7 @@ internal sealed class FullPanelView : Grid, IIslandContent
 
     private readonly ContentControl shortcutsOrWarning = new() { Focusable = false };
 
-    public FullPanelView(IslandCompanionModel hub, IslandModel model)
+    public FullPanelView(IslandCompanionModel hub, IslandModel model, AppWindow.SettingsSurface? settings)
     {
         this.hub = hub;
         this.model = model;
@@ -843,14 +844,17 @@ internal sealed class FullPanelView : Grid, IIslandContent
         // One round button per tool that is on (shelf, clipboard, notes, timer).
         controls.Children.Add(IslandComponentViews.ToolButtons(model));
         // Settings and quit are round buttons that light up under the pointer, like the tools (IslandIconButtonStyle).
-        var team = new IslandIconButton(IslandComponentRegistry.Workspace.Glyph, 12, L.T("Open the team workspace"), () =>
-            model.SelectComponent(IslandComponentRegistry.WorkspaceId));
+        var inWorkspace = model.Selection.Active == IslandComponentRegistry.WorkspaceId;
+        var team = inWorkspace
+            ? new IslandIconButton("\uE72B", 12, L.T("Back"), model.LeaveWorkspace, isActive: true)
+            : new IslandIconButton(IslandComponentRegistry.Workspace.Glyph, 12, L.T("Open the team workspace"), () =>
+                model.SelectComponent(IslandComponentRegistry.WorkspaceId));
         team.Margin = new Thickness(6, 0, 0, 0);
         controls.Children.Add(team);
         var gear = new IslandIconButton(Icons.Settings, 12, IslandTexts.SettingsToolTip, () =>
         {
-            model.Dismiss();
-            hub.OpenSettingsCommand.Execute(IslandSettingsDestination.General);
+            if (model.ActiveComponent.Id == IslandComponentRegistry.SettingsId) model.LeaveSettings();
+            else hub.OpenSettingsCommand.Execute(IslandSettingsDestination.Resume);
         });
         gear.Margin = new Thickness(6, 0, 0, 0);
         controls.Children.Add(gear);
@@ -879,8 +883,9 @@ internal sealed class FullPanelView : Grid, IIslandContent
         controls.Children.Add(power);
         DockPanel.SetDock(controls, Dock.Right);
         band.Children.Add(controls);
-        var markHolder = new Grid { Width = 14, Height = 14, Margin = new Thickness(0, 0, 8, 0) };
-        markHolder.Children.Add(statusMark);
+        var markHolder = new Grid { Width = 22, Height = 22, Margin = new Thickness(0, 0, 8, 0) };
+        markHolder.Children.Add(IslandUi.Orb(22));
+        statusMark.Visibility = Visibility.Collapsed;
         statusText = Text("", 12, DS.HUD.Text2Brush, trimming: TextTrimming.CharacterEllipsis);
         var status = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
         status.Children.Add(markHolder);
@@ -898,9 +903,9 @@ internal sealed class FullPanelView : Grid, IIslandContent
         {
             model.Close();
             hub.ExplainCommand.Execute(null);
-        }, IslandTexts.InfoToolTip, DS.HUD.SurfaceRaisedSoftBrush, new CornerRadius(DS.HUD.TileRadius));
-        infoButton.Width = 30;
-        infoButton.Height = 30;
+        }, IslandTexts.InfoToolTip, DS.HUD.BandControlBrush, new CornerRadius(DS.HUD.IconButtonSize / 2));
+        infoButton.Width = DS.HUD.IconButtonSize;
+        infoButton.Height = DS.HUD.IconButtonSize;
 
         FrameworkElement body;
         if (isSideDrawer)
@@ -924,17 +929,26 @@ internal sealed class FullPanelView : Grid, IIslandContent
         }
         body.Margin = new Thickness(DS.HUD.BodySidePadding, isSideDrawer ? 6 : 2, DS.HUD.BodySidePadding, 0);
         // The slot: the shortcuts row above, or the component the island picked (a plugin) in its place.
-        if (IslandComponentViews.Make(model.ActiveComponent, hub, model) is { } componentView)
+        var componentView = model.ActiveComponent.Id == IslandComponentRegistry.SettingsId && settings is not null
+            ? new SettingsIslandView(settings)
+            : IslandComponentViews.Make(model.ActiveComponent, hub, model);
+        if (componentView is not null)
         {
             slotContent = componentView as IIslandContent;
             body = componentView;
             // Home's row sits a little further in, with a breath of air above its tiles.
             body.Margin = componentView is IslandHomeView
                 ? new Thickness(IslandDash.SidePadding, IslandHomeLayout.RowTopPadding, IslandDash.SidePadding, 0)
-                : new Thickness(DS.HUD.BodySidePadding, 0, DS.HUD.BodySidePadding, 6);
+                : componentView is SettingsIslandView
+                    ? new Thickness(8, 0, 8, 8)
+                    : new Thickness(DS.HUD.BodySidePadding, 0, DS.HUD.BodySidePadding, 6);
         }
-        SetRow(body, 1);
-        Children.Add(body);
+        // The WebView lives beside this replaceable panel, in IslandWindow's persistent content host.
+        if (!inWorkspace)
+        {
+            SetRow(body, 1);
+            Children.Add(body);
+        }
         // More than one component to show: the capsule takes the status line's place in the band.
         if (model.ShowsCapsule)
         {
@@ -952,7 +966,8 @@ internal sealed class FullPanelView : Grid, IIslandContent
         statusText.Text = hub.PointerStatusText;
         voicePillHost.Children.Clear();
         voicePillHost.Children.Add(VoicePill());
-        shortcutsOrWarning.Content = hub.EngineWarning is { } warning ? EngineWarningView(warning) : ShortcutGrid();
+        if (shortcutsOrWarning.Parent is not null && model.Selection.Active != IslandComponentRegistry.WorkspaceId)
+            shortcutsOrWarning.Content = hub.EngineWarning is { } warning ? EngineWarningView(warning) : ShortcutGrid();
         slotContent?.Refresh();
     }
 
@@ -1025,8 +1040,9 @@ internal sealed class FullPanelView : Grid, IIslandContent
         var row = new DockPanel { LastChildFill = true, VerticalAlignment = VerticalAlignment.Center };
         var label = Text(warning.ButtonTitle, 12, DS.HUD.TextBrush, FontWeights.Medium);
         label.HorizontalAlignment = HorizontalAlignment.Center;
-        var button = Clickable(label, () => hub.OpenEngineSetupCommand.Execute(null), background: DS.HUD.SurfaceRaisedBrush, cornerRadius: new CornerRadius(8));
-        button.Height = 26;
+        var button = Clickable(label, () => hub.OpenEngineSetupCommand.Execute(null), background: DS.HUD.TextBrush, cornerRadius: new CornerRadius(DS.HUD.ButtonRadius));
+        button.Height = DS.HUD.ButtonHeight;
+        if (label is TextBlock engineLabel) engineLabel.Foreground = DS.HUD.IslandBrush;
         button.Padding = new Thickness(10, 0, 10, 0);
         button.Margin = new Thickness(10, 0, 0, 0);
         DockPanel.SetDock(button, Dock.Right);

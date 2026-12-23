@@ -242,8 +242,9 @@ public sealed partial class CompanionManager : ObservableObject, ICompanionSetti
         Island.ComposerSubmitted += SubmitTypedRequest;
         Island.TeamComposerSubmitted += SubmitTeamInstruction;
         ObserveIslandContext();
-        Island.SettingsRequested += destination => ShowSettings(destination switch
+        Island.SettingsRequested += destination => ShowDictationWindow(settingsPage: destination switch
         {
+            IslandSettingsDestination.Resume => null,
             IslandSettingsDestination.Dictation => DictationSettingsPage.Dictation,
             IslandSettingsDestination.Keys => DictationSettingsPage.Account,
             IslandSettingsDestination.Account => DictationSettingsPage.Account,

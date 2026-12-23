@@ -16,6 +16,8 @@ using HiKlickey.Core.Configuration;
 using HiKlickey.Core.Platform;
 using HiKlickey.Core.Plugins;
 using HiKlickey.Core.Pointing;
+using HiKlickey.Core.Settings;
+using HiKlickey.Windows.AppWindow;
 using HiKlickey.Windows.Overlay;
 using HiKlickey.Windows.Plugins.ClipboardList;
 using HiKlickey.Windows.Plugins.CodingAgents;
@@ -33,6 +35,7 @@ public sealed class IslandWindowManager : IDisposable
     private readonly Preferences? preferences;
     private readonly Dispatcher dispatcher;
     private readonly List<Instance> instances = new();
+    private readonly IslandSettingsHost settings = new();
     /// <summary>The island's default component, order and plugins (none without preferences: every plugin off).</summary>
     private readonly IslandComponentSettings? componentSettings;
     private readonly List<IDisposable> componentSettingsObservations = [];
@@ -175,6 +178,31 @@ public sealed class IslandWindowManager : IDisposable
 
     /// <summary>Opens the full panel on the island under the pointer and keeps it open.</summary>
     public void OpenPanel() => InstanceUnderPointer?.Model.OpenPinned();
+
+    /// <summary>Expands the island under the pointer into the original settings pages.</summary>
+    public SettingsSurface? ShowSettings(MainWindowServices services, DictationSection? section, DictationSettingsPage? settingsPage)
+    {
+        var instance = InstanceUnderPointer ?? PrimaryInstance;
+        if (instance is null) return null;
+        foreach (var other in instances)
+            if (other != instance && other.Model.ActiveComponent.Id == IslandComponentRegistry.SettingsId)
+                other.Model.Dismiss();
+        var surface = settings.Open(services, section, settingsPage);
+        instance.Window.OpenSettingsSurface(surface);
+        return surface;
+    }
+
+    public void StartSettingsTour(MainWindowServices services) =>
+        ShowSettings(services, null, DictationSettingsPage.General)?.StartSettingsTour();
+
+    public void StopSettingsTour() => settings.StopTour();
+
+    /// <summary>Collapses settings if they are the open island page, without quitting the app.</summary>
+    public void HideSettings()
+    {
+        foreach (var instance in instances.Where(instance => instance.Model.ActiveComponent.Id == IslandComponentRegistry.SettingsId))
+            instance.Model.Dismiss();
+    }
 
     /// <summary>Closes every island (the demo; the tray's other items).</summary>
     public void CloseAll()
@@ -406,6 +434,7 @@ public sealed class IslandWindowManager : IDisposable
 
     public void Dispose()
     {
+        settings.StopTour();
         hoverPollTimer.Stop();
         landedTranscriptTimer?.Stop();
         MediaIslandView.Store.Changed -= OnMediaChanged;

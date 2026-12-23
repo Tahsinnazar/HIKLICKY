@@ -24,7 +24,13 @@ import { startDesktopLaunchMarks } from "./lib/launch-marks";
 import { serverFetch } from "./lib/relay-server";
 import { startFirstSnapshot } from "./state/first-snapshot";
 import { startStaleChunkGuard } from "./lib/stale-chunk";
+import { installIslandBack } from "./lib/hiklicky-island";
 import "./styles.css";
+import "./spotlight-tokens.generated.css";
+import "./hiklicky-island.css";
+
+if (document.readyState === "complete") installIslandBack();
+else document.addEventListener("DOMContentLoaded", installIslandBack, { once: true });
 
 // Before first paint; settleInterfaceMode must run before applySkin writes omb-skin.
 settleInterfaceMode();

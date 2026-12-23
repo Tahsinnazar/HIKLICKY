@@ -1,136 +1,180 @@
-// The team workspace, drawn over the open island's slot. The island window is layered, and a WebView2
-// child draws nothing there (the same limit DrawStageWindow documents), so this is an owned opaque
-// window with no taskbar button. It is not a second application: it appears only while Team is the
-// open island component, and it hides when the island collapses.
+// Composition paints into WPF's visual tree, unlike the HWND-based WebView2. Keep this visual
+// attached even when the Island replaces its other content so the page and its stores survive.
 
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
 using HiKlickey.Core.Agents;
-using HiKlickey.Core.Companion;
 using HiKlickey.Core.Configuration;
 using HiKlickey.Core.Localization;
-using HiKlickey.Core.Platform;
-using HiKlickey.Core.Pointing;
 using HiKlickey.Windows.Overlay;
 
 namespace HiKlickey.Windows.Agents;
 
-internal sealed class AgentWorkspaceWindow : Window
+internal sealed class AgentWorkspaceView : Grid, IDisposable
 {
-    private readonly TextBlock status;
-    private readonly WebView2 view = new() { Visibility = Visibility.Collapsed };
-    private bool navigationStarted;
-    private int ensureGeneration;
-
-    public AgentWorkspaceWindow()
+    private readonly Uri endpoint;
+    private readonly Func<CancellationToken, Task<AgentRuntimeHealth>> ensureRuntime;
+    private readonly CancellationTokenSource lifetime = new();
+    private readonly WebView2CompositionControl view = new();
+    private readonly TextBlock status = new()
     {
-        Title = $"{ProductIdentity.Name} team";
-        WindowStyle = WindowStyle.None;
-        ResizeMode = ResizeMode.NoResize;
-        ShowInTaskbar = false;
-        ShowActivated = false;
-        Topmost = true;
-        Background = System.Windows.Media.Brushes.Black;
-        Width = 320;
-        Height = 180;
-        var root = new Grid();
-        status = new TextBlock
+        Foreground = Brushes.White, FontSize = 14, TextWrapping = TextWrapping.Wrap,
+        Margin = new Thickness(16), TextAlignment = TextAlignment.Center,
+    };
+    private readonly Button retry = new() { Content = L.T("Retry"), Padding = new Thickness(16, 6, 16, 6), HorizontalAlignment = HorizontalAlignment.Center };
+    private readonly Grid notice = new() { Background = new SolidColorBrush(Color.FromRgb(24, 24, 26)) };
+    private bool starting;
+    private bool configured;
+    private bool navigated;
+    private bool disposed;
+    internal CoreWebView2? Page => view.CoreWebView2;
+    internal event Action? BackRequested;
+
+    public AgentWorkspaceView() : this(AgentRuntimeEndpoints.DefaultBase, AgentRuntimeSupervisor.Shared.EnsureAsync) { }
+
+    internal AgentWorkspaceView(Uri endpoint, Func<CancellationToken, Task<AgentRuntimeHealth>> ensureRuntime)
+    {
+        this.endpoint = endpoint;
+        this.ensureRuntime = ensureRuntime;
+        Visibility = Visibility.Collapsed;
+        var stack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        stack.Children.Add(status);
+        stack.Children.Add(retry);
+        notice.Children.Add(stack);
+        Children.Add(view);
+        Children.Add(notice);
+        SizeChanged += (_, _) => Clip = new RectangleGeometry(new Rect(RenderSize), 16, 16);
+        retry.Click += (_, _) => _ = StartAsync();
+        Loaded += (_, _) => { if (IsVisible) _ = StartAsync(); };
+    }
+
+    internal void Reveal()
+    {
+        Visibility = Visibility.Visible;
+        if (IsLoaded) _ = StartAsync();
+        if (navigated && Window.GetWindow(this)?.IsActive == true) view.Focus();
+    }
+
+    private async Task StartAsync()
+    {
+        if (disposed || starting) return;
+        starting = true;
+        if (!navigated || notice.IsVisible)
         {
-            Text = L.T("Starting the team workspace."),
-            Foreground = System.Windows.Media.Brushes.White,
-            FontFamily = new System.Windows.Media.FontFamily("Segoe UI"),
-            FontSize = 14,
-            TextWrapping = TextWrapping.Wrap,
-            Margin = new Thickness(16),
-            VerticalAlignment = VerticalAlignment.Center,
-        };
-        root.Children.Add(status);
-        root.Children.Add(view);
-        Content = root;
-        Closed += (_, _) => AgentRuntimeSupervisor.Shared.Changed -= OnRuntimeChanged;
-        AgentRuntimeSupervisor.Shared.Changed += OnRuntimeChanged;
-    }
-
-    public void Place(IslandModel model, ScreenInfo screen)
-    {
-        var island = model.Layout.Island;
-        const double inset = 10;
-        var slot = new ScreenRect(
-            island.Left + inset,
-            island.Top + model.Layout.BandRowHeight,
-            Math.Max(1, island.Width - inset * 2),
-            Math.Max(1, island.Height - model.Layout.BandRowHeight - 14));
-        if (!IsVisible) Show();
-        FloatingWindowSupport.PlaceInPixels(this, screen.DipsToPixels(slot));
-    }
-
-    public void EnsureRuntime()
-    {
-        var generation = ++ensureGeneration;
-        _ = ShowRuntimeAsync(generation);
-    }
-
-    private async Task ShowRuntimeAsync(int generation)
-    {
+            status.Text = L.T("Starting the team workspace.");
+            retry.Visibility = Visibility.Collapsed;
+            notice.Visibility = Visibility.Visible;
+        }
         try
         {
-            var health = await AgentRuntimeSupervisor.Shared.EnsureAsync(CancellationToken.None);
-            if (generation != ensureGeneration) return;
-            await Dispatcher.InvokeAsync(() => Apply(health));
+            var health = await ensureRuntime(lifetime.Token);
+            if (disposed) return;
+            if (!health.IsOpenKlickyBot)
+            {
+                Fail(L.T("The team workspace is not running on this computer."));
+                return;
+            }
+            // Recheck the supervised process on reveal, but let the retained client reconnect
+            // without losing its conversation, scroll position or unsent draft.
+            if (navigated)
+            {
+                starting = false;
+                notice.Visibility = Visibility.Collapsed;
+                return;
+            }
+            if (!configured)
+            {
+                var userData = Path.Combine(HiKlickeyPaths.AppDataDirectory, "AgentWorkspace");
+                Directory.CreateDirectory(userData);
+                var environment = await CoreWebView2Environment.CreateAsync(null, userData);
+                if (disposed) return;
+                await view.EnsureCoreWebView2Async(environment);
+                if (disposed) return;
+                var page = view.CoreWebView2;
+                page.Settings.IsStatusBarEnabled = false;
+                page.Settings.AreBrowserAcceleratorKeysEnabled = false;
+                page.NewWindowRequested += (_, args) => args.Handled = true;
+                page.NavigationStarting += (_, args) =>
+                    args.Cancel = !AgentRuntimeEndpoints.IsWorkspaceOrigin(endpoint, args.Uri);
+                page.WebMessageReceived += (_, args) =>
+                {
+                    if (!disposed && IsVisible && AgentRuntimeEndpoints.IsWorkspaceOrigin(endpoint, args.Source) &&
+                        args.WebMessageAsJson == "\"hiklicky.island.back.v1\"") BackRequested?.Invoke();
+                };
+                page.NavigationCompleted += (_, args) =>
+                {
+                    if (disposed || args.WebErrorStatus == CoreWebView2WebErrorStatus.OperationCanceled) return;
+                    if (!args.IsSuccess || args.HttpStatusCode >= 400)
+                    {
+                        navigated = false;
+                        Fail(L.T("The team workspace is not running on this computer."));
+                        return;
+                    }
+                    navigated = true;
+                    starting = false;
+                    SyncMotion();
+                    notice.Visibility = Visibility.Collapsed;
+                    if (IsVisible && Window.GetWindow(this)?.IsActive == true) view.Focus();
+                };
+                await page.AddScriptToExecuteOnDocumentCreatedAsync($$"""
+                    (() => {
+                      if (window !== window.top) return;
+                      const mark = () => {
+                        if (!document.documentElement) return false;
+                        document.documentElement.dataset.hiklickyIsland = "true";
+                        document.documentElement.dataset.hiklickyReduceMotion = "{{(IslandMotion.Reduced ? "true" : "false")}}";
+                        return true;
+                      };
+                      if (!mark()) {
+                        const observer = new MutationObserver(() => { if (mark()) observer.disconnect(); });
+                        observer.observe(document, { childList: true });
+                      }
+                    })();
+                    """);
+                configured = true;
+            }
+            if (!disposed) view.CoreWebView2.Navigate(endpoint.AbsoluteUri);
         }
         catch (Exception error)
         {
-            if (generation != ensureGeneration) return;
-            await Dispatcher.InvokeAsync(() => status.Text = error.Message);
+            if (disposed) return;
+            AppLog.Write($"team workspace: {error.GetType().Name} ({error.HResult:X})");
+            Fail(L.T("The team workspace is not running on this computer."));
         }
     }
 
-    private void OnRuntimeChanged()
+    private void Fail(string message)
     {
-        if (!Dispatcher.CheckAccess())
-        {
-            Dispatcher.BeginInvoke(OnRuntimeChanged);
-            return;
-        }
-        Apply(AgentRuntimeSupervisor.Shared.Last);
+        starting = false;
+        status.Text = message;
+        retry.Visibility = Visibility.Visible;
+        notice.Visibility = Visibility.Visible;
     }
 
-    private void Apply(AgentRuntimeHealth health)
+    internal async void SyncMotion()
     {
-        if (!health.IsOpenMausBot)
+        if (disposed || !navigated) return;
+        try
         {
-            view.Visibility = Visibility.Collapsed;
-            status.Text = health.Failure == "no runtime root configured"
-                ? L.T("The team workspace is not running on this computer.")
-                : string.IsNullOrWhiteSpace(health.Failure) ? L.T("Starting the team workspace.") : health.Failure;
-            return;
+            var reduced = IslandMotion.Reduced ? "true" : "false";
+            await view.CoreWebView2.ExecuteScriptAsync($"document.documentElement.dataset.hiklickyReduceMotion = '{reduced}'");
         }
-        status.Text = "";
-        view.Visibility = Visibility.Visible;
-        if (navigationStarted) return;
-        navigationStarted = true;
-        _ = NavigateAsync();
+        catch (Exception error)
+        {
+            if (!disposed) AppLog.Write($"team motion: {error.GetType().Name}");
+        }
     }
 
-    private async Task NavigateAsync()
+    public void Dispose()
     {
-        var userData = Path.Combine(HiKlickeyPaths.AppDataDirectory, "AgentWorkspace");
-        Directory.CreateDirectory(userData);
-        var environment = await CoreWebView2Environment.CreateAsync(null, userData);
-        await view.EnsureCoreWebView2Async(environment);
-        var page = view.CoreWebView2;
-        page.Settings.IsStatusBarEnabled = false;
-        page.Settings.AreBrowserAcceleratorKeysEnabled = false;
-        page.NewWindowRequested += (_, args) => args.Handled = true;
-        page.NavigationStarting += (_, args) =>
-        {
-            if (!Uri.TryCreate(args.Uri, UriKind.Absolute, out var uri)) { args.Cancel = true; return; }
-            var loopback = uri.Host is "127.0.0.1" or "localhost";
-            if (!loopback || uri.Port != AgentRuntimeEndpoints.DefaultPort) args.Cancel = true;
-        };
-        page.Navigate(AgentRuntimeEndpoints.DefaultBase.AbsoluteUri);
+        if (disposed) return;
+        disposed = true;
+        lifetime.Cancel();
+        view.Dispose();
+        lifetime.Dispose();
     }
 }

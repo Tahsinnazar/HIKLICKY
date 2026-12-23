@@ -1,5 +1,5 @@
 // The loopback contract the Windows host uses to see the integrated agent runtime.
-// OpenMausBot answers GET /api/health with { app: "openmausbot", version?, pid } (server/routes/status.ts).
+// OpenKlickyBot answers GET /api/health with { app: "openKlickyBot", version?, pid } (server/routes/status.ts).
 // Loopback callers may read that route without a session (server/request-auth.ts).
 
 using System.Globalization;
@@ -7,8 +7,8 @@ using System.Text.Json;
 
 namespace HiKlickey.Core.Agents;
 
-/// <summary>What one health check found. <see cref="IsOpenMausBot"/> is the only "the runtime is ours" answer.</summary>
-public readonly record struct AgentRuntimeHealth(bool IsOpenMausBot, string? App, string? Version, int? ProcessId, string? Failure)
+/// <summary>What one health check found. <see cref="IsOpenKlickyBot"/> is the only "the runtime is ours" answer.</summary>
+public readonly record struct AgentRuntimeHealth(bool IsOpenKlickyBot, string? App, string? Version, int? ProcessId, string? Failure)
 {
     public static AgentRuntimeHealth Unreachable(string failure) => new(false, null, null, null, failure);
 
@@ -22,9 +22,9 @@ public readonly record struct AgentRuntimeHealth(bool IsOpenMausBot, string? App
             var app = Text(root, "app");
             var version = Text(root, "version");
             int? processId = root.TryGetProperty("pid", out var pid) && pid.TryGetInt32(out var parsed) ? parsed : null;
-            var isRuntime = string.Equals(app, AgentRuntimeEndpoints.AppName, StringComparison.Ordinal);
+            var isRuntime = AgentRuntimeEndpoints.IsRuntimeApp(app);
             return new AgentRuntimeHealth(isRuntime, app, version, processId,
-                isRuntime ? null : "health response was not the OpenMausBot runtime");
+                isRuntime ? null : "health response was not the OpenKlickyBot runtime");
         }
         catch (JsonException)
         {
@@ -39,12 +39,25 @@ public readonly record struct AgentRuntimeHealth(bool IsOpenMausBot, string? App
 /// <summary>Where the host looks for the runtime, and the command that serves it on loopback only.</summary>
 public static class AgentRuntimeEndpoints
 {
-    public const string AppName = "openmausbot";
+    public const string AppName = "openKlickyBot";
+    /// <summary>The previous health name, still accepted so an older checkout is recognised.</summary>
+    public const string LegacyAppName = "openmausbot";
     public const int DefaultPort = 8799;
-    public const string EntryScript = "server/openmausbot.ts";
+    public const string EntryScript = "server/openKlickyBot.ts";
+    public const string LegacyEntryScript = "server/openmausbot.ts";
     public const string RootEnvironmentVariable = "HiKlickey_AGENT_RUNTIME";
 
+    public static bool IsRuntimeApp(string? app) =>
+        string.Equals(app, AppName, StringComparison.Ordinal) || string.Equals(app, LegacyAppName, StringComparison.Ordinal);
+
     public static Uri DefaultBase => new($"http://127.0.0.1:{DefaultPort}/");
+
+    /// <summary>Only the configured loopback origin may navigate the embedded top-level page or send Island commands.</summary>
+    public static bool IsWorkspaceOrigin(Uri endpoint, string? address) =>
+        endpoint.Scheme == Uri.UriSchemeHttp && endpoint.Host == "127.0.0.1" &&
+        Uri.TryCreate(address, UriKind.Absolute, out var uri) &&
+        uri.Scheme == endpoint.Scheme && uri.Host == endpoint.Host && uri.Port == endpoint.Port &&
+        uri.UserInfo.Length == 0;
 
     public static Uri Health(Uri baseUri)
     {
@@ -53,7 +66,9 @@ public static class AgentRuntimeEndpoints
     }
 
     /// <summary>In-repo copy of the team runtime, relative to the repository root.</summary>
-    public const string BundledRelativePath = "apps/agent-runtime/openmausbot";
+    public const string BundledRelativePath = "apps/agent-runtime/openKlickyBot";
+    /// <summary>The folder name used when the runtime was first copied into this repository.</summary>
+    public const string LegacyBundledRelativePath = "apps/agent-runtime/openmausbot";
 
     /// <summary>An explicit root, then the copy in this repository, then a one-line path file.
     /// A path that has no <see cref="EntryScript"/> is ignored.</summary>
@@ -74,8 +89,11 @@ public static class AgentRuntimeEndpoints
         var dir = new DirectoryInfo(startDirectory);
         while (dir is not null)
         {
-            var candidate = Path.Combine(dir.FullName, "apps", "agent-runtime", "openmausbot");
-            if (FindRoot(candidate) is { } found) return found;
+            foreach (var folder in new[] { "openKlickyBot", "openmausbot" })
+            {
+                var candidate = Path.Combine(dir.FullName, "apps", "agent-runtime", folder);
+                if (FindRoot(candidate) is { } found) return found;
+            }
             dir = dir.Parent;
         }
         return null;
@@ -85,19 +103,32 @@ public static class AgentRuntimeEndpoints
     {
         if (string.IsNullOrWhiteSpace(configuredPath)) return null;
         var full = Path.GetFullPath(configuredPath);
-        var entry = Path.Combine(full, EntryScript.Replace('/', Path.DirectorySeparatorChar));
-        return File.Exists(entry) ? full : null;
+        return EntryScriptIn(full) is not null ? full : null;
     }
 
-    /// <summary>The runtime's own data, separate from a standalone OpenMausBot profile.</summary>
+    /// <summary>The serve entry that exists in <paramref name="root"/>: the current name, then the previous one.</summary>
+    public static string? EntryScriptIn(string root)
+    {
+        foreach (var script in new[] { EntryScript, LegacyEntryScript })
+        {
+            var entry = Path.Combine(root, script.Replace('/', Path.DirectorySeparatorChar));
+            if (File.Exists(entry)) return script;
+        }
+        return null;
+    }
+
+    /// <summary>The runtime's own data, separate from a standalone OpenKlickyBot profile.</summary>
     public static string DefaultDataDirectory() =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HiKlickey", "agent-runtime");
 
-    /// <summary><c>node --experimental-strip-types server/openmausbot.ts serve --port N --data-dir DIR</c>.</summary>
+    /// <summary><c>node --experimental-strip-types server/openKlickyBot.ts serve --port N --data-dir DIR</c>.</summary>
     public static IReadOnlyList<string> ServeArguments(int port, string dataDirectory) =>
+        ServeArguments(port, dataDirectory, EntryScript);
+
+    public static IReadOnlyList<string> ServeArguments(int port, string dataDirectory, string entryScript) =>
     [
         "--experimental-strip-types",
-        EntryScript,
+        entryScript,
         "serve",
         "--port",
         port.ToString(CultureInfo.InvariantCulture),

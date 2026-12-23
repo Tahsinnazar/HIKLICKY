@@ -23,7 +23,9 @@ public partial class LocalizationTests
     private static string SourceRoot()
     {
         var folder = new DirectoryInfo(AppContext.BaseDirectory);
-        while (folder is not null && !Directory.Exists(Path.Combine(folder.FullName, "src", "HiKlickey.Core"))) folder = folder.Parent;
+        while (folder is not null
+               && !Directory.Exists(Path.Combine(folder.FullName, "src", "HiKlickey.Core"))
+               && !Directory.Exists(Path.Combine(folder.FullName, "src", "OpenClicky.Core"))) folder = folder.Parent;
         return Path.Combine(folder?.FullName ?? throw new DirectoryNotFoundException("windows/src not found above the test folder"), "src");
     }
 

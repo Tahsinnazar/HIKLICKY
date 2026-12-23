@@ -14,6 +14,7 @@ import { api, openBotRow, type Bot } from "@/state/store";
 
 import { BotAvatar } from "./Avatar"; import { useMotionBeat } from "./mascot-beat";
 import { botTooltip } from "./BotModelBadge";
+import { IslandSelection } from "./IslandSelection";
 import { liveBadgeFor } from "./LiveCallPill";
 import { pinnedCircleDragClass, pinnedCircleDragHandlers, usePinnedCircleDrag, type PinnedCircleDragProps } from "./PinnedCircleThreads";
 import { RenameTitle } from "./RenameTitle";
@@ -84,6 +85,7 @@ export const SidebarBotTile = memo(function SidebarBotTile({ primary = false, dr
         pinnedCircleDragClass({ drag, dragging, drop }),
       )}
     >
+      {selected && !renaming && <IslandSelection />}
       <span className="relative flex">
         <BotAvatar
           bot={bot}

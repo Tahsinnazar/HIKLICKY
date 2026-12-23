@@ -3,9 +3,10 @@ import { use, useContext, useEffect, useMemo, useState } from "react";
 
 import { messageVideoLink, VideoAttachment } from "@/components/AttachmentGallery";
 import {
-  AttachmentPreviewDialog, AttachmentThumbnail, previewImage, saveFailureText, useLocalFileSave,
+  AttachmentThumbnail, previewImage, saveFailureText, useLocalFileSave,
   type MessageAttachmentContext, type PreviewImage,
 } from "@/components/AttachmentPreview";
+import { AttachmentPreviewDialog } from "@/components/AttachmentPreviewDialog";
 import { BOT_BUBBLE_FINISH } from "@/components/chat-bubble";
 import { ChatRowsContext } from "@/components/ChatRows";
 import { appendDraftAttachments } from "@/lib/drafts";

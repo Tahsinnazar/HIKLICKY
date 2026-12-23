@@ -43,7 +43,7 @@ internal static class WindowsUserName
     }
 }
 
-internal sealed class AccountSheet : SheetWindow
+internal sealed class AccountSheet : SettingsSheet
 {
     private AccountSheet(Window owner, DictationSettings settings, HiKlickeyAuthSession auth, Action? onUseOwnKey)
         : base(owner, settings, L.T("Account"), 460)
@@ -59,7 +59,7 @@ internal sealed class AccountSheet : SheetWindow
     }
 
     public static void Show(Window owner, DictationSettings settings, HiKlickeyAuthSession auth, Action? onUseOwnKey) =>
-        new AccountSheet(owner, settings, auth, onUseOwnKey).ShowDialog();
+        _ = new AccountSheet(owner, settings, auth, onUseOwnKey).ShowAsync();
 }
 
 /// <summary>The one account form, drawn for the flow's state; the form owns the work it starts and cancels it when it goes.</summary>

@@ -100,33 +100,67 @@ internal static class IslandUi
         return new Border
         {
             Background = DS.HUD.SurfaceRaisedBrush,
-            CornerRadius = new CornerRadius(5),
+            BorderBrush = DS.Brush(Colors.White, 0.10),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(6),
             Padding = isSmall ? new Thickness(4, 0, 4, 1) : new Thickness(6, 2, 6, 2),
             Child = Text(text, isSmall ? 9.5 : 11, DS.HUD.TextBrush, family: DS.Fonts.Mono),
             VerticalAlignment = VerticalAlignment.Center,
         };
     }
 
-    /// <summary>The cards' primary button (30 tall, 9-radius, black text on the pointer colour or white).</summary>
+    /// <summary>Metallic identity orb from the HiKlicky design explorer.</summary>
+    public static FrameworkElement Orb(double size = 34)
+    {
+        var fill = new LinearGradientBrush
+        {
+            StartPoint = new Point(0.15, 0),
+            EndPoint = new Point(0.85, 1),
+        };
+        fill.GradientStops.Add(new GradientStop(Color.FromRgb(0xEE, 0xEE, 0xEE), 0));
+        fill.GradientStops.Add(new GradientStop(Color.FromRgb(0x66, 0x66, 0x66), 0.36));
+        fill.GradientStops.Add(new GradientStop(Color.FromRgb(0xAA, 0xAA, 0xAA), 0.53));
+        fill.GradientStops.Add(new GradientStop(Color.FromRgb(0x33, 0x33, 0x33), 0.70));
+        fill.GradientStops.Add(new GradientStop(Color.FromRgb(0xAA, 0xAA, 0xAA), 1));
+        fill.Freeze();
+        var wave = new System.Windows.Shapes.Path
+        {
+            Data = Geometry.Parse("M 2,18 Q 10,8 18,16 T 32,14"),
+            Stroke = Brushes.White,
+            StrokeThickness = 1.6,
+            Stretch = Stretch.Uniform,
+            Margin = new Thickness(size * 0.12),
+            IsHitTestVisible = false,
+        };
+        var grid = new Grid { Width = size, Height = size, VerticalAlignment = VerticalAlignment.Center };
+        grid.Children.Add(new System.Windows.Shapes.Ellipse { Fill = fill });
+        grid.Children.Add(wave);
+        return grid;
+    }
+
+    /// <summary>Primary pill: ink fill, canvas text, 32 tall, 30 radius.</summary>
     public static Border PrimaryButton(string title, Action onClick, Brush? fill = null, double minWidth = 72)
     {
-        var label = Text(title, 13, Brushes.Black, FontWeights.SemiBold);
+        var label = Text(title, 13, fill is null ? DS.HUD.IslandBrush : Brushes.Black, FontWeights.SemiBold);
         label.HorizontalAlignment = HorizontalAlignment.Center;
-        var border = Clickable(label, onClick, background: fill ?? DS.HUD.PointerBrush, cornerRadius: new CornerRadius(9));
-        border.Height = 30;
+        var border = Clickable(label, onClick, background: fill ?? DS.HUD.TextBrush, cornerRadius: new CornerRadius(DS.HUD.ButtonRadius));
+        border.Height = DS.HUD.ButtonHeight;
         border.MinWidth = minWidth;
         border.Padding = new Thickness(14, 0, 14, 0);
         return border;
     }
 
-    /// <summary>A quiet text button ("later", "skip"): 24 tall, text2.</summary>
+    /// <summary>Quiet pill ("later", "skip"): control fill, hairline, 32 tall.</summary>
     public static Border QuietButton(string title, Action onClick, string? toolTip = null, double minWidth = 72)
     {
-        var label = Text(title, 12, DS.HUD.Text2Brush);
+        var label = Text(title, 13, DS.HUD.TextBrush);
         label.HorizontalAlignment = HorizontalAlignment.Center;
-        var border = Clickable(label, onClick, toolTip);
-        border.Height = 24;
+        var border = Clickable(label, onClick, toolTip, DS.HUD.BandControlBrush, new CornerRadius(DS.HUD.ButtonRadius));
+        border.Height = DS.HUD.ButtonHeight;
         border.MinWidth = minWidth;
+        border.Padding = new Thickness(12, 0, 12, 0);
+        border.BorderBrush = DS.Brush(Colors.White, 0.10);
+        border.BorderThickness = new Thickness(1);
         return border;
     }
 

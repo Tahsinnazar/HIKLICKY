@@ -675,6 +675,6 @@ public static class AppVersion
     }
 
     public const string SourceUrl = "https://github.com/prasanthsasikumar/HiKlickey";
+    public const string ReadmeUrl = SourceUrl + "#readme";
     public const string IssuesUrl = "https://github.com/prasanthsasikumar/HiKlickey/issues";
-    public const string ReadmeUrl = "https://github.com/prasanthsasikumar/HiKlickey#readme";
 }

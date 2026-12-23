@@ -25,8 +25,9 @@ public class AnswerVoicePlayerTests
     public void AMalformedProxyUrlFallsBackToTheHostedBackend()
     {
         Assert.Equal("https://example.test/tts", AnswerVoicePlayer.ResolvedProxyUrl("https://example.test/tts").AbsoluteUri);
-        Assert.Equal($"{HiKlickeyConfiguration.HostedBackendUrl}/tts", AnswerVoicePlayer.ResolvedProxyUrl("not a url").AbsoluteUri);
-        Assert.Equal($"{HiKlickeyConfiguration.HostedBackendUrl}/tts", AnswerVoicePlayer.ResolvedProxyUrl("").AbsoluteUri);
+        var hostedTts = new Uri($"{HiKlickeyConfiguration.HostedBackendUrl}/tts").AbsoluteUri;
+        Assert.Equal(hostedTts, AnswerVoicePlayer.ResolvedProxyUrl("not a url").AbsoluteUri);
+        Assert.Equal(hostedTts, AnswerVoicePlayer.ResolvedProxyUrl("").AbsoluteUri);
     }
 
     [Fact]
@@ -154,7 +155,7 @@ public class AnswerVoicePlayerTests
     [Fact]
     public void TheHealthCheckSitsBesideTts()
     {
-        Assert.Equal("https://api.HiKlickey.org/health", AnswerVoicePlayer.HealthUrl(new Uri("https://api.HiKlickey.org/tts")).AbsoluteUri);
+        Assert.Equal(new Uri("https://api.HiKlickey.org/health").AbsoluteUri, AnswerVoicePlayer.HealthUrl(new Uri("https://api.HiKlickey.org/tts")).AbsoluteUri);
         Assert.Equal("https://example.test/api/health", AnswerVoicePlayer.HealthUrl(new Uri("https://example.test/api/tts")).AbsoluteUri);
     }
 

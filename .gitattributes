@@ -1,0 +1,34 @@
+# Auto-detect text files and keep LF for scripts that Linux/macOS execute.
+* text=auto
+
+*.sh text eol=lf
+*.bash text eol=lf
+*.py text eol=lf
+*.command text eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.mp3 binary
+*.wav binary
+*.glb binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.dll binary
+*.exe binary
+*.pdb binary
+*.zip binary
+*.7z binary
+*.gz binary
+*.onnx binary
+
+# Git LFS is installed on the Windows machine used for this migration.
+# No tracked source file currently exceeds GitHub's 50 MB warning threshold
+# (largest tracked file: ~22 MB GIF). Do not enable LFS filters unless a
+# future asset crosses that line; clones then stay usable without git-lfs.

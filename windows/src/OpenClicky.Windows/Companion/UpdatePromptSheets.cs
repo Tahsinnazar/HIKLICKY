@@ -22,15 +22,16 @@ public enum UpdateChoice
 /// <summary>An update the person is asked about: its version, the one running, and its release notes (Markdown, may be empty).</summary>
 public sealed record UpdateOffer(string Version, string CurrentVersion, string Notes);
 
-public sealed class UpdatePromptSheets(Dispatcher dispatcher, DictationSettings settings)
+public sealed class UpdatePromptSheets(Dispatcher dispatcher, DictationSettings settings, Func<Window?> openSettings)
 {
     /// <summary>Notes longer than this are cut; the whole list is on GitHub.</summary>
     private const int NotesLimit = 2_000;
 
-    public Task<UpdateChoice> AskToInstallAsync(UpdateOffer offer) => dispatcher.InvokeAsync(() =>
+    public Task<UpdateChoice> AskToInstallAsync(UpdateOffer offer) => dispatcher.InvokeAsync(async () =>
     {
         var choice = UpdateChoice.Later;
-        var sheet = new SheetWindow(Owner(), settings, "Software Update", 480);
+        if (openSettings() is not { } owner) return choice;
+        var sheet = new SettingsSheet(owner, settings, "Software Update", 480);
         var body = Ui.VStack(8,
             Ui.Text($"A new version of HiKlickey is available", 16, SettingsLook.TextPrimary, FontWeights.SemiBold),
             Ui.Text($"HiKlickey {offer.Version} is available; you have {offer.CurrentVersion}. Would you like to install it now? HiKlickey restarts to finish.",
@@ -47,21 +48,19 @@ public sealed class UpdatePromptSheets(Dispatcher dispatcher, DictationSettings 
         sheet.AddFooterButton("Skip This Version", () => { choice = UpdateChoice.Skip; sheet.Close(); }, alignLeft: true);
         sheet.AddFooterButton("Remind Me Later", sheet.Close, isCancel: true);
         sheet.AddFooterButton("Install Update", () => { choice = UpdateChoice.Install; sheet.Close(); }, isDefault: true);
-        sheet.ShowDialog();
+        await sheet.ShowAsync();
         return choice;
-    }).Task;
+    }).Task.Unwrap();
 
     /// <summary>A one-button message: up to date, or the check failed.</summary>
-    public Task TellAsync(string title, string message) => dispatcher.InvokeAsync(() =>
+    public Task TellAsync(string title, string message) => dispatcher.InvokeAsync(async () =>
     {
-        var sheet = new SheetWindow(Owner(), settings, "Software Update", 420);
+        if (openSettings() is not { } owner) return;
+        var sheet = new SettingsSheet(owner, settings, "Software Update", 420);
         sheet.SetBody(Ui.VStack(8,
             Ui.Text(title, 16, SettingsLook.TextPrimary, FontWeights.SemiBold),
             Ui.Text(message, 13, SettingsLook.TextSecondary)), new Thickness(24, 4, 24, 18));
         sheet.AddFooterButton("OK", sheet.Close, isDefault: true, isCancel: true);
-        sheet.ShowDialog();
-    }).Task;
-
-    private static Window? Owner() =>
-        Application.Current?.Windows.OfType<Window>().FirstOrDefault(window => window.IsActive && window is not SheetWindow);
+        await sheet.ShowAsync();
+    }).Task.Unwrap();
 }

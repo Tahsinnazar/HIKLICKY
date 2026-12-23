@@ -20,13 +20,13 @@ namespace HiKlickey.Windows.Island;
 
 internal static class IslandDashUi
 {
-    public static readonly SolidColorBrush DividerBrush = DS.Brush(Colors.White, 0.08);
-    public static readonly SolidColorBrush TileFillBrush = DS.Brush(Color.FromRgb(28, 28, 28));
-    public static readonly SolidColorBrush TileBorderBrush = DS.Brush(Colors.White, 0.08);
+    public static readonly SolidColorBrush DividerBrush = DS.Brush(DS.Hex(HiKlickey.Core.Theme.SpotlightTokens.Dark.Hairline));
+    public static readonly SolidColorBrush TileFillBrush = DS.Brush(DS.Hex(HiKlickey.Core.Theme.SpotlightTokens.Dark.Card));
+    public static readonly SolidColorBrush TileBorderBrush = DS.Brush(DS.Hex(HiKlickey.Core.Theme.SpotlightTokens.Dark.Hairline));
     /// <summary>Round icon buttons (the band's tools, transport) are white 0.12 under the pointer.</summary>
-    public static readonly SolidColorBrush HoverFillBrush = DS.Brush(Colors.White, 0.12);
-    public static readonly SolidColorBrush PillFillBrush = DS.Brush(Colors.White, 0.16);
-    public static readonly SolidColorBrush PillPressedBrush = DS.Brush(Colors.White, 0.25);
+    public static readonly SolidColorBrush HoverFillBrush = DS.Brush(Colors.White, 0.13);
+    public static readonly SolidColorBrush PillFillBrush = DS.Brush(Colors.White, 0.07);
+    public static readonly SolidColorBrush PillPressedBrush = DS.Brush(Colors.White, 0.18);
     public static readonly SolidColorBrush TrackBrush = DS.Brush(Colors.White, 0.18);
     public static readonly SolidColorBrush SecondaryTextBrush = DS.Brush(Colors.White, 0.55);
     /// <summary>Today's number in the calendar's week strip (the system red).</summary>
@@ -141,7 +141,7 @@ internal sealed class IslandIconButton : Border
         var lit = IsEnabled && (isActive || isHovered || isPressed);
         Background = lit ? IslandDashUi.HoverFillBrush : Brushes.Transparent;
         glyph.Opacity = !IsEnabled ? 0.4 : lit ? 1 : 0.85;
-        var scale = isPressed ? 0.88 : 1;
+        var scale = isPressed ? 0.96 : 1;
         pressScale.ScaleX = scale;
         pressScale.ScaleY = scale;
     }

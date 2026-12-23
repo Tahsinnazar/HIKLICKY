@@ -84,9 +84,9 @@ internal sealed partial class SettingsRowFactory
             Ui.Button(L.T("Allow…"), services.MicrophonePermission.OpenPrivacySettings, WpfUi.ControlAppearance.Primary));
     }
 
-    private void DeleteHistory()
+    private async void DeleteHistory()
     {
-        if (!SheetWindow.Confirm(actions.OwnerWindow, Settings, L.T("Delete every take on this PC?"), L.T("This can’t be undone."), L.T("Delete All History"))) return;
+        if (!await SettingsSheet.ConfirmAsync(actions.OwnerWindow, Settings, L.T("Delete every take on this PC?"), L.T("This can’t be undone."), L.T("Delete All History"))) return;
         try { services.TakeStore?.DeleteAll(); }
         catch (TakeStoreException error) { AppLog.Write($"history delete all failed: {error.Message}"); }
         services.AudioStore.DiscardAll();

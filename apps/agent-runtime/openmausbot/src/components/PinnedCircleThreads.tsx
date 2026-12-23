@@ -10,6 +10,7 @@ import { searchMatchesThreads } from "@/lib/search-disclosure";
 import { lastNonReceipt } from "@/lib/receipts";
 import { t } from "@/lib/i18n";
 import { BotProjectDialog } from "./BotProjects";
+import { IslandSelection } from "./IslandSelection";
 import { useShowThreads } from "@/lib/thread-preferences";
 import { sidebarBotActivityTasks } from "./SidebarBotActivity";
 import { setPinnedCircleOrder, usePinnedCircleOrder, type SidebarDensity } from "@/lib/sidebar-preferences";
@@ -210,6 +211,7 @@ export const PinnedBotCircle = memo(function PinnedBotCircle({
           pinnedCircleDragClass({ drag, dragging, drop }),
         )}
       >
+        {selected && <IslandSelection />}
         <span className="relative">
           <span className="flex size-16 items-center justify-center overflow-hidden" style={{ borderRadius: radius }}>
             <BotAvatar

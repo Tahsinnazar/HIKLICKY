@@ -1,5 +1,5 @@
 // The Mac's sheets (AccountSheet, the take, term, snippet, style and app-picker sheets, the
-// confirmation dialogs) as small Fluent dialog windows owned by the main window, each with the
+// confirmation dialogs) as in-surface sheets, each with the
 // theme installed and the Cancel (Esc) / default (Enter) buttons at its foot. Also the mark
 // (HiKlickeyMark.swift), drawn for About, the generated tray icon and the window icon.
 
@@ -9,34 +9,41 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using HiKlickey.Core.Dictation;
+using HiKlickey.Windows.Island;
 using WpfUi = Wpf.Ui.Controls;
 using HiKlickey.Core.Localization;
 
 namespace HiKlickey.Windows.AppWindow;
 
-internal class SheetWindow : WpfUi.FluentWindow
+internal class SettingsSheet : UserControl
 {
+    private readonly Window? owner;
+    private readonly DictationSettings settings;
+    private readonly TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private Action? dismiss;
+    public event EventHandler? Closed;
+
     private readonly DockPanel root = new() { LastChildFill = true };
     private readonly StackPanel footerLeft = new() { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left };
     private readonly StackPanel footerRight = new() { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
     private readonly Border footerBar;
 
-    public SheetWindow(Window? owner, DictationSettings settings, string title, double width)
+    public SettingsSheet(Window? owner, DictationSettings settings, string title, double width)
     {
-        Owner = owner;
-        Title = title;
-        Width = width;
-        SizeToContent = SizeToContent.Height;
+        this.owner = owner;
+        this.settings = settings;
+        MaxWidth = width;
         MaxHeight = 760;
-        ResizeMode = ResizeMode.NoResize;
-        ShowInTaskbar = owner is null;
-        WindowStartupLocation = owner is null ? WindowStartupLocation.CenterScreen : WindowStartupLocation.CenterOwner;
-        ExtendsContentIntoTitleBar = true;
-        WindowBackdropType = WpfUi.WindowBackdropType.Mica;
-        WindowCornerPreference = WpfUi.WindowCornerPreference.Round;
-        MainWindowTheme.Install(this, settings);
-
-        var titleBar = new WpfUi.TitleBar { Title = title, ShowMaximize = false, ShowMinimize = false, CanMaximize = false };
+        Focusable = true;
+        KeyboardNavigation.SetTabNavigation(this, KeyboardNavigationMode.Cycle);
+        var titleBar = new DockPanel { Margin = new Thickness(24, 12, 14, 10) };
+        var close = Ui.Button("×", Close, WpfUi.ControlAppearance.Transparent, toolTip: L.T("Close"));
+        Ui.AutomationProperties(close, L.T("Close"));
+        DockPanel.SetDock(close, Dock.Right);
+        titleBar.Children.Add(close);
+        var heading = Ui.Text(title, 15, SettingsLook.TextPrimary, FontWeights.SemiBold);
+        heading.VerticalAlignment = VerticalAlignment.Center;
+        titleBar.Children.Add(heading);
         DockPanel.SetDock(titleBar, Dock.Top);
         root.Children.Add(titleBar);
         var footer = new Grid();
@@ -48,10 +55,49 @@ internal class SheetWindow : WpfUi.FluentWindow
         DockPanel.SetDock(footerBar, Dock.Bottom);
         root.Children.Add(footerBar);
         Content = root;
-        PreviewKeyDown += (_, arguments) =>
+        KeyDown += (_, arguments) =>
         {
-            if (arguments.Key == Key.Escape) Close();
+            if (arguments.Key != Key.Escape) return;
+            arguments.Handled = true;
+            Close();
         };
+    }
+
+    public Task ShowAsync()
+    {
+        if (owner is IslandWindow island)
+        {
+            dismiss = island.PresentSettingsSheet(this);
+        }
+        else if (owner is DictationWindow)
+        {
+            // The standalone --HiKlickey-window-demo harness has no Island.
+            var dialog = new WpfUi.FluentWindow
+            {
+                Owner = owner, Width = MaxWidth, MaxHeight = MaxHeight, SizeToContent = SizeToContent.Height,
+                ShowInTaskbar = false, ResizeMode = ResizeMode.NoResize, WindowStyle = WindowStyle.None,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                Content = this,
+            };
+            MainWindowTheme.Install(dialog, settings);
+            dismiss = dialog.Close;
+            dialog.Closed += (_, _) => Finish();
+            dialog.ShowDialog();
+        }
+        else throw new InvalidOperationException("A settings sheet needs its settings host.");
+        return completion.Task;
+    }
+
+    public void Close()
+    {
+        dismiss?.Invoke();
+        Finish();
+    }
+
+    private void Finish()
+    {
+        dismiss = null;
+        if (completion.TrySetResult()) Closed?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>The sheet's body, scrolled when it is taller than the screen allows.</summary>
@@ -76,7 +122,8 @@ internal class SheetWindow : WpfUi.FluentWindow
     {
         var button = Ui.Button(title, onClick, appearance ?? (isDefault ? WpfUi.ControlAppearance.Primary : WpfUi.ControlAppearance.Secondary));
         button.IsDefault = isDefault;
-        button.IsCancel = isCancel;
+        // WPF IsCancel closes the owning Window; Escape must only dismiss this sheet.
+        button.IsCancel = isCancel && owner is not IslandWindow;
         button.MinWidth = 80;
         if (alignLeft)
         {
@@ -92,17 +139,17 @@ internal class SheetWindow : WpfUi.FluentWindow
     }
 
     /// <summary>A yes/no question, as the Mac's confirmationDialog. Returns whether the destructive action was chosen.</summary>
-    public static bool Confirm(Window? owner, DictationSettings settings, string title, string message, string actionTitle)
+    public static async Task<bool> ConfirmAsync(Window? owner, DictationSettings settings, string title, string message, string actionTitle)
     {
         var confirmed = false;
-        var sheet = new SheetWindow(owner, settings, HiKlickey.Core.Configuration.ProductIdentity.Name, 420);
+        var sheet = new SettingsSheet(owner, settings, HiKlickey.Core.Configuration.ProductIdentity.Name, 420);
         var body = Ui.VStack(8,
             Ui.Text(title, 16, SettingsLook.TextPrimary, FontWeights.SemiBold),
             Ui.Text(message, 13, SettingsLook.TextSecondary));
         sheet.SetBody(body, new Thickness(24, 4, 24, 18));
         sheet.AddFooterButton(L.T("Cancel"), sheet.Close, isCancel: true);
         sheet.AddFooterButton(actionTitle, () => { confirmed = true; sheet.Close(); }, isDefault: true, appearance: WpfUi.ControlAppearance.Danger);
-        sheet.ShowDialog();
+        await sheet.ShowAsync();
         return confirmed;
     }
 }

@@ -5,15 +5,22 @@
 // dark, then closes (windows/docs/screenshots/window-*.png were made this way); `--language ur` shows it in Urdu.
 
 using System.IO;
+using System.Net.Http;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using HiKlickey.Core.Agents;
+using HiKlickey.Core.Companion;
 using HiKlickey.Core.Configuration;
 using HiKlickey.Core.Dictation;
+using HiKlickey.Core.Pointing;
 using HiKlickey.Core.Settings;
+using HiKlickey.Windows.Agents;
+using HiKlickey.Windows.Island;
 using HiKlickey.Windows.Platform;
 
 namespace HiKlickey.Windows.AppWindow;
@@ -73,21 +80,175 @@ public static class MainWindowDemo
         }
         var platform = new PlatformServices(application.Dispatcher);
         var services = MainWindowServices.Detached(platform, settings, spaceStore, takeStore, new TakeAudioStore(), preferences);
-        var window = new DictationWindow(services) { HidesOnClose = false };
-        window.Closed += (_, _) =>
+        void Cleanup()
         {
             takeStore?.Dispose();
             HiKlickeyPaths.ResetOverrides();
             try { Directory.Delete(root, recursive: true); }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
-        };
+        }
+        if (args.Contains("--island-smoke"))
+        {
+            var fixtureIndex = Array.IndexOf(args, "--workspace-fixture");
+            var fixture = fixtureIndex >= 0 ? new Uri(args[fixtureIndex + 1], UriKind.Absolute) : null;
+            if (fixture is not null && (!AgentRuntimeEndpoints.IsWorkspaceOrigin(fixture, fixture.AbsoluteUri) ||
+                fixture.Port == AgentRuntimeEndpoints.DefaultPort || fixture.PathAndQuery != "/"))
+                throw new ArgumentException("Use a dedicated loopback verification server, never the live profile.");
+            try { RunIslandSmoke(application, platform, services, settings, shotsFolder, fixture); }
+            finally { Cleanup(); }
+            return;
+        }
+        var window = new DictationWindow(services) { HidesOnClose = false };
+        window.Closed += (_, _) => Cleanup();
         if (shotsFolder is not null)
         {
             window.Loaded += async (_, _) => await TakeScreenshotsAsync(window, settings, shotsFolder, onlyPage);
         }
         window.Open(section: DictationSection.Words);
         if (ownsApplication) application.Run(window);
+    }
+
+    // Exercise the layered HWND, not the standalone Fluent demo window. Only the demo profile is used.
+    private static void RunIslandSmoke(Application app, PlatformServices platform, MainWindowServices services,
+        DictationSettings settings, string? shotsFolder, Uri? fixture)
+    {
+        var hub = new IslandCompanionModel();
+        using var manager = new IslandWindowManager(hub, null, platform.Screens);
+        SettingsSurface? surface = null;
+        hub.SettingsRequested += _ => surface = manager.ShowSettings(services, null, null);
+        app.Startup += async (_, _) =>
+        {
+            settings.Appearance = DictationAppearance.Dark;
+            manager.Show();
+            manager.OpenPanel();
+            var island = manager.Windows.Single(w => w.Model.IsPinnedOpen);
+            var handle = new WindowInteropHelper(island).Handle;
+            hub.OpenSettingsCommand.Execute(IslandSettingsDestination.Resume);
+            await Delay(850);
+            var pages = surface ?? throw new InvalidOperationException("Settings did not open.");
+            void CheckHost()
+            {
+                if (pages.OwnerWindow != island || new WindowInteropHelper(island).Handle != handle ||
+                    app.Windows.OfType<Window>().Any(w => w.IsVisible && w is not IslandWindow) ||
+                    FindScroller(island) is not { IsVisible: true, ActualHeight: > 0 })
+                    throw new InvalidOperationException("Settings did not render inside the original Island.");
+            }
+            CheckHost();
+            if (shotsFolder is not null) CaptureIsland(island, shotsFolder, "island-settings");
+            var destinations = DictationSettingsPages.AllCases.Select(DictationDestination.Of)
+                .Concat(DictationSettingsPages.SidebarPages.SelectMany(page => SettingsLayout.SectionsOf(page)
+                    .Select(group => DictationDestination.Of(page, group.Title!))))
+                .Concat(DictationSections.AllCases.Select(DictationDestination.Of));
+            foreach (var destination in destinations)
+            {
+                pages.Model.Select(destination);
+                await Delay(100);
+                CheckHost();
+                if (pages.Model.Destination != destination.Landing()) throw new InvalidOperationException($"Lost route {destination}.");
+            }
+            pages.Model.SearchText = "motion";
+            var previous = pages.Model.Destination;
+            var editor = new SettingsSheet(island, settings, "Draft", 420);
+            var input = new TextBox { Text = "unsaved" };
+            editor.SetBody(input);
+            var editing = editor.ShowAsync();
+            var confirmation = SettingsSheet.ConfirmAsync(island, settings, "Confirm", "Test only", "Confirm");
+            await Delay(150);
+            CheckHost();
+            if (pages.TopSheet == editor || confirmation.IsCompleted || !IslandSettingsHost.GoBack(pages))
+                throw new InvalidOperationException("Nested confirmation did not open.");
+            if (await confirmation || pages.TopSheet != editor || !editor.IsEnabled)
+                throw new InvalidOperationException("Cancel did not return to the editor.");
+            island.Model.Dismiss();
+            await Delay(500);
+            if (island.Model.Expansion != IslandExpansion.Collapsed || pages.IsVisible)
+                throw new InvalidOperationException("Settings did not collapse.");
+            hub.OpenSettingsCommand.Execute(IslandSettingsDestination.Resume);
+            await Delay(600);
+            CheckHost();
+            if (surface != pages || pages.Model.Destination != previous || pages.Model.SearchText != "motion" ||
+                pages.TopSheet != editor || !input.IsVisible || input.Text != "unsaved" || editing.IsCompleted)
+                throw new InvalidOperationException("Reopening lost settings state.");
+            editor.Close();
+            await editing;
+            if (!IslandSettingsHost.GoBack(pages) || pages.Model.IsSearching)
+                throw new InvalidOperationException("Back did not clear the settings search.");
+            manager.HideSettings();
+            if (fixture is not null) await CheckWorkspaceAsync(island, hub, fixture, shotsFolder);
+            app.Shutdown();
+        };
+        app.Run();
+    }
+
+    private static void CaptureIsland(IslandWindow island, string folder, string name)
+    {
+        Directory.CreateDirectory(folder);
+        var bitmap = new RenderTargetBitmap((int)Math.Ceiling(island.ActualWidth), (int)Math.Ceiling(island.ActualHeight),
+            96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+        bitmap.Render(island);
+        var png = new PngBitmapEncoder();
+        png.Frames.Add(BitmapFrame.Create(bitmap));
+        using var output = File.Create(Path.Combine(folder, name + ".png"));
+        png.Save(output);
+    }
+
+    private static async Task CheckWorkspaceAsync(IslandWindow island, IslandCompanionModel hub, Uri endpoint, string? shots)
+    {
+        using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
+        var handle = new WindowInteropHelper(island).Handle;
+        var workspace = new AgentWorkspaceView(endpoint, token => AgentRuntimeProbe.CheckAsync(client, endpoint, token));
+        island.AttachWorkspace(workspace);
+        island.Model.SelectComponent(IslandComponentRegistry.WorkspaceId);
+        var deadline = DateTime.UtcNow.AddSeconds(40);
+        const string ready = "document.documentElement.dataset.hiklickyIsland === 'true' && !!document.querySelector('[data-look=app] [data-tour=composer] textarea')";
+        while (workspace.Page is not { } current || await current.ExecuteScriptAsync(ready) != "true")
+        {
+            if (DateTime.UtcNow >= deadline) throw new InvalidOperationException("The fixture workspace did not mount.");
+            await Delay(150);
+        }
+        var page = workspace.Page!;
+        await page.ExecuteScriptAsync("void (window.__islandSmokeDocument = document)");
+        await Delay(850);
+        if (shots is not null) CaptureIsland(island, shots, "island-workspace");
+        // Exercise the actual React draft handler in the temporary fixture, without sending a turn.
+        await page.ExecuteScriptAsync("""
+            (() => {
+              const field = document.querySelector('[data-tour=composer] textarea');
+              Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(field, 'Review the meeting notes');
+              field.dispatchEvent(new Event('input', { bubbles: true }));
+            })()
+            """);
+        await Delay(200);
+        hub.OpenSettingsCommand.Execute(IslandSettingsDestination.Resume);
+        await Delay(500);
+        if (workspace.IsVisible || island.ActiveSettings is null) throw new InvalidOperationException("Settings did not replace Team.");
+        island.Model.LeaveSettings();
+        await Delay(450);
+        if (!workspace.IsVisible) throw new InvalidOperationException("Back from Settings did not restore Team.");
+        island.Model.Dismiss();
+        await Delay(550);
+        if (workspace.IsVisible) throw new InvalidOperationException("The collapsed Island still displays Team.");
+        var geometry = island.Model.Geometry;
+        island.Model.Geometry = geometry with { VisibleFrame = new ScreenRect(geometry.ScreenFrame.MidX - 392,
+            geometry.VisibleFrame.Top, 784, 536) };
+        Overlay.IslandMotion.Reduced = true;
+        workspace.SyncMotion();
+        island.Model.SelectComponent(IslandComponentRegistry.WorkspaceId);
+        await Delay(900);
+        if (new WindowInteropHelper(island).Handle != handle || Window.GetWindow(workspace) != island ||
+            !workspace.IsVisible || workspace.ActualHeight <= 0 || workspace.Page != page ||
+            Application.Current.Windows.OfType<Window>().Any(w => w.IsVisible && w is not IslandWindow) ||
+            await page.ExecuteScriptAsync("window.__islandSmokeDocument === document") != "true")
+            throw new InvalidOperationException("The workspace lost its window, page or document when reopened.");
+        if (await page.ExecuteScriptAsync("innerWidth < 768 && document.documentElement.dataset.hiklickyReduceMotion === 'true'") != "true")
+            throw new InvalidOperationException("Narrow layout or native reduced motion did not reach the workspace.");
+        if (await page.ExecuteScriptAsync("document.querySelector('[data-tour=composer] textarea')?.value === 'Review the meeting notes'") != "true")
+            throw new InvalidOperationException("The workspace lost the unsent chat draft.");
+        if (shots is not null) CaptureIsland(island, shots, "island-workspace-narrow");
+        await page.ExecuteScriptAsync("window.chrome.webview.postMessage('hiklicky.island.back.v1')");
+        await Delay(350);
+        if (workspace.IsVisible) throw new InvalidOperationException("Workspace Back did not return to the Island.");
     }
 
     private static void SeedSpace(DictationSpaceStore spaceStore)

@@ -9,6 +9,7 @@
 //
 
 using HiKlickey.Core.Localization;
+using HiKlickey.Core.Theme;
 using System.Windows;
 using System.Windows.Media;
 
@@ -45,15 +46,15 @@ public static class DS
     /// <summary>The island, always dark: it is part of the top of the screen, not the app's appearance.</summary>
     public static class HUD
     {
-        public static readonly Color Island = Hex("#000000");
+        public static readonly Color Island = Hex(SpotlightTokens.Dark.Canvas);
         /// <summary>Pills and the gear in the band, a step lighter than the island.</summary>
-        public static readonly Color BandControl = Hex("#1A1A1A");
-        public static readonly Color SurfaceRaised = Hex("#262626");
+        public static readonly Color BandControl = Hex(SpotlightTokens.Dark.Pill);
+        public static readonly Color SurfaceRaised = Hex(SpotlightTokens.Dark.Hover);
         /// <summary>The (i) button and other secondary squares on a surface.</summary>
-        public static readonly Color SurfaceRaisedSoft = Hex("#2A2A2A");
-        public static readonly Color Text = Hex("#FFFFFF");
-        public static readonly Color Text2 = Hex("#A3A3A3");
-        public static readonly Color Text3 = Hex("#8A8A8A");
+        public static readonly Color SurfaceRaisedSoft = Hex(SpotlightTokens.Dark.Inset);
+        public static readonly Color Text = Hex(SpotlightTokens.Dark.TextPrimary);
+        public static readonly Color Text2 = Hex(SpotlightTokens.Dark.TextSecondary);
+        public static readonly Color Text3 = Hex(SpotlightTokens.Dark.TextMuted);
         public static readonly Color Pointer = Hex("#FF5A3C");
         /// <summary>The "!" disc behind a permission card's mark.</summary>
         public static readonly Color PointerTint = Hex("#2A1A14");
@@ -77,10 +78,13 @@ public static class DS
         public static readonly SolidColorBrush ChipTextBrush = Brush(ChipText);
 
         public const double PillHeight = 24;
+        public const double ButtonHeight = 32;
         public const double TileSize = 40;
         public const double MinimumHitSize = 22;
-        public const double TileRadius = 10;
-        public const double IslandRadius = 22;
+        public const double TileRadius = 16;
+        public const double IslandRadius = SpotlightTokens.Radius.Island;
+        public const double ButtonRadius = SpotlightTokens.Radius.Button;
+        public const double IconButtonSize = 34;
         public const double BodySidePadding = 16;
         public const double StripWidth = 380;
         public const double StripHeight = 37;
