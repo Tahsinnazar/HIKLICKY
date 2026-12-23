@@ -19,6 +19,7 @@ using HiKlickey.Core.Platform;
 using HiKlickey.Core.Pointing;
 using HiKlickey.Windows.Overlay;
 using HiKlickey.Windows.Theme;
+using Panel = System.Windows.Controls.Panel;
 using static HiKlickey.Windows.Island.IslandUi;
 
 namespace HiKlickey.Windows.Island;
@@ -39,6 +40,7 @@ public sealed class AgentResultCardWindow : Window
     private readonly TextBox summaryText;
     private readonly Border copyButton;
     private readonly TextBlock copyGlyph;
+    private readonly FrameworkElement copyIcon;
     private readonly TextBlock copyLabel;
     private readonly TextBox followUpField;
     private readonly TextBlock followUpPlaceholder;
@@ -48,6 +50,7 @@ public sealed class AgentResultCardWindow : Window
     private readonly SpinnerView loadingSpinner = new(Colors.White);
     private nint windowBeforeKeyboard;
     private ScreenInfo? shownScreen;
+    private FrameworkElement? hostedCard;
 
     public AgentResultCardWindow(AgentResultCardModel model, IScreens screens)
     {
@@ -62,7 +65,7 @@ public sealed class AgentResultCardWindow : Window
 
         // Title, status, close.
         var header = new DockPanel { LastChildFill = true };
-        var closeGlyph = Glyph(Icons.Close, 8, DS.Brush(Colors.White, 0.7));
+        var closeGlyph = LucideIcon.Create("close", 17, DS.Brush(Colors.White, 0.7));
         var close = Clickable(closeGlyph, model.Close, "close", DS.Brush(Colors.White, 0.12), new CornerRadius(9));
         close.Width = 18;
         close.Height = 18;
@@ -109,8 +112,10 @@ public sealed class AgentResultCardWindow : Window
         stack.Children.Add(summaryScroller);
         copyGlyph = Glyph(Icons.Copy, 10, Brushes.White);
         copyGlyph.Margin = new Thickness(0, 0, 5, 0);
+        copyIcon = LucideIcon.Create("copy", 17, Brushes.White);
+        copyIcon.Margin = new Thickness(0, 0, 5, 0);
         copyLabel = Text("Copy", 11, Brushes.White, FontWeights.SemiBold);
-        copyButton = Clickable(Row(0, copyGlyph, copyLabel), CopySummary, background: DS.Brush(Colors.White, 0.14), cornerRadius: new CornerRadius(12));
+        copyButton = Clickable(Row(0, copyIcon, copyLabel), CopySummary, background: DS.Brush(Colors.White, 0.14), cornerRadius: new CornerRadius(12));
         copyButton.Padding = new Thickness(10, 5, 10, 5);
         copyButton.HorizontalAlignment = HorizontalAlignment.Left;
         copyButton.Margin = new Thickness(0, 10, 0, 0);
@@ -118,11 +123,11 @@ public sealed class AgentResultCardWindow : Window
 
         // Follow up with agent.
         var followUp = new DockPanel { LastChildFill = true };
-        var micGlyph = Glyph(Icons.Microphone, 11, DS.Brush(Colors.White, 0.7));
+        var micGlyph = LucideIcon.Create("mic", 17, DS.Brush(Colors.White, 0.7));
         micGlyph.Margin = new Thickness(0, 0, 8, 0);
         DockPanel.SetDock(micGlyph, Dock.Left);
         followUp.Children.Add(micGlyph);
-        var keyboardGlyph = Glyph(Icons.Keyboard, 11, DS.Brush(Colors.White, 0.35));
+        var keyboardGlyph = LucideIcon.Create("keyboard", 17, DS.Brush(Colors.White, 0.35));
         keyboardGlyph.Margin = new Thickness(8, 0, 0, 0);
         DockPanel.SetDock(keyboardGlyph, Dock.Right);
         followUp.Children.Add(keyboardGlyph);
@@ -209,6 +214,8 @@ public sealed class AgentResultCardWindow : Window
             else
             {
                 GiveKeyboardBack();
+                IslandOverlayBridge.Manager?.DismissOverlay("agent-result");
+                if (hostedCard is not null && Content is null) Content = hostedCard;
                 Hide();
             }
             return;
@@ -240,6 +247,17 @@ public sealed class AgentResultCardWindow : Window
 
     private void ShowCard()
     {
+        if (IslandOverlayBridge.Manager is { } islands)
+        {
+            var card = hostedCard ?? Content as FrameworkElement;
+            if (card is not null)
+            {
+                hostedCard = card;
+                Content = null;
+                islands.PresentOverlay("agent-result", card);
+                return;
+            }
+        }
         shownScreen = screens.CursorScreen() ?? screens.Primary();
         if (!IsVisible) Show();
         PlaceTopRight();
@@ -267,25 +285,41 @@ public sealed class AgentResultCardWindow : Window
         {
             return;
         }
-        copyGlyph.Text = Icons.CheckMark;
+        if (copyButton.Child is Panel copyRow)
+        {
+            copyRow.Children.Remove(copyIcon);
+            var check = LucideIcon.Create("check", 17, Brushes.White);
+            check.Margin = new Thickness(0, 0, 5, 0);
+            copyRow.Children.Insert(0, check);
+        }
         copyLabel.Text = "Copied";
         await Task.Delay(1500);
-        copyGlyph.Text = Icons.Copy;
+        if (copyButton.Child is Panel restored)
+        {
+            if (restored.Children.Count > 0) restored.Children.RemoveAt(0);
+            restored.Children.Insert(0, copyIcon);
+        }
         copyLabel.Text = "Copy";
     }
+
+    private Window KeyboardHost => Window.GetWindow(followUpField) ?? this;
 
     private void TakeKeyboard()
     {
         if (windowBeforeKeyboard != 0) return;
-        windowBeforeKeyboard = FloatingWindowSupport.TakeKeyboardFocus(this);
+        var host = KeyboardHost;
+        if (host is IslandWindow island) island.BeginComponentTyping();
+        else windowBeforeKeyboard = FloatingWindowSupport.TakeKeyboardFocus(host);
         followUpField.Focus();
+        if (host is IslandWindow) windowBeforeKeyboard = 1;
     }
 
     private void GiveKeyboardBack()
     {
         if (windowBeforeKeyboard == 0) return;
         Keyboard.ClearFocus();
-        FloatingWindowSupport.ReturnKeyboardFocus(this, windowBeforeKeyboard);
+        if (KeyboardHost is IslandWindow island) island.EndComponentTyping();
+        else FloatingWindowSupport.ReturnKeyboardFocus(this, windowBeforeKeyboard);
         windowBeforeKeyboard = 0;
     }
 }

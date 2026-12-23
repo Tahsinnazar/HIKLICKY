@@ -372,3 +372,29 @@ Changed:
 - Backup of the pre-change tree: `D:\FYP-pre-migration-backup-20261223`.
 
 Windows WPF remains Windows-only. Linux uses the GTK client plus the Node runtime/backend.
+
+## Checkpoint 2026-12-23 — remaining Island UI, Lucide, voice-orb adapter
+
+Objective: finish remaining UI requirements from the HiKlicky master brief on this Ubuntu checkout: Lucide icons, shared button geometry, one Island HWND for remaining internal cards, and the voice-orb renderer adapter. Orb appearance stays unset for a later owner instruction. No commit and no push.
+
+Inspected:
+- Git root `/workspace`, branch `fyp-development`, HEAD `454be18fe6adea6d499d15a193bb26ac71608eca`. Working tree was clean at the start of the earlier pass.
+- `HiKlicky.html` is not in the checkout, uploads, or GitHub search of `Tahsinnazar/HIKLICKY`. Tokens and the 30 icon keys come from the master brief.
+- Team workspace and Settings already live in `IslandWindow`. Remaining separate application windows were the agent result card, next questions, update cards, the dictation orb, Draw Stage, the screen marker, and Teacher overlays.
+
+Changed:
+- React: Lucide registry, shared pill/icon/nav/switch primitives, island button CSS, composer 44 px actions, Daylight island tokens, field focus rings, voice lifecycle events.
+- Vendored `imuvrays1/voice-orb` at the recorded MIT sources under `src/vendor/voice-orb`. The adapter publishes capture, speaking, interrupt, deny, error and pause. It does not mount a designed orb and does not open a microphone.
+- WPF: Lucide SVG pipeline, 34 px icon buttons, 32 px pills, 34×20 settings switch, 33-name settings catalog, and Island overlays for agent results, next questions and update cards.
+
+Commands and results (2026-12-23, Ubuntu):
+- `dotnet build src/OpenClicky.Windows/OpenClicky.Windows.csproj -p:EnableWindowsTargeting=true` — succeeded, 0 errors, WFAC010.
+- `dotnet test tests/OpenClicky.Core.Tests` — 2018 passed, 13 failed. Failures are Windows path/PATH assumptions. `SettingsReferenceCatalogTests` passed.
+- `pnpm exec tsc -b` — passed after SpotlightCard types.
+- `NODE_OPTIONS=--max-old-space-size=8192 pnpm exec vite build` — succeeded. Default Node heap OOMs.
+- Focused vitest — 164 passed in the last focused run, including icon, island and voice-orb tests.
+- Browser: paired loopback UI at `http://127.0.0.1:8799/`. Composer plus, voice and Send measured 44×44 with 17 px icons. Midnight and Daylight both rendered. Composer and Settings search focus use a 2 px `#1084FE` ring.
+
+Not verified on this machine: live WPF Island HWND, WebView2, microphone, DPI, multi-monitor, high contrast, Urdu/RTL, and Windows smoke. Those stay pending.
+
+Blocked for strict single-window compliance: `OrbWindow` stays until the owner specifies orb placement. Draw Stage, screen marker and Teacher boards remain full-screen guidance surfaces. OS file pickers and external sign-in stay outside the Island.

@@ -74,6 +74,7 @@ internal static class IslandDashUi
 internal sealed class IslandIconButton : Border
 {
     private readonly TextBlock glyph;
+    private FrameworkElement? lucide;
     private readonly ScaleTransform pressScale = new(1, 1);
     private bool isActive;
     private bool isHovered;
@@ -88,8 +89,8 @@ internal sealed class IslandIconButton : Border
         this.glyph = IslandUi.Glyph(glyph, size, DS.HUD.TextBrush);
         if (font is not null) this.glyph.FontFamily = font;
         Child = this.glyph;
-        Width = Math.Round(size * frameScale);
-        Height = Math.Round(size * frameScale);
+        Width = DS.HUD.IconButtonSize;
+        Height = DS.HUD.IconButtonSize;
         CornerRadius = new CornerRadius(Width / 2);
         Cursor = Cursors.Hand;
         ToolTip = toolTip;
@@ -112,6 +113,20 @@ internal sealed class IslandIconButton : Border
         };
         IsEnabledChanged += (_, _) => Restyle();
     }
+
+    public IslandIconButton(string lucideKey, string toolTip, Action onClick, bool isActive = false)
+        : this("", 17, toolTip, onClick, isActive: isActive)
+    {
+        UseLucide(lucideKey);
+    }
+
+    public void UseLucide(string lucideKey)
+    {
+        lucide = LucideIcon.Create(lucideKey, 17, DS.HUD.TextBrush);
+        Child = lucide;
+    }
+
+    public void SetLucide(string lucideKey) => UseLucide(lucideKey);
 
     public bool IsActive
     {
@@ -140,7 +155,9 @@ internal sealed class IslandIconButton : Border
     {
         var lit = IsEnabled && (isActive || isHovered || isPressed);
         Background = lit ? IslandDashUi.HoverFillBrush : Brushes.Transparent;
-        glyph.Opacity = !IsEnabled ? 0.4 : lit ? 1 : 0.85;
+        var opacity = !IsEnabled ? 0.4 : lit ? 1 : 0.85;
+        glyph.Opacity = opacity;
+        if (lucide is not null) lucide.Opacity = opacity;
         var scale = isPressed ? 0.96 : 1;
         pressScale.ScaleX = scale;
         pressScale.ScaleY = scale;

@@ -63,14 +63,14 @@ internal static class IslandUi
             Cursor = isEnabled ? Cursors.Hand : Cursors.Arrow,
             ToolTip = toolTip,
             SnapsToDevicePixels = true,
-            Opacity = isEnabled ? 1 : 0.5,
+            Opacity = isEnabled ? 1 : 0.4,
             Focusable = false,
         };
         if (toolTip is not null) AutomationPropertiesName(border, toolTip);
         if (!isEnabled) return border;
         var isPressed = false;
-        border.MouseEnter += (_, _) => border.Opacity = 0.85;
-        border.MouseLeave += (_, _) => { border.Opacity = 1; isPressed = false; };
+        border.MouseEnter += (_, _) => { if (border.Background == Brushes.Transparent) border.Opacity = 0.92; };
+        border.MouseLeave += (_, _) => { border.Opacity = isEnabled ? 1 : 0.4; isPressed = false; };
         border.MouseLeftButtonDown += (_, eventArgs) => { isPressed = true; eventArgs.Handled = true; };
         border.MouseLeftButtonUp += (_, eventArgs) =>
         {
@@ -144,9 +144,11 @@ internal static class IslandUi
         var label = Text(title, 13, fill is null ? DS.HUD.IslandBrush : Brushes.Black, FontWeights.SemiBold);
         label.HorizontalAlignment = HorizontalAlignment.Center;
         var border = Clickable(label, onClick, background: fill ?? DS.HUD.TextBrush, cornerRadius: new CornerRadius(DS.HUD.ButtonRadius));
-        border.Height = DS.HUD.ButtonHeight;
+        border.MinHeight = DS.HUD.ButtonHeight;
         border.MinWidth = minWidth;
-        border.Padding = new Thickness(14, 0, 14, 0);
+        border.Padding = new Thickness(11, 7, 11, 7);
+        border.MouseEnter += (_, _) => border.Opacity = 0.82;
+        border.MouseLeave += (_, _) => border.Opacity = 1;
         return border;
     }
 
@@ -156,10 +158,10 @@ internal static class IslandUi
         var label = Text(title, 13, DS.HUD.TextBrush);
         label.HorizontalAlignment = HorizontalAlignment.Center;
         var border = Clickable(label, onClick, toolTip, DS.HUD.BandControlBrush, new CornerRadius(DS.HUD.ButtonRadius));
-        border.Height = DS.HUD.ButtonHeight;
+        border.MinHeight = DS.HUD.ButtonHeight;
         border.MinWidth = minWidth;
-        border.Padding = new Thickness(12, 0, 12, 0);
-        border.BorderBrush = DS.Brush(Colors.White, 0.10);
+        border.Padding = new Thickness(11, 7, 11, 7);
+        border.BorderBrush = DS.Brush(Colors.White, 0x19 / 255.0);
         border.BorderThickness = new Thickness(1);
         return border;
     }

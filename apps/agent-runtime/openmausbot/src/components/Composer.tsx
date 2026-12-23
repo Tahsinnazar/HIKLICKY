@@ -6,6 +6,8 @@ import { ComposerForkError, useComposerFork } from "./ComposerFork"; import { Si
 import { isNewChatThread, newChatThreadId } from "@/state/new-chat";
 import { useCallback, useEffect, useMemo, useRef, useState, type SetStateAction } from "react";
 import { Mic, Square } from "lucide-react";
+import { inHiklickyIsland } from "@/lib/hiklicky-island";
+import { HIKLICKY_ICON_SIZE, HIKLICKY_ICON_STROKE } from "@/lib/hiklicky-icons";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select"; import { useStoreRef } from "@/state/store-ref"; import { sameDrawnBots } from "@/lib/drawn-bots";
 import { visibleMessages, currentTaskBot, type Action, type Bot, type Group, type InstanceInfo, type Message } from "@/state/store";
 import { cn } from "@/lib/cn"; import { useComposerFocusHandlers } from "@/lib/composer-focus"; import { tapHaptic } from "@/lib/haptics";
@@ -941,13 +943,13 @@ export function Composer({
             style={stopInSlot ? slot.button.style : undefined}
             title={t("chat.stop")}
           >
-            <Square size={simpleDock ? 10 : 14} className="fill-current" />
+            <Square size={inHiklickyIsland() ? HIKLICKY_ICON_SIZE : simpleDock ? 10 : 14} strokeWidth={HIKLICKY_ICON_STROKE} className="fill-current" />
           </button>
         )}
         {!locked && <ComposerContextMenu bot={bot} group={group} members={members} handle={contextMenu} className={cn(simpleDock ? "size-7" : "size-8", advanced || singleRow ? "text-ink-secondary hover:bg-raised hover:text-ink" : SIMPLE_CONTROL)} />}
         {micShown && (
           <button
-            onClick={toggleMic} data-composer-end="mic"
+            onClick={toggleMic} data-composer-end="mic" data-composer-mic=""
             aria-label={recording ? t("composer.dictation.stop") : t("composer.dictation.start")}
             className={cn(
               "flex shrink-0 items-center justify-center rounded-full",
@@ -958,7 +960,7 @@ export function Composer({
             )}
             title={recording ? t("composer.dictation.stopHint") : t("composer.dictation.hintKey", { keys: isMacPlatform() ? "⌘D" : "Ctrl+D" })}
           >
-            <Mic size={16} className="[&_rect]:fill-current" />
+            <Mic size={inHiklickyIsland() ? HIKLICKY_ICON_SIZE : 16} strokeWidth={inHiklickyIsland() ? HIKLICKY_ICON_STROKE : 2} className="[&_rect]:fill-current" />
           </button>
         )}
         {callShown && bot && !group && !placed && <CallButton bot={bot} placement="composer" fill={advanced || singleRow ? undefined : slot.fill} ink={slot.ink} inverse={singleRow} modeMenu={!stacked} />}

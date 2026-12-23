@@ -19,6 +19,7 @@ using System.Windows.Shapes;
 using System.Windows.Threading;
 using HiKlickey.Core.Updates;
 using HiKlickey.Windows.AppWindow;
+using HiKlickey.Windows.Island;
 using HiKlickey.Windows.Overlay;
 using HiKlickey.Windows.Theme;
 using static HiKlickey.Windows.Island.IslandUi;
@@ -33,27 +34,54 @@ public sealed class UpdateWindows(Dispatcher dispatcher)
     private ContentControl? progressHost;
     private Window? updatedCard;
     private DispatcherTimer? updatedCardTimer;
+    private bool readyHosted;
+    private bool progressHosted;
+    private bool updatedHosted;
 
     /// <summary>"HiKlickey 0.12.3 is ready": Restart now, Later, and What's new when there are notes to open.</summary>
     public void ShowReadyCard(string version, Action restart, Action later, Action? whatsNew) => dispatcher.BeginInvoke(() =>
     {
         CloseReadyCard();
+        var content = UpdateCards.Ready(version,
+            () => { CloseReadyCard(); restart(); },
+            () => { CloseReadyCard(); later(); },
+            whatsNew);
+        if (IslandOverlayBridge.Manager is { } islands && islands.PresentOverlay("update-ready", content))
+        {
+            readyHosted = true;
+            return;
+        }
         Window? card = null;
-        card = Host(UpdateCards.Ready(version,
-            () => { card?.Close(); restart(); },
-            () => { card?.Close(); later(); },
-            whatsNew), UpdateCards.ReadyWidth, below: true);
+        card = Host(content, UpdateCards.ReadyWidth, below: true);
         readyCard = card;
         card.Closed += (_, _) => { if (ReferenceEquals(readyCard, card)) readyCard = null; };
         card.Show();
     });
 
-    public void CloseReadyCard() => dispatcher.BeginInvoke(() => readyCard?.Close());
+    public void CloseReadyCard() => dispatcher.BeginInvoke(() =>
+    {
+        if (readyHosted)
+        {
+            IslandOverlayBridge.Manager?.DismissOverlay("update-ready");
+            readyHosted = false;
+        }
+        readyCard?.Close();
+    });
 
     /// <summary>The update window, opened at its first call and updated by the next ones.</summary>
     public void ShowProgress(UpdateProgress progress) => dispatcher.BeginInvoke(() =>
     {
         CloseReadyCard();
+        if (IslandOverlayBridge.Manager is { } islands)
+        {
+            progressHost ??= new ContentControl();
+            progressHost.Content = UpdateCards.Progress(progress);
+            if (islands.PresentOverlay("update-progress", progressHost))
+            {
+                progressHosted = true;
+                return;
+            }
+        }
         if (progressWindow is null || progressHost is null)
         {
             progressHost = new ContentControl();
@@ -66,20 +94,47 @@ public sealed class UpdateWindows(Dispatcher dispatcher)
         else progressHost.Content = UpdateCards.Progress(progress);
     });
 
-    public void CloseProgress() => dispatcher.BeginInvoke(() => progressWindow?.Close());
+    public void CloseProgress() => dispatcher.BeginInvoke(() =>
+    {
+        if (progressHosted)
+        {
+            IslandOverlayBridge.Manager?.DismissOverlay("update-progress");
+            progressHosted = false;
+            progressHost = null;
+        }
+        progressWindow?.Close();
+    });
 
     /// <summary>"HiKlickey was updated to 0.12.3", for a few seconds, with What's new.</summary>
     public void ShowUpdatedCard(string message, Action? whatsNew, TimeSpan showFor) => dispatcher.BeginInvoke(() =>
     {
         updatedCard?.Close();
+        if (updatedHosted) IslandOverlayBridge.Manager?.DismissOverlay("update-done");
+        var content = UpdateCards.Updated(message, CloseUpdatedCard, whatsNew is null ? null : () => { CloseUpdatedCard(); whatsNew(); });
+        if (IslandOverlayBridge.Manager is { } islands && islands.PresentOverlay("update-done", content))
+        {
+            updatedHosted = true;
+            updatedCardTimer?.Stop();
+            updatedCardTimer = new DispatcherTimer(showFor, DispatcherPriority.Normal, (_, _) => { updatedCardTimer?.Stop(); CloseUpdatedCard(); }, dispatcher);
+            return;
+        }
         Window? card = null;
-        card = Host(UpdateCards.Updated(message, () => card?.Close(), whatsNew is null ? null : () => { card?.Close(); whatsNew(); }),
-            UpdateCards.ReadyWidth, below: true);
+        card = Host(content, UpdateCards.ReadyWidth, below: true);
         updatedCard = card;
         updatedCardTimer?.Stop();
         updatedCardTimer = new DispatcherTimer(showFor, DispatcherPriority.Normal, (_, _) => { updatedCardTimer?.Stop(); card.Close(); }, dispatcher);
         card.Show();
     });
+
+    private void CloseUpdatedCard()
+    {
+        if (updatedHosted)
+        {
+            IslandOverlayBridge.Manager?.DismissOverlay("update-done");
+            updatedHosted = false;
+        }
+        updatedCard?.Close();
+    }
 
     /// <summary>A floating, topmost, non-activating window around <paramref name="content"/>: under the island's spot at the top
     /// of the main screen (<paramref name="below"/>), else in its middle.</summary>

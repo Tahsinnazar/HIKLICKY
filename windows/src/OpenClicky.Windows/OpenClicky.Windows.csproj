@@ -39,6 +39,8 @@
     <Content Include="Assets\Models\**\*" CopyToOutputDirectory="PreserveNewest" />
     <!-- The drawing stage's page (Plugins/DrawStage), loaded by WebView2 from the app's folder. -->
     <Content Include="Assets\DrawStage\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Lucide 0.539.0 outline icons (ISC), used by Island and Settings. -->
+    <Content Include="Assets\Lucide\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

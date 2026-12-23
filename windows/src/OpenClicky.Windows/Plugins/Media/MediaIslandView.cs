@@ -42,7 +42,7 @@ internal sealed class MediaIslandView : Grid, IIslandContent
     private readonly TextBlock total = Text("", 9, DS.HUD.Text3Brush);
     private readonly Grid bar = new() { Height = 3, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 6, 0), Cursor = Cursors.Hand };
     private readonly Border barFill = new() { Background = DS.HUD.TextBrush, CornerRadius = new CornerRadius(1.5), HorizontalAlignment = HorizontalAlignment.Left };
-    private readonly TextBlock playPauseGlyph = Glyph(PlayGlyph, 11, DS.HUD.TextBrush);
+    private FrameworkElement playPauseGlyph = LucideIcon.Create("play", 17, DS.HUD.TextBrush);
     private readonly Border playPause;
     private string? shownArtworkKey;
 
@@ -86,11 +86,11 @@ internal sealed class MediaIslandView : Grid, IIslandContent
         trackRow.Children.Add(middle);
 
         var controls = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        controls.Children.Add(Control(Glyph(PreviousGlyph, 11, DS.HUD.TextBrush), "previous track", () => _ = Store.PreviousAsync()));
+        controls.Children.Add(Control(LucideIcon.Create("previous", 17, DS.HUD.TextBrush), "previous track", () => _ = Store.PreviousAsync()));
         playPause = Control(playPauseGlyph, "play", () => _ = Store.PlayPauseAsync());
         playPause.Margin = new Thickness(6, 0, 6, 0);
         controls.Children.Add(playPause);
-        controls.Children.Add(Control(Glyph(NextGlyph, 11, DS.HUD.TextBrush), "next track", () => _ = Store.NextAsync()));
+        controls.Children.Add(Control(LucideIcon.Create("skip", 17, DS.HUD.TextBrush), "next track", () => _ = Store.NextAsync()));
         SetColumn(controls, 2);
         trackRow.Children.Add(controls);
         Children.Add(trackRow);
@@ -109,7 +109,7 @@ internal sealed class MediaIslandView : Grid, IIslandContent
         Refresh();
     }
 
-    private static Border Control(TextBlock glyph, string label, Action onClick)
+    private static Border Control(FrameworkElement glyph, string label, Action onClick)
     {
         glyph.HorizontalAlignment = HorizontalAlignment.Center;
         glyph.VerticalAlignment = VerticalAlignment.Center;
@@ -134,7 +134,8 @@ internal sealed class MediaIslandView : Grid, IIslandContent
         title.Text = snapshot.Title;
         artist.Text = snapshot.Artist.Length == 0 ? snapshot.PlayerName : snapshot.Artist;
         total.Text = MediaFormatter.Clock(snapshot.Duration);
-        playPauseGlyph.Text = snapshot.IsPlaying ? PauseGlyph : PlayGlyph;
+        playPauseGlyph = LucideIcon.Create(snapshot.IsPlaying ? "pause" : "play", 17, DS.HUD.TextBrush);
+        playPause.Child = playPauseGlyph;
         var playPauseLabel = snapshot.IsPlaying ? "pause" : "play";
         playPause.ToolTip = playPauseLabel;
         AutomationProperties.SetName(playPause, playPauseLabel);

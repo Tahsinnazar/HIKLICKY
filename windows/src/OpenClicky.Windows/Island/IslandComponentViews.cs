@@ -58,7 +58,7 @@ internal static class IslandComponentViews
             var component = model.Registry.FirstOrDefault(candidate => candidate.Id == id);
             if (component is null) continue;
             var isActive = id == model.Selection.Active;
-            var glyph = Glyph(component.Glyph, 11, isActive ? DS.HUD.TextBrush : DS.HUD.Text2Brush);
+            var glyph = LucideIcon.Create(LucideIcon.ForComponent(component.Id), 17, isActive ? DS.HUD.TextBrush : DS.HUD.Text2Brush);
             glyph.HorizontalAlignment = HorizontalAlignment.Center;
             glyph.VerticalAlignment = VerticalAlignment.Center;
             var button = Clickable(glyph, () => model.SelectComponent(id), component.Title,
@@ -90,7 +90,7 @@ internal static class IslandComponentViews
         {
             if (model.Registry.FirstOrDefault(candidate => candidate.Id == id) is not { } tool) continue;
             var isActive = model.Selection.Active == id;
-            var button = new IslandIconButton(tool.Glyph, 11, tool.Title, () => model.SelectComponent(isActive ? null : id), isActive: isActive);
+            var button = new IslandIconButton(LucideIcon.ForComponent(tool.Id), tool.Title, () => model.SelectComponent(isActive ? null : id), isActive: isActive);
             button.Margin = new Thickness(6, 0, 0, 0);
             buttons.Children.Add(button);
         }

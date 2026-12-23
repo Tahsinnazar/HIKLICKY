@@ -155,7 +155,15 @@ internal sealed class SettingsFormView : ScrollViewer
     /// <summary>The card at the top of a page, like Windows Settings' own: the page's icon large in its coloured tile, its name, and a line on what it holds.</summary>
     public static UIElement PageHeader(DictationSettingsPage page)
     {
-        var icon = new Image { Source = DictationWindow.SidebarIcon(page.Glyph(), page.TintHex()), Width = 40, Height = 40 };
+        var icon = LucideIcon.Create(page switch
+        {
+            DictationSettingsPage.Dictation => "mic",
+            DictationSettingsPage.Clicky => "chat",
+            DictationSettingsPage.Island => "stack",
+            DictationSettingsPage.Account => "key",
+            DictationSettingsPage.Privacy => "shield",
+            _ => "gear",
+        }, 20, Brushes.White);
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         text.Children.Add(Ui.Text(page.Title(), SettingsLook.PageTitleSize, SettingsLook.TextPrimary, FontWeights.SemiBold, wrap: false));
         text.Children.Add(Ui.Text(page.Subtitle(), SettingsLook.CaptionSize, SettingsLook.TextSecondary));
@@ -167,7 +175,15 @@ internal sealed class SettingsFormView : ScrollViewer
     /// <summary>A section's header: the page's icon, "Clicky › Drawings" above the section's own title, and its line.</summary>
     private static UIElement SectionHeaderCard(DictationSettingsPage page, SectionLook section)
     {
-        var icon = new Image { Source = DictationWindow.SidebarIcon(page.Glyph(), page.TintHex()), Width = 40, Height = 40 };
+        var icon = LucideIcon.Create(page switch
+        {
+            DictationSettingsPage.Dictation => "mic",
+            DictationSettingsPage.Clicky => "chat",
+            DictationSettingsPage.Island => "stack",
+            DictationSettingsPage.Account => "key",
+            DictationSettingsPage.Privacy => "shield",
+            _ => "gear",
+        }, 20, Brushes.White);
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         text.Children.Add(Ui.Text($"{page.Title()} › {section.Title}", SettingsLook.CaptionSize, SettingsLook.TextSecondary, wrap: false));
         text.Children.Add(Ui.Text(section.Title, SettingsLook.PageTitleSize, SettingsLook.TextPrimary, FontWeights.SemiBold, wrap: false));
@@ -200,17 +216,11 @@ internal sealed class SettingsFormView : ScrollViewer
     /// </summary>
     private static Button FoldRow(SettingsSectionGroup group, StackPanel rows, out Action open)
     {
-        var chevron = new TextBlock
-        {
-            Text = "",
-            FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"),
-            FontSize = 11,
-            VerticalAlignment = VerticalAlignment.Center,
-            RenderTransformOrigin = new Point(0.5, 0.5),
-            RenderTransform = new RotateTransform(0),
-            Margin = new Thickness(0, 0, 10, 0),
-        };
-        chevron.SetResourceReference(TextBlock.ForegroundProperty, SettingsLook.TextSecondary);
+        var chevron = LucideIcon.Create("down", 17, Brushes.White);
+        chevron.VerticalAlignment = VerticalAlignment.Center;
+        chevron.RenderTransformOrigin = new Point(0.5, 0.5);
+        chevron.RenderTransform = new RotateTransform(0);
+        chevron.Margin = new Thickness(0, 0, 10, 0);
         var title = Ui.Text(group.Title, SettingsLook.RowTitleSize, SettingsLook.TextPrimary, wrap: false);
         title.VerticalAlignment = VerticalAlignment.Center;
         var count = Ui.Text(L.F("{0} settings", group.Items.Count), SettingsLook.CaptionSize, SettingsLook.TextSecondary, wrap: false);

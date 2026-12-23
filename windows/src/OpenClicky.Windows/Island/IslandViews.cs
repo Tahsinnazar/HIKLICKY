@@ -495,7 +495,7 @@ internal sealed class PermissionCardView : Grid, IIslandContent
         Children.Add(buttons);
 
         // Settings, while nothing else on the island works.
-        var gear = Clickable(Glyph(Icons.Settings, 10, DS.HUD.Text3Brush), () => hub.OpenPermissionSettingsCommand.Execute(null), IslandTexts.SettingsToolTip);
+        var gear = Clickable(LucideIcon.Create("gear", 17, DS.HUD.Text3Brush), () => hub.OpenPermissionSettingsCommand.Execute(null), IslandTexts.SettingsToolTip);
         gear.Width = DS.HUD.MinimumHitSize;
         gear.Height = DS.HUD.MinimumHitSize;
         gear.HorizontalAlignment = HorizontalAlignment.Right;
@@ -619,7 +619,7 @@ internal sealed class ConnectCardView : StackPanel, IIslandContent
             Height = size,
             CornerRadius = new CornerRadius(DS.HUD.TileRadius),
             Background = DS.HUD.SurfaceRaisedSoftBrush,
-            Child = Glyph(Icons.Globe, 18, DS.HUD.Text2Brush),
+            Child = LucideIcon.Create("globe", 18, DS.HUD.Text2Brush),
         };
     }
 
@@ -708,7 +708,7 @@ internal sealed class TourCardView : Grid, IIslandContent
         }
         else
         {
-            illustration = CardArt.Disc(56, Glyph(Icons.ForTourSymbol(card.Symbol), 22, Brushes.White));
+            illustration = CardArt.Disc(56, LucideIcon.Create(LucideIcon.ForTourSymbol(card.Symbol), 22, Brushes.White));
             illustration.HorizontalAlignment = HorizontalAlignment.Center;
         }
         var illustrationHost = new Grid { Width = 84, Height = 56, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 0) };
@@ -767,7 +767,7 @@ internal sealed class TourCardView : Grid, IIslandContent
             var weight = card.MicrophoneNeedsAttention ? FontWeights.SemiBold : FontWeights.Normal;
             var brush = card.MicrophoneNeedsAttention ? DS.HUD.TextBrush : DS.HUD.Text3Brush;
             var line = new StackPanel { Orientation = Orientation.Horizontal };
-            var micGlyph = Glyph(Icons.Microphone, 10, brush);
+            var micGlyph = LucideIcon.Create("mic", 17, brush);
             micGlyph.Margin = new Thickness(0, 0, 4, 0);
             line.Children.Add(micGlyph);
             var name = Text(L.F("listening through {0} · ", microphoneName), 12, brush, weight, trimming: TextTrimming.CharacterEllipsis);
@@ -846,12 +846,12 @@ internal sealed class FullPanelView : Grid, IIslandContent
         // Settings and quit are round buttons that light up under the pointer, like the tools (IslandIconButtonStyle).
         var inWorkspace = model.Selection.Active == IslandComponentRegistry.WorkspaceId;
         var team = inWorkspace
-            ? new IslandIconButton("\uE72B", 12, L.T("Back"), model.LeaveWorkspace, isActive: true)
-            : new IslandIconButton(IslandComponentRegistry.Workspace.Glyph, 12, L.T("Open the team workspace"), () =>
+            ? new IslandIconButton("back", L.T("Back"), model.LeaveWorkspace, isActive: true)
+            : new IslandIconButton("bot", L.T("Open the team workspace"), () =>
                 model.SelectComponent(IslandComponentRegistry.WorkspaceId));
         team.Margin = new Thickness(6, 0, 0, 0);
         controls.Children.Add(team);
-        var gear = new IslandIconButton(Icons.Settings, 12, IslandTexts.SettingsToolTip, () =>
+        var gear = new IslandIconButton("gear", IslandTexts.SettingsToolTip, () =>
         {
             if (model.ActiveComponent.Id == IslandComponentRegistry.SettingsId) model.LeaveSettings();
             else hub.OpenSettingsCommand.Execute(IslandSettingsDestination.Resume);
@@ -859,7 +859,7 @@ internal sealed class FullPanelView : Grid, IIslandContent
         gear.Margin = new Thickness(6, 0, 0, 0);
         controls.Children.Add(gear);
         // Quick action: hide the pointer, or bring it back.
-        var eye = new IslandIconButton(hub.IsClickyCursorEnabled ? Icons.HidePointer : Icons.ShowPointer, 12,
+        var eye = new IslandIconButton(hub.IsClickyCursorEnabled ? "hide" : "show",
             hub.IsClickyCursorEnabled ? L.T("Hide the pointer") : L.T("Show the pointer"), () =>
             {
                 model.Dismiss();
@@ -870,7 +870,7 @@ internal sealed class FullPanelView : Grid, IIslandContent
         // Quick action: mark part of the screen, then ask about it.
         var markKeys = MarkerShortcuts.Wanted(HiKlickey.Core.Configuration.HiKlickeyConfiguration.Settings.MarkerShortcut,
             HiKlickey.Core.Plugins.DrawStage.DrawStageLesson.IsEnabled(HiKlickey.Core.Configuration.Preferences.Shared, HiKlickey.Core.Plugins.Teacher.TeacherPlugin.IsEnabled));
-        var marker = new IslandIconButton(Icons.Marker, 12,
+        var marker = new IslandIconButton("marker",
             L.T("Mark part of the screen to ask about") + (markKeys is { } keys ? $" ({MarkerShortcuts.Title(keys)})" : ""), () =>
         {
             model.Dismiss();
@@ -878,7 +878,7 @@ internal sealed class FullPanelView : Grid, IIslandContent
         });
         marker.Margin = new Thickness(6, 0, 0, 0);
         controls.Children.Add(marker);
-        var power = new IslandIconButton(Icons.Power, 11, IslandTexts.QuitToolTip, () => hub.QuitCommand.Execute(null));
+        var power = new IslandIconButton("power", IslandTexts.QuitToolTip, () => hub.QuitCommand.Execute(null));
         power.Margin = new Thickness(6, 0, 0, 0);
         controls.Children.Add(power);
         DockPanel.SetDock(controls, Dock.Right);
@@ -975,7 +975,7 @@ internal sealed class FullPanelView : Grid, IIslandContent
     private Border VoicePill()
     {
         var isBlocked = hub.EngineBlockedPillLabel is not null;
-        var glyph = isBlocked ? Text("!", 11, Brushes.Black, FontWeights.Bold) : Glyph(Icons.Microphone, 10, DS.HUD.LiveBrush);
+        FrameworkElement glyph = isBlocked ? Text("!", 11, Brushes.Black, FontWeights.Bold) : LucideIcon.Create("mic", 17, DS.HUD.LiveBrush);
         glyph.HorizontalAlignment = HorizontalAlignment.Center;
         var pill = Clickable(glyph, () => hub.OpenEngineSetupCommand.Execute(null), hub.VoicePillToolTip,
             isBlocked ? DS.HUD.PointerBrush : DS.HUD.BandControlBrush, new CornerRadius(DS.HUD.PillHeight / 2));

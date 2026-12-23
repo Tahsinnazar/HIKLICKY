@@ -72,10 +72,10 @@ internal sealed class MediaDashboardColumn : Grid, IIslandContent
         trackInfo.Children.Add(Scrubber());
         var transport = new Grid { Margin = new Thickness(0, 2, 0, 0) };
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
-        buttons.Children.Add(new IslandIconButton(PreviousGlyph, 15, "previous", () => _ = Store.PreviousAsync()));
-        playPause = new IslandIconButton(PlayGlyph, 20, "play", () => _ = Store.PlayPauseAsync(), frameScale: 1.7);
+        buttons.Children.Add(new IslandIconButton("previous", "previous", () => _ = Store.PreviousAsync()));
+        playPause = new IslandIconButton("play", "play", () => _ = Store.PlayPauseAsync());
         buttons.Children.Add(playPause);
-        buttons.Children.Add(new IslandIconButton(NextGlyph, 15, "next", () => _ = Store.NextAsync()));
+        buttons.Children.Add(new IslandIconButton("skip", "next", () => _ = Store.NextAsync()));
         transport.Children.Add(buttons);
         trackInfo.Children.Add(transport);
         SetColumn(trackInfo, 1);
@@ -168,7 +168,7 @@ internal sealed class MediaDashboardColumn : Grid, IIslandContent
         if (snapshot is null) return;
         title.Text = snapshot.Title;
         artist.Text = snapshot.Artist.Length == 0 ? snapshot.PlayerName : snapshot.Artist;
-        playPause.Glyph = snapshot.IsPlaying ? PauseGlyph : PlayGlyph;
+        playPause.SetLucide(snapshot.IsPlaying ? "pause" : "play");
         playPause.SetToolTip(snapshot.IsPlaying ? "pause" : "play");
         Tick();
     }

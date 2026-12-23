@@ -65,6 +65,7 @@ public sealed class CompanionUi : IDisposable
 
         OverlayWindows = new OverlayWindowManager(Overlay, screens);
         IslandWindows = new IslandWindowManager(Island, Overlay, screens, preferences);
+        IslandOverlayBridge.Manager = IslandWindows;
         OrbWindow = new OrbWindow(Orb, OrbSettings, screens);
         AgentCardWindow = new AgentResultCardWindow(AgentCard, screens);
 
@@ -100,6 +101,7 @@ public sealed class CompanionUi : IDisposable
     {
         OverlayWindows.Dispose();
         IslandWindows.Dispose();
+        if (ReferenceEquals(IslandOverlayBridge.Manager, IslandWindows)) IslandOverlayBridge.Manager = null;
         OrbWindow.Stop();
         OrbWindow.Close();
         AgentCardWindow.Close();
