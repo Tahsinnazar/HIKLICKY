@@ -54,10 +54,10 @@ internal sealed class TimerIslandView : Grid, IIslandContent
 
         var bottom = new DockPanel { LastChildFill = true, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 10, 0, 0) };
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 2) };
-        startPause = new IslandIconButton(PlayGlyph, 14, "start", Store.ToggleRunning, frameScale: 2.3);
+        startPause = new IslandIconButton("play", "start", Store.ToggleRunning);
         startPause.Margin = new Thickness(0, 0, 6, 0);
         buttons.Children.Add(startPause);
-        reset = new IslandIconButton(ResetGlyph, 14, "reset", Store.ResetShownMode, frameScale: 2.3);
+        reset = new IslandIconButton("reset", "reset", Store.ResetShownMode);
         buttons.Children.Add(reset);
         DockPanel.SetDock(buttons, Dock.Right);
         bottom.Children.Add(buttons);
@@ -97,7 +97,7 @@ internal sealed class TimerIslandView : Grid, IIslandContent
             ? Store.Cycle.Phase.Title() + (Store.Cycle.IsRunning ? "" : Store.Cycle.HasProgress ? " · paused" : "")
             : Store.Stopwatch.IsRunning ? "Running" : Store.StopwatchElapsed > TimeSpan.Zero ? "Paused" : "Ready";
         var running = Store.IsShownModeRunning;
-        startPause.Glyph = running ? PauseGlyph : PlayGlyph;
+        startPause.SetLucide(running ? "pause" : "play");
         startPause.IsActive = running;
         startPause.SetToolTip(running ? "pause" : "start");
         reset.IsEnabled = Store.ShownModeHasProgress;

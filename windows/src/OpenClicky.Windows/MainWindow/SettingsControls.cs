@@ -110,13 +110,8 @@ internal static class Ui
         return SpotlightSurface.Wrap(stack, SpotlightSurfaceKind.Section);
     }
 
-    public static WpfUi.ToggleSwitch Toggle(bool isOn, Action<bool> onChange, bool isEnabled = true)
-    {
-        var toggle = new WpfUi.ToggleSwitch { IsChecked = isOn, IsEnabled = isEnabled, Cursor = Cursors.Hand };
-        toggle.Checked += (_, _) => onChange(true);
-        toggle.Unchecked += (_, _) => onChange(false);
-        return toggle;
-    }
+    public static FrameworkElement Toggle(bool isOn, Action<bool> onChange, bool isEnabled = true) =>
+        new SettingsSwitch(isOn, onChange, isEnabled);
 
     public static ComboBox Picker<T>(IEnumerable<(T Value, string Title)> options, T selected, Action<T> onChange, double minWidth = 160,
         bool isEnabled = true, double? maxWidth = null)

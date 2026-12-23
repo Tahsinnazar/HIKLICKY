@@ -48,6 +48,8 @@ public sealed class IslandWindow : Window
     private readonly Path glassShape = new() { Opacity = 0 };
     private readonly Tween blackOpacity = new(1);
     private readonly Grid contentHost = new();
+    private readonly Grid overlayHost = new() { Visibility = Visibility.Collapsed };
+    private readonly Dictionary<string, FrameworkElement> overlays = [];
     private readonly RectangleGeometry panelClip = new();
     private FrameworkElement? currentContentElement;
     private IIslandContent? currentContent;
@@ -94,6 +96,10 @@ public sealed class IslandWindow : Window
         UpdateDropCatcher();
         contentHost.RenderTransform = contentScale;
         root.Children.Add(contentHost);
+        overlayHost.VerticalAlignment = VerticalAlignment.Bottom;
+        overlayHost.HorizontalAlignment = HorizontalAlignment.Center;
+        overlayHost.Margin = new Thickness(8);
+        root.Children.Add(overlayHost);
         islandShape.MouseLeftButtonUp += OnIslandClicked;
         glassShape.MouseLeftButtonUp += OnIslandClicked;
         contentHost.MouseLeftButtonUp += OnIslandClicked;
@@ -590,6 +596,26 @@ public sealed class IslandWindow : Window
                 EndComponentTyping();
         }
     }
+
+    internal void PresentOverlay(string id, FrameworkElement content)
+    {
+        if (content.Parent is Panel parent) parent.Children.Remove(content);
+        overlays[id] = content;
+        overlayHost.Children.Clear();
+        foreach (var overlay in overlays.Values) overlayHost.Children.Add(overlay);
+        overlayHost.Visibility = Visibility.Visible;
+        if (model.Expansion != IslandExpansion.Full) model.OpenPinned();
+    }
+
+    internal void DismissOverlay(string id)
+    {
+        if (!overlays.Remove(id)) return;
+        overlayHost.Children.Clear();
+        foreach (var overlay in overlays.Values) overlayHost.Children.Add(overlay);
+        overlayHost.Visibility = overlays.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    internal bool HasOverlay(string id) => overlays.ContainsKey(id);
 
     internal void AttachWorkspace(AgentWorkspaceView workspace)
     {

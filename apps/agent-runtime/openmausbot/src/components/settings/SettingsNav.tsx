@@ -23,7 +23,7 @@ import { keySection, type KeyEntry } from "../keys/key-catalog";
 import { HELP_CENTER_URL, desktopAppVersion } from "@/lib/app-links";
 import { preloadSettingsPage } from "./pages/SettingsPageBody";
 
-export const NAV_ITEM = "relative flex h-8 w-full shrink-0 cursor-pointer items-center gap-2 rounded-lg px-[9px] py-[7px] text-left text-[13px] leading-5 text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
+export const NAV_ITEM = "relative flex min-h-8 w-full shrink-0 cursor-pointer items-center gap-[11px] rounded-[9px] px-[10px] py-[6px] text-left text-[13px] leading-5 text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 /** A place's badge as its rail circle draws it; with no colour of its own (This computer, or a Cloud in a browser) it is a
  * quiet filled tile with an edge, so it never vanishes on the sheet. */
@@ -132,7 +132,7 @@ function PageItem({ page, label, current, dot, onOpen }: { page: SettingsPage; l
     <button type="button" data-settings-page={page.id} data-settings-section={page.id} aria-current={current ? "page" : undefined} onClick={onOpen}
       onMouseEnter={() => void preloadSettingsPage(page.id)} onFocus={() => void preloadSettingsPage(page.id)}
       className={cn(NAV_ITEM, current ? "bg-menu-active font-medium" : "hover:bg-menu-hover")}>
-      <span className="flex w-6 shrink-0 justify-center">{Icon && <Icon size={16} aria-hidden="true" className={current ? "text-ink" : "text-ink-secondary"} />}</span>
+      <span className="flex w-6 shrink-0 justify-center">{Icon && <Icon size={17} strokeWidth={1.7} aria-hidden="true" className={current ? "text-ink" : "text-ink-secondary"} />}</span>
       <span className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] overflow-hidden" title={label}>
         <span className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap [grid-area:1/1]">{label}</span>
         <span aria-hidden="true" className="invisible h-0 min-w-0 overflow-hidden text-ellipsis whitespace-nowrap font-medium [grid-area:1/1]">{label}</span>
@@ -164,7 +164,7 @@ export interface NavProps {
 export function SettingsSearchField({ query, onQuery, onClose, onFirst }: { query: string; onQuery: (query: string) => void; onClose: () => void; onFirst: () => void }) {
   return (
     <div className="flex h-8 shrink-0 items-center gap-2 rounded-lg border-[0.5px] border-(--settings-edge) px-2 focus-within:border-ink/25">
-      <Search size={14} aria-hidden="true" className="shrink-0 text-ink-tertiary" />
+      <Search size={17} strokeWidth={1.7} aria-hidden="true" className="shrink-0 text-ink-tertiary" />
       <input
         data-settings-search
         value={query}

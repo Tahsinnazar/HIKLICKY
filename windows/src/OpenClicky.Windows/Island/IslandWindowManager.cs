@@ -10,6 +10,7 @@
 //
 
 using System.ComponentModel;
+using System.Windows;
 using System.Windows.Threading;
 using HiKlickey.Core.Companion;
 using HiKlickey.Core.Configuration;
@@ -178,6 +179,20 @@ public sealed class IslandWindowManager : IDisposable
 
     /// <summary>Opens the full panel on the island under the pointer and keeps it open.</summary>
     public void OpenPanel() => InstanceUnderPointer?.Model.OpenPinned();
+
+    /// <summary>Shows an internal card inside the island HWND instead of a second application window.</summary>
+    public bool PresentOverlay(string id, FrameworkElement content)
+    {
+        var instance = InstanceUnderPointer ?? PrimaryInstance;
+        if (instance is null) return false;
+        instance.Window.PresentOverlay(id, content);
+        return true;
+    }
+
+    public void DismissOverlay(string id)
+    {
+        foreach (var instance in instances) instance.Window.DismissOverlay(id);
+    }
 
     /// <summary>Expands the island under the pointer into the original settings pages.</summary>
     public SettingsSurface? ShowSettings(MainWindowServices services, DictationSection? section, DictationSettingsPage? settingsPage)

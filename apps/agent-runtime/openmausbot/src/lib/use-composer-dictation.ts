@@ -5,6 +5,7 @@ import { useStoreSelector } from "@/state/store-select";
 import { useOnCall } from "./call";
 import { t } from "./i18n";
 import { listensHere, recordsClips, speechBridge } from "./speech";
+import { publishVoiceCapture, publishVoiceDenied, publishVoiceError, publishVoicePause } from "./voice-orb-lifecycle";
 
 export function useComposerDictation({ draftId, text, onText }: {
   draftId: string;
@@ -28,6 +29,7 @@ export function useComposerDictation({ draftId, text, onText }: {
   const stop = useCallback(() => {
     cancel.current?.();
     setRecording(false);
+    publishVoicePause();
   }, []);
 
   useEffect(() => {
@@ -39,6 +41,7 @@ export function useComposerDictation({ draftId, text, onText }: {
       return;
     }
     setSpeechError(null);
+    publishVoiceCapture(true);
     const base = session.current.base;
     let lastText = base;
     let active = true;
@@ -65,10 +68,14 @@ export function useComposerDictation({ draftId, text, onText }: {
       if (!active || draft.current.id !== draftId) return;
       active = false;
       setRecording(false);
+      publishVoiceCapture(false);
       if (code === 2) {
+        publishVoiceError();
         setSpeechError(t("composer.dictation.macOnly"));
       } else if (code === 1) {
         // A refused permission comes with a way to the pane that grants it.
+        if (reason === "speech-not-authorized") publishVoiceDenied();
+        else publishVoiceError();
         setSpeechError(message ?? (reason === "speech-not-authorized" ? withOpenSettings(t("composer.dictation.permission"), "speech")
           : t(reason === "dictation-disabled" ? "composer.dictation.disabled"
             : reason === "speech-language-missing" ? "composer.dictation.languageMissing" : "composer.dictation.failed")));
@@ -77,6 +84,7 @@ export function useComposerDictation({ draftId, text, onText }: {
     void bridge.speechStart().catch(() => {
       if (!active) return;
       cancelSession();
+      publishVoiceError();
       setSpeechError(t("composer.dictation.failed"));
     });
     return () => {

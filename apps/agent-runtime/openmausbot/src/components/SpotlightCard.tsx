@@ -119,12 +119,12 @@ const SpotlightCard = ({
     const state = { x: 0, y: 0, presence: 0, flare: 0, time: Math.random() * 60, pressed: false, visible: true };
     const pointer = { x: 0, y: 0, active: false };
     const drawn = { light: '', edge: '', noise: '' };
-    let focus = null;
+    let focus: Element | null = null;
     let raf = 0;
     let last = 0;
     let alive = true;
 
-    const gradient = (s, size, x, y, stops) => {
+    const gradient = (s: { shape: string }, size: number, x: number, y: number, stops: string) => {
       if (s.shape === 'beam') {
         const reach = Math.max(size * 0.6, y + size * 0.55);
         return `radial-gradient(${(size * 0.55).toFixed(1)}px ${reach.toFixed(1)}px at ${x.toFixed(1)}px 0px, ${stops})`;
@@ -132,7 +132,7 @@ const SpotlightCard = ({
       return `radial-gradient(circle ${size.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px, ${stops})`;
     };
 
-    const paint = s => {
+    const paint = (s: { size: number; fill: string; edge: string; intensity: number; borderGlow: number; grain: number; shape: string }) => {
       const size = s.size * (1 + 0.2 * state.flare);
       const boost = 1 + 0.7 * state.flare;
       const fill = gradient(s, size, state.x, state.y, s.fill);
@@ -156,7 +156,7 @@ const SpotlightCard = ({
       noise.style.opacity = String(state.presence * s.grain);
     };
 
-    const tick = now => {
+    const tick = (now: number) => {
       raf = 0;
       if (!alive) return;
       const s = settingsRef.current;
@@ -211,37 +211,37 @@ const SpotlightCard = ({
     };
     wakeRef.current = wake;
 
-    const onMove = event => {
+    const onMove = (event: PointerEvent) => {
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       pointer.active = true;
-      if (state.presence > 0 || settingsRef.current.proximity > 0 || root.contains(event.target)) wake();
+      if (state.presence > 0 || settingsRef.current.proximity > 0 || (event.target instanceof Node && root.contains(event.target))) wake();
     };
-    const onOut = event => {
+    const onOut = (event: PointerEvent) => {
       if (event.relatedTarget) return;
       pointer.active = false;
       wake();
     };
-    const onDown = event => {
+    const onDown = (event: PointerEvent) => {
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       pointer.active = true;
       state.pressed = true;
       wake();
     };
-    const onUp = event => {
+    const onUp = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse') pointer.active = false;
       if (!state.pressed && event.pointerType === 'mouse') return;
       state.pressed = false;
       wake();
     };
-    const onFocusIn = event => {
+    const onFocusIn = (event: FocusEvent) => {
       if (!(event.target instanceof Element) || !event.target.matches(':focus-visible')) return;
       focus = event.target;
       wake();
     };
-    const onFocusOut = event => {
-      if (root.contains(event.relatedTarget)) return;
+    const onFocusOut = (event: FocusEvent) => {
+      if (event.relatedTarget instanceof Node && root.contains(event.relatedTarget)) return;
       focus = null;
       wake();
     };
@@ -289,7 +289,7 @@ const SpotlightCard = ({
         '--spotlight-card-border': palette.border,
         '--spotlight-card-shadow': palette.shadow,
         ...style
-      }}
+      } as CSSProperties}
       {...rest}
     >
       <span ref={lightRef} className="spotlight-card__light" aria-hidden="true" />

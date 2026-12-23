@@ -15,6 +15,7 @@ using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using HiKlickey.Core.Answers;
+using HiKlickey.Windows.Island;
 using HiKlickey.Windows.Overlay;
 using HiKlickey.Windows.Theme;
 using static HiKlickey.Windows.Island.IslandUi;
@@ -28,11 +29,22 @@ public sealed class NextQuestionsWindow(Dispatcher dispatcher)
 
     private Window? window;
     private DispatcherTimer? hideTimer;
+    private bool hostedOverlay;
 
     /// <summary>Shows <paramref name="questions"/>; <paramref name="ask"/> hears the one tapped.</summary>
     public void Show(IReadOnlyList<string> questions, Action<string> ask) => dispatcher.BeginInvoke(() =>
     {
         Close();
+        if (Island.IslandOverlayBridge.Manager is { } islands)
+        {
+            var hosted = Card(questions, question => { Close(); ask(question); }, Close);
+            if (islands.PresentOverlay("next-questions", hosted))
+            {
+                hideTimer = new DispatcherTimer(NextQuestions.ShownFor, DispatcherPriority.Normal, (_, _) => Close(), dispatcher);
+                hostedOverlay = true;
+                return;
+            }
+        }
         var shown = new Window
         {
             Title = $"{HiKlickey.Core.Configuration.ProductIdentity.Name} next questions",
@@ -61,6 +73,11 @@ public sealed class NextQuestionsWindow(Dispatcher dispatcher)
     {
         hideTimer?.Stop();
         hideTimer = null;
+        if (hostedOverlay)
+        {
+            Island.IslandOverlayBridge.Manager?.DismissOverlay("next-questions");
+            hostedOverlay = false;
+        }
         window?.Close();
         window = null;
     }
@@ -70,7 +87,7 @@ public sealed class NextQuestionsWindow(Dispatcher dispatcher)
     {
         var secondary = DS.Brush(Colors.White, 0.62);
         var head = new DockPanel { LastChildFill = true, Margin = new Thickness(2, 0, 0, 8) };
-        var closeButton = Clickable(Glyph("", 9, secondary), close, "close", DS.Brush(Colors.White, 0.1), new CornerRadius(9));
+        var closeButton = Clickable(LucideIcon.Create("close", 17, secondary), close, "close", DS.Brush(Colors.White, 0.1), new CornerRadius(9));
         closeButton.Width = closeButton.Height = 18;
         DockPanel.SetDock(closeButton, Dock.Right);
         head.Children.Add(closeButton);

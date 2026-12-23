@@ -13,6 +13,7 @@ using HiKlickey.Core.Dictation;
 using HiKlickey.Core.Settings;
 using WpfUi = Wpf.Ui.Controls;
 using HiKlickey.Core.Localization;
+using HiKlickey.Windows.Theme;
 
 namespace HiKlickey.Windows.AppWindow;
 
@@ -26,6 +27,7 @@ public sealed class SettingsSurface : UserControl, IMainWindowActions
     private readonly WpfUi.TextBox searchBox;
     private readonly Dictionary<DictationDestination, WpfUi.NavigationViewItem> sidebarItems = [];
     private readonly Dictionary<DictationDestination, WpfUi.NavigationViewItem> sectionItems = [];
+    private readonly List<(SettingsReferenceCatalog.Entry Entry, WpfUi.NavigationViewItem Item)> referenceItems = [];
     private readonly ContentControl footerAccount = new() { Focusable = false, HorizontalContentAlignment = HorizontalAlignment.Stretch };
     private readonly ContentControl contentHost = new() { Focusable = false, HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch };
     private readonly Grid pageArea = new();
@@ -54,7 +56,6 @@ public sealed class SettingsSurface : UserControl, IMainWindowActions
         searchBox = new WpfUi.TextBox
         {
             PlaceholderText = L.T("Search settings"),
-            Icon = new WpfUi.SymbolIcon { Symbol = WpfUi.SymbolRegular.Search24 },
             IconPlacement = WpfUi.ElementPlacement.Left,
             ClearButtonEnabled = true,
             Margin = new Thickness(8, 4, 8, 8),
@@ -68,7 +69,7 @@ public sealed class SettingsSurface : UserControl, IMainWindowActions
             IsBackButtonVisible = WpfUi.NavigationViewBackButtonVisible.Collapsed,
             IsPaneToggleVisible = false,
             OpenPaneLength = 272,
-            PaneHeader = searchBox,
+            PaneHeader = SearchHeader(searchBox),
             PaneFooter = SidebarFooter(),
             FrameMargin = new Thickness(0),
             TransitionDuration = 0,
@@ -86,15 +87,31 @@ public sealed class SettingsSurface : UserControl, IMainWindowActions
                 navigation.MenuItems.Add(sectionItem);
             }
         }
+        foreach (var entry in SettingsReferenceCatalog.All)
+        {
+            var item = SidebarItem(entry.Destination);
+            item.Content = entry.Name;
+            item.Click += (_, _) =>
+            {
+                Model.Select(entry.Destination);
+                if (!string.IsNullOrEmpty(entry.Search))
+                {
+                    searchBox.Text = entry.Search;
+                    Model.SearchText = entry.Search;
+                }
+            };
+            referenceItems.Add((entry, item));
+            navigation.MenuItems.Add(item);
+        }
 
-        backButton = ToolbarButton("", L.T("Back"), () =>
+        backButton = ToolbarButton("back", L.T("Back"), () =>
         {
             if (Model.IsSearching) Model.SearchText = "";
             else if (Model.CanGoBack) Model.GoBack();
             else if (OwnerWindow is Island.IslandWindow island) island.Model.LeaveSettings();
         });
         backButton.HorizontalAlignment = HorizontalAlignment.Left;
-        appearanceButton = ToolbarButton(AppearanceGlyph(services.Settings.Appearance), L.T("Appearance"), ShowAppearanceMenu);
+        appearanceButton = ToolbarButton(AppearanceLucide(services.Settings.Appearance), L.T("Appearance"), ShowAppearanceMenu);
         appearanceButton.HorizontalAlignment = HorizontalAlignment.Right;
         var toolbar = new Grid { Margin = new Thickness(28, 2, 28, 0) };
         toolbar.Children.Add(backButton);
@@ -226,11 +243,11 @@ public sealed class SettingsSurface : UserControl, IMainWindowActions
         if (arguments.PropertyName is nameof(DictationWindowModel.CanGoBack) or nameof(DictationWindowModel.SearchText)) UpdateToolbar();
     }
 
-    private static WpfUi.Button ToolbarButton(string glyph, string label, Action onClick)
+    private static WpfUi.Button ToolbarButton(string lucideKey, string label, Action onClick)
     {
         var button = new WpfUi.Button
         {
-            Content = new TextBlock { Text = glyph, FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 14 },
+            Content = LucideIcon.Create(lucideKey, 17, Brushes.White),
             Appearance = WpfUi.ControlAppearance.Transparent,
             BorderThickness = new Thickness(0),
             Padding = new Thickness(9, 6, 9, 6),
@@ -243,18 +260,18 @@ public sealed class SettingsSurface : UserControl, IMainWindowActions
         return button;
     }
 
-    private static string AppearanceGlyph(DictationAppearance appearance) => appearance switch
+    private static string AppearanceLucide(DictationAppearance appearance) => appearance switch
     {
-        DictationAppearance.Light => "",
-        DictationAppearance.Dark => "",
-        _ => "",
+        DictationAppearance.Light => "sun",
+        DictationAppearance.Dark => "moon",
+        _ => "auto",
     };
 
     private void UpdateToolbar()
     {
         var canGoBack = Window.GetWindow(this) is Island.IslandWindow || (Model.CanGoBack && !Model.IsSearching);
         backButton.Visibility = canGoBack ? Visibility.Visible : Visibility.Hidden;
-        ((TextBlock)appearanceButton.Content).Text = AppearanceGlyph(services.Settings.Appearance);
+        appearanceButton.Content = LucideIcon.Create(AppearanceLucide(services.Settings.Appearance), 17, Brushes.White);
         appearanceButton.ToolTip = L.F("Appearance: {0}", AppearanceTitle(services.Settings.Appearance));
     }
 
@@ -275,7 +292,7 @@ public sealed class SettingsSurface : UserControl, IMainWindowActions
                 Header = AppearanceTitle(appearance),
                 IsCheckable = true,
                 IsChecked = services.Settings.Appearance == appearance,
-                Icon = new TextBlock { Text = AppearanceGlyph(appearance), FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets") },
+                Icon = LucideIcon.Create(AppearanceLucide(appearance), 17, Brushes.White),
             };
             var chosen = appearance;
             item.Click += (_, _) => services.Settings.Appearance = chosen;
@@ -380,8 +397,7 @@ public sealed class SettingsSurface : UserControl, IMainWindowActions
         var page = destination.SidebarPage;
         var item = new WpfUi.NavigationViewItem
         {
-            Content = destination.Title,
-            Icon = new WpfUi.ImageIcon { Source = SidebarIcon(page.Glyph(), page.TintHex()), Width = 20, Height = 20 },
+            Content = NavLabel(LucideFor(page), destination.Title),
             Cursor = Cursors.Hand,
         };
         Ui.AutomationProperties(item, destination.Title);
@@ -394,8 +410,7 @@ public sealed class SettingsSurface : UserControl, IMainWindowActions
     {
         var item = new WpfUi.NavigationViewItem
         {
-            Content = destination.Title,
-            Icon = new WpfUi.SymbolIcon { Symbol = SectionSymbol(destination.PageSection), FontSize = 15 },
+            Content = NavLabel(LucideForSection(destination.PageSection), destination.Title),
             Cursor = Cursors.Hand,
             Margin = new Thickness(30, 0, 0, 0),
             FontSize = 13,
@@ -407,16 +422,51 @@ public sealed class SettingsSurface : UserControl, IMainWindowActions
         return item;
     }
 
-    private static WpfUi.SymbolRegular SectionSymbol(string? pageSection) => pageSection switch
+    private static UIElement SearchHeader(WpfUi.TextBox searchBox)
     {
-        "Talking" => WpfUi.SymbolRegular.Mic24,
-        "How it answers" => WpfUi.SymbolRegular.ChatBubblesQuestion24,
-        "Hands-free" => WpfUi.SymbolRegular.Headphones24,
-        "Pointer" => WpfUi.SymbolRegular.CursorClick24,
-        "Drawings" => WpfUi.SymbolRegular.PaintBrush24,
-        "Your models" => WpfUi.SymbolRegular.Server24,
-        "More" => WpfUi.SymbolRegular.MoreHorizontal24,
-        _ => WpfUi.SymbolRegular.Circle24,
+        var row = new DockPanel { Margin = new Thickness(8, 4, 8, 8), LastChildFill = true };
+        var icon = LucideIcon.Create("search", 17, Brushes.White);
+        icon.Margin = new Thickness(0, 0, 8, 0);
+        DockPanel.SetDock(icon, Dock.Left);
+        row.Children.Add(icon);
+        searchBox.Margin = new Thickness(0);
+        row.Children.Add(searchBox);
+        return row;
+    }
+
+    private static UIElement NavLabel(string lucideKey, string title)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal };
+        var icon = LucideIcon.Create(lucideKey, 17, Brushes.White);
+        icon.Margin = new Thickness(0, 0, 11, 0);
+        icon.VerticalAlignment = VerticalAlignment.Center;
+        row.Children.Add(icon);
+        row.Children.Add(new TextBlock { Text = title, VerticalAlignment = VerticalAlignment.Center });
+        return row;
+    }
+
+    private static string LucideFor(DictationSettingsPage page) => page switch
+    {
+        DictationSettingsPage.Dictation => "mic",
+        DictationSettingsPage.Clicky => "chat",
+        DictationSettingsPage.Island => "stack",
+        DictationSettingsPage.Account => "key",
+        DictationSettingsPage.Privacy => "shield",
+        DictationSettingsPage.General => "gear",
+        DictationSettingsPage.Orb => "mic",
+        _ => "calendar",
+    };
+
+    private static string LucideForSection(string? pageSection) => pageSection switch
+    {
+        "Talking" => "mic",
+        "How it answers" => "chat",
+        "Hands-free" => "head",
+        "Pointer" => "pointer",
+        "Drawings" => "pen",
+        "Your models" => "screen",
+        "More" => "more",
+        _ => "grid",
     };
 
     public static ImageSource SidebarIcon(string glyph, string tintHex)

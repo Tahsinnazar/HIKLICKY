@@ -1,6 +1,7 @@
 // The voice of a verbatim Live call: the bot's read-aloud voice says its replies and the harness's lines one after
 // another, never while the person is talking, and stops when they talk over it.
 import { speaker, type SpeechStream } from "@/lib/tts";
+import { publishVoiceCapture, publishVoiceInterrupted, publishVoiceSpeaking } from "@/lib/voice-orb-lifecycle";
 
 export interface CallVoiceTarget {
   botId: string;
@@ -131,6 +132,7 @@ export class CallVoice {
   /** The person is (or stopped) talking: nothing new starts over them, and what is speaking stops. */
   hearingChanged(on: boolean): void {
     this.hearing = on;
+    publishVoiceCapture(on);
     if (on) this.interrupt();
     else this.next();
   }
@@ -146,6 +148,7 @@ export class CallVoice {
     if (part.ended) this.drop(part);
     this.setSpeaking(false);
     this.hooks.interrupted?.();
+    publishVoiceInterrupted();
   }
 
   private next(): void {
@@ -218,6 +221,7 @@ export class CallVoice {
     if (this.speakingNow === on) return;
     this.speakingNow = on;
     this.hooks.speaking?.(on);
+    publishVoiceSpeaking(on);
   }
 }
 

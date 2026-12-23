@@ -30,3 +30,15 @@ The control-level source of truth is `windows/src/OpenClicky.Core/Settings/Setti
 - F-021 Search, Back, Ctrl+F, Ctrl+comma within Settings, Escape, appearance and account footer → `SettingsSurface` / `IslandWindow`. The smoke test covered page routes, search, a nested cancel and an unsaved draft through collapse. Actual keyboard and mouse input and all per-control side effects remain pending.
 
 Still to inventory individually: runtime screens/actions, voice, OCR and pointer guidance, permission and first-run flows, update/status windows, agent results, background services, shortcuts, integrations and persistence. New widgets and expanded routes are requirements, not verified existing features.
+
+## 2026-12-23 Island UI pass
+
+| ID | Surface | Change | Verification | Status |
+|---|---|---|---|---|
+| F-022 | Agent result card | Hosted in the Island overlay when the Island manager is present. Copy, follow-up and close stay. The old window remains the fallback if no Island is registered. | WPF compile only. Live HWND untested on Ubuntu. | adapted, Windows smoke pending |
+| F-023 | Next questions | Card is shown inside the Island overlay. Demo PNG path unchanged. | WPF compile only. | adapted, Windows smoke pending |
+| F-024 | Update ready / progress / updated cards | Hosted in the Island overlay. Restart, Later and What's new stay. | WPF compile only. | adapted, Windows smoke pending |
+| F-025 | Dictation orb | Left in `OrbWindow`. Owner will specify orb design and placement. | Not moved. | blocked pending owner orb instructions |
+| F-026 | Draw Stage, marker, Teacher | Full-screen guidance surfaces kept. | Not moved. | blocked as guidance overlays |
+| F-027 | Lucide icons | React registry and WPF SVG assets, 17 px / 1.7 stroke. | Icon unit tests passed. WPF compile passed. Live WPF render untested. | adapted, Windows visual pending |
+| F-028 | Voice-orb renderer | Vendored MIT renderer and lifecycle adapter. No production orb design mounted. | Adapter tests passed. No second microphone. | adapted, design pending |
